@@ -28,6 +28,41 @@ const ALWAYS_MEASURE_CRATES: &[&str] = &[
     "nsh-icons-catalog",
 ];
 
+const FEATURED_PUBLISH_PRIORITY: &[&str] = &[
+    "nsh-icons-tabler",
+    "nsh-icons-line-md",
+    "nsh-icons-lucide-animated",
+    "nsh-icons-heroicons-animated",
+    "nsh-icons-animateicons",
+    "nsh-icons-svg-loaders",
+    "nsh-icons-svg-spinners",
+    "nsh-icons-meteocons",
+    "nsh-icons-heroicons",
+    "nsh-icons-phosphor",
+    "nsh-icons-remix-icon",
+    "nsh-icons-simple-icons",
+    "nsh-icons-mdi",
+];
+
+fn sparse_index_url(name: &str) -> String {
+    let lower = name.to_ascii_lowercase();
+    let path = match lower.len() {
+        1 => format!("1/{lower}"),
+        2 => format!("2/{lower}"),
+        3 => format!("3/{}/{lower}", &lower[..1]),
+        _ => format!("{}/{}/{lower}", &lower[..2], &lower[2..4]),
+    };
+    format!("https://index.crates.io/{path}")
+}
+
+fn new_index_agent() -> ureq::Agent {
+    ureq::Agent::new_with_config(
+        ureq::config::Config::builder()
+            .http_status_as_error(false)
+            .build(),
+    )
+}
+
 #[derive(Clone, Debug)]
 pub struct WorkspaceCrate {
     pub name: String,
@@ -439,19 +474,26 @@ pub fn topo_sort_crates(
     }
 
     let part_re = Regex::new(r"-part\d+$").unwrap();
-    let rank = |n: &str| -> u8 {
+    let rank = |n: &str| -> (u8, usize) {
         if n == "nsh-icons-core" {
-            0
+            (0, 0)
         } else if n == "nsh-icons-lucide" {
-            1
+            (1, 0)
         } else if n == "nsh-icons-kubai" {
-            2
-        } else if part_re.is_match(n) {
-            3
+            (2, 0)
+        } else if let Some(pos) = FEATURED_PUBLISH_PRIORITY.iter().position(|&f| f == n) {
+            (3, pos)
         } else if n == "nsh-icons-catalog" {
-            5
+            (7, 0)
+        } else if part_re.is_match(n) {
+            (6, 0)
+        } else if crate_map
+            .get(n)
+            .is_some_and(|c| c.deps.iter().any(|d| part_re.is_match(d)))
+        {
+            (5, 0)
         } else {
-            4
+            (4, 0)
         }
     };
 
@@ -542,14 +584,13 @@ fn detect_changed_crates(
     changed.into_iter().collect()
 }
 
-fn is_published_on_crates_io(name: &str, version: &str) -> Result<bool, String> {
-    let url = format!("https://crates.io/api/v1/crates/{name}/{version}");
-    let agent = ureq::Agent::new_with_config(
-        ureq::config::Config::builder()
-            .http_status_as_error(false)
-            .build(),
-    );
-    let resp = agent
+fn is_published_on_crates_io(
+    agent: &ureq::Agent,
+    name: &str,
+    version: &str,
+) -> Result<bool, String> {
+    let url = sparse_index_url(name);
+    let mut resp = agent
         .get(&url)
         .header(
             "User-Agent",
@@ -557,10 +598,30 @@ fn is_published_on_crates_io(name: &str, version: &str) -> Result<bool, String> 
         )
         .call()
         .map_err(|e| e.to_string())?;
-    Ok(resp.status().as_u16() == 200)
+    let status = resp.status().as_u16();
+    if status == 404 {
+        return Ok(false);
+    }
+    if status != 200 {
+        return Err(format!("sparse index HTTP {status} for {name}"));
+    }
+    let body = resp.body_mut().read_to_string().map_err(|e| e.to_string())?;
+    for line in body.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if let Ok(entry) = serde_json::from_str::<Value>(trimmed)
+            && entry.get("vers").and_then(Value::as_str) == Some(version)
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn wait_for_deps_indexed(
+    agent: &ureq::Agent,
     krate: &WorkspaceCrate,
     newly_published: &HashSet<String>,
     timeout: Duration,
@@ -576,7 +637,7 @@ fn wait_for_deps_indexed(
     let deadline = Instant::now() + timeout;
     for dep in pending {
         while Instant::now() < deadline {
-            if is_published_on_crates_io(dep, &krate.version).unwrap_or(false) {
+            if is_published_on_crates_io(agent, dep, &krate.version).unwrap_or(false) {
                 break;
             }
             thread::sleep(Duration::from_secs(3));
@@ -752,20 +813,21 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let already_re = Regex::new(r"(?i)already exists on crates\.io").unwrap();
     let rate_re = Regex::new(r"(?i)429|Too Many Requests|rate limit").unwrap();
 
+    let index_agent = new_index_agent();
     for krate in &plan {
         let label = format!("{}@{}", krate.name, krate.version);
         if hit_rate_limit || published_this_run >= max_publishes {
             deferred.push(label);
             continue;
         }
-        match is_published_on_crates_io(&krate.name, &krate.version) {
+        match is_published_on_crates_io(&index_agent, &krate.name, &krate.version) {
             Ok(true) => {
                 already_published.push(label);
                 continue;
             }
             Ok(false) => {}
             Err(err) => {
-                eprintln!("Could not query crates.io for {}: {err}", krate.name);
+                eprintln!("Could not query crates.io sparse index for {}: {err}", krate.name);
             }
         }
 
@@ -774,7 +836,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 "Waiting for crates.io index to publish dependencies of {}...",
                 krate.name
             );
-            wait_for_deps_indexed(krate, &newly_published, Duration::from_secs(60));
+            wait_for_deps_indexed(&index_agent, krate, &newly_published, Duration::from_secs(60));
             if index_delay_ms > 0 {
                 thread::sleep(Duration::from_millis(index_delay_ms));
             }
@@ -905,6 +967,54 @@ mod tests {
             selected,
             vec!["nsh-icons-kubai", "nsh-icons-lucide", "nsh-icons-tabler"]
         );
+    }
+
+    #[test]
+    fn sparse_index_url_matches_cargo_layout() {
+        assert_eq!(sparse_index_url("a"), "https://index.crates.io/1/a");
+        assert_eq!(sparse_index_url("ab"), "https://index.crates.io/2/ab");
+        assert_eq!(sparse_index_url("abc"), "https://index.crates.io/3/a/abc");
+        assert_eq!(
+            sparse_index_url("nsh-icons-core"),
+            "https://index.crates.io/ns/h-/nsh-icons-core"
+        );
+    }
+
+    #[test]
+    fn topo_sort_prioritizes_featured_and_keeps_sharded_sets_contiguous() {
+        let root = repo_root();
+        let crate_map = load_workspace_crates(&root).unwrap();
+        let all_names: Vec<String> = crate_map.keys().cloned().collect();
+        let plan = topo_sort_crates(&crate_map, &all_names).unwrap();
+        let idx = |name: &str| plan.iter().position(|c| c.name == name).unwrap();
+
+        assert_eq!(plan[0].name, "nsh-icons-core");
+        assert!(idx("nsh-icons-lucide") < idx("nsh-icons-tabler"));
+        assert!(idx("nsh-icons-kubai") < idx("nsh-icons-tabler"));
+        assert!(idx("nsh-icons-tabler") < idx("nsh-icons-academicons"));
+        assert!(idx("nsh-icons-academicons") < idx("nsh-icons-thesvg-color-part1"));
+        // Every merged sharded crate immediately follows its contiguous part shards.
+        let part_re = Regex::new(r"-part\d+$").unwrap();
+        let mut sharded_checked = 0usize;
+        for (i, krate) in plan.iter().enumerate() {
+            let part_deps: Vec<&str> = krate
+                .deps
+                .iter()
+                .map(String::as_str)
+                .filter(|d| part_re.is_match(d))
+                .collect();
+            if part_deps.is_empty() {
+                continue;
+            }
+            sharded_checked += 1;
+            let part_indices: Vec<usize> = part_deps.iter().map(|d| idx(d)).collect();
+            let min_i = *part_indices.iter().min().unwrap();
+            let max_i = *part_indices.iter().max().unwrap();
+            assert_eq!(max_i - min_i + 1, part_deps.len(), "parts of {} must be contiguous", krate.name);
+            assert_eq!(i, max_i + 1, "merged crate {} must immediately follow its parts", krate.name);
+        }
+        assert!(sharded_checked > 0);
+        assert_eq!(plan.last().unwrap().name, "nsh-icons-catalog");
     }
 
     #[test]

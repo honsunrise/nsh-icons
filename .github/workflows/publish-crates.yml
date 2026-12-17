@@ -1,0 +1,183 @@
+name: Publish Crates
+
+on:
+  schedule:
+    # Every 30 minutes to match crates.io's new-crate rate limit (burst 5, 1 per 10m).
+    # Exits in seconds once all workspace crates are published at the current version.
+    - cron: "5,35 * * * *"
+  workflow_dispatch:
+    inputs:
+      crates:
+        description: "Optional comma-separated crate names (empty = all unpublished crates)"
+        required: false
+        default: ""
+        type: string
+      max_publishes:
+        description: "Max crates to publish in this run"
+        required: false
+        default: "5"
+        type: string
+      dry_run:
+        description: "Check crates.io status and cargo package list without publishing"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-crates
+  cancel-in-progress: false
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_RELEASE_DEBUG: "0"
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check unpublished crates via sparse index
+        id: check
+        run: |
+          python3 - <<'PY'
+          import concurrent.futures, json, os, pathlib, tomllib, urllib.error, urllib.request
+
+          root = pathlib.Path(".")
+          ws = tomllib.loads((root / "Cargo.toml").read_text())
+          ws_version = ws["workspace"]["package"]["version"]
+
+          crates = []
+          for cargo_path in sorted((root / "crates").glob("*/Cargo.toml")):
+              pkg = tomllib.loads(cargo_path.read_text()).get("package", {})
+              if pkg.get("publish") is False:
+                  continue
+              name = pkg["name"]
+              ver = pkg.get("version", ws_version)
+              if isinstance(ver, dict):
+                  ver = ws_version
+              crates.append((name, ver))
+
+          def sparse_url(name: str) -> str:
+              lo = name.lower()
+              if len(lo) == 1:
+                  p = f"1/{lo}"
+              elif len(lo) == 2:
+                  p = f"2/{lo}"
+              elif len(lo) == 3:
+                  p = f"3/{lo[0]}/{lo}"
+              else:
+                  p = f"{lo[:2]}/{lo[2:4]}/{lo}"
+              return f"https://index.crates.io/{p}"
+
+          def is_published(item):
+              name, ver = item
+              req = urllib.request.Request(
+                  sparse_url(name),
+                  headers={"User-Agent": "nsh-icons-release-bot (https://github.com/honsunrise/nsh-icons)"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      for line in resp.read().decode("utf-8", "replace").splitlines():
+                          line = line.strip()
+                          if not line:
+                              continue
+                          try:
+                              if json.loads(line).get("vers") == ver:
+                                  return True
+                          except Exception:
+                              pass
+                      return False
+              except urllib.error.HTTPError as e:
+                  if e.code == 404:
+                      return False
+                  return False
+              except Exception:
+                  return False
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
+              statuses = list(pool.map(is_published, crates))
+
+          total = len(crates)
+          published = sum(statuses)
+          pending = total - published
+          print(f"Workspace v{ws_version}: published={published}/{total}, pending={pending}")
+
+          gh_out = pathlib.Path(os.environ["GITHUB_OUTPUT"])
+          with gh_out.open("a") as f:
+              f.write(f"version={ws_version}\n")
+              f.write(f"total={total}\n")
+              f.write(f"published={published}\n")
+              f.write(f"pending={pending}\n")
+
+          if pending == 0:
+              summary = pathlib.Path(os.environ["GITHUB_STEP_SUMMARY"])
+              with summary.open("a") as f:
+                  f.write(f"## crates.io Publish Status (`v{ws_version}`)\n\n")
+                  f.write(f"All **{total}/{total}** workspace crates are already published on crates.io.\n")
+          PY
+
+      - name: Setup Rust toolchain
+        if: steps.check.outputs.pending != '0' || inputs.dry_run == true
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo builds
+        if: steps.check.outputs.pending != '0' || inputs.dry_run == true
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            tools/xtask
+          shared-key: publish-crates
+          cache-on-failure: true
+
+      - name: Publish next batch to crates.io
+        if: steps.check.outputs.pending != '0' || inputs.dry_run == true
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          args=(release publish-crates --max-publishes "${{ inputs.max_publishes || '5' }}" --report-file /tmp/publish-report.json)
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          explicit="${{ inputs.crates }}"
+          if [ -n "$explicit" ]; then
+            args+=(--crates "$explicit")
+          else
+            args+=(--all)
+          fi
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- "${args[@]}"
+
+          python3 - <<'PY'
+          import json, os, pathlib
+
+          report = json.loads(pathlib.Path("/tmp/publish-report.json").read_text())
+          pub = report.get("published", [])
+          already = report.get("alreadyPublished", [])
+          limited = report.get("rateLimited", [])
+          deferred = report.get("deferred", [])
+          failed = report.get("failed", [])
+          total = len(pub) + len(already) + len(limited) + len(deferred) + len(failed)
+          done = len(pub) + len(already)
+
+          summary = pathlib.Path(os.environ["GITHUB_STEP_SUMMARY"])
+          with summary.open("a") as f:
+              f.write("## crates.io Drip Publish Report\n\n")
+              f.write(f"- Progress: **{done}/{total}** published ({len(pub)} new in this run)\n")
+              f.write(f"- Rate-limited: {len(limited)}, Deferred: {len(deferred)}, Failed: {len(failed)}\n\n")
+              if pub:
+                  f.write("### Published in this run\n")
+                  for item in pub:
+                      f.write(f"- `{item}`\n")
+                  f.write("\n")
+              if limited:
+                  f.write("### Rate-limited (will retry next run)\n")
+                  for item in limited:
+                      f.write(f"- `{item}`\n")
+                  f.write("\n")
+          PY

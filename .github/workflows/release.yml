@@ -52,6 +52,7 @@ jobs:
     outputs:
       version: ${{ steps.prepare.outputs.version }}
       tag: ${{ steps.prepare.outputs.tag }}
+      pushed_main: ${{ steps.release_commit.outputs.pushed_main }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -101,6 +102,7 @@ jobs:
           cargo check --manifest-path examples/rust-app/native/Cargo.toml --locked
 
       - name: Commit version bump, tag, and create GitHub Release
+        id: release_commit
         if: inputs.dry_run != true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -113,6 +115,9 @@ jobs:
             git add -A
             git commit -m "chore(release): ${tag}"
             git push origin HEAD:main
+            echo "pushed_main=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pushed_main=false" >> "$GITHUB_OUTPUT"
           fi
 
           if ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
@@ -156,7 +161,9 @@ jobs:
 
   deploy-pages:
     needs: [release]
-    if: inputs.dry_run != true
+    # Deploy Key pushes to main already trigger pages.yml on the new commit;
+    # only invoke pages.yml directly when no commit was pushed to main.
+    if: inputs.dry_run != true && needs.release.outputs.pushed_main != 'true'
     uses: ./.github/workflows/pages.yml
     with:
       ref: ${{ needs.release.outputs.tag }}

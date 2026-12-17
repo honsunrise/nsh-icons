@@ -57,6 +57,7 @@ jobs:
       released: ${{ steps.release.outputs.released }}
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.release.outputs.tag }}
+      pushed_main: ${{ steps.release.outputs.pushed_main }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -153,6 +154,7 @@ jobs:
           git add -A
           git commit -m "$commit_msg"
           git push origin HEAD:main
+          echo "pushed_main=true" >> "$GITHUB_OUTPUT"
 
           if [ -n "$version" ]; then
             tag="v${version}"
@@ -186,7 +188,9 @@ jobs:
 
   deploy-pages:
     needs: [update-and-verify]
-    if: needs.update-and-verify.outputs.has_changes == 'true' && inputs.dry_run != true
+    # Deploy Key pushes to main already trigger pages.yml on the new commit;
+    # only invoke pages.yml directly if no commit was pushed to main.
+    if: needs.update-and-verify.outputs.has_changes == 'true' && inputs.dry_run != true && needs.update-and-verify.outputs.pushed_main != 'true'
     uses: ./.github/workflows/pages.yml
     with:
       ref: ${{ needs.update-and-verify.outputs.tag || 'main' }}

@@ -1,0 +1,19 @@
+Publisher icon collection: Garden SVG Icons (garden)
+Icons: 464 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 464 icons + 0 aliases; 464 included, 0 excluded.
+Source: https://github.com/zendeskgarden/svg-icons
+Upstream revision: da21897c6b68ad8870efb180d774eb9289915b4f
+Author: Zendesk, Inc.
+License: Apache-2.0
+License URL: https://github.com/zendeskgarden/svg-icons/blob/da21897c6b68ad8870efb180d774eb9289915b4f/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/garden.txt, SHA-256 c4b7aa9d19c2a30c334c42ecd7fb6db27b1790176dac3a8a94f98eca6b10a08b)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

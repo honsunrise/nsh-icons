@@ -1,0 +1,66 @@
+//! Publisher collection `withicons-brutal` (Withicons Brutal).
+//! 
+//! The icon assets are MIT (https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE), sourced from
+//! https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0. Retained license text and attribution are in `NOTICE` and
+//! `THIRD-PARTY-LICENSE.txt`.
+//! 
+//! The package re-exports the runtime API, so one dependency is enough.
+//! Build NSH elements inside a component on the engine thread:
+//! 
+//! ```rust
+//! # #[cfg(feature = "nsh")]
+//! # mod example {
+//! use nsh_core::prelude::*;
+//! use nsh_icons_withicons_brutal::{COLLECTION, Rgb, icon_with};
+//! 
+//! #[component]
+//! fn IconPreview() -> impl IntoElement {
+//!     let mut content = view();
+//!     if let Some(icon) = COLLECTION.icons().next() {
+//!         content = content.child(icon_with(icon, Rgb::new(0x25, 0x63, 0xeb)).size(px(24.0)));
+//!     }
+//!     content
+//! }
+//! # }
+//! ```
+//! 
+//! `nsh` is a default feature; with `default-features = false` the package still
+//! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
+//! 
+//! Generated directly from publisher release/commit `0.6.0` (0.6.0);
+//! do not edit by hand.
+#![deny(missing_docs)]
+
+pub use nsh_icons_core::{Collection, CollectionMeta, Glyph, Icon, Rgb, icon_set};
+
+#[cfg(feature = "nsh")]
+pub use nsh_icons_core::{icon, icon_with, labeled_icon, svg_icon};
+
+const INDEX: &[u8] = include_bytes!("../data/index.bin");
+const NAMES: &[u8] = include_bytes!("../data/names.bin");
+const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
+
+const CATEGORY_SETS: &[&[&str]] = &[&[]];
+
+const META: CollectionMeta = CollectionMeta {
+    prefix: "withicons-brutal",
+    name: "Withicons Brutal",
+    author: "with icons contributors (Evergrow)",
+    license: "MIT",
+    license_url: "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+    source: "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+    license_file: "collections/licenses/withicons-brutal.txt",
+    palette: true,
+    category: "UI",
+    tags: &[],
+    version: "0.6.0",
+};
+
+/// The `withicons-brutal` collection (1000 icons).
+pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
+
+#[cfg(feature = "nsh")]
+#[nsh_core::prelude::native_module("nsh-icons-withicons-brutal/native")]
+fn native(_registry: &mut nsh_core::prelude::Registry) {
+    nsh_icons_core::register_collection(&COLLECTION);
+}

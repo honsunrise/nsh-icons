@@ -1,0 +1,11 @@
+{
+  "nsh": ">=0.10",
+  "exports": {
+    "nsh-icons-kubai": "tsx/index.ts",
+    "nsh-icons-kubai/duotone": "tsx/duotone.ts",
+    "nsh-icons-kubai/line": "tsx/line.ts"
+  },
+  "dependencies": {
+    "nsh-icons-core": "^0.1"
+  }
+}

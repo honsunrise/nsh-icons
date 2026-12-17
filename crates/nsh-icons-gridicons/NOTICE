@@ -1,0 +1,21 @@
+Publisher icon collection: Gridicons (gridicons)
+Icons: 207 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 207 icons + 0 aliases; 207 included, 0 excluded.
+Source: https://github.com/Automattic/gridicons
+Upstream revision: bd720823c87d927d9eddf5f7f3530f7f23548ed7
+Author: Automattic, Inc.
+License: GPL-2.0-or-later
+License URL: https://github.com/Automattic/gridicons/blob/bd720823c87d927d9eddf5f7f3530f7f23548ed7/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/gridicons.txt, SHA-256 8df33c2862f5a14aba3f95d0fc0a296d0c79accf4e861ca65948546f0f42bb78)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- The generated per-prefix data package containing these assets MUST be licensed GPL-2.0-or-later as a whole, including its generated Rust static data; it MUST NOT be labelled MIT.
+- Publish the complete corresponding source of the generated package alongside any distribution.
+- Recipients may redistribute and modify the package under this GPL version or any later version the upstream grant offers; do not add restrictions.
+- GPL grants no trademark rights.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. The wrapper code is MIT; original asset licenses apply to their respective files.
+Complete corresponding source is bundled under source/: original publisher files, the extraction recipe, generator, dependency lock and reproduction command, together with this crate's SVG payloads, generated Rust static, Cargo metadata and this notice.

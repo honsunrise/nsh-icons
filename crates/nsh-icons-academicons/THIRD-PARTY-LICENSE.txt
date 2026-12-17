@@ -1,0 +1,207 @@
+Academicons (academicons) — publisher notice bundle
+
+Direct publisher source: https://github.com/jpswalsh/academicons
+Pinned revision: 6b46772fcfca93da940cbe6735c44f55e7717ed5 (master)
+License: OFL-1.1
+Publisher: James Walsh
+Retrieved: 2026-11-13
+
+This bundle covers artwork extracted directly from the publisher inputs
+identified above. The artwork remains licensed by the publisher under the
+terms reproduced verbatim. The NSH wrapper code is MIT-licensed and does
+not relicense these assets.
+
+--- PUBLISHER GRANT / COPYRIGHT ---
+
+--- BEGIN jpswalsh/academicons/README.md @ 6b46772fcfca93da940cbe6735c44f55e7717ed5 (verbatim) ---
+# What is Academicons?
+
+Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages. It can be used by itself, but its primary purpose is to be used as a supplementary package alongside a larger icon set. Go [here](http://jpswalsh.github.io/academicons) to view the full icon set along with instructions for their use.
+
+# Requesting new icons
+
+New icons can be requested by creating an issue [here](https://github.com/jpswalsh/academicons/issues). Before submitting a request, please check that the following conditions are satisfied:
+
+  * The organisation in question is already using a logo/icon of appropriate dimensions (roughly square). If that doesn't exist, then there's really not much that can be done, and the request will have to be ignored until such time that a logo/icon can be provided.
+
+  * An icon of appropriate resolution can be provided or linked to. Ideally, the provided file will be a vector file (*e.g.* SVG, EPS, AI) or a PDF with the vector file embedded. These files are all very easy to work with, and result in the most faithful reproductions of the icon. Altenatively, high resolution raster images (*e.g.* JPEG, PNG, GIF) can work, but only if the resolution is high enough that the underlying shapes can be reproduced. Icons made from raster images take much longer to prepare, and require hand drawing each component and figuring out the exact typeface used for any letters. This process can be rather tedious, and I will only do this if there is significant demand for the icon. Favicon files can be useful in conjunction with larger logos that have non-ideal aspect ratios—where they can indicate which part of the logo to strip down to—but they are pretty much useless by themselves. The only time I have made an icon from a favicon was for arXiv, and that was only because: (i) It was heavily requested, and (ii) I was able to get feedback on the new icon from Paul Ginsparg, who made the original icon. You can still submit the request, but it will likely be ignored until someone else comes along and provides the file we need.
+
+  * The icon can be reduced to monochrome. This is one of the basic requirements of a versatile icon, but it is often overlooked when icons are made by people who are not professional designers. Academia is full of unprofessional designers, and it is sometimes the case that a logo relies entirely on the use of different colours. In certain cases we can be creative (see the dblp logo), but more often than not it will be impossible to create a monochrome version of the icon. Again, feel free to make the request, but it will probably be ignored if an alternate logo cannot be found.
+
+# License
+
+- The Academicons font is licensed under the SIL OFL 1.1:
+  - [http://scripts.sil.org/OFL](http://scripts.sil.org/OFL)
+- Academicons CSS, LESS, and SASS files are licensed under the MIT License:
+  - [http://opensource.org/licenses/mit-license.html](http://opensource.org/licenses/mit-license.html)
+- The Academicons documentation is licensed under the CC BY 3.0 License:
+  - [http://creativecommons.org/licenses/by/3.0/](http://creativecommons.org/licenses/by/3.0/)
+
+# Author
+
+- GitHub: [https://github.com/jpswalsh](https://github.com/jpswalsh)
+- Web: [http://jpswalsh.com](http://jpswalsh.com)
+
+--- END jpswalsh/academicons/README.md @ 6b46772fcfca93da940cbe6735c44f55e7717ed5 (verbatim) ---
+--- BEGIN jpswalsh/academicons/package.json @ 6b46772fcfca93da940cbe6735c44f55e7717ed5 (verbatim) ---
+{
+  "name": "academicons",
+  "version": "1.9.5",
+  "description": "Academicons is a specialist icon font for academics. It contains icons for websites and organisations related to academia that are often missing from mainstream font packages. It can be used by itself, but its primary purpose is to be used as a supplementary package alongside a larger icon set. Go [here](http://jpswalsh.github.io/academicons) to view the full icon set along with instructions for their use.",
+  "main": "css/academicons.css",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jpswalsh/academicons.git"
+  },
+  "keywords": [],
+  "author": "James Walsh",
+  "license": "OFL-1.1",
+  "bugs": {
+    "url": "https://github.com/jpswalsh/academicons/issues"
+  },
+  "homepage": "https://jpswalsh.github.io/academicons/"
+}
+
+--- END jpswalsh/academicons/package.json @ 6b46772fcfca93da940cbe6735c44f55e7717ed5 (verbatim) ---
+--- BEGIN jpswalsh/academicons/.npmignore @ 6b46772fcfca93da940cbe6735c44f55e7717ed5 (verbatim) ---
+# Documentation site
+docs/
+
+# FontForge source
+source/
+
+# Development files
+bower.json
+.gitignore
+.github/
+
+# Keep everything else
+!css/
+!fonts/
+!svg/
+!package.json
+!README.md
+--- END jpswalsh/academicons/.npmignore @ 6b46772fcfca93da940cbe6735c44f55e7717ed5 (verbatim) ---
+
+--- VERBATIM LICENSE TEXT ---
+
+
+Copyright (c) <dates>, <Copyright Holder> (<URL|email>),
+with Reserved Font Name <Reserved Font Name>.
+Copyright (c) <dates>, <additional Copyright Holder> (<URL|email>),
+with Reserved Font Name <additional Reserved Font Name>.
+Copyright (c) <dates>, <additional Copyright Holder> (<URL|email>).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+--- NOTES ---
+
+* The repository has no LICENSE file. The README assigns SIL OFL 1.1 to the font, MIT to CSS/LESS/SASS and CC BY 3.0 to the documentation; package.json declares OFL-1.1 for the package.
+* .npmignore keeps css/, fonts/, svg/ and package.json in the published npm package, so the SVG sources are distributed under the package's OFL-1.1 declaration.
+
+--- OBLIGATIONS ---
+
+* Retain the OFL text and upstream copyright notice.
+* Do not sell the Font Software by itself; bundling/embedding with this software is permitted.
+* Do not use the upstream font name or any declared Reserved Font Name for modified versions; do not present the extracted SVGs as the official font.
+* Modified versions of the font software must remain under OFL-1.1.
+* The Academicons font is OFL-1.1; CSS/LESS/SASS are MIT and documentation is CC BY 3.0. Only the OFL-1.1 artwork is used here.
+* Many icons depict organisation logos; trademark rights are not granted.
+* The upstream OFL notice uses placeholder copyright fields; retain the Academicons attribution (James Walsh) and the OFL text.

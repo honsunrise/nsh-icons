@@ -1,0 +1,22 @@
+Publisher icon collection: Elegant (et)
+Icons: 100 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 100 icons + 0 aliases; 100 included, 0 excluded.
+Source: https://www.elegantthemes.com/blog/freebie-of-the-week/free-line-style-icons
+Upstream revision: line-icons-2014-01-24
+Author: Kenny Sing / Elegant Themes
+License: GPL-3.0-or-later
+License URL: https://www.elegantthemes.com/blog/freebie-of-the-week/free-line-style-icons
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/et.txt, SHA-256 f50d43c255720bd6d839b883cb038309febf3cd68f2db810fb4deac102d744d5)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- The generated per-prefix package containing these SVGs MUST be released under GPL-3.0-or-later, including its generated data, and MUST NOT be relabelled MIT; the MIT umbrella crate may only aggregate it as a separate work.
+- Publish the complete corresponding source of that package (exact SVG payloads, generator inputs and this notice) alongside any distribution.
+- Do not add restrictions beyond the GPL; recipients may use any later GPL version.
+- GPL grants no trademark rights.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. The wrapper code is MIT; original asset licenses apply to their respective files.
+Complete corresponding source is bundled under source/: original publisher files, the extraction recipe, generator, dependency lock and reproduction command, together with this crate's SVG payloads, generated Rust static, Cargo metadata and this notice.

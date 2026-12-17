@@ -1,0 +1,20 @@
+Publisher icon collection: Vadivam (vadivam)
+Icons: 4040 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 4040 icons + 0 aliases; 4040 included, 0 excluded.
+Source: https://github.com/praveenjuge/vadivam
+Upstream revision: 9de476fe73a35f9b6fd4070bc7c3361ea0f092d6 (0.0.81)
+Author: Praveen Juge
+License: MIT
+License URL: https://github.com/praveenjuge/vadivam/blob/9de476fe73a35f9b6fd4070bc7c3361ea0f092d6/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/vadivam.txt, SHA-256 bc127c8b02d26c6edc5a0246807ea6cf82b4edd4e7e45ff8b7c905f5d9bc25fc)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

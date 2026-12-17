@@ -1,0 +1,20 @@
+Publisher icon collection: Web Symbols Liga (websymbol)
+Icons: 159 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 159 icons + 0 aliases; 159 included, 0 excluded.
+Source: https://www.justbenice.ru/work/websymbols/
+Upstream revision: WebSymbolsLiga-Regular-1.000
+Author: Just Be Nice studio (Igor Kiselev)
+License: OFL-1.1
+License URL: https://www.justbenice.ru/work/websymbols/
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/websymbol.txt, SHA-256 f1efc19f947a600dbc76c997d7bdd8b067a81a6cd94caf4c2084cd3f149b238a)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Keep the OFL 1.1 text and the Just Be Nice studio copyright notice with the artwork.
+- Do not use the Reserved Font Name "Web Symbols Liga" for a modified font; this catalog ships SVGs, not a font.
+- The OFL covers the font software and its outlines; trademark rights are not granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,20 @@
+Publisher icon collection: IconPark Solid (icon-park-solid)
+Icons: 2658 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2658 icons + 0 aliases; 2658 included, 0 excluded.
+Source: https://www.npmjs.com/package/@icon-park/svg/v/1.4.2
+Upstream revision: 1.4.2 (1.4.2)
+Author: ByteDance
+License: Apache-2.0
+License URL: https://github.com/bytedance/IconPark/blob/bed2e8d1e451ffc66cbc4def3ba54fcc1f318d9e/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/icon-park-solid.txt, SHA-256 954cf7c7aa6062b6acf0a6e74ee1762c8d4867b910aa749a9c725b6fbfd1dd52)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.
+- State significant modifications (source-format conversion, extraction, normalization and SVG packaging).
+- Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

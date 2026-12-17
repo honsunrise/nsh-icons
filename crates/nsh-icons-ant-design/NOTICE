@@ -1,0 +1,19 @@
+Publisher icon collection: Ant Design Icons (ant-design)
+Icons: 848 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 848 icons + 0 aliases; 848 included, 0 excluded.
+Source: https://github.com/ant-design/ant-design-icons
+Upstream revision: 7f2516ac91226d2b41f93b35cb5197c8d94f7189
+Author: HeskeyBaozi
+License: MIT
+License URL: https://raw.githubusercontent.com/ant-design/ant-design-icons/7f2516ac91226d2b41f93b35cb5197c8d94f7189/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ant-design.txt, SHA-256 b9acefca588866f3c4e8bb79e717987e8eb8a445e7672ac4b630368c2aa91e3e)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,620 @@
+{
+  "collections": {
+    "qlementine-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/qlementine-icons.txt",
+      "author": "Olivier Cléro",
+      "source": "https://github.com/oclero/qlementine-icons",
+      "license_url": "https://github.com/oclero/qlementine-icons/blob/e7cf96d0c60836b285f117cede9ed8c4113ebfa8/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned v1.16.1 commit; the four published size variants (12/16/24/32 px) are all retained with a size suffix. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "radix-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/radix-icons.txt",
+      "author": "WorkOS",
+      "source": "https://github.com/radix-ui/icons",
+      "license_url": "https://github.com/radix-ui/icons/blob/112af91ad275a63c3a29b0da2588342af74ef9bf/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "rivet-icons": {
+      "status": "include",
+      "license": "BSD-3-Clause",
+      "license_file": "collections/licenses/rivet-icons.txt",
+      "author": "Indiana University",
+      "source": "https://github.com/indiana-university/rivet-icons",
+      "license_url": "https://github.com/indiana-university/rivet-icons/blob/9090adbfe37c997f4c8bb11468bec2a18b588ee2/LICENSE",
+      "reason": "BSD-3-Clause grant verified in the repository LICENSE at the pinned v3.0.1 commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the copyright notice, the three conditions and the disclaimer when redistributing the icons.",
+        "Do not use the names of the copyright holder or contributors to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "roentgen": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/roentgen.txt",
+      "author": "Sergey Vartanov",
+      "source": "https://github.com/enzet/Roentgen",
+      "license_url": "https://github.com/enzet/Roentgen/blob/96444e9cb525ea6618d85f28193f42d1f25475f2/LICENSE",
+      "reason": "The publisher LICENSE and README both declare CC BY 4.0 for the icon artwork; the full CC BY 4.0 text is included in the bundle. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.",
+        "Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.",
+        "Do not imply endorsement by the upstream author.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "selfhst": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/selfhst.txt",
+      "author": "selfh.st",
+      "source": "https://github.com/selfhst/icons",
+      "license_url": "https://github.com/selfhst/icons/blob/2102cc3ccf73394541eab751c1bc8f35deb79e06/LICENSE",
+      "reason": "The repository LICENSE is the full CC BY 4.0 text covering the published SVG icon files; the README documents that the SVG directory is the source format. Custom-colour membership artwork is not part of the public SVG tree and is not used. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.",
+        "Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.",
+        "Do not imply endorsement by the upstream author.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "si": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/si.txt",
+      "author": "Abhimanyu Rana (@planetabhi)",
+      "source": "https://github.com/planetabhi/sargam-icons",
+      "license_url": "https://github.com/planetabhi/sargam-icons/blob/fa55e536a8682acf19fec9795c208665fe0a9ff6/LICENSE.txt",
+      "reason": "MIT grant verified in LICENSE.txt at the pinned v1.6.7 commit. The publisher wording is a MIT variant that says “merge, and/or publish copies”; it still grants copying, modification and publication with notice, which covers redistribution. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "Upstream uses a modified MIT text: reproduce LICENSE.txt verbatim rather than substituting the canonical MIT template."
+      ]
+    },
+    "sidekickicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/sidekickicons.txt",
+      "author": "Andri Soone",
+      "source": "https://github.com/ndri/sidekickicons",
+      "license_url": "https://github.com/ndri/sidekickicons/blob/90bf6564fde0d6027ec567b360f8e57a6602c588/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned v0.23.0 commit. This is an independent fan-made complement to Heroicons and is not a Tailwind project. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "simple-icons": {
+      "status": "include",
+      "license": "CC0-1.0 AND Apache-2.0 AND MIT AND BSD-3-Clause AND MPL-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-ND-4.0 AND CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND CC-BY-NC-SA-3.0 AND CC-BY-NC-ND-4.0 AND GPL-3.0-only AND GPL-3.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND AGPL-3.0-only AND AGPL-3.0-or-later AND Unlicense",
+      "license_file": "collections/licenses/simple-icons.txt",
+      "author": "Simple Icons contributors",
+      "source": "https://github.com/simple-icons/simple-icons",
+      "license_url": "https://github.com/simple-icons/simple-icons/blob/9e2437ce2d46aa8054d8a00ac63370a44cf5e71a/data/simple-icons.json",
+      "reason": "The project LICENSE.md is CC0-1.0, but the publisher DISCLAIMER states that individual icons may carry their own licences and ships them in data/simple-icons.json. The adapter reads that per-icon metadata and admits every verifiable redistributable licence: permissive, CC BY, CC BY-SA, CC BY-NC, CC BY-ND, MPL-2.0 and GPL/AGPL terms (3447 icons). The 23 icons labelled 'custom' are excluded per asset after reviewing the linked pages: they are brand ToS, trademark policies, logo-request forms or inclusion-only approvals (Qase, MiniMax) and grant no artwork redistribution licence; exact URLs are in the licence bundle appendix. ND assets are stored byte-for-byte, NC and copyleft obligations are recorded, and GPL/AGPL source bundling is required.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Each included icon keeps the licence recorded for it by the upstream per-icon metadata; do not relicense the collection or individual icons under the project MIT licence.",
+        "Comply with the attribution and ShareAlike terms of the CC BY and CC BY-SA icons, and with the MIT, Apache-2.0, BSD, MPL-2.0 and Unlicense terms of the icons that declare them.",
+        "GPL-3.0 / GPL-2.0 / AGPL-3.0 icons: bundle the complete corresponding source (publisher SVGs, extraction recipe, generator and dependency lock); derivative icons must remain under the same GPL/AGPL licence, and the AGPL section 13 source offer applies to AGPL icons.",
+        "MPL-2.0 icons: file-level copyleft; modified versions of those icon files must remain MPL-2.0 and retain their notices; the published SVG is the source form.",
+        "CC BY-NC / CC BY-NC-SA / CC BY-NC-ND icons: non-commercial use only; downstream consumers must be told which icons are NC and must not use those specific icons commercially; attribution, ShareAlike and NoDerivatives terms apply as labelled.",
+        "CC BY-ND / CC BY-NC-ND icons: verbatim redistribution only; the build stores these publisher SVGs byte-for-byte and must not normalise, recolour, re-path or animate them; attribution required.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names and logos remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "23 'custom' icons are excluded per asset after reviewing the linked pages: they are brand terms of service, trademark policies, logo-request forms, or inclusion-only approvals (Qase, MiniMax) and grant no artwork redistribution licence. The exact URLs and observations are recorded in the licence bundle's per-asset appendix."
+      ],
+      "gpl_source_required": true
+    },
+    "simple-line-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/simple-line-icons.txt",
+      "author": "Sabbir Ahmed & contributors",
+      "source": "https://github.com/thesabbir/simple-line-icons",
+      "license_url": "https://github.com/thesabbir/simple-line-icons/blob/f3ed94dd797bdcab52d6f27ba589aea4bb6f3e4d/LICENSE.md",
+      "reason": "MIT grant verified in LICENSE.md at the pinned v2.5.5 commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "skill-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/skill-icons.txt",
+      "author": "tandpfun",
+      "source": "https://github.com/tandpfun/skill-icons",
+      "license_url": "https://github.com/tandpfun/skill-icons/blob/7f7e691e71aec64e8354bf697835e009d1ad80f8/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned commit. The SVG files carry the publisher’s full-colour brand artwork. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "stash": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/stash.txt",
+      "author": "Pingback LLC",
+      "source": "https://github.com/stash-ui/icons",
+      "license_url": "https://github.com/stash-ui/icons/blob/44091b180904469d27cf9fa218b4bd0f4c1f9310/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned commit. The publisher ships React/TSX components rather than SVGs; the adapter renders the original JSX geometry and attributes into complete SVG documents. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "The icon SVGs are format conversions of the publisher’s TSX components; keep the conversion note in the NOTICE."
+      ]
+    },
+    "subway": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/subway.txt",
+      "author": "Mariusz Ostrowski",
+      "source": "https://github.com/mariuszostrowski/subway",
+      "license_url": "https://github.com/mariuszostrowski/subway/blob/98cc590b68185db5746604cdb23831bb313f0c0f/LICENSE.md",
+      "reason": "The publisher LICENSE.md declares CC BY 4.0 by linking the licence URL; the full CC BY 4.0 text is included in the bundle as the referenced standard licence. Filenames containing spaces and the “@”/“+” characters are normalised in the adapter. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.",
+        "Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.",
+        "Do not imply endorsement by the upstream author.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "svg-spinners": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/svg-spinners.txt",
+      "author": "Utkarsh Verma",
+      "source": "https://github.com/n3r4zzurr0/svg-spinners",
+      "license_url": "https://github.com/n3r4zzurr0/svg-spinners/blob/abfa05c49acf005b8b1e0ef8eb25a67a7057eb20/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned commit. Both the CSS and SMIL animation implementations are published; the SMIL variant is kept under a -smil suffix. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "system-uicons": {
+      "status": "include",
+      "license": "Unlicense",
+      "license_file": "collections/licenses/system-uicons.txt",
+      "author": "Corey Ginnivan",
+      "source": "https://github.com/CoreyGinnivan/system-uicons",
+      "license_url": "https://github.com/CoreyGinnivan/system-uicons/blob/4a17b006f9f3a6f549631d408daae322737be366/LICENSE",
+      "reason": "The repository LICENSE is the Unlicense public-domain dedication for the icon set; the README confirms the icons may be used without attribution. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "The Unlicense dedicates the work to the public domain; keep the recorded provenance and do not imply endorsement.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "tabler": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/tabler.txt",
+      "author": "Paweł Kuna",
+      "source": "https://github.com/tabler/tabler-icons",
+      "license_url": "https://github.com/tabler/tabler-icons/blob/58f60538fe2fab2e1459a09198f9bd3b033bf90e/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned v3.51.0 commit; outline and filled variants are retained with a -filled suffix. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "tabler-flags": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/tabler-flags.txt",
+      "author": "Paweł Kuna",
+      "source": "https://github.com/tabler/tabler-flags",
+      "license_url": "https://github.com/tabler/tabler-flags/blob/d1e32af195f17ed270134dc5a26fcef8e4cb1d77/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned v0.1.1 commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "tdesign": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/tdesign.txt",
+      "author": "TDesign (Tencent)",
+      "source": "https://github.com/Tencent/tdesign-icons",
+      "license_url": "https://github.com/Tencent/tdesign-icons/blob/8bbfc0d06237828d8843d47ca71992423071f4be/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "teenyicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/teenyicons.txt",
+      "author": "Anja van Staden / smhmd",
+      "source": "https://www.npmjs.com/package/teenyicons",
+      "license_url": "https://registry.npmjs.org/teenyicons/-/teenyicons-0.4.1.tgz",
+      "reason": "The GitHub repository referenced by the package is no longer reachable (HTTP 404), so the publisher’s own npm tarball is used as the distribution channel. The tarball pins the full package contents by SHA-256 and contains the MIT LICENSE (Copyright (c) 2020, Anja van Staden) plus outline and solid SVG files. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "Record the npm tarball URL, version 0.4.1 and SHA-256 hash as the immutable source identity."
+      ]
+    },
+    "temaki": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/temaki.txt",
+      "author": "Bryan Housel and RapidEditor contributors",
+      "source": "https://github.com/rapideditor/temaki",
+      "license_url": "https://github.com/rapideditor/temaki/blob/ff12eb30f7f91b4c0e17594f8c548be29aa03f4b/LICENSE.md",
+      "reason": "LICENSE.md contains the full CC0 1.0 Universal dedication at the pinned v5.13.0 commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "CC0 waives copyright in the icons; keep the recorded provenance and do not imply the upstream author endorses this distribution.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "thesvg": {
+      "status": "include",
+      "license": "CC0-1.0 AND Apache-2.0 AND MIT AND BSD-3-Clause AND MPL-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-ND-4.0 AND CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND CC-BY-NC-SA-3.0 AND CC-BY-NC-ND-4.0 AND GPL-3.0-only AND GPL-3.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND AGPL-3.0-only AND AGPL-3.0-or-later AND Unlicense",
+      "license_file": "collections/licenses/thesvg.txt",
+      "author": "thesvg.org",
+      "source": "https://github.com/glincker/thesvg",
+      "license_url": "https://github.com/glincker/thesvg/blob/82ece06f1410dded11763d87e901ab4bf5ada321/src/data/icons.json",
+      "reason": "thesvg.org is the pack publisher requested for this prefix. Its LICENSE covers the codebase, while src/data/icons.json records the actual per-icon licence. The adapter admits every licence that permits redistribution: permissive, CC BY, CC BY-SA, CC BY-NC, CC BY-ND (verbatim), MPL-2.0 and GPL/AGPL terms (3676 mono icons). Excluded with per-label evidence: Fair Use/Fair use (LEGAL.md: no explicit open licence found; nominative fair use only), brand-use (brand usage terms, no copyright licence), Trademark (trademark reference only), Proprietary (LEGAL.md: brand owns all rights; identification only), Unknown/TODO (no licence), Custom (brand site URL, no licence text) and PD (no SPDX identifier or dedication text). GPL/AGPL source bundling is required.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Each included icon keeps the licence recorded for it by the upstream per-icon metadata; do not relicense the collection or individual icons under the project MIT licence.",
+        "Comply with the attribution and ShareAlike terms of the CC BY and CC BY-SA icons, and with the MIT, Apache-2.0, BSD, MPL-2.0 and Unlicense terms of the icons that declare them.",
+        "GPL-3.0 / GPL-2.0 / AGPL-3.0 icons: bundle the complete corresponding source (publisher SVGs, extraction recipe, generator and dependency lock); derivative icons must remain under the same GPL/AGPL licence, and the AGPL section 13 source offer applies to AGPL icons.",
+        "MPL-2.0 icons: file-level copyleft; modified versions of those icon files must remain MPL-2.0 and retain their notices; the published SVG is the source form.",
+        "CC BY-NC / CC BY-NC-SA / CC BY-NC-ND icons: non-commercial use only; downstream consumers must be told which icons are NC and must not use those specific icons commercially; attribution, ShareAlike and NoDerivatives terms apply as labelled.",
+        "CC BY-ND / CC BY-NC-ND icons: verbatim redistribution only; the build stores these publisher SVGs byte-for-byte and must not normalise, recolour, re-path or animate them; attribution required.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names and logos remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "Excluded with per-label evidence: Fair Use/Fair use (publisher LEGAL.md: no explicit open licence found; nominative fair use for brand identification only), brand-use (brand usage terms with no copyright licence), Trademark (trademark reference only, no copyright licence), Proprietary (publisher LEGAL.md: brand owns all rights; identification only), Unknown/TODO (no licence), Custom (brand site URL with no licence text) and PD (no SPDX identifier or dedication text).",
+        "NoDerivatives assets (including the 739 AWS CC BY-ND 2.0 icons in the colour variant) are copied as complete publisher SVG documents; the adapter does not modify them."
+      ],
+      "gpl_source_required": true
+    },
+    "thesvg-color": {
+      "status": "include",
+      "license": "CC0-1.0 AND Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-ND-2.0 AND CC-BY-ND-4.0 AND CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND CC-BY-NC-SA-3.0 AND CC-BY-NC-ND-4.0 AND GPL-3.0 AND GPL-3.0-only AND GPL-3.0-or-later AND GPL-2.0 AND GPL-2.0-only AND GPL-2.0-or-later AND AGPL-3.0 AND AGPL-3.0-only AND AGPL-3.0-or-later AND LGPL-3.0 AND LGPL-2.1 AND Unlicense",
+      "license_file": "collections/licenses/thesvg-color.txt",
+      "author": "thesvg.org",
+      "source": "https://github.com/glincker/thesvg",
+      "license_url": "https://github.com/glincker/thesvg/blob/82ece06f1410dded11763d87e901ab4bf5ada321/src/data/icons.json",
+      "reason": "thesvg.org is the pack publisher requested for this prefix. The colour role from src/data/icons.json is used (falling back to the publisher's default colour document). The adapter admits every licence that permits redistribution: permissive, CC BY, CC BY-SA, CC BY-NC, CC BY-ND (including the 739 AWS CC BY-ND 2.0 assets, stored verbatim), MPL-2.0 and GPL/AGPL/LGPL terms (5842 colour icons). Excluded with per-label evidence: Fair Use/Fair use, brand-use, Trademark, Proprietary, Unknown/TODO, Custom and PD as documented in the licence bundle. GPL/AGPL source bundling is required.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Each included icon keeps the licence recorded for it by the upstream per-icon metadata; do not relicense the collection or individual icons under the project MIT licence.",
+        "Comply with the attribution and ShareAlike terms of the CC BY and CC BY-SA icons, and with the MIT, Apache-2.0, BSD, MPL-2.0 and Unlicense terms of the icons that declare them.",
+        "GPL-3.0 / GPL-2.0 / AGPL-3.0 icons: bundle the complete corresponding source (publisher SVGs, extraction recipe, generator and dependency lock); derivative icons must remain under the same GPL/AGPL licence, and the AGPL section 13 source offer applies to AGPL icons.",
+        "MPL-2.0 icons: file-level copyleft; modified versions of those icon files must remain MPL-2.0 and retain their notices; the published SVG is the source form.",
+        "CC BY-NC / CC BY-NC-SA / CC BY-NC-ND icons: non-commercial use only; downstream consumers must be told which icons are NC and must not use those specific icons commercially; attribution, ShareAlike and NoDerivatives terms apply as labelled.",
+        "CC BY-ND / CC BY-NC-ND icons: verbatim redistribution only; the build stores these publisher SVGs byte-for-byte and must not normalise, recolour, re-path or animate them; attribution required.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names and logos remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "Excluded with per-label evidence: Fair Use/Fair use (publisher LEGAL.md: no explicit open licence found; nominative fair use for brand identification only), brand-use (brand usage terms with no copyright licence), Trademark (trademark reference only, no copyright licence), Proprietary (publisher LEGAL.md: brand owns all rights; identification only), Unknown/TODO (no licence), Custom (brand site URL with no licence text) and PD (no SPDX identifier or dedication text).",
+        "NoDerivatives assets (including the 739 AWS CC BY-ND 2.0 icons in the colour variant) are copied as complete publisher SVG documents; the adapter does not modify them."
+      ],
+      "gpl_source_required": true
+    },
+    "token": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/token.txt",
+      "author": "0xa3k5",
+      "source": "https://github.com/0xa3k5/web3icons",
+      "license_url": "https://github.com/0xa3k5/web3icons/blob/fcd2737648c6feafd7de16566360637e737e4776/LICENCE",
+      "reason": "MIT grant verified in the repository LICENCE file at the pinned commit; the mono variants of the token, network, wallet and exchange artwork are used. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "token-branded": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/token-branded.txt",
+      "author": "0xa3k5",
+      "source": "https://github.com/0xa3k5/web3icons",
+      "license_url": "https://github.com/0xa3k5/web3icons/blob/fcd2737648c6feafd7de16566360637e737e4776/LICENCE",
+      "reason": "MIT grant verified in the repository LICENCE file at the pinned commit; the branded and background variants are used, with background files under a -background suffix. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "topcoat": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/topcoat.txt",
+      "author": "Adobe Systems Incorporated / TopCoat",
+      "source": "https://github.com/topcoat/icons",
+      "license_url": "https://github.com/topcoat/icons/blob/873e6773892461895439ed304be0d9d0174536ce/LICENSE",
+      "reason": "The repository LICENSE is the full Apache License 2.0 with the Adobe copyright notice at the pinned v0.2.0 commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the Apache License 2.0 text, copyright notices and any NOTICE file; state that the icons were reformatted or renamed.",
+        "The Apache patent grant applies only to the licensed contribution; no trademark licence is granted.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "twemoji": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/twemoji.txt",
+      "author": "Twitter, Inc. and other contributors; maintained by the jdecked project",
+      "source": "https://github.com/jdecked/twemoji",
+      "license_url": "https://github.com/jdecked/twemoji/blob/b6b55fef1e8636b540a6d016a4729ca8cdf2e60b/LICENSE-GRAPHICS",
+      "reason": "The graphics licence file is the full CC BY 4.0 text for the emoji artwork; the code licence is MIT. The SVG artwork (assets/svg) is used, not the PNG renders. The jdecked repository is the maintained publisher of Twemoji v17 after the original Twitter release. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.",
+        "Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.",
+        "Do not imply endorsement by the upstream author.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "Credit “Twitter, Inc and other contributors” and the jdecked maintained fork.",
+        "The upstream LICENSE (MIT) covers the Twemoji code; this collection ships only the artwork, which is licensed CC BY 4.0 under LICENSE-GRAPHICS."
+      ]
+    },
+    "typcn": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/typcn.txt",
+      "author": "Stephen Hutchings",
+      "source": "https://github.com/stephenhutchings/typicons.font",
+      "license_url": "https://github.com/stephenhutchings/typicons.font/blob/0aa64f6ce8b892a83aeeafa42c74fb9c1f22ec84/LICENCE.md",
+      "reason": "LICENCE.md contains the complete CC BY-SA 4.0 text for the artwork and the SIL OFL 1.1 text for the fonts; the published SVG artwork is used under CC BY-SA 4.0. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY-SA 4.0 licence, and indicate that the icons were converted or renamed.",
+        "ShareAlike: adapted icon artwork must be distributed under CC BY-SA 4.0 (or a compatible licence); the wrapper code may remain under its own licence.",
+        "Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.",
+        "Do not imply endorsement by the upstream author.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "The upstream font files remain under OFL-1.1; the bundle retains both licence texts."
+      ]
+    },
+    "uiw": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/uiw.txt",
+      "author": "uiw contributors",
+      "source": "https://github.com/uiwjs/icons",
+      "license_url": "https://github.com/uiwjs/icons/blob/3f8a0bdbd69bebf1e2c73757c10bd9cc6c994241/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned v2.6.10 commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "vaadin": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/vaadin.txt",
+      "author": "Vaadin Ltd",
+      "source": "https://github.com/vaadin/web-components",
+      "license_url": "https://github.com/vaadin/web-components/blob/d0153f53a6d938b7ae4e6fb8ab76d3c5ad010be3/packages/icons/README.md",
+      "reason": "The @vaadin/icons README states that the icon files (SVG, PNG, fonts) are CC BY 4.0; the package LICENSE is Apache-2.0 for the source code. Both texts are bundled so the per-asset grant is unambiguous. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.",
+        "Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.",
+        "Do not imply endorsement by the upstream author.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "The Apache-2.0 licence text is retained for the upstream source code; it does not replace the CC BY 4.0 icon grant."
+      ]
+    },
+    "vadivam": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/vadivam.txt",
+      "author": "Praveen Juge",
+      "source": "https://github.com/praveenjuge/vadivam",
+      "license_url": "https://github.com/praveenjuge/vadivam/blob/9de476fe73a35f9b6fd4070bc7c3361ea0f092d6/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned v0.0.81 commit; outline and solid variants are retained. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "vs": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/vs.txt",
+      "author": "TableCheck Inc. (formerly KK Vesper)",
+      "source": "https://github.com/tablecheck/vesper-icons",
+      "license_url": "https://github.com/tablecheck/vesper-icons/blob/c9b29ec09e495269a0c9ee8501e2c40b66a3abb7/README.md",
+      "reason": "There is no LICENSE file, but the publisher README states that the font is SIL OFL 1.1, the icon designs are copyright TableCheck, and the CSS/code is MIT; package.json declares “OFL-1.1 AND MIT”. The publisher ships no SVG sources (src/svg is empty), so the adapter extracts glyph outlines from the published SVG font and takes names from the published CSS classes. OFL-1.1 governs the extracted glyph artwork. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the SIL Open Font License text and the upstream copyright notice.",
+        "Icon SVGs are derived from the upstream font software; keep them under OFL-1.1 and provide the corresponding source.",
+        "Do not use any Reserved Font Name or present the extracted icons as the official upstream font.",
+        "Do not sell the extracted icons as standalone font software.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "The full MIT text is included because the CSS class map used for naming is MIT-licensed upstream code.",
+        "Attribution: “Vesper Icons by TableCheck - https://corp.tablecheck.com”."
+      ]
+    },
+    "vscode-icons": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/vscode-icons.txt",
+      "author": "Roberto Huertas and contributors",
+      "source": "https://github.com/vscode-icons/vscode-icons",
+      "license_url": "https://github.com/vscode-icons/vscode-icons/blob/866d4f48701ba71e39d309e9e519bcf2eaf1c3e2/README.md",
+      "reason": "The publisher README separates the licences: source code MIT and the icons CC BY-SA 4.0. The README also says branded icons are licensed under their copyright licence. The collection therefore carries CC BY-SA 4.0 with trademark/brand obligations rather than the MIT licence previously recorded. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY-SA 4.0 licence, and indicate that the icons were converted or renamed.",
+        "ShareAlike: adapted icon artwork must be distributed under CC BY-SA 4.0 (or a compatible licence); the wrapper code may remain under its own licence.",
+        "Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.",
+        "Do not imply endorsement by the upstream author.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "Branded file-type logos remain the property of their owners and are not licensed by the CC BY-SA grant; they are included only as file-type identification without any endorsement claim."
+      ]
+    },
+    "weui": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/weui.txt",
+      "author": "WeUI (Tencent)",
+      "source": "https://github.com/weui/weui-icon",
+      "license_url": "https://github.com/weui/weui-icon/blob/c9dc64ea1a9c4ba87c018bed214eb8731e6e2e04/package.json",
+      "reason": "The repository has no LICENSE file, but package.json declares “license”: “MIT” and the single published npm release 1.0.2 carries the same declaration. That declaration is the publisher’s grant; the standard MIT text is included as the referenced licence. No copyright line is published, so the bundle identifies the upstream project rather than inventing a copyright holder. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "The publisher publishes no copyright line; keep the upstream project identification (https://github.com/weui/weui-icon) with the MIT text."
+      ]
+    },
+    "wi": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/wi.txt",
+      "author": "Erik Flowers; icon designs originally by Lukas Bischoff",
+      "source": "https://github.com/erikflowers/weather-icons",
+      "license_url": "https://github.com/erikflowers/weather-icons/blob/c78b6af3853239d36e0dd7fa056d484b42ddd461/README.md",
+      "reason": "The repository has no LICENSE file, but the README declares the icons are SIL OFL 1.1, and the published webfont embeds the copyright string “Weather Icons licensed under SIL OFL 1.1 — Code licensed under MIT License — Documentation licensed under CC BY 3.0”. package.json declares MIT for the package code. The SVG artwork is distributed under OFL-1.1. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the SIL Open Font License text and the upstream copyright notice.",
+        "Icon SVGs are derived from the upstream font software; keep them under OFL-1.1 and provide the corresponding source.",
+        "Do not use any Reserved Font Name or present the extracted icons as the official upstream font.",
+        "Do not sell the extracted icons as standalone font software.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
+        "The SVG files are the publisher’s own artwork; the MIT package declaration covers the surrounding code, not the icons."
+      ]
+    },
+    "wordpress": {
+      "status": "include",
+      "license": "GPL-2.0-or-later",
+      "license_file": "collections/licenses/wordpress.txt",
+      "author": "WordPress contributors",
+      "source": "https://github.com/WordPress/gutenberg",
+      "license_url": "https://github.com/WordPress/gutenberg/blob/fc783ffd81e6c578d240f97a1a37f5431f81b8a3/LICENSE.md",
+      "reason": "The Gutenberg LICENSE.md carries the GPL-2.0-or-later grant (together with the project’s MPL option for contributions) and the packages/icons library has no separate licence. The icons are distributed under GPL-2.0-or-later. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "GPL-2.0-or-later: redistribute the icon sources with the complete corresponding source and licence text, and license derivative icons under the GPL.",
+        "Do not add restrictions beyond the GPL when redistributing the icons.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ],
+      "gpl_source_required": true
+    },
+    "zondicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/zondicons.txt",
+      "author": "Steve Schoger / dukestreetstudio",
+      "source": "https://github.com/dukestreetstudio/zondicons",
+      "license_url": "https://github.com/dukestreetstudio/zondicons/blob/de8d43dd4b08305c080f10c3a15c6099c9a2f7f8/LICENSE",
+      "reason": "MIT grant verified in the repository LICENSE at the pinned commit. Full publisher licence text, source revision and any referenced standard licence text are bundled at the recorded license_file.",
+      "obligations": [
+        "Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
+      ]
+    },
+    "reicon": {
+      "status": "exclude",
+      "reason": "No clear per-asset redistribution grant. The repository LICENSE is MIT for the project code, but the README credits Solar Icons (CC BY 4.0) and Zappicon as the base artwork without per-icon provenance or a per-icon licence map, so the MIT text cannot be shown to cover the derived icon paths. The publisher also ships no standalone SVG documents; icons exist only as inline SVG strings inside data JSON files.",
+      "source": "https://github.com/dqev/reicon",
+      "license_url": "https://github.com/dqev/reicon/blob/296ac5d691ced6f50103bd20003d48b85d975f6a/LICENSE",
+      "obligations": [],
+      "evidence": [
+        "https://github.com/dqev/reicon/blob/296ac5d691ced6f50103bd20003d48b85d975f6a/LICENSE",
+        "https://github.com/dqev/reicon/blob/296ac5d691ced6f50103bd20003d48b85d975f6a/README.md",
+        "https://github.com/dqev/reicon/tree/296ac5d691ced6f50103bd20003d48b85d975f6a/data"
+      ]
+    }
+  }
+}

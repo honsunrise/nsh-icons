@@ -1,0 +1,19 @@
+Publisher icon collection: @icons (at-icons)
+Icons: 4230 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 4230 icons + 0 aliases; 4230 included, 0 excluded.
+Source: https://github.com/Voxybuns/at-icons
+Upstream revision: 625801c41bbdee4131cc0823e8688a5f0279e976
+Author: Valentin Fossati
+License: MIT
+License URL: https://raw.githubusercontent.com/Voxybuns/at-icons/625801c41bbdee4131cc0823e8688a5f0279e976/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/at-icons.txt, SHA-256 02dd9efa25b61f179e81e25974e40a161f8fd32a6d11d3524b4e7b23e42891ee)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

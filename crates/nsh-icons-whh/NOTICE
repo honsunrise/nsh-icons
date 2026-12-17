@@ -1,0 +1,21 @@
+Publisher icon collection: WebHostingHub Glyphs (whh)
+Icons: 2129 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2129 icons + 0 aliases; 2129 included, 0 excluded.
+Source: https://github.com/BanzaiTokyo/webhostinghub-glyphs
+Upstream revision: 60e9e6909f790a9802907212f97c0adac67b18ad
+Author: WebHostingHub (WebHostingHub Glyphs)
+License: OFL-1.1 AND CC-BY-3.0
+License URL: https://github.com/BanzaiTokyo/webhostinghub-glyphs/blob/60e9e6909f790a9802907212f97c0adac67b18ad/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/whh.txt, SHA-256 fc649f4eb942668525e50e28fef6e70d427e7a233a6d80c47d9293f2587f4b47)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Keep both notices: the SIL OFL 1.1 text for the font outlines and the CC BY 3.0 attribution for the pictograms.
+- Attribute "WebHostingHub Glyphs - http://www.webhostinghub.com/glyphs/" wherever the artwork is redistributed.
+- Do not use a Reserved Font Name for a modified font; this catalog ships SVGs, not a font.
+- The repository README advertises 2075 glyphs while the shipped font contains 2125 drawable glyphs after removing four infrastructure glyphs and four duplicate glyph names.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

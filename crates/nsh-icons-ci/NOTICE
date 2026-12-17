@@ -1,0 +1,19 @@
+Publisher icon collection: coolicons v4 (ci)
+Icons: 442 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 442 icons + 0 aliases; 442 included, 0 excluded.
+Source: https://github.com/krystonschwarze/coolicons/tree/v4.1
+Upstream revision: 42d70477683a0c44cd1732b32a9def8a94469c5a (4.1)
+Author: Kryston Schwarze
+License: CC-BY-4.0
+License URL: https://github.com/krystonschwarze/coolicons/blob/v4.1/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ci.txt, SHA-256 0ec7a3708ebd2e14c906ba2b4d7b38fc6e1db8114daae8269dd5b17e8737a1f6)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Credit Kryston Schwarze, link the license, and indicate that changes were made (renames and SVG re-encoding).
+- Copyright and Creative Commons licenses grant no trademark rights.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

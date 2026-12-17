@@ -1,0 +1,21 @@
+Publisher icon collection: Arcticons (arcticons)
+Icons: All included icons from 2 data packages in this merged collection.
+Upstream inventory: 15476 icons + 0 aliases; 15476 included, 0 excluded.
+Source: https://github.com/Arcticons-Team/Arcticons
+Upstream revision: 4352d0e53c991111c5bca22d116aba227196ad7c
+Author: Donnnno
+License: CC-BY-SA-4.0
+License URL: https://raw.githubusercontent.com/Arcticons-Team/Arcticons/4352d0e53c991111c5bca22d116aba227196ad7c/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/arcticons.txt, SHA-256 8c7331566012dd36210078fd668fe7c1eaa627291a94a9bd127a0438ff2c8652)
+Obligations:
+- Give appropriate credit to the publisher, link the CC BY-SA 4.0 license, and indicate that the artwork was converted or normalised.
+- Adaptations (including format conversions) must be shared under CC BY-SA 4.0 or a compatible license.
+- Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.
+- No trademark rights are granted.
+- The application code is GPL-3.0; this extraction uses only the icons, which the README licenses under CC BY-SA 4.0.
+- Adaptations of the icons (including format/normalisation changes) must be shared under CC BY-SA 4.0 or a compatible license.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

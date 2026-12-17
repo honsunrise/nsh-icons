@@ -1,0 +1,165 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Target version (e.g. 0.2.0) or bump keyword (patch, minor, major, current)"
+        required: true
+        default: "patch"
+        type: string
+      publish_crates:
+        description: "Which crates/nshm modules to publish to crates.io"
+        required: true
+        default: "changed"
+        type: choice
+        options:
+          - changed
+          - all
+          - core-and-featured
+          - none
+      max_publishes:
+        description: "Max crates to publish to crates.io in one run (respects crates.io rate limits)"
+        required: false
+        default: "30"
+        type: string
+      dry_run:
+        description: "Rehearse full verification and publish plan without pushing commits/tags or uploading to crates.io"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  NSH_VERSION: v0.10.0
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_PROFILE_RELEASE_DEBUG: "0"
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+      tag: ${{ steps.prepare.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            website/native
+            examples/rust-app/native
+            tools/collections
+            tools/xtask
+          shared-key: release
+          cache-on-failure: true
+
+      - name: Bump version if requested
+        id: prepare
+        run: |
+          prev_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          echo "prev_tag=${prev_tag}" >> "$GITHUB_OUTPUT"
+
+          input_ver="${{ inputs.version }}"
+          if [ "$input_ver" = "patch" ] || [ "$input_ver" = "minor" ] || [ "$input_ver" = "major" ]; then
+            cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release bump-version --bump "$input_ver"
+          elif [ "$input_ver" != "current" ]; then
+            cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release bump-version --version "$input_ver"
+          fi
+
+          version=$(cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release version)
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify workspace, release tools, and examples
+        run: |
+          cargo test --manifest-path tools/collections/Cargo.toml --locked
+          cargo test --manifest-path tools/xtask/Cargo.toml --locked
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release publish-crates --preflight --all
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website sync-icon-licenses --check
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website build-packs
+          cargo test --workspace --locked
+          cargo test --manifest-path website/native/Cargo.toml --lib --locked
+          cargo check --manifest-path examples/rust-app/native/Cargo.toml --locked
+
+      - name: Commit version bump, tag, and create GitHub Release
+        if: inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          tag="${{ steps.prepare.outputs.tag }}"
+          if [ -n "$(git status --porcelain)" ]; then
+            git add -A
+            git commit -m "chore(release): ${tag}"
+            git push origin HEAD:main
+          fi
+
+          if ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            git tag -a "$tag" -m "Release ${tag}"
+            git push origin "$tag"
+          fi
+
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --title "$tag" --generate-notes
+          fi
+
+      - name: Publish crates and nshm modules to crates.io
+        if: inputs.publish_crates != 'none'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          mode="${{ inputs.publish_crates }}"
+          args=(release publish-crates --max-publishes "${{ inputs.max_publishes || '30' }}" --report-file /tmp/publish-report.json)
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ "$mode" = "all" ]; then
+            args+=(--all)
+          elif [ "$mode" = "core-and-featured" ]; then
+            args+=(--crates "nsh-icons-core,nsh-icons-lucide,nsh-icons-kubai,nsh-icons-tabler,nsh-icons-line-md,nsh-icons-lucide-animated,nsh-icons-heroicons-animated,nsh-icons-svg-loaders,nsh-icons-animateicons")
+          else
+            prev="${{ steps.prepare.outputs.prev_tag }}"
+            if [ -n "$prev" ]; then
+              args+=(--changed-since "$prev")
+            else
+              args+=(--all)
+            fi
+          fi
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- "${args[@]}"
+          {
+            echo "## crates.io / nshm Publish Report"
+            echo '```json'
+            cat /tmp/publish-report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-pages:
+    needs: [release]
+    if: inputs.dry_run != true
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.release.outputs.tag }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

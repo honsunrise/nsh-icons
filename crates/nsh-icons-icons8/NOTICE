@@ -1,0 +1,18 @@
+Publisher icon collection: Windows 10 Icons (icons8)
+Icons: 234 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 234 icons + 0 aliases; 234 included, 0 excluded.
+Source: https://github.com/icons8/windows-10-icons
+Upstream revision: bb4b59b3cf8fd21b76ea21a45d4a23b497ef3df0
+Author: Icons8
+License: MIT
+License URL: https://github.com/icons8/windows-10-icons/blob/bb4b59b3cf8fd21b76ea21a45d4a23b497ef3df0/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/icons8.txt, SHA-256 a190719595d6848b8155e25307627f5b532a4e6e924e1318d74b662c6e0490bb)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

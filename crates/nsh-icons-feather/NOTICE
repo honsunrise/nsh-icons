@@ -1,0 +1,19 @@
+Publisher icon collection: Feather Icons (feather)
+Icons: 287 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 287 icons + 0 aliases; 287 included, 0 excluded.
+Source: https://github.com/feathericons/feather
+Upstream revision: 3dc050d97405062eba78aa57115c0a15c63abdaa (4.29.2)
+Author: Cole Bemis
+License: MIT
+License URL: https://raw.githubusercontent.com/feathericons/feather/3dc050d97405062eba78aa57115c0a15c63abdaa/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/feather.txt, SHA-256 3d85a3396169c929a4d42dc2bcae38afe09c08d005f9dc4e0f88053d230119d6)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,20 @@
+Publisher icon collection: Dinkie Icons (dinkie-icons)
+Icons: 1198 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1198 icons + 0 aliases; 1198 included, 0 excluded.
+Source: https://github.com/atelier-anchor/dinkie-icons
+Upstream revision: 0.4.6 (0.4.6)
+Author: atelierAnchor
+License: MIT
+License URL: https://raw.githubusercontent.com/atelier-anchor/dinkie-icons/bd7be6a283e545c0776e59d8454df581212feed2/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/dinkie-icons.txt, SHA-256 b46790e7f843a3f8c33077b24b76885a441ae92fdd602e98770b067a58d47217)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+- The publisher npm tarball does not ship a LICENSE file; retain the reproduction of the repository MIT grant for tag v0.4.6 and the package.json license declaration.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

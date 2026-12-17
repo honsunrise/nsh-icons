@@ -1,0 +1,19 @@
+Publisher icon collection: Temaki (temaki)
+Icons: 557 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 557 icons + 0 aliases; 557 included, 0 excluded.
+Source: https://github.com/rapideditor/temaki
+Upstream revision: ff12eb30f7f91b4c0e17594f8c548be29aa03f4b (5.13.0)
+Author: Bryan Housel and RapidEditor contributors
+License: CC0-1.0
+License URL: https://github.com/rapideditor/temaki/blob/ff12eb30f7f91b4c0e17594f8c548be29aa03f4b/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/temaki.txt, SHA-256 63009cfda9b3f9990f78ef698d6965938b2e50517faaf9d439304847659441da)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- CC0 waives copyright in the icons; keep the recorded provenance and do not imply the upstream author endorses this distribution.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

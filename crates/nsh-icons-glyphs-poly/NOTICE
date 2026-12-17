@@ -1,0 +1,18 @@
+Publisher icon collection: Glyphs Poly (glyphs-poly)
+Icons: 860 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 860 icons + 0 aliases; 860 included, 0 excluded.
+Source: https://github.com/gorango/glyphs
+Upstream revision: 771993addf00d5a7080fadb763f0da72ddc0f716 (0.8.12)
+Author: Goran Spasojevic
+License: MIT
+License URL: https://github.com/gorango/glyphs/blob/771993addf00d5a7080fadb763f0da72ddc0f716/license
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/glyphs-poly.txt, SHA-256 f952382e9911b97fa97bba6a65d05423f2444ec5d3a27a343d1e1e0a1aa47022)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,20 @@
+Publisher icon collection: Remix Icon (ri)
+Icons: 3038 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 3038 icons + 0 aliases; 3038 included, 0 excluded.
+Source: https://github.com/Remix-Design/RemixIcon/tree/v4.8.0
+Upstream revision: 8e543a8983790c20d7d8c696ae74023c69f379b7 (4.8.0)
+Author: Remix Design
+License: Apache-2.0
+License URL: https://github.com/Remix-Design/RemixIcon/blob/v4.8.0/License
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ri.txt, SHA-256 f2c62ae0ad0986b73165386586efefbb0633c314d20af0ddc4589dde9bd857fd)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Retain the Apache-2.0 license text and state significant modifications (SVG normalization).
+- Do not update this prefix to 4.9+ without legal review of the Remix Icon License v1.0.
+- Apache-2.0 grants no trademark rights.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,19 @@
+Publisher icon collection: Struq Icons (struq)
+Icons: 300 icons (aliases and hidden icons included; 118 with a static pose).
+Upstream inventory: 300 icons + 0 aliases; 300 included, 0 excluded.
+Source: https://struq.nl/iconen
+Upstream revision: 1.1.2 (1.1.2)
+Author: Roy Heilbron (Struq)
+License: MIT
+License URL: https://www.npmjs.com/package/@struq/icons/v/1.1.2
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/struq.txt, SHA-256 763f57e3d030ec328ee010be2c0239571cae16b96ac071d955d7b95e58360b15)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.
+- Do not use the publisher name to endorse a derived product without written permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

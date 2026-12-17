@@ -1,0 +1,18 @@
+Publisher icon collection: Map Icons (map)
+Icons: 175 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 175 icons + 0 aliases; 175 included, 0 excluded.
+Source: https://github.com/scottdejonge/map-icons
+Upstream revision: dbf6fd7caedd60d11b5bfb5f267a114a6847d012
+Author: Scott de Jonge
+License: MIT
+License URL: https://github.com/scottdejonge/map-icons/blob/dbf6fd7caedd60d11b5bfb5f267a114a6847d012/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/map.txt, SHA-256 7d5625e7b044ecece3aa070d8395d3e06f1fb9bf75eab2a8b45bc582240af059)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

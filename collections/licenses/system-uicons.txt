@@ -1,0 +1,55 @@
+System UIcons (system-uicons)
+=============================
+
+Publisher source: https://github.com/CoreyGinnivan/system-uicons
+Upstream revision: 4a17b006f9f3a6f549631d408daae322737be366 (main commit)
+Retrieved from the publisher on 2026-11-13.
+SPDX licence for this collection: Unlicense
+Upstream licence evidence: LICENSE, README.md
+
+Extraction and modification notice
+---------------------------------
+The publisher’s complete SVG documents are stored byte-for-byte. The adapter only selects files and uses the publisher’s own names (kebab-cased where the recipe says so); it does not redraw, recolor or re-path the artwork.
+
+Publisher licence text (verbatim)
+--------------------------------
+
+===== upstream LICENSE (verbatim) =====
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
+
+===== upstream README.md (verbatim) =====
+# What is System UIcons?
+
+System UIcons is a collection of open source icons designed for products and systems in mind. Each icon is on a 21x21 grid.
+
+Use the icons how you want, for free, and without any attribution.
+
+[https://systemuicons.com/](https://systemuicons.com/)
+
+
+# Looking for a React library of System UIcons?
+
+[Martin Zlámal](https://github.com/mrtnzlml) has created an awesome open source community icon group over at [System UIcons React](https://github.com/adeira/icons)

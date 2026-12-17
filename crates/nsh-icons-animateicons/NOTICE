@@ -1,0 +1,18 @@
+Publisher icon collection: AnimateIcons (animateicons)
+Icons: 1500 icons (aliases and hidden icons included; 1500 with a static pose).
+Upstream inventory: 1500 icons + 0 aliases; 1500 included, 0 excluded.
+Source: https://github.com/Avijit07x/animateicons
+Upstream revision: 06faab6a218c9d730862528989834a9e2cb867b4
+Author: Avijit Dey
+License: MIT
+License URL: https://github.com/Avijit07x/animateicons/blob/06faab6a218c9d730862528989834a9e2cb867b4/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/animateicons.txt, SHA-256 b07f6ffcc609bc7904af0c74cd63eeb9ac8d5f43bd03d01f177625e1a86aed8d)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

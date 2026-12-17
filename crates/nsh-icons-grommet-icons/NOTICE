@@ -1,0 +1,19 @@
+Publisher icon collection: Grommet Icons (grommet-icons)
+Icons: 638 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 638 icons + 0 aliases; 638 included, 0 excluded.
+Source: https://github.com/grommet/grommet-icons
+Upstream revision: e938b2ebe2149eb8e9ea573057c09731e5446c29 (4.14.0)
+Author: Hewlett Packard Enterprise Development LP
+License: Apache-2.0
+License URL: https://github.com/grommet/grommet-icons/blob/e938b2ebe2149eb8e9ea573057c09731e5446c29/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/grommet-icons.txt, SHA-256 9157987f9e1da3c112b4647a869498bff09a08adbbec6428a0413a5685267c85)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

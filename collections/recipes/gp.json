@@ -1,0 +1,2290 @@
+{
+  "schema": 1,
+  "collections": {
+    "game-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/game-icons/icons",
+        "revision": "82d948812bfe3f269ef8f731dcdb07b08160edc4"
+      },
+      "assets": [
+        {
+          "glob": "*/*.svg",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "license.txt"
+      ],
+      "info": {
+        "name": "Game Icons",
+        "palette": false,
+        "category": "game",
+        "tags": [
+          "game",
+          "fantasy",
+          "rpg"
+        ]
+      },
+      "adapter": "gp",
+      "adapterOptions": {
+        "mode": "game-icons"
+      }
+    },
+    "garden": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/zendeskgarden/svg-icons",
+        "revision": "da21897c6b68ad8870efb180d774eb9289915b4f"
+      },
+      "assets": [
+        {
+          "glob": "src/*.svg",
+          "stripPrefix": "src/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Garden SVG Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "zendesk"
+        ]
+      }
+    },
+    "geo": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/cugos/geoglyphs",
+        "revision": "88ddb2ed5f3c6912b6b22501e1ca37db8df88ffb"
+      },
+      "assets": [
+        {
+          "glob": "src/turf-*.svg",
+          "stripPrefix": "src/",
+          "kebabCase": true
+        },
+        {
+          "glob": "src/ui-earth-*.svg",
+          "stripPrefix": "src/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Geoglyphs",
+        "palette": false,
+        "category": "gis",
+        "tags": [
+          "map",
+          "turf"
+        ]
+      }
+    },
+    "ginetex": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/yessir-web-tech/ginetex-icons",
+        "revision": "396ad5efc17dc784654dcf04ed63218dc5d79701"
+      },
+      "assets": [
+        {
+          "glob": "assets/*/*.svg",
+          "stripPrefix": "assets/",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "GINETEX Care Symbols",
+        "palette": false,
+        "category": "laundry",
+        "tags": [
+          "care",
+          "textile",
+          "ginetex"
+        ]
+      }
+    },
+    "gis": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Viglino/font-gis",
+        "revision": "c3b99d144cf2feefa65fc2e0167c167d7bc27bac"
+      },
+      "assets": [
+        {
+          "glob": "svg/*/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            },
+            {
+              "pattern": "^uEA[0-9a-fA-F]{2}-",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE-CC-BY.md"
+      ],
+      "info": {
+        "name": "Font-GIS",
+        "palette": true,
+        "category": "gis",
+        "tags": [
+          "map",
+          "gis"
+        ]
+      }
+    },
+    "glyphs": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/gorango/glyphs",
+        "revision": "771993addf00d5a7080fadb763f0da72ddc0f716"
+      },
+      "assets": [
+        {
+          "glob": "packages/svg/core/map.json",
+          "kebabCase": true
+        },
+        {
+          "glob": "packages/svg/core/components.json",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "license"
+      ],
+      "info": {
+        "name": "Glyphs",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ],
+        "version": "0.8.12"
+      },
+      "adapter": "gp",
+      "adapterOptions": {
+        "mode": "glyphs",
+        "set": "core",
+        "variant": "base"
+      }
+    },
+    "glyphs-poly": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/gorango/glyphs",
+        "revision": "771993addf00d5a7080fadb763f0da72ddc0f716"
+      },
+      "assets": [
+        {
+          "glob": "packages/svg/core/map.json",
+          "kebabCase": true
+        },
+        {
+          "glob": "packages/svg/core/components.json",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "license"
+      ],
+      "info": {
+        "name": "Glyphs Poly",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ],
+        "version": "0.8.12"
+      },
+      "adapter": "gp",
+      "adapterOptions": {
+        "mode": "glyphs",
+        "set": "core",
+        "variant": "poly"
+      }
+    },
+    "gravity-ui": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/gravity-ui/icons",
+        "revision": "d200295fad1d0cacca7ab0ac5d85e3a3a7f4f4a7"
+      },
+      "assets": [
+        {
+          "glob": "svgs/*.svg",
+          "stripPrefix": "svgs/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Gravity UI Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "griddy-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/griddy-icons/griddy-icons",
+        "revision": "4448f3eafb26fdb930af77a36e22337261a57205"
+      },
+      "assets": [
+        {
+          "glob": "icons-src/regular/*.svg",
+          "stripPrefix": "icons-src/regular/",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons-src/filled/*.svg",
+          "stripPrefix": "icons-src/filled/",
+          "suffix": "-filled",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Griddy Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "gridicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Automattic/gridicons",
+        "revision": "bd720823c87d927d9eddf5f7f3530f7f23548ed7"
+      },
+      "assets": [
+        {
+          "glob": "sources/svg/*.svg",
+          "stripPrefix": "sources/svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md",
+        "COPYING.md"
+      ],
+      "info": {
+        "name": "Gridicons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "wordpress",
+          "interface"
+        ]
+      }
+    },
+    "grommet-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/grommet/grommet-icons",
+        "revision": "e938b2ebe2149eb8e9ea573057c09731e5446c29"
+      },
+      "assets": [
+        {
+          "glob": "src/js/icons/*.js",
+          "exclude": [
+            "src/js/icons/index.js"
+          ],
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "COPYRIGHT.md"
+      ],
+      "info": {
+        "name": "Grommet Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "grommet",
+          "interface"
+        ],
+        "version": "4.14.0"
+      },
+      "adapter": "gp",
+      "adapterOptions": {
+        "mode": "grommet-icons"
+      }
+    },
+    "healthicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/resolvetosavelives/healthicons",
+        "revision": "2080c1b40e4829f2f4217e03bc22908b4e402f6b"
+      },
+      "assets": [
+        {
+          "glob": "public/icons/svg/filled/**/*.svg",
+          "stripPrefix": "public/icons/svg/filled/",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            },
+            {
+              "pattern": "^!$",
+              "replacement": "exclamation"
+            }
+          ]
+        },
+        {
+          "glob": "public/icons/svg/outline/**/*.svg",
+          "stripPrefix": "public/icons/svg/outline/",
+          "kebabCase": true,
+          "suffix": "-outline",
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            },
+            {
+              "pattern": "^!$",
+              "replacement": "exclamation"
+            }
+          ]
+        },
+        {
+          "glob": "public/icons/svg/filled-24px/**/*.svg",
+          "stripPrefix": "public/icons/svg/filled-24px/",
+          "kebabCase": true,
+          "suffix": "-24px",
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            },
+            {
+              "pattern": "^!$",
+              "replacement": "exclamation"
+            }
+          ]
+        },
+        {
+          "glob": "public/icons/svg/outline-24px/**/*.svg",
+          "stripPrefix": "public/icons/svg/outline-24px/",
+          "kebabCase": true,
+          "suffix": "-outline-24px",
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            },
+            {
+              "pattern": "^!$",
+              "replacement": "exclamation"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Health Icons",
+        "palette": false,
+        "category": "health",
+        "tags": [
+          "medical",
+          "health"
+        ]
+      }
+    },
+    "heroicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/tailwindlabs/heroicons",
+        "revision": "616b7a4dbbf3d011760af8066262cd5c6b3868f3"
+      },
+      "assets": [
+        {
+          "glob": "optimized/24/outline/*.svg",
+          "stripPrefix": "optimized/24/outline/",
+          "kebabCase": true
+        },
+        {
+          "glob": "optimized/24/solid/*.svg",
+          "stripPrefix": "optimized/24/solid/",
+          "suffix": "-solid",
+          "kebabCase": true
+        },
+        {
+          "glob": "optimized/20/solid/*.svg",
+          "stripPrefix": "optimized/20/solid/",
+          "suffix": "-20-solid",
+          "kebabCase": true
+        },
+        {
+          "glob": "optimized/16/solid/*.svg",
+          "stripPrefix": "optimized/16/solid/",
+          "suffix": "-16-solid",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Heroicons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "tailwind",
+          "interface"
+        ]
+      }
+    },
+    "heroicons-outline": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/tailwindlabs/heroicons",
+        "revision": "616b7a4dbbf3d011760af8066262cd5c6b3868f3"
+      },
+      "assets": [
+        {
+          "glob": "optimized/24/outline/*.svg",
+          "stripPrefix": "optimized/24/outline/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Heroicons Outline",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "tailwind",
+          "outline"
+        ]
+      }
+    },
+    "heroicons-solid": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/tailwindlabs/heroicons",
+        "revision": "616b7a4dbbf3d011760af8066262cd5c6b3868f3"
+      },
+      "assets": [
+        {
+          "glob": "optimized/24/solid/*.svg",
+          "stripPrefix": "optimized/24/solid/",
+          "kebabCase": true
+        },
+        {
+          "glob": "optimized/20/solid/*.svg",
+          "stripPrefix": "optimized/20/solid/",
+          "suffix": "-20-solid",
+          "kebabCase": true
+        },
+        {
+          "glob": "optimized/16/solid/*.svg",
+          "stripPrefix": "optimized/16/solid/",
+          "suffix": "-16-solid",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Heroicons Solid",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "tailwind",
+          "solid"
+        ]
+      }
+    },
+    "humbleicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/zraly/humbleicons",
+        "revision": "cd7bfc886fff96ee2ce01ee52d6a5fcf5bd5290e"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "license"
+      ],
+      "info": {
+        "name": "Humbleicons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "ic": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/google/material-design-icons",
+        "revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
+      },
+      "assets": [
+        {
+          "glob": "src/*/*/materialicons/24px.svg",
+          "stripPrefix": "src/",
+          "prefix": "baseline-",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/([^/]+)/materialicons/24px$",
+              "replacement": "$1"
+            }
+          ]
+        },
+        {
+          "glob": "src/*/*/materialiconsoutlined/24px.svg",
+          "stripPrefix": "src/",
+          "prefix": "outline-",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/([^/]+)/materialiconsoutlined/24px$",
+              "replacement": "$1"
+            }
+          ]
+        },
+        {
+          "glob": "src/*/*/materialiconsround/24px.svg",
+          "stripPrefix": "src/",
+          "prefix": "round-",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/([^/]+)/materialiconsround/24px$",
+              "replacement": "$1"
+            }
+          ]
+        },
+        {
+          "glob": "src/*/*/materialiconssharp/24px.svg",
+          "stripPrefix": "src/",
+          "prefix": "sharp-",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/([^/]+)/materialiconssharp/24px$",
+              "replacement": "$1"
+            }
+          ]
+        },
+        {
+          "glob": "src/*/*/materialiconstwotone/24px.svg",
+          "stripPrefix": "src/",
+          "prefix": "twotone-",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/([^/]+)/materialiconstwotone/24px$",
+              "replacement": "$1"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Material Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "material",
+          "google",
+          "interface"
+        ]
+      }
+    },
+    "icomoon-free": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Keyamoon/IcoMoon-Free",
+        "revision": "d006795ede82361e1bac1ee76f215cf1dc51e4ca"
+      },
+      "assets": [
+        {
+          "glob": "SVG/*.svg",
+          "stripPrefix": "SVG/",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[0-9]{3}-",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "License.txt"
+      ],
+      "info": {
+        "name": "IcoMoon Free",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "icomoon",
+          "interface"
+        ]
+      }
+    },
+    "iconito": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/iconi-to/free-food",
+        "revision": "e3ff87f05f78ce1d562887e0e027354c5d7e3b5a"
+      },
+      "assets": [
+        {
+          "glob": "*.svg",
+          "kebabCase": true
+        },
+        {
+          "glob": "mono/*.svg",
+          "stripPrefix": "mono/",
+          "suffix": "-mono",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Free Food Icons",
+        "palette": true,
+        "category": "food",
+        "tags": [
+          "food",
+          "colour"
+        ]
+      }
+    },
+    "iconmind": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Iconmind/iconmind",
+        "revision": "766809663e68c89e771fe3c03f911aff3dcb4e66"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons/icons/*/*/*.svg",
+          "stripPrefix": "packages/icons/icons/",
+          "kebabCase": true,
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "IconMind",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "outline"
+        ]
+      }
+    },
+    "iconoir": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/iconoir-icons/iconoir",
+        "revision": "39834e3f193bc0cca2c36bebb6a650471977433d"
+      },
+      "assets": [
+        {
+          "glob": "icons/regular/*.svg",
+          "stripPrefix": "icons/regular/",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/solid/*.svg",
+          "stripPrefix": "icons/solid/",
+          "suffix": "-solid",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Iconoir",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "stroke"
+        ]
+      }
+    },
+    "icons8": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/icons8/windows-10-icons",
+        "revision": "bb4b59b3cf8fd21b76ea21a45d4a23b497ef3df0"
+      },
+      "assets": [
+        {
+          "glob": "svg/production/*.svg",
+          "stripPrefix": "svg/production/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Windows 10 Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "windows",
+          "interface"
+        ]
+      }
+    },
+    "ion": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/ionic-team/ionicons",
+        "revision": "d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee"
+      },
+      "assets": [
+        {
+          "glob": "src/svg/*.svg",
+          "stripPrefix": "src/svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Ionicons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "ionic",
+          "interface"
+        ]
+      }
+    },
+    "iwwa": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/innowatio/iwwa-icons",
+        "revision": "f9292a1d82dad72106365628144587d83d6a5712"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "IWWA Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "ix": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/siemens/ix-icons",
+        "revision": "bcc53b686715a112db383c95be70dfaa62b284cd"
+      },
+      "assets": [
+        {
+          "glob": "incoming-svg/*.svg",
+          "stripPrefix": "incoming-svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Siemens IX Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "siemens",
+          "industrial"
+        ]
+      }
+    },
+    "keyline-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/keyline-icons/keyline-icons",
+        "revision": "5ae153c43f1015f52d75549d2c053e6afd9423da"
+      },
+      "assets": [
+        {
+          "glob": "icons/stroke/*.svg",
+          "stripPrefix": "icons/stroke/",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/fill/*.svg",
+          "stripPrefix": "icons/fill/",
+          "suffix": "-fill",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/duotone/*.svg",
+          "stripPrefix": "icons/duotone/",
+          "suffix": "-duotone",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/two-tone/*.svg",
+          "stripPrefix": "icons/two-tone/",
+          "suffix": "-two-tone",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/sharp/stroke/*.svg",
+          "stripPrefix": "icons/sharp/stroke/",
+          "suffix": "-sharp",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/sharp/fill/*.svg",
+          "stripPrefix": "icons/sharp/fill/",
+          "suffix": "-sharp-fill",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/sharp/duotone/*.svg",
+          "stripPrefix": "icons/sharp/duotone/",
+          "suffix": "-sharp-duotone",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/sharp/two-tone/*.svg",
+          "stripPrefix": "icons/sharp/two-tone/",
+          "suffix": "-sharp-two-tone",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Keyline Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "multi-style"
+        ]
+      }
+    },
+    "la": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/icons8/line-awesome",
+        "revision": "124f409a1d954a6e9ec208e2993693f9cd3ffad9"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Line Awesome",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "font-awesome",
+          "interface"
+        ]
+      }
+    },
+    "line-md": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/cyberalien/line-md",
+        "revision": "2ed22555cee9c1e50d4269865681d01ee8cffd7c"
+      },
+      "assets": [
+        {
+          "glob": "svg-static/*.svg",
+          "stripPrefix": "svg-static/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "license.txt"
+      ],
+      "info": {
+        "name": "Line MD",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "animated",
+          "interface"
+        ]
+      }
+    },
+    "lineicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/LineiconsHQ/Lineicons",
+        "revision": "2630a45a259164dea83497d6dfeb9050c054fc22"
+      },
+      "assets": [
+        {
+          "glob": "assets/svgs/regular/*.svg",
+          "stripPrefix": "assets/svgs/regular/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Lineicons",
+        "palette": true,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "outline"
+        ]
+      }
+    },
+    "logos": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/gilbarbara/logos",
+        "revision": "b9edc65f8946027cb5e2fe6c772e914cf3649fba"
+      },
+      "assets": [
+        {
+          "glob": "logos/*.svg",
+          "stripPrefix": "logos/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "SVG Logos",
+        "palette": true,
+        "category": "brand",
+        "tags": [
+          "brand",
+          "logo"
+        ]
+      }
+    },
+    "ls": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/kudakurage/LigatureSymbols",
+        "revision": "d54f43cd72d190b7a3c0b2ee1644fac770b4a146"
+      },
+      "assets": [
+        {
+          "glob": "LigatureSymbols-2.11.svg",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Ligature Symbols",
+        "palette": false,
+        "category": "symbol",
+        "tags": [
+          "font",
+          "ligature"
+        ]
+      },
+      "adapter": "gp",
+      "adapterOptions": {
+        "mode": "ls-font"
+      }
+    },
+    "lucide": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/lucide-icons/lucide",
+        "revision": "3fef7aca71a50acc54bd2f24f0cc4747c22aa6d2"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Lucide",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "stroke"
+        ]
+      }
+    },
+    "lucide-extended": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/applifted/lucide-extended",
+        "revision": "6b136abc0aa0880a82c9d6706fe9e0a3355857de"
+      },
+      "assets": [
+        {
+          "glob": "svg/duotone/*.svg",
+          "stripPrefix": "svg/duotone/",
+          "suffix": "-duotone",
+          "kebabCase": true
+        },
+        {
+          "glob": "svg/filled/*.svg",
+          "stripPrefix": "svg/filled/",
+          "suffix": "-filled",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "NOTICE"
+      ],
+      "info": {
+        "name": "Lucide Extended",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "lucide",
+          "interface"
+        ]
+      }
+    },
+    "lucide-lab": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/lucide-icons/lucide-lab",
+        "revision": "34b6526d0a67bbe67b8a54b9b101018b1377ef28"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Lucide Lab",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "lucide",
+          "experimental"
+        ]
+      }
+    },
+    "mage": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Mage-Icons/mage-icons",
+        "revision": "eef3df3c9690256e0c4a2170c335c83f004e236c"
+      },
+      "assets": [
+        {
+          "glob": "svg/stroke/*.svg",
+          "stripPrefix": "svg/stroke/",
+          "kebabCase": true
+        },
+        {
+          "glob": "svg/bulk/*.svg",
+          "stripPrefix": "svg/bulk/",
+          "suffix": "-fill",
+          "kebabCase": true
+        },
+        {
+          "glob": "svg/social-color/*.svg",
+          "stripPrefix": "svg/social-color/",
+          "suffix": "-social-color",
+          "kebabCase": true
+        },
+        {
+          "glob": "svg/social-bw/*.svg",
+          "stripPrefix": "svg/social-bw/",
+          "suffix": "-social-bw",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "License.txt"
+      ],
+      "info": {
+        "name": "Mage Icons",
+        "palette": true,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "majesticons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/halfmage/majesticons",
+        "revision": "c4b63e565fd03be0bdc9da578da1e52efbcd8856"
+      },
+      "assets": [
+        {
+          "glob": "solid/*.svg",
+          "stripPrefix": "solid/",
+          "kebabCase": true
+        },
+        {
+          "glob": "line/*.svg",
+          "stripPrefix": "line/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Majesticons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "maki": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/mapbox/maki",
+        "revision": "28e2a3602e4bde033a1dd388e86e9c117b425e34"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Maki",
+        "palette": false,
+        "category": "gis",
+        "tags": [
+          "map",
+          "poi"
+        ]
+      }
+    },
+    "map": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/scottdejonge/map-icons",
+        "revision": "dbf6fd7caedd60d11b5bfb5f267a114a6847d012"
+      },
+      "assets": [
+        { "glob": "dist/fonts/map-icons.svg" },
+        { "glob": "dist/css/map-icons.css" }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "adapter": "gp",
+      "adapterOptions": { "mode": "map-font" },
+      "info": {
+        "name": "Map Icons",
+        "palette": false,
+        "category": "gis",
+        "tags": [
+          "map",
+          "google-maps"
+        ]
+      }
+    },
+    "material-icon-theme": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/material-extensions/vscode-material-icon-theme",
+        "revision": "ced21b9b5241c1efa502a8c46ec7363a690a7058"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Material Icon Theme",
+        "palette": true,
+        "category": "ui",
+        "tags": [
+          "vscode",
+          "file-icons"
+        ]
+      }
+    },
+    "matita": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/matita-dev/icons",
+        "revision": "@matita/icons 0.6.0",
+        "url": "https://registry.npmjs.org/@matita/icons/-/icons-0.6.0.tgz",
+        "sha256": "4bbd24df0f95688c64e37a43faccd1f5c44cb6e3a69b9b6353c52eed6fadc352",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/*.svg",
+          "stripPrefix": "dist/svg/",
+          "kebabCase": true
+        },
+        {
+          "glob": "dist/svg-exact/*.svg",
+          "stripPrefix": "dist/svg-exact/",
+          "suffix": "-exact",
+          "kebabCase": true
+        },
+        {
+          "glob": "dist/svg-pencil/*.svg",
+          "stripPrefix": "dist/svg-pencil/",
+          "suffix": "-pencil",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Matita Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "pencil",
+          "hand-drawn"
+        ],
+        "version": "0.6.0"
+      }
+    },
+    "mdi": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Templarian/MaterialDesign",
+        "revision": "2424e748e0cc63ab7b9c095a099b9fe239b737c0"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Material Design Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "material",
+          "interface"
+        ]
+      }
+    },
+    "mdi-light": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Pictogrammers/MaterialDesignLight",
+        "revision": "425d0549efb458d1a7efb0bb2a844703e84ae884"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Material Design Light",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "material",
+          "light"
+        ]
+      }
+    },
+    "medical-icon": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/samcome/webfont-medical-icons",
+        "revision": "1b415adc16607765594c4444c55b84b4ad796d23"
+      },
+      "assets": [
+        {
+          "glob": "packages/svg/*.svg",
+          "stripPrefix": "packages/svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Medical Icons",
+        "palette": false,
+        "category": "health",
+        "tags": [
+          "medical"
+        ]
+      }
+    },
+    "memory": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Pictogrammers/Memory",
+        "revision": "05613390ba01aeeedc9a4a07bf52573827813a8e"
+      },
+      "assets": [
+        {
+          "glob": "packages/memory-svg/svg/*.svg",
+          "stripPrefix": "packages/memory-svg/svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Memory Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "pixel",
+          "22px"
+        ]
+      }
+    },
+    "meteocons": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/basmilius/meteocons",
+        "revision": "@meteocons/svg 3.0.0-next.10",
+        "url": "https://registry.npmjs.org/@meteocons/svg/-/svg-3.0.0-next.10.tgz",
+        "sha256": "9a3d8bb44ebfb3b38712c834e394b68ee27aa6d2e3512c396a33131b3cfa69e6",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "line/*.svg",
+          "stripPrefix": "line/",
+          "kebabCase": true
+        },
+        {
+          "glob": "fill/*.svg",
+          "stripPrefix": "fill/",
+          "suffix": "-fill",
+          "kebabCase": true
+        },
+        {
+          "glob": "flat/*.svg",
+          "stripPrefix": "flat/",
+          "suffix": "-flat",
+          "kebabCase": true
+        },
+        {
+          "glob": "monochrome/*.svg",
+          "stripPrefix": "monochrome/",
+          "suffix": "-monochrome",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Meteocons",
+        "palette": true,
+        "category": "weather",
+        "tags": [
+          "weather",
+          "animated"
+        ],
+        "version": "3.0.0-next.10"
+      }
+    },
+    "meteor-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/zkreations/meteor",
+        "revision": "30b181881d7e62b016f84616a88af8c8eb351b0c"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Meteor Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "mi": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/mono-company/mono-icons",
+        "revision": "43fac75e3d5ff38a55588e8c94a02ed96003a6ac"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Mono Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "mingcute": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Richard9394/MingCute",
+        "revision": "9dc7d3ad074fb16477096a6a8109a6467d0e2fe3"
+      },
+      "assets": [
+        {
+          "glob": "packages/svg/core-regular/*.svg",
+          "stripPrefix": "packages/svg/core-regular/",
+          "suffix": "-line",
+          "kebabCase": true
+        },
+        {
+          "glob": "packages/svg/core-filled/*.svg",
+          "stripPrefix": "packages/svg/core-filled/",
+          "suffix": "-fill",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "MingCute Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "mono-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/mono-company/mono-icons",
+        "revision": "43fac75e3d5ff38a55588e8c94a02ed96003a6ac"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Mono Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "mynaui": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/praveenjuge/mynaui-icons",
+        "revision": "579977f9afb1991c24a32da73417a9cbcc4d5b22"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons-solid/*.svg",
+          "stripPrefix": "icons-solid/",
+          "suffix": "-solid",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "MynaUI Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "nimbus": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/TiendaNube/nimbus-design-system",
+        "revision": "63e07bb4e92190d5f496b3ef73fd9f97f310df36"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons/src/assets/*.svg",
+          "stripPrefix": "packages/icons/src/assets/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Nimbus Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "nimbus",
+          "design-system"
+        ],
+        "version": "1.28.0"
+      }
+    },
+    "nonicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/ya2s/nonicons",
+        "revision": "a7d49eef27d1143b03a4eeb33859f411b9e93490"
+      },
+      "assets": [
+        {
+          "glob": "src/icons/nonicons/*.svg",
+          "stripPrefix": "src/icons/nonicons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Nonicons",
+        "palette": false,
+        "category": "brand",
+        "tags": [
+          "brand",
+          "programming"
+        ]
+      }
+    },
+    "octicon": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/primer/octicons",
+        "revision": "68ec2de8d0ddfcbb7497da01d0b7d98eb5593020"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Octicons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "github",
+          "interface"
+        ]
+      }
+    },
+    "oi": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/iconic/open-iconic",
+        "revision": "1d1e8885c5031874b32f4e480e371ce2b1c24144"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "ICON-LICENSE",
+        "FONT-LICENSE"
+      ],
+      "info": {
+        "name": "Open Iconic",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "ooui": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/wikimedia/oojs-ui",
+        "revision": "035011633aaee50423a42c8e9ff3673cc944c587"
+      },
+      "assets": [
+        {
+          "glob": "src/themes/wikimediaui/images/icons/*.svg",
+          "stripPrefix": "src/themes/wikimediaui/images/icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE-MIT"
+      ],
+      "info": {
+        "name": "OOUI Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "wikimedia",
+          "interface"
+        ]
+      }
+    },
+    "openmoji": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/hfg-gmuend/openmoji",
+        "revision": "3e01de523ddefe9c5e46a7765b15efef04bf9002"
+      },
+      "assets": [
+        {
+          "glob": "color/svg/*.svg",
+          "kebabCase": true
+        },
+        {
+          "glob": "black/svg/*.svg",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "metadataFiles": [
+        "data/openmoji.json"
+      ],
+      "info": {
+        "name": "OpenMoji",
+        "palette": true,
+        "category": "emoji",
+        "tags": [
+          "emoji",
+          "colour"
+        ]
+      },
+      "adapter": "gp",
+      "adapterOptions": {
+        "mode": "openmoji"
+      }
+    },
+    "osmic": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/gmgeo/osmic",
+        "revision": "94b418619c72fd2caa0edfa08c7a959ac3f48b2a"
+      },
+      "assets": [
+        {
+          "glob": "*/*.svg",
+          "exclude": [
+            "font/*"
+          ],
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Osmic",
+        "palette": false,
+        "category": "gis",
+        "tags": [
+          "map",
+          "poi"
+        ]
+      }
+    },
+    "oui": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/opensearch-project/oui",
+        "revision": "aac55187d59acbcb4e91f7d10d417b0572094c5e"
+      },
+      "assets": [
+        {
+          "glob": "src/components/icon/assets/**/*.svg",
+          "stripPrefix": "src/components/icon/assets/",
+          "kebabCase": true,
+          "exclude": [
+            "src/components/icon/assets/faceNeutral.svg"
+          ],
+          "rename": [
+            {
+              "pattern": "^[^/]+/",
+              "replacement": ""
+            }
+          ]
+        },
+        {
+          "glob": "src/components/icon/assets/faceNeutral.svg",
+          "stripPrefix": "src/components/icon/assets/",
+          "rename": [
+            {
+              "pattern": "^faceNeutral$",
+              "replacement": "face-neutral-2"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt",
+        "NOTICE.txt"
+      ],
+      "info": {
+        "name": "OpenSearch UI Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "opensearch",
+          "interface"
+        ]
+      }
+    },
+    "pepicons-pencil": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/CyCraft/pepicons",
+        "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae"
+      },
+      "assets": [
+        {
+          "glob": "packages/pepicons/svg/pencil/*.svg",
+          "stripPrefix": "packages/pepicons/svg/pencil/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Pepicons Pencil",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "retro",
+          "pencil"
+        ],
+        "version": "3.1.6"
+      }
+    },
+    "pepicons-pop": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/CyCraft/pepicons",
+        "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae"
+      },
+      "assets": [
+        {
+          "glob": "packages/pepicons/svg/pop/*.svg",
+          "stripPrefix": "packages/pepicons/svg/pop/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Pepicons Pop",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "retro",
+          "pop"
+        ],
+        "version": "3.1.6"
+      }
+    },
+    "pepicons-print": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/CyCraft/pepicons",
+        "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae"
+      },
+      "assets": [
+        {
+          "glob": "packages/pepicons/svg/print/*.svg",
+          "stripPrefix": "packages/pepicons/svg/print/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Pepicons Print",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "retro",
+          "print"
+        ],
+        "version": "3.1.6"
+      }
+    },
+    "ph": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/phosphor-icons/core",
+        "revision": "2b75f3ad12b420c9504ef05df8d2564a28f8500e"
+      },
+      "assets": [
+        {
+          "glob": "assets/regular/*.svg",
+          "stripPrefix": "assets/regular/",
+          "kebabCase": true
+        },
+        {
+          "glob": "assets/thin/*.svg",
+          "stripPrefix": "assets/thin/",
+          "suffix": "-thin",
+          "kebabCase": true
+        },
+        {
+          "glob": "assets/light/*.svg",
+          "stripPrefix": "assets/light/",
+          "suffix": "-light",
+          "kebabCase": true
+        },
+        {
+          "glob": "assets/bold/*.svg",
+          "stripPrefix": "assets/bold/",
+          "suffix": "-bold",
+          "kebabCase": true
+        },
+        {
+          "glob": "assets/fill/*.svg",
+          "stripPrefix": "assets/fill/",
+          "suffix": "-fill",
+          "kebabCase": true
+        },
+        {
+          "glob": "assets/duotone/*.svg",
+          "stripPrefix": "assets/duotone/",
+          "suffix": "-duotone",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Phosphor Icons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "multi-weight"
+        ]
+      }
+    },
+    "picon": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/yne/picon",
+        "revision": "26b9f61b89711fab7cf8b4a4a7e46824c39f8cd9"
+      },
+      "assets": [
+        {
+          "glob": "solid/*.svg",
+          "stripPrefix": "solid/",
+          "kebabCase": true,
+          "exclude": [
+            "solid/%*.svg",
+            "solid/amp.#instrument.#853.svg",
+            "solid/cctv.#surveillance.svg"
+          ],
+          "rename": [
+            {
+              "pattern": "\\.#.*$",
+              "replacement": ""
+            }
+          ]
+        },
+        {
+          "glob": "solid/amp.#instrument.#853.svg",
+          "stripPrefix": "solid/",
+          "rename": [
+            {
+              "pattern": "^amp\\.#instrument.*$",
+              "replacement": "amp-instrument"
+            }
+          ]
+        },
+        {
+          "glob": "solid/cctv.#surveillance.svg",
+          "stripPrefix": "solid/",
+          "rename": [
+            {
+              "pattern": "^cctv\\.#surveillance$",
+              "replacement": "cctv-surveillance"
+            }
+          ]
+        },
+        {
+          "glob": "flags/*.svg",
+          "stripPrefix": "flags/",
+          "prefix": "flag-",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "OFL.txt"
+      ],
+      "info": {
+        "name": "Picon",
+        "palette": true,
+        "category": "ui",
+        "tags": [
+          "interface",
+          "flags"
+        ]
+      }
+    },
+    "pinhead": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/waysidemapping/pinhead",
+        "revision": "11e2ebbdc2a2f29e1caceb07cdcdc98c57e089b3"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Pinhead",
+        "palette": false,
+        "category": "gis",
+        "tags": [
+          "map",
+          "pin"
+        ]
+      }
+    },
+    "pixel": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/hackernoon/pixel-icon-library",
+        "revision": "5fe05c9c81a3eb43448e820b4521307102c248e7"
+      },
+      "assets": [
+        {
+          "glob": "icons/SVG/regular/*.svg",
+          "stripPrefix": "icons/SVG/regular/",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/SVG/solid/*.svg",
+          "stripPrefix": "icons/SVG/solid/",
+          "suffix": "-solid",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/SVG/brands/*.svg",
+          "stripPrefix": "icons/SVG/brands/",
+          "kebabCase": true
+        },
+        {
+          "glob": "icons/SVG/purcats/*.svg",
+          "stripPrefix": "icons/SVG/purcats/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Pixel Icon Library",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "pixel",
+          "interface"
+        ]
+      }
+    },
+    "pixelarticons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/halfmage/pixelarticons",
+        "revision": "c9ecc2da61afde85dbe539025e3d931c6152ad75"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Pixelarticons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "pixel",
+          "interface"
+        ]
+      }
+    },
+    "prime": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/primefaces/primeicons",
+        "revision": "aed1ddac1f001b0889679dca9821539bc1a69cc9"
+      },
+      "assets": [
+        {
+          "glob": "raw-svg/*.svg",
+          "stripPrefix": "raw-svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "PrimeIcons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "primereact",
+          "interface"
+        ]
+      }
+    },
+    "proicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/ProCode-Software/proicons",
+        "revision": "c7bf877563532e0e21ad76866c3306adfb03e499"
+      },
+      "assets": [
+        {
+          "glob": "icons/svg/*.svg",
+          "stripPrefix": "icons/svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "ProIcons",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "interface"
+        ]
+      }
+    },
+    "ps": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/PrestaShop/prestashop-icon-font",
+        "revision": "3e36134c27a5cb73696e066fa90e7a10231b9f49"
+      },
+      "assets": [
+        {
+          "glob": "ps-icon-pack.css"
+        },
+        {
+          "glob": "fonts/prestashop-icon-font.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "PrestaShop Icon Font",
+        "palette": false,
+        "category": "ui",
+        "tags": [
+          "prestashop",
+          "non-commercial"
+        ]
+      },
+      "adapter": "gp",
+      "adapterOptions": {
+        "mode": "ps-font"
+      }
+    }
+  },
+  "excluded": {
+    "gala": {
+      "reason": "Only a backup copy of Gala Icons survives: the publisher-facing repository description of cyberalien/gala-icons states \"Backup of Gala Icons repository (original repository has been deleted by icon set author)\" and its single imported commit is \"chore: backup of last commit\". The original Gala Icons project (author Jake Wells) no longer exists, so there is no original publisher repository to pin, and a backup-only copy is excluded under the approved direct-source-only policy. No third-party backup fallback is used.",
+      "evidence": [
+        "https://github.com/cyberalien/gala-icons — repository description: \"Backup of Gala Icons repository (original repository has been deleted by icon set author)\"",
+        "https://github.com/cyberalien/gala-icons/commit/ad14a4c374c71b05292f97b967d726705f027560 — commit subject \"chore: backup of last commit\"",
+        "https://github.com/cyberalien/gala-icons/blob/ad14a4c374c71b05292f97b967d726705f027560/LICENSE — GPL-3.0 text retained by the backup, not an original publisher grant"
+      ]
+    },
+    "iconamoon": {
+      "reason": "No license grant can be verified. The publisher repository at the pinned revision has no LICENSE file and no named or versioned license; the README only says \"IconaMoon is totally free and you can do whatever you want with it\" without terms, attribution requirements or a license document. The previously recorded CC-BY-4.0 label is not present anywhere upstream (it pointed at a generic Creative Commons page), so it is excluded as unverified permission rather than relabelled.",
+      "evidence": [
+        "https://github.com/dariushhpg1/IconaMoon/blob/b568f9845ca633fa30918b31d166a4de9fe7edb2/README.md — only \"Always free!\" statement, no license terms",
+        "Tree at b568f9845ca633fa30918b31d166a4de9fe7edb2 — README.md and artwork only; no LICENSE/COPYING/OFL file"
+      ]
+    },
+    "pepicons": {
+      "reason": "The base Pepicons style has no upstream source. At the pinned revision the publisher ships exactly three SVG styles (packages/pepicons/svg/pencil, pop and print) and its README says \"Every icon available in 2 variants: Pop! and Print\"; the separate pepicons-pop, pepicons-pencil and pepicons-print prefixes carry those styles. A base-style set therefore cannot be derived from the original artwork without inventing or relabelling a style.",
+      "evidence": [
+        "https://github.com/CyCraft/pepicons/blob/abceaf505daf600c7d3d3d13a30cefbded9d23ae/README.md — \"Every icon available in 2 variants: Pop! and Print\"",
+        "Tree at abceaf505daf600c7d3d3d13a30cefbded9d23ae — packages/pepicons/svg contains only pencil/, pop/ and print/ (1275 SVGs each)",
+        "Legacy release tag v1.2.7 (5ec4a778214a75be8b6b31eb1a9a851a76d46ac5) — packages/pepicons/export contains only [category]pop and [category]print directories",
+        "Legacy release tag v2.0.8 (8195ee91e64f49c56a2c06964b89fd616d211e77) — packages/pepicons/export contains only [category]pop and [category]print directories",
+        "No tag in the publisher repository ships a base-style SVG tree, so a base-style prefix has no direct source at any version"
+      ]
+    }
+  }
+}

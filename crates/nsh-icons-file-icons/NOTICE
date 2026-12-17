@@ -1,0 +1,18 @@
+Publisher icon collection: File Icons (file-icons)
+Icons: 931 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 931 icons + 0 aliases; 931 included, 0 excluded.
+Source: https://github.com/file-icons/icons
+Upstream revision: e6e6e6ac8cb1d91867167c228c00a667f4d47101
+Author: John Gardner
+License: ISC
+License URL: https://raw.githubusercontent.com/file-icons/icons/e6e6e6ac8cb1d91867167c228c00a667f4d47101/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/file-icons.txt, SHA-256 49b35a633754a5f7bcbf8449d860176c5fa8da418135cd667feee3e9cb8a2aa2)
+Obligations:
+- Retain the publisher copyright notice and permission notice in all copies of the generated package/NOTICE.
+- Include the upstream author attribution and source URL in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,97 @@
+Dinkie Icons (dinkie-icons) — publisher notice bundle
+
+Direct publisher source: https://github.com/atelier-anchor/dinkie-icons
+Release identity: 0.4.6 (tag v0.4.6)
+Publisher archive: https://registry.npmjs.org/@dinkie-icons/react/-/react-0.4.6.tgz
+Archive sha256: d3e0032c3e806f58f5a4dad2a13a0e1a198f6aabe4a9b9a475a8ee0d6d427dbe
+License: MIT
+Publisher: atelierAnchor
+Retrieved: 2026-11-13
+
+This bundle covers artwork extracted directly from the publisher inputs
+identified above. The artwork remains licensed by the publisher under the
+terms reproduced verbatim. The NSH wrapper code is MIT-licensed and does
+not relicense these assets.
+
+--- PUBLISHER GRANT / COPYRIGHT ---
+
+--- BEGIN atelier-anchor/dinkie-icons/LICENSE @ v0.4.6 (bd7be6a283e545c0776e59d8454df581212feed2) (verbatim) ---
+MIT License
+
+Copyright (c) 2021--2024 atelierAnchor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- END repository LICENSE (verbatim) ---
+--- BEGIN npm tarball package/package.json (@dinkie-icons/react 0.4.6) (verbatim) ---
+{
+  "name": "@dinkie-icons/react",
+  "version": "0.4.6",
+  "author": "Xiangdong Zeng <xdzeng96@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atelier-anchor/dinkie-icons.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/atelier-anchor/dinkie-icons/issues"
+  },
+  "files": [
+    "dist/"
+  ],
+  "type": "module",
+  "module": "./dist/dinkie-icons-react.js",
+  "main": "./dist/dinkie-icons-react.js",
+  "exports": {
+    ".": {
+      "import": "./dist/dinkie-icons-react.js",
+      "require": "./dist/dinkie-icons-react.cjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@types/react": "^18.3.3",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.11",
+    "@vitejs/plugin-react": "^4.3.1",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.4",
+    "vite-plugin-dts": "4.0.0-beta.1"
+  }
+}
+--- END npm tarball package/package.json (@dinkie-icons/react 0.4.6) (verbatim) ---
+
+--- NOTES ---
+
+* The repository stores the artwork only as Glyphs 3 pixel-component sources. The publisher's official npm package @dinkie-icons/react 0.4.6 publishes the rendered React icons; that registry tarball is the pinned archive, verified against the registry sha512 integrity and hashed locally.
+* The tarball omits a LICENSE file; its package.json declares MIT. The repository LICENSE is declared as source.evidence (URL + SHA-256), fetched into the archive checkout as LICENSE and reproduced verbatim in the bundle.
+
+--- OBLIGATIONS ---
+
+* Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+* Include the upstream author attribution, source URL and license in the generated attribution manifest.
+* Do not use the authors' names to endorse derived products without permission.
+* Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+* The publisher npm tarball does not ship a LICENSE file; retain the reproduction of the repository MIT grant for tag v0.4.6 and the package.json license declaration.

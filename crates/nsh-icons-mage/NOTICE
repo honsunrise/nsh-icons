@@ -1,0 +1,19 @@
+Publisher icon collection: Mage Icons (mage)
+Icons: 1093 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1093 icons + 0 aliases; 1093 included, 0 excluded.
+Source: https://github.com/Mage-Icons/mage-icons
+Upstream revision: eef3df3c9690256e0c4a2170c335c83f004e236c
+Author: Mage Icons
+License: Apache-2.0
+License URL: https://github.com/Mage-Icons/mage-icons/blob/eef3df3c9690256e0c4a2170c335c83f004e236c/License.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/mage.txt, SHA-256 e0efb369422a6db8c265a252b0ade216e969a004aea2e47b9d1648828f821771)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

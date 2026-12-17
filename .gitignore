@@ -1,0 +1,10 @@
+/target
+/dist/
+**/.nsh/
+**/target/
+# A publisher may have an icon named "target"; its artwork belongs in the crate.
+!/crates/*/source/publisher/**/target/
+/.taste-skill/
+/.hallmark/
+.DS_Store
+/website/native/assets/packs/

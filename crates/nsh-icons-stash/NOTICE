@@ -1,0 +1,21 @@
+Publisher icon collection: Stash Icons (stash)
+Icons: 1231 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1231 icons + 0 aliases; 1231 included, 0 excluded.
+Source: https://github.com/stash-ui/icons
+Upstream revision: 44091b180904469d27cf9fa218b4bd0f4c1f9310
+Author: Pingback LLC
+License: MIT
+License URL: https://github.com/stash-ui/icons/blob/44091b180904469d27cf9fa218b4bd0f4c1f9310/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/stash.txt, SHA-256 66c9a88fbc03fa8d39c5d629185dd111917465bd28d1091d38d2e220b562fbe8)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- The icon SVGs are format conversions of the publisher’s TSX components; keep the conversion note in the NOTICE.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

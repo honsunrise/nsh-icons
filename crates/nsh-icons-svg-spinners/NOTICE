@@ -1,0 +1,20 @@
+Publisher icon collection: SVG Spinners (svg-spinners)
+Icons: 92 icons (aliases and hidden icons included; 92 with a static pose).
+Upstream inventory: 92 icons + 0 aliases; 92 included, 0 excluded.
+Source: https://github.com/n3r4zzurr0/svg-spinners
+Upstream revision: abfa05c49acf005b8b1e0ef8eb25a67a7057eb20
+Author: Utkarsh Verma
+License: MIT
+License URL: https://github.com/n3r4zzurr0/svg-spinners/blob/abfa05c49acf005b8b1e0ef8eb25a67a7057eb20/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/svg-spinners.txt, SHA-256 2a93472b680aa6bfdcb47c8abe2981dec852426f083e52d55ecbae829ff859ab)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

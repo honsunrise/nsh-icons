@@ -1,0 +1,477 @@
+# keys	fr	de	es	pt
+folder|directory	dossier|répertoire	Ordner|Verzeichnis	carpeta|directorio	pasta|diretório
+file|document	fichier|document	Datei|Dokument	archivo|documento	arquivo|documento
+house|home	maison|domicile|accueil	Haus|Zuhause|Startseite	casa|hogar|inicio	casa|lar|início
+search|find|magnifier	rechercher|recherche|loupe	suchen|Suche|Lupe	buscar|búsqueda|lupa	pesquisar|busca|lupa
+settings|setting|cog|gear|preferences	paramètres|réglages|roue dentée|préférences	Einstellungen|Zahnrad|Optionen	ajustes|configuración|engranaje|preferencias	configurações|ajustes|engrenagem|preferências
+clock|time|watch	horloge|heure|montre	Uhr|Zeit|Armbanduhr	reloj|hora	relógio|hora
+calendar|date|schedule	calendrier|date|emploi du temps	Kalender|Datum|Zeitplan	calendario|fecha|agenda	calendário|data|agenda
+user|users|person|people	utilisateur|utilisateurs|personne|gens	Benutzer|Person|Personen	usuario|usuarios|persona|personas	usuário|usuários|pessoa|pessoas
+mail|email|envelope	courrier|courriel|e-mail|enveloppe	Post|E-Mail|Briefumschlag	correo|email|sobre	correio|e-mail|envelope
+phone|telephone|call	téléphone|appel	Telefon|Anruf	teléfono|llamada	telefone|ligação|chamada
+message|chat|conversation	message|discussion|conversation	Nachricht|Chat|Unterhaltung	mensaje|chat|conversación	mensagem|bate-papo|conversa
+bell|notification	cloche|notification	Glocke|Benachrichtigung	campana|notificación	sino|notificação
+alert|warning	alerte|avertissement	Alarm|Warnung	alerta|advertencia	alerta|aviso
+heart	cœur|coeur	Herz	corazón	coração
+star	étoile	Stern	estrella	estrela
+favorite|favourite|bookmark	favori|signet	Favorit|Lesezeichen	favorito|marcador	favorito|marcador
+rating|rate|score	note|évaluation	Bewertung|bewerten|Punktzahl	calificación|valorar|puntuación	avaliação|avaliar|pontuação
+lock|locked|padlock	verrou|verrouillé|cadenas	Schloss|gesperrt|Vorhängeschloss	candado|bloqueado	cadeado|bloqueado
+unlock|unlocked	déverrouiller|déverrouillé	entsperren|entsperrt	desbloquear|desbloqueado	desbloquear|desbloqueado
+key|password	clé|mot de passe	Schlüssel|Passwort	llave|clave|contraseña	chave|senha
+shield|security	bouclier|sécurité	Schild|Sicherheit	escudo|seguridad	escudo|segurança
+eye|visible|visibility	œil|oeil|visible|visibilité	Auge|sichtbar|Sichtbarkeit	ojo|visible|visibilidad	olho|visível|visibilidade
+hidden|invisible	masqué|invisible	verborgen|unsichtbar	oculto|invisible	oculto|invisível
+image|photo|picture	image|photo|photographie	Bild|Foto|Abbildung	imagen|foto|fotografía	imagem|foto
+camera	appareil photo|caméra	Kamera|Fotoapparat	cámara	câmera
+video|film|movie	vidéo|film	Video|Film	vídeo|película	vídeo|filme
+music|audio	musique|audio	Musik|Audio	música|audio	música|áudio
+microphone|mic	microphone|micro	Mikrofon|Mikro	micrófono|micro	microfone|mic
+headphones|headset	casque|écouteurs	Kopfhörer|Headset	auriculares|diadema	fones de ouvido|headset
+speaker|volume	haut-parleur|volume	Lautsprecher|Lautstärke	altavoz|volumen	alto-falante|volume
+play	lecture|lire	abspielen|Wiedergabe|Play	reproducir	reproduzir
+pause	pause|mettre en pause	Pause|anhalten	pausa|pausar	pausa|pausar
+stop	arrêter|stop	stoppen|Stopp	detener|parar	parar|deter
+record	enregistrer|enregistrement	aufnehmen|Aufnahme	grabar|grabación	gravar|gravação
+skip	suivant|passer	überspringen|weiter	omitir|saltar	pular|avançar
+repeat|loop	répéter|boucle	wiederholen|Schleife	repetir|bucle	repetir|repetição
+shuffle	aléatoire|mélanger	Zufallswiedergabe|mischen	aleatorio|mezclar	aleatório|embaralhar
+cloud	nuage	Wolke	nube	nuvem
+sun	soleil	Sonne	sol	sol
+moon	lune	Mond	luna	lua
+rain	pluie	Regen	lluvia	chuva
+snow	neige	Schnee	nieve	neve
+wind	vent	Wind	viento	vento
+storm|lightning	orage|éclair	Sturm|Blitz	tormenta|rayo	tempestade|raio
+thermometer|temperature	thermomètre|température	Thermometer|Temperatur	termómetro|temperatura	termômetro|temperatura
+umbrella	parapluie	Regenschirm	paraguas	guarda-chuva
+water|drop|droplet	eau|goutte	Wasser|Tropfen	agua|gota	água|gota
+fire|flame	feu|flamme	Feuer|Flamme	fuego|llama	fogo|chama
+leaf	feuille	Blatt	hoja	folha
+flower	fleur	Blume	flor	flor
+plant|sprout	plante|pousse	Pflanze|Spross	planta|brote	planta|broto
+mountain	montagne	Berg	montaña	montanha
+forest|tree	forêt|arbre	Wald|Baum	bosque|árbol	floresta|árvore
+earth|globe|world	terre|globe|monde	Erde|Globus|Welt	tierra|globo|mundo	terra|globo|mundo
+map	carte	Karte	mapa	mapa
+location|pin|navigation	emplacement|repère|navigation	Standort|Markierung|Navigation	ubicación|marcador|navegación	localização|marcador|navegação
+compass	boussole	Kompass	brújula	bússola
+route|directions	itinéraire|directions	Route|Wegbeschreibung	ruta|indicaciones	rota|direções
+flag	drapeau	Flagge	bandera	bandeira
+car|automobile	voiture|automobile	Auto|Automobil	coche|automóvil	carro|automóvel
+bus	bus|autobus	Bus	autobús	ônibus
+train|railway	train|chemin de fer	Zug|Bahn	tren|ferrocarril	trem|ferrovia
+plane|airplane	avion	Flugzeug	avión	avião
+bike|bicycle	vélo|bicyclette	Fahrrad	bicicleta	bicicleta
+ship|boat	navire|bateau	Schiff|Boot	barco|buque	navio|barco
+truck	camion	Lastwagen|Lkw	camión	caminhão
+rocket	fusée	Rakete	cohete	foguete
+fuel|gas	carburant|essence	Kraftstoff|Benzin	combustible|gasolina	combustível|gasolina
+parking	stationnement|parking	Parkplatz|Parken	estacionamiento|aparcamiento	estacionamento
+traffic	circulation|trafic	Verkehr	tráfico	trânsito|tráfego
+road	route	Straße	carretera	estrada
+bridge	pont	Brücke	puente	ponte
+building	bâtiment|immeuble	Gebäude	edificio	edifício|prédio
+hospital|medical|health	hôpital|médical|santé	Krankenhaus|medizinisch|Gesundheit	hospital|médico|salud	hospital|médico|saúde
+school|education	école|éducation	Schule|Bildung	escuela|educación	escola|educação
+university|graduation	université|remise de diplôme	Universität|Abschluss	universidad|graduación	universidade|formatura
+book|reading	livre|lecture	Buch|Lesen	libro|lectura	livro|leitura
+library	bibliothèque	Bibliothek	biblioteca	biblioteca
+notebook	carnet|bloc-notes	Notizbuch	cuaderno	caderno
+newspaper|news	journal|actualités	Zeitung|Nachrichten	periódico|noticias	jornal|notícias
+briefcase|business	mallette|affaires	Aktentasche|Geschäft	maletín|negocios	maleta|pasta executiva|negócios
+store|shop	magasin|boutique	Geschäft|Laden	tienda	loja
+cart|shopping	panier|achats	Einkaufswagen|Einkaufen	carrito|compras	carrinho|compras
+bag	sac	Tasche	bolsa	bolsa|saco
+gift	cadeau	Geschenk	regalo	presente
+package|box	colis|paquet|boîte	Paket|Kiste	paquete|caja	pacote|caixa
+wallet	portefeuille	Geldbörse|Brieftasche	cartera|billetera	carteira
+credit|payment	crédit|paiement	Kredit|Zahlung	crédito|pago	crédito|pagamento
+bank	banque	Bank	banco	banco
+money|currency	argent|monnaie|devise	Geld|Währung	dinero|moneda	dinheiro|moeda
+coin	pièce	Münze	moneda	moeda
+receipt|invoice	reçu|facture	Quittung|Rechnung	recibo|factura	recibo|fatura
+ticket	billet|ticket	Ticket|Fahrkarte	billete|entrada	bilhete|ingresso
+barcode	code-barres	Barcode|Strichcode	código de barras	código de barras
+qr	qr|code qr	QR|QR-Code	QR|código QR	QR|código QR
+tag	étiquette	Etikett|Anhänger	etiqueta	etiqueta
+percent|percentage	pourcentage	Prozent|Prozentsatz	porcentaje	porcentagem
+discount	réduction|remise	Rabatt	descuento	desconto
+chart|graph	graphique|diagramme	Diagramm|Grafik	gráfico|diagrama	gráfico|diagrama
+statistics|analytics	statistiques|analyse	Statistik|Analyse	estadísticas|análisis	estatísticas|análise
+gauge|speed	jauge|vitesse	Anzeige|Messgerät|Geschwindigkeit	indicador|velocidad	medidor|velocidade
+calculator	calculatrice	Taschenrechner	calculadora	calculadora
+computer|desktop	ordinateur|bureau	Computer|Desktop	computadora|escritorio	computador|desktop
+laptop	ordinateur portable	Laptop|Notebook	portátil|computadora portátil	laptop|notebook
+monitor|display|screen	écran|moniteur|affichage	Monitor|Bildschirm|Anzeige	monitor|pantalla|visualización	monitor|tela|visor
+smartphone|mobile	smartphone|mobile|téléphone portable	Smartphone|Handy|Mobiltelefon	teléfono inteligente|móvil	smartphone|celular
+tablet	tablette	Tablet	tableta	tablet
+keyboard	clavier	Tastatur	teclado	teclado
+mouse	souris	Maus	ratón	mouse|rato
+touchpad	pavé tactile	Touchpad	panel táctil|touchpad	touchpad
+printer	imprimante	Drucker	impresora	impressora
+scanner	scanner	Scanner	escáner	scanner|digitalizador
+server	serveur	Server	servidor	servidor
+database	base de données	Datenbank	base de datos	banco de dados
+storage|drive|disk	stockage|disque	Speicher|Laufwerk|Festplatte	almacenamiento|unidad|disco	armazenamento|unidade|disco
+memory|ram	mémoire vive|RAM	Arbeitsspeicher|RAM	memoria|RAM	memória|RAM
+cpu|processor|chip	processeur|puce	Prozessor|Chip	procesador|chip	processador|chip
+circuit	circuit	Schaltkreis	circuito	circuito
+battery	batterie|pile	Batterie|Akku	batería|pila	bateria
+plug|power	prise|alimentation	Stecker|Stromversorgung	enchufe|alimentación	plugue|tomada|energia
+cable	câble	Kabel	cable	cabo
+usb	usb	USB	usb	usb
+wifi|wireless	wifi|sans fil	WLAN|Wifi|drahtlos	wifi|inalámbrico	wifi|sem fio
+bluetooth	bluetooth	Bluetooth	bluetooth	bluetooth
+network	réseau	Netzwerk	red	rede
+signal	signal	Signal	señal	sinal
+antenna	antenne	Antenne	antena	antena
+satellite	satellite	Satellit	satélite	satélite
+radio	radio	Radio	radio	rádio
+code|programming	code|programmation	Code|Programmierung	código|programación	código|programação
+terminal|command	terminal|commande	Terminal|Befehl	terminal|comando	terminal|comando
+bug	bogue|insecte	Bug|Käfer	error|insecto	bug|inseto
+binary	binaire	Binär	binario	binário
+braces	accolades	geschweifte Klammern	llaves	chaves
+brackets	crochets	Klammern|eckige Klammern	corchetes	colchetes
+web|browser	web|navigateur	Web|Browser	web|navegador	web|navegador
+link|url	lien|url	Link|Verknüpfung|URL	enlace|url	link|ligação|url
+unlink	dissocier|détacher	trennen|Verknüpfung lösen	desvincular	desvincular
+puzzle	puzzle	Puzzle	rompecabezas	quebra-cabeça
+bot|robot	robot	Bot|Roboter	bot|robot	bot|robô
+sparkles|magic	étincelles|magie	Glitzer|Magie	destellos|magia	brilhos|magia
+wand	baguette magique	Zauberstab	varita	varinha
+workflow	flux de travail	Workflow|Arbeitsablauf	flujo de trabajo	fluxo de trabalho
+layers	calques	Ebenen	capas	camadas
+layout	mise en page	Layout|Anordnung	diseño	layout|disposição
+panel	panneau	Bereich|Panel	panel	painel
+sidebar	barre latérale	Seitenleiste	barra lateral	barra lateral
+grid	grille	Raster	cuadrícula	grade|grelha
+list	liste	Liste	lista	lista
+menu	menu	Menü	menú	menu
+columns	colonnes	Spalten	columnas	colunas
+rows	lignes	Zeilen	filas	linhas
+table	tableau	Tabelle	tabla	tabela
+align	aligner|alignement	ausrichten|Ausrichtung	alinear|alineación	alinhar|alinhamento
+horizontal	horizontal	horizontal	horizontal	horizontal
+vertical	vertical	vertikal	vertical	vertical
+text|type|typography	texte|typographie	Text|Typografie	texto|tipografía	texto|tipografia
+font	police	Schriftart	fuente	fonte
+bold	gras	fett	negrita	negrito
+italic	italique	kursiv	cursiva	itálico
+underline	souligné|soulignement	unterstrichen|Unterstreichung	subrayado	sublinhado
+strikethrough	barré|rayé	durchgestrichen|durchstreichen	tachado	tachado|riscado
+heading|title	titre	Überschrift|Titel	encabezado|título	título|cabeçalho
+quote	citation	Zitat	cita	citação
+paragraph	paragraphe	Absatz	parágrafo	parágrafo
+indent	indenter|augmentation du retrait	einrücken|Einzug	sangría	recuo
+outdent	désindenter|réduire le retrait	ausrücken	quitar sangría|sangría negativa	diminuição de recuo
+wrap	retour à la ligne|habillage	umbrechen|Umbruch	ajuste de línea	quebra de linha
+space	espace	Leerzeichen|Abstand	espacio	espaço
+crop	rogner|recadrer	zuschneiden|Zuschnitt	recortar	recortar
+resize	redimensionner	Größe ändern	cambiar tamaño	redimensionar
+rotate	pivoter|rotation|tourner	drehen|Rotation	girar|rotar	girar|rodar
+flip	retourner|miroir	spiegeln|umdrehen	voltear|invertir	inverter|virar
+zoom	zoom	Zoomen	zoom	zoom
+expand|maximize	agrandir|agrandissement	erweitern|maximieren	expandir|maximizar	expandir|maximizar
+shrink|minimize	réduire|réduction	verkleinern|minimieren	reducir|minimizar	reduzir|minimizar
+move	déplacer	bewegen|verschieben	mover	mover
+cursor|pointer	curseur|pointeur	Cursor|Zeiger	cursor|puntero	cursor|ponteiro
+hand	main	Hand	mano	mão
+fingerprint	empreinte digitale	Fingerabdruck	huella digital	impressão digital
+accessibility	accessibilité	Barrierefreiheit	accesibilidad	acessibilidade
+wheelchair	fauteuil roulant	Rollstuhl	silla de ruedas	cadeira de rodas
+ear|hearing	oreille|audition	Ohr|Hören	oído|audición	orelha|audição
+brain	cerveau	Gehirn	cerebro	cérebro
+bone	os	Knochen	hueso	osso
+body	corps	Körper	cuerpo	corpo
+footprints	empreintes de pas	Fußspuren	huellas	pegadas
+smile|happy	sourire|heureux	Lächeln|glücklich	sonrisa|feliz	sorriso|feliz
+frown|sad	triste|mécontent	traurig|Stirnrunzeln	triste|ceño fruncido	triste|careta
+angry	en colère|furieux	wütend	enfadado|enojado	irritado|com raiva
+laugh	rire	lachen	risa|reír	rir|risada
+thumbs	pouce	Daumen	pulgar	polegar
+arm|muscle	bras|muscle	Arm|Muskel	brazo|músculo	braço|músculo
+pill|medicine	pilule|comprimé|médicament	Pille|Medikament	píldora|medicamento	comprimido|medicamento
+syringe	seringue	Spritze	jeringa	seringa
+stethoscope	stéthoscope	Stethoskop	estetoscopio	estetoscópio
+bandage	pansement	Verband|Pflaster	vendaje|curita	curativo|bandagem
+heart-pulse	pouls|battement de cœur	Herzpuls|Puls	pulso|latido	pulso|batimento
+scissors	ciseaux	Schere	tijeras	tesoura
+brush	pinceau	Pinsel	pincel	pincel
+paint|palette	peinture|palette	Farbe|Palette	pintura|paleta	pintura|paleta
+pen|pencil|edit	stylo|crayon|modifier	Stift|Bleistift|bearbeiten	bolígrafo|lápiz|editar	caneta|lápis|editar
+ruler	règle	Lineal	regla	régua
+compass-drafting	compas	Zirkel	compás	compasso
+hammer	marteau	Hammer	martillo	martelo
+wrench|tool	clé|outil	Schraubenschlüssel|Werkzeug	llave inglesa|herramienta	chave inglesa|ferramenta
+screwdriver	tournevis	Schraubendreher	destornillador	chave de fenda
+drill	perceuse|forer	Bohrer|bohren	taladro|perforar	furadeira|perfurar
+magnet	aimant	Magnet	imán	ímã
+flashlight	lampe torche	Taschenlampe	linterna	lanterna
+lightbulb|bulb	ampoule|idée	Glühbirne|Lampe	bombilla|foco	lâmpada|ideia
+lamp	lampe	Lampe	lámpara	luminária|lâmpada
+bed	lit	Bett	cama	cama
+sofa	canapé	Sofa	sofá	sofá
+chair	chaise	Stuhl	silla	cadeira
+bath	baignoire|bain	Badewanne|Bad	bañera|baño	banheira|banho
+shower	douche	Dusche	ducha	chuveiro|ducha
+door	porte	Tür	puerta	porta
+window	fenêtre	Fenster	ventana	janela
+fence	clôture	Zaun	valla|cerca	cerca
+keyhole	trou de serrure	Schlüsselloch	ojo de la cerradura	fechadura|buraco da fechadura
+trash|delete|remove	corbeille|supprimer	Papierkorb|löschen	papelera|eliminar	lixeira|excluir
+recycle	recycler|recyclage	recyceln|Recycling	reciclar|reciclaje	reciclar|reciclagem
+archive	archives|archiver	Archiv|archivieren	archivo|archivar	arquivo|arquivar
+save	enregistrer|sauvegarder	speichern	guardar	salvar
+download	télécharger	herunterladen	descargar	baixar
+upload	téléverser|envoyer	hochladen	cargar|subir	enviar|carregar
+import	importer	importieren	importar	importar
+export	exporter	exportieren	exportar	exportar
+copy	copier	kopieren	copiar	copiar
+clipboard	presse-papiers	Zwischenablage	portapapeles	área de transferência
+paste	coller	einfügen	pegar	colar
+cut	couper	ausschneiden	cortar	cortar
+undo	annuler	rückgängig	deshacer	desfazer
+redo	rétablir	wiederholen|wiederherstellen	rehacer	refazer
+refresh|reload|sync	actualiser|recharger|synchroniser	aktualisieren|neu laden|synchronisieren	actualizar|recargar|sincronizar	atualizar|recarregar|sincronizar
+plus|add	plus|ajouter	Plus|hinzufügen	más|agregar|añadir	mais|adicionar
+minus|subtract	moins|soustraire	Minus|subtrahieren	menos|restar	menos|subtrair
+new|create	nouveau|créer	neu|erstellen	nuevo|crear	novo|criar
+check|done|complete|success	cocher|coché|terminé|réussi	Haken|fertig|Erfolg	marca|hecho|éxito	verificar|concluído|sucesso
+x|close|cancel	fermer|annuler	schließen|abbrechen	cerrar|cancelar	fechar|cancelar
+help|question	aide|question	Hilfe|Frage	ayuda|pregunta	ajuda|pergunta
+info|information	info|information	Info|Information	información|info	informação|info
+more|ellipsis	plus|points de suspension	mehr|Auslassungspunkte	más|puntos suspensivos	mais|reticências
+filter	filtre|filtrer	Filter|filtern	filtro|filtrar	filtro|filtrar
+sort	trier|tri	sortieren|Sortierung	ordenar|clasificar	ordenar|classificar
+arrow	flèche	Pfeil	flecha	seta
+chevron	chevron	Winkel|Chevron	cheurón	chevron
+up|north	haut|nord	oben|Norden	arriba|norte	cima|norte
+down|south	bas|sud	unten|Süden	abajo|sur	baixo|sul
+left|west	gauche|ouest	links|Westen	izquierda|oeste	esquerda|oeste
+right|east	droite|est	rechts|Osten	derecha|este	direita|leste
+arrow-up	flèche vers le haut	Pfeil nach oben	flecha hacia arriba	seta para cima
+arrow-down	flèche vers le bas	Pfeil nach unten	flecha hacia abajo	seta para baixo
+arrow-left	flèche vers la gauche	Pfeil nach links	flecha hacia la izquierda	seta para a esquerda
+arrow-right	flèche vers la droite	Pfeil nach rechts	flecha hacia la derecha	seta para a direita
+forward|next	suivant|avancer	weiter|nächste	siguiente|adelante	avançar|próximo
+back|previous	retour|précédent	zurück|vorherige	atrás|anterior	voltar|anterior
+login|log-in	connexion|se connecter	Anmeldung|einloggen	iniciar sesión|acceder	entrar|login|acessar
+logout|log-out	déconnexion|se déconnecter	Abmeldung|ausloggen	cerrar sesión|salir	sair|logout
+send	envoyer	senden	enviar	enviar
+share	partager	teilen	compartir	compartilhar
+reply	répondre	antworten	responder	responder
+external	externe	extern	externo	externo
+attach|attachment|paperclip	joindre|pièce jointe|trombone	anhängen|Anhang|Büroklammer	adjuntar|adjunto|clip	anexar|anexo|clipe
+open	ouvrir	öffnen	abrir	abrir
+closed	fermé	geschlossen	cerrado	fechado
+on	activé|marche	ein|an	encendido|activado	ligado|ativado
+off	désactivé|arrêt	aus	apagado|desactivado	desligado|desativado
+circle	cercle	Kreis	círculo	círculo
+square	carré	Quadrat	cuadrado	quadrado
+triangle	triangle	Dreieck	triángulo	triângulo
+rectangle	rectangle	Rechteck	rectángulo	retângulo
+diamond	losange|diamant	Raute|Diamant	rombo|diamante	losango|diamante
+hexagon	hexagone	Sechseck	hexágono	hexágono
+octagon	octogone	Achteck	octágono	octógono
+polygon	polygone	Vieleck	polígono	polígono
+sphere	sphère	Kugel	esfera	esfera
+cube	cube	Würfel	cubo	cubo
+cone	cône	Kegel	cono	cone
+cylinder	cylindre	Zylinder	cilindro	cilindro
+infinity	infini	Unendlich	infinito	infinito
+cross	croix	Kreuz	cruz	cruz
+asterisk	astérisque	Sternchen	asterisco	asterisco
+hash	dièse	Doppelkreuz|Raute|Hashtag	almohadilla	cerquilha|jogo da velha
+at-sign	arobase	At-Zeichen	arroba	arroba
+ampersand	esperluette	kaufmännisches Und	ampersand|y comercial	e comercial
+parentheses	parenthèses	Klammern|runde Klammern	paréntesis	parênteses
+anchor	ancre	Anker	ancla	âncora
+award|medal|trophy	récompense|médaille|trophée	Auszeichnung|Medaille|Trophäe	premio|medalla|trofeo	prêmio|medalha|trofeu
+crown	couronne	Krone	corona	coroa
+badge	badge|insigne	Abzeichen	insignia	emblema|distintivo
+certificate	certificat	Urkunde|Zertifikat	certificado	certificado
+target|goal	cible|objectif	Ziel|Zielscheibe	objetivo|diana	alvo|objetivo
+crosshair	réticule	Fadenkreuz	retícula	retículo
+sword	épée	Schwert	espada	espada
+axe	hache	Axt	hacha	machado
+bomb	bombe	Bombe	bomba	bomba
+siren	sirène	Sirene	sirena	sirene
+safety	sécurité	Sicherheit	seguridad	segurança
+football|soccer	football|foot	Fußball	fútbol	futebol
+basketball	basket-ball|basket	Basketball	baloncesto	basquete
+volleyball	volley-ball|volley	Volleyball	voleibol	vôlei
+baseball	baseball	Baseball	béisbol	beisebol
+racket	raquette	Schläger	raqueta	raquete
+dumbbell|fitness	haltère|fitness	Hantel|Fitness	mancuerna|fitness	haltere|fitness
+sport|sports	sport	Sport	deporte	esporte
+swimming	natation	Schwimmen	natación	natação
+running	course à pied	Laufen	correr	corrida
+ski	ski	Ski	esquí	esqui
+skate	patinage|patin	Skaten|Schlittschuh	patinaje	patinação
+ball	ballon|balle	Ball	pelota|balón	bola
+chess	échecs	Schach	ajedrez	xadrez
+dice	dés	Würfel	dados	dados
+game|gaming	jeu|jeux vidéo	Spiel|Gaming	juego	jogo
+controller|joystick	manette|joystick	Controller|Joystick	mando|joystick	controle|joystick
+clover	trèfle	Kleeblatt	trébol	trevo
+spade	pique	Pik	picas	espadas
+club	trèfle	Kreuz	trébol	paus
+dog	chien	Hund	perro	cachorro|cão
+cat	chat	Katze	gato	gato
+bird	oiseau	Vogel	pájaro	pássaro
+fish	poisson	Fisch	pez|pescado	peixe
+rabbit	lapin	Kaninchen|Hase	conejo	coelho
+turtle	tortue	Schildkröte	tortuga	tartaruga
+snail	escargot	Schnecke	caracol	caracol
+squirrel	écureuil	Eichhörnchen	ardilla	esquilo
+horse	cheval	Pferd	caballo	cavalo
+paw	patte	Pfote	pata	pata
+feather	plume	Feder	pluma	pena|pluma
+egg	œuf	Ei	huevo	ovo
+beef|meat	bœuf|viande	Rindfleisch|Fleisch	carne de res|carne	carne bovina|carne
+apple	pomme	Apfel	manzana	maçã
+banana	banane	Banane	plátano|banana	banana
+cherry	cerise	Kirsche	cereza	cereja
+citrus|lemon	citron|agrume	Zitrone|Zitrusfrucht	limón|cítrico	limão|cítrico
+carrot	carotte	Karotte	zanahoria	cenoura
+salad|vegetable	salade|légume	Salat|Gemüse	ensalada|verdura	salada|legume
+pizza	pizza	Pizza	pizza	pizza
+sandwich	sandwich	Sandwich	sándwich	sanduíche
+soup	soupe	Suppe	sopa	sopa
+cookie	biscuit	Keks	galleta	biscoito|bolacha
+cake	gâteau	Kuchen	pastel|tarta	bolo
+candy	bonbon	Bonbon	caramelo	doce|bala
+ice-cream	glace|crème glacée	Eis|Speiseeis	helado	sorvete
+coffee	café	Kaffee	café	café
+cup|mug	tasse|mug	Tasse|Becher	taza|tazón	xícara|caneca
+beer	bière	Bier	cerveza	cerveja
+wine	vin	Wein	vino	vinho
+bottle	bouteille	Flasche	botella	garrafa
+utensils|cutlery	couverts|ustensiles	Besteck|Utensilien	cubiertos|utensilios	talheres|utensílios
+fork	fourchette	Gabel	tenedor	garfo
+spoon	cuillère	Löffel	cuchara	colher
+knife	couteau	Messer	cuchillo	faca
+cooking|chef	cuisine|chef	Kochen|Koch	cocina|chef	culinária|chef
+food	nourriture|aliment	Essen|Lebensmittel	comida|alimento	comida|alimento
+flask|experiment	fiole|expérience	Kolben|Experiment	matraz|experimento	frasco|experimento
+atom	atome	Atom	átomo	átomo
+molecule	molécule	Molekül	molécula	molécula
+dna	ADN	DNA|DNS	ADN	DNA|ADN
+microscope	microscope	Mikroskop	microscopio	microscópio
+telescope	télescope	Teleskop	telescopio	telescópio
+science	science	Wissenschaft	ciencia	ciência
+orbit	orbite	Umlaufbahn	órbita	órbita
+spacecraft	vaisseau spatial	Raumschiff	nave espacial	nave espacial
+refrigerator	réfrigérateur|frigo	Kühlschrank	refrigerador|nevera	geladeira
+washing-machine	machine à laver	Waschmaschine	lavadora	máquina de lavar
+fan	ventilateur	Lüfter|Ventilator	ventilador	ventilador
+air|vent	air|ventilation	Luft|Lüftung	aire|ventilación	ar|ventilação
+heater	chauffage|radiateur	Heizung	calefacción|calentador	aquecedor|aquecimento
+construction	construction|chantier	Bau|Baustelle	construcción|obra	construção|obra
+factory	usine	Fabrik	fábrica	fábrica
+warehouse	entrepôt	Lagerhaus	almacén	armazém
+landmark	monument|repère	Wahrzeichen	monumento|punto de referencia	marco|monumento
+hotel	hôtel	Hotel	hotel	hotel
+church	église	Kirche	iglesia	igreja
+castle	château	Burg|Schloss	castillo	castelo
+tent	tente	Zelt	tienda de campaña	barraca|tenda
+luggage|suitcase	bagages|valise	Gepäck|Koffer	equipaje|maleta	bagagem|mala
+travel	voyage|voyager	Reisen|Reise	viaje|viajar	viagem|viajar
+passport	passeport	Reisepass	pasaporte	passaporte
+language|translation	langue|traduction	Sprache|Übersetzung	idioma|traducción	idioma|tradução
+letter|alphabet	lettre|alphabet	Buchstabe|Alphabet	letra|alfabeto	letra|alfabeto
+number|digit	nombre|chiffre	Zahl|Ziffer	número|dígito	número|dígito
+zero	zéro	null	cero	zero
+one	un	eins	uno	um
+two	deux	zwei	dos	dois
+three	trois	drei	tres	três
+four	quatre	vier	cuatro	quatro
+five	cinq	fünf	cinco	cinco
+six	six	sechs	seis	seis
+seven	sept	sieben	siete	sete
+eight	huit	acht	ocho	oito
+nine	neuf	neun	nueve	nove
+communication	communication	Kommunikation	comunicación	comunicação
+devices	appareils	Geräte	dispositivos	dispositivos
+files	fichiers	Dateien	archivos	arquivos
+nature	nature	Natur	naturaleza	natureza
+transport	transport	Transport|Verkehr	transporte	transporte
+weather	météo	Wetter	clima|tiempo	clima|tempo
+shapes	formes	Formen	formas	formas
+interface	interface	Oberfläche|Schnittstelle	interfaz	interface
+multimedia	multimédia	Multimedia	multimedia	multimídia
+connect|connected	connecter|connecté	verbinden|verbunden	conectar|conectado	conectar|conectado
+connection	connexion	Verbindung	conexión	conexão
+disconnect|disconnected	déconnecter|déconnecté	trennen|getrennt	desconectar|desconectado	desconectar|desconectado
+verified	vérifié	verifiziert	verificado	verificado
+private	privé	privat	privado	privado
+public	public	öffentlich	público	público
+access	accès	Zugriff	acceso	acesso
+permission	autorisation	Berechtigung	permiso	permissão
+history	historique	Verlauf|Historie	historial	histórico
+alarm	alarme	Alarm|Wecker	alarma	alarme|despertador
+timer	minuteur|chronomètre	Timer|Zeitgeber	temporizador	temporizador
+hourglass	sablier	Sanduhr	reloj de arena	ampulheta
+stopwatch	chronomètre	Stoppuhr	cronómetro	cronômetro
+fast	rapide	schnell	rápido	rápido
+slow	lent	langsam	lento	lento
+start	démarrer|début	starten|Start	iniciar|inicio	iniciar|início
+end	terminer|fin	beenden|Ende	terminar|fin	terminar|fim
+first	premier	erste	primero	primeiro
+last	dernier	letzte	último	último
+middle|center	milieu|centre	Mitte|zentrieren	medio|centro	meio|centro
+increase	augmenter	erhöhen	aumentar	aumentar
+decrease	diminuer	verringern	disminuir	diminuir
+balance	équilibre|balance	Gleichgewicht|Waage	equilibrio|balanza	equilíbrio|balança
+scale	échelle	Skala|Waage	escala	escala
+weight	poids	Gewicht	peso	peso
+size	taille	Größe	tamaño	tamanho
+small	petit	klein	pequeño	pequeno
+large	grand	groß	grande	grande
+wide	large	breit	ancho|amplio	largo|amplo
+narrow	étroit	schmal	estrecho	estreito
+full	plein	voll	lleno	cheio
+empty	vide	leer	vacío	vazio
+loading	chargement|en cours de chargement	laden|Ladevorgang	cargando	carregando
+progress	progression	Fortschritt	progreso	progresso
+pending	en attente	ausstehend	pendiente	pendente
+error	erreur	Fehler	error	erro
+question-mark	point d'interrogation	Fragezeichen	signo de interrogación	ponto de interrogação
+checkbox	case à cocher	Kontrollkästchen	casilla de verificación	caixa de seleção
+radio-button	bouton radio	Optionsfeld	botón de opción	botão de opção
+switch|toggle	commutateur|basculer	Schalter|umschalten	interruptor|alternar	interruptor|alternar
+option	option	Option	opción	opção
+select	sélectionner	auswählen	seleccionar	selecionar
+input	entrée|saisie	Eingabe	entrada	entrada
+output	sortie	Ausgabe	salida	saída
+split	diviser|fractionner	teilen|aufteilen	dividir	dividir
+merge	fusionner	zusammenführen	fusionar	mesclar
+branch	branche	Zweig|Branch	rama	ramificação|branch
+git	git	git	git	git
+commit	valider|commit	Commit|festschreiben	confirmar|commit	commit|confirmar
+forklift	chariot élévateur|chariot de manutention	Gabelstapler	montacargas	empilhadeira
+presentation	présentation	Präsentation	presentación	apresentação
+projector	projecteur	Projektor	proyector	projetor
+screen-share	partage d'écran	Bildschirmfreigabe	compartir pantalla	compartilhamento de tela
+scan	scanner|numériser	scannen	escanear	digitalizar|escanear
+focus	mise au point|focus	Fokus|fokussieren	enfoque|enfocar	foco|focar
+scan-face	scan du visage	Gesichtsscan	escaneo facial	escaneamento facial
+face	visage	Gesicht	rostro|cara	rosto|face
+scan-eye	scan de l'œil	Augenscan	escaneo ocular	escaneamento ocular
+scan-line	ligne de scan	Scanlinie	línea de escaneo	linha de digitalização
+scan-text	scan de texte	Textscan	escaneo de texto	digitalização de texto
+scan-search	scan de recherche	Suchscan	escaneo de búsqueda	digitalização de pesquisa
+stamp	tampon	Stempel	sello|estampilla	carimbo|selo
+signature	signature	Unterschrift|Signatur	firma	assinatura
+notepad	bloc-notes	Notizblock	bloc de notas	bloco de notas
+sticky-note	pense-bête|note adhésive	Haftnotiz	nota adhesiva	nota adesiva
+file-text	fichier texte	Textdatei	archivo de texto	arquivo de texto
+file-code	fichier de code	Codedatei	archivo de código	arquivo de código
+file-image	fichier image	Bilddatei	archivo de imagen	arquivo de imagem
+folder-open	dossier ouvert	geöffneter Ordner	carpeta abierta	pasta aberta
+mail-open	courrier ouvert	geöffnete Post	correo abierto	correio aberto
+circle-check	cercle coché	Häkchen im Kreis	círculo con marca	círculo com verificação
+circle-x	cercle croix	Kreuz im Kreis	círculo con cruz	círculo com x
+circle-help	cercle point d'interrogation	Fragezeichen im Kreis	círculo con interrogación	círculo com interrogação

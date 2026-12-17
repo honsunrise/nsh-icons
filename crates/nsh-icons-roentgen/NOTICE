@@ -1,0 +1,21 @@
+Publisher icon collection: Röntgen (roentgen)
+Icons: 569 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 569 icons + 0 aliases; 569 included, 0 excluded.
+Source: https://github.com/enzet/Roentgen
+Upstream revision: 96444e9cb525ea6618d85f28193f42d1f25475f2 (0.16.0)
+Author: Sergey Vartanov
+License: CC-BY-4.0
+License URL: https://github.com/enzet/Roentgen/blob/96444e9cb525ea6618d85f28193f42d1f25475f2/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/roentgen.txt, SHA-256 b797406f3eef613fae727b18e4ea6777a4d26dedab2e32e098de24318a5cc51a)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.
+- Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.
+- Do not imply endorsement by the upstream author.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

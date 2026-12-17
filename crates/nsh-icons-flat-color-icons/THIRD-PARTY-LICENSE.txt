@@ -1,0 +1,70 @@
+Flat Color Icons (flat-color-icons) — publisher notice bundle
+
+Direct publisher source: https://github.com/icons8/flat-color-icons
+Pinned revision: 1bf90d5ff118bc6690120ff9fdfe234565b7e414 (master)
+License: MIT
+Publisher: Icons8
+Retrieved: 2026-11-13
+
+This bundle covers artwork extracted directly from the publisher inputs
+identified above. The artwork remains licensed by the publisher under the
+terms reproduced verbatim. The NSH wrapper code is MIT-licensed and does
+not relicense these assets.
+
+--- PUBLISHER GRANT / COPYRIGHT ---
+
+--- BEGIN icons8/flat-color-icons/LICENSE.md @ 1bf90d5ff118bc6690120ff9fdfe234565b7e414 (verbatim) ---
+#Good Boy License
+We’ve released the icon pack under either MIT or the [Good Boy License](https://icons8.com/good-boy-license/). We invented it. Please do _whatever your mom would approve of:_
+
+##Permitted Use
+
+* Download in any format
+* Change
+* Fork
+
+##Prohibited Use
+
+* No tattoos
+* No touching with unwashed hands
+* No exchanging for drugs.
+
+--- END icons8/flat-color-icons/LICENSE.md @ 1bf90d5ff118bc6690120ff9fdfe234565b7e414 (verbatim) ---
+
+--- VERBATIM LICENSE TEXT ---
+
+
+MIT License
+
+Copyright (c) 2020 Arturo Wibawa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+--- NOTES ---
+
+* LICENSE.md is the publisher's Good Boy License, which states the pack is released under either MIT or the Good Boy License. This distribution elects MIT; the publisher ships no separate MIT text or copyright line.
+
+--- OBLIGATIONS ---
+
+* Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+* Include the upstream author attribution, source URL and license in the generated attribution manifest.
+* Do not use the authors' names to endorse derived products without permission.
+* Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+* The publisher ships no filled MIT copyright line; attribute Icons8 and reproduce the dual MIT/Good Boy election from LICENSE.md.

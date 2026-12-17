@@ -1,0 +1,20 @@
+Publisher icon collection: Ligature Symbols (ls)
+Icons: 313 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 313 icons + 0 aliases; 313 included, 0 excluded.
+Source: https://github.com/kudakurage/LigatureSymbols
+Upstream revision: d54f43cd72d190b7a3c0b2ee1644fac770b4a146
+Author: Kazuyuki Motoyama
+License: OFL-1.1
+License URL: https://github.com/kudakurage/LigatureSymbols/blob/d54f43cd72d190b7a3c0b2ee1644fac770b4a146/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ls.txt, SHA-256 e58f32c283c5d6ebac9d9ba6db771c3fded34e26ecb2ab6e2b8a7aff67511380)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the OFL text and the upstream copyright notice.
+- The extracted SVG outlines are modified versions of the Font Software; do not use the upstream font name or any declared Reserved Font Name for them.
+- Do not sell the icons as standalone font software; embedding within this software is permitted.
+- Modified versions of the font software must remain under OFL-1.1.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

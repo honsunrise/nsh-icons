@@ -1,0 +1,1019 @@
+{
+  "collections": {
+    "gala": {
+      "status": "exclude",
+      "reason": "Only a backup copy of Gala Icons survives: the publisher-facing repository description of cyberalien/gala-icons states \"Backup of Gala Icons repository (original repository has been deleted by icon set author)\" and its single imported commit is \"chore: backup of last commit\". The original Gala Icons project (author Jake Wells) no longer exists, so there is no original publisher repository to pin, and a backup-only copy is excluded under the approved direct-source-only policy. No third-party backup fallback is used.",
+      "source": "https://github.com/cyberalien/gala-icons",
+      "license_url": "https://github.com/cyberalien/gala-icons/blob/ad14a4c374c71b05292f97b967d726705f027560/README.md",
+      "obligations": []
+    },
+    "game-icons": {
+      "status": "include",
+      "license": "CC-BY-3.0",
+      "license_file": "collections/licenses/game-icons.txt",
+      "author": "Lorc, Delapouite, John Colburn and other Game Icons contributors",
+      "source": "https://github.com/game-icons/icons",
+      "license_url": "https://github.com/game-icons/icons/blob/82d948812bfe3f269ef8f731dcdb07b08160edc4/license.txt",
+      "reason": "Direct publisher source: https://github.com/game-icons/icons at commit 82d948812bfe3f269ef8f731dcdb07b08160edc4. CC-BY-3.0 grant verified in license.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Icons default to CC-BY-3.0 with two contributor folders marked CC0; the upstream per-contributor attribution list is reproduced verbatim and the CC BY 3.0 legal code is bundled. The 63 file stems that repeat across contributors are suffixed with the contributor name.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Do not imply endorsement by the upstream authors.",
+        "Default grant is CC-BY-3.0; contributors marked CC0 in the upstream notice may be used under CC0. Reproduce the upstream per-contributor attribution list.",
+        "Trademark rights are not granted."
+      ]
+    },
+    "garden": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/garden.txt",
+      "author": "Zendesk, Inc.",
+      "source": "https://github.com/zendeskgarden/svg-icons",
+      "license_url": "https://github.com/zendeskgarden/svg-icons/blob/da21897c6b68ad8870efb180d774eb9289915b4f/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/zendeskgarden/svg-icons at commit da21897c6b68ad8870efb180d774eb9289915b4f. Apache-2.0 grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "geo": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/geo.txt",
+      "author": "CUGOS",
+      "source": "https://github.com/cugos/geoglyphs",
+      "license_url": "https://github.com/cugos/geoglyphs/blob/88ddb2ed5f3c6912b6b22501e1ca37db8df88ffb/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/cugos/geoglyphs at commit 88ddb2ed5f3c6912b6b22501e1ca37db8df88ffb. MIT grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "ginetex": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ginetex.txt",
+      "author": "YESSIR Organization",
+      "source": "https://github.com/yessir-web-tech/ginetex-icons",
+      "license_url": "https://github.com/yessir-web-tech/ginetex-icons/blob/396ad5efc17dc784654dcf04ed63218dc5d79701/LICENSE",
+      "reason": "Direct publisher source: https://github.com/yessir-web-tech/ginetex-icons at commit 396ad5efc17dc784654dcf04ed63218dc5d79701. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "gis": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/gis.txt",
+      "author": "Jean-Marc Viglino",
+      "source": "https://github.com/Viglino/font-gis",
+      "license_url": "https://github.com/Viglino/font-gis/blob/c3b99d144cf2feefa65fc2e0167c167d7bc27bac/LICENSE-CC-BY.md",
+      "reason": "Direct publisher source: https://github.com/Viglino/font-gis at commit c3b99d144cf2feefa65fc2e0167c167d7bc27bac. CC-BY-4.0 grant verified in LICENSE-CC-BY.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Chosen from the publisher’s CC-BY-4.0 terms.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Do not imply endorsement by the upstream author.",
+        "Trademark rights are not granted."
+      ]
+    },
+    "glyphs": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/glyphs.txt",
+      "author": "Goran Spasojevic",
+      "source": "https://github.com/gorango/glyphs",
+      "license_url": "https://github.com/gorango/glyphs/blob/771993addf00d5a7080fadb763f0da72ddc0f716/license",
+      "reason": "Direct publisher source: https://github.com/gorango/glyphs at commit 771993addf00d5a7080fadb763f0da72ddc0f716. MIT grant verified in license at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The publisher ships no SVG files: the adapter reads packages/svg/core/map.json (Figma node id to complete SVG document) and components.json (icon name to variant node ids). Base, bold, duo and outline variants are included; brand and flag sets are not part of the core set.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "glyphs-poly": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/glyphs-poly.txt",
+      "author": "Goran Spasojevic",
+      "source": "https://github.com/gorango/glyphs",
+      "license_url": "https://github.com/gorango/glyphs/blob/771993addf00d5a7080fadb763f0da72ddc0f716/license",
+      "reason": "Direct publisher source: https://github.com/gorango/glyphs at commit 771993addf00d5a7080fadb763f0da72ddc0f716. MIT grant verified in license at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The poly variant of the same core set, read from the same publisher JSON payload.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "gravity-ui": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/gravity-ui.txt",
+      "author": "YANDEX LLC",
+      "source": "https://github.com/gravity-ui/icons",
+      "license_url": "https://github.com/gravity-ui/icons/blob/d200295fad1d0cacca7ab0ac5d85e3a3a7f4f4a7/LICENSE",
+      "reason": "Direct publisher source: https://github.com/gravity-ui/icons at commit d200295fad1d0cacca7ab0ac5d85e3a3a7f4f4a7. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "griddy-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/griddy-icons.txt",
+      "author": "Griddy Icons",
+      "source": "https://github.com/griddy-icons/griddy-icons",
+      "license_url": "https://github.com/griddy-icons/griddy-icons/blob/4448f3eafb26fdb930af77a36e22337261a57205/LICENSE",
+      "reason": "Direct publisher source: https://github.com/griddy-icons/griddy-icons at commit 4448f3eafb26fdb930af77a36e22337261a57205. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "gridicons": {
+      "status": "include",
+      "license": "GPL-2.0-or-later",
+      "license_file": "collections/licenses/gridicons.txt",
+      "author": "Automattic, Inc.",
+      "source": "https://github.com/Automattic/gridicons",
+      "license_url": "https://github.com/Automattic/gridicons/blob/bd720823c87d927d9eddf5f7f3530f7f23548ed7/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/Automattic/gridicons at commit bd720823c87d927d9eddf5f7f3530f7f23548ed7. GPL-2.0-or-later grant verified in LICENSE.md, COPYING.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. COPYING.md grants GPL-2.0 \"or (at your option) any later version\", so the set is labelled GPL-2.0-or-later rather than GPL-2.0-only.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "The generated per-prefix data package containing these assets MUST be licensed GPL-2.0-or-later as a whole, including its generated Rust static data; it MUST NOT be labelled MIT.",
+        "Publish the complete corresponding source of the generated package alongside any distribution.",
+        "Recipients may redistribute and modify the package under this GPL version or any later version the upstream grant offers; do not add restrictions.",
+        "GPL grants no trademark rights."
+      ]
+    },
+    "grommet-icons": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/grommet-icons.txt",
+      "author": "Hewlett Packard Enterprise Development LP",
+      "source": "https://github.com/grommet/grommet-icons",
+      "license_url": "https://github.com/grommet/grommet-icons/blob/e938b2ebe2149eb8e9ea573057c09731e5446c29/LICENSE",
+      "reason": "Direct publisher source: https://github.com/grommet/grommet-icons at commit e938b2ebe2149eb8e9ea573057c09731e5446c29. Apache-2.0 grant verified in LICENSE, COPYRIGHT.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The publisher ships React components rather than SVG files; the adapter serializes the static <StyledIcon> inline SVG. Empty Blank.js is skipped and deterministic ids replace the runtime random prefix.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "healthicons": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/healthicons.txt",
+      "author": "Resolve to Save Lives",
+      "source": "https://github.com/resolvetosavelives/healthicons",
+      "license_url": "https://github.com/resolvetosavelives/healthicons/blob/2080c1b40e4829f2f4217e03bc22908b4e402f6b/LICENSE",
+      "reason": "Direct publisher source: https://github.com/resolvetosavelives/healthicons at commit 2080c1b40e4829f2f4217e03bc22908b4e402f6b. CC0-1.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The typography icon published as \"!.svg\" is named exclamation.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "No attribution is required by CC0; retain this notice and the author attribution as a courtesy.",
+        "Trademark and publicity rights are not waived by CC0."
+      ]
+    },
+    "heroicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/heroicons.txt",
+      "author": "Tailwind Labs, Inc.",
+      "source": "https://github.com/tailwindlabs/heroicons",
+      "license_url": "https://github.com/tailwindlabs/heroicons/blob/616b7a4dbbf3d011760af8066262cd5c6b3868f3/LICENSE",
+      "reason": "Direct publisher source: https://github.com/tailwindlabs/heroicons at commit 616b7a4dbbf3d011760af8066262cd5c6b3868f3. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "heroicons-outline": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/heroicons-outline.txt",
+      "author": "Tailwind Labs, Inc.",
+      "source": "https://github.com/tailwindlabs/heroicons",
+      "license_url": "https://github.com/tailwindlabs/heroicons/blob/616b7a4dbbf3d011760af8066262cd5c6b3868f3/LICENSE",
+      "reason": "Direct publisher source: https://github.com/tailwindlabs/heroicons at commit 616b7a4dbbf3d011760af8066262cd5c6b3868f3. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "heroicons-solid": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/heroicons-solid.txt",
+      "author": "Tailwind Labs, Inc.",
+      "source": "https://github.com/tailwindlabs/heroicons",
+      "license_url": "https://github.com/tailwindlabs/heroicons/blob/616b7a4dbbf3d011760af8066262cd5c6b3868f3/LICENSE",
+      "reason": "Direct publisher source: https://github.com/tailwindlabs/heroicons at commit 616b7a4dbbf3d011760af8066262cd5c6b3868f3. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "humbleicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/humbleicons.txt",
+      "author": "Jiří Zralý",
+      "source": "https://github.com/zraly/humbleicons",
+      "license_url": "https://github.com/zraly/humbleicons/blob/cd7bfc886fff96ee2ce01ee52d6a5fcf5bd5290e/license",
+      "reason": "Direct publisher source: https://github.com/zraly/humbleicons at commit cd7bfc886fff96ee2ce01ee52d6a5fcf5bd5290e. MIT grant verified in license at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "ic": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/ic.txt",
+      "author": "Google LLC (Material Design authors)",
+      "source": "https://github.com/google/material-design-icons",
+      "license_url": "https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE",
+      "reason": "Direct publisher source: https://github.com/google/material-design-icons at commit 10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7. Apache-2.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The previously referenced material-icons/material-icons repository is an archived third-party mirror; Google’s own repository is the only source used here. All five published 24px style trees (materialicons, materialiconsoutlined, materialiconsround, materialiconssharp, materialiconstwotone) are imported with a style prefix.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "icomoon-free": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/icomoon-free.txt",
+      "author": "Keyamoon (IcoMoon)",
+      "source": "https://github.com/Keyamoon/IcoMoon-Free",
+      "license_url": "https://github.com/Keyamoon/IcoMoon-Free/blob/d006795ede82361e1bac1ee76f215cf1dc51e4ca/License.txt",
+      "reason": "Direct publisher source: https://github.com/Keyamoon/IcoMoon-Free at commit d006795ede82361e1bac1ee76f215cf1dc51e4ca. CC-BY-4.0 grant verified in License.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Chosen from the publisher’s CC-BY-4.0 terms. The publisher offers a choice of CC BY 4.0 or GPL (unversioned); CC-BY-4.0 is recorded and its full text is bundled.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Do not imply endorsement by the upstream author.",
+        "Trademark rights are not granted."
+      ]
+    },
+    "iconamoon": {
+      "status": "exclude",
+      "reason": "No license grant can be verified. The publisher repository at the pinned revision has no LICENSE file and no named or versioned license; the README only says \"IconaMoon is totally free and you can do whatever you want with it\" without terms, attribution requirements or a license document. The previously recorded CC-BY-4.0 label is not present anywhere upstream (it pointed at a generic Creative Commons page), so it is excluded as unverified permission rather than relabelled.",
+      "source": "https://github.com/dariushhpg1/IconaMoon",
+      "license_url": "https://github.com/dariushhpg1/IconaMoon/blob/b568f9845ca633fa30918b31d166a4de9fe7edb2/README.md",
+      "obligations": []
+    },
+    "iconito": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/iconito.txt",
+      "author": "Iconito",
+      "source": "https://github.com/iconi-to/free-food",
+      "license_url": "https://github.com/iconi-to/free-food/blob/e3ff87f05f78ce1d562887e0e027354c5d7e3b5a/LICENSE",
+      "reason": "Direct publisher source: https://github.com/iconi-to/free-food at commit e3ff87f05f78ce1d562887e0e027354c5d7e3b5a. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "iconmind": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/iconmind.txt",
+      "author": "IconMind contributors",
+      "source": "https://github.com/Iconmind/iconmind",
+      "license_url": "https://github.com/Iconmind/iconmind/blob/766809663e68c89e771fe3c03f911aff3dcb4e66/LICENSE",
+      "reason": "Direct publisher source: https://github.com/Iconmind/iconmind at commit 766809663e68c89e771fe3c03f911aff3dcb4e66. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "iconoir": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/iconoir.txt",
+      "author": "Luca Burgio and Iconoir contributors",
+      "source": "https://github.com/iconoir-icons/iconoir",
+      "license_url": "https://github.com/iconoir-icons/iconoir/blob/39834e3f193bc0cca2c36bebb6a650471977433d/LICENSE",
+      "reason": "Direct publisher source: https://github.com/iconoir-icons/iconoir at commit 39834e3f193bc0cca2c36bebb6a650471977433d. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "icons8": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/icons8.txt",
+      "author": "Icons8",
+      "source": "https://github.com/icons8/windows-10-icons",
+      "license_url": "https://github.com/icons8/windows-10-icons/blob/bb4b59b3cf8fd21b76ea21a45d4a23b497ef3df0/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/icons8/windows-10-icons at commit bb4b59b3cf8fd21b76ea21a45d4a23b497ef3df0. MIT grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "ion": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ion.txt",
+      "author": "Ionic",
+      "source": "https://github.com/ionic-team/ionicons",
+      "license_url": "https://github.com/ionic-team/ionicons/blob/d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee/LICENSE",
+      "reason": "Direct publisher source: https://github.com/ionic-team/ionicons at commit d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "iwwa": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/iwwa.txt",
+      "author": "innowatio",
+      "source": "https://github.com/innowatio/iwwa-icons",
+      "license_url": "https://github.com/innowatio/iwwa-icons/blob/f9292a1d82dad72106365628144587d83d6a5712/LICENSE",
+      "reason": "Direct publisher source: https://github.com/innowatio/iwwa-icons at commit f9292a1d82dad72106365628144587d83d6a5712. Apache-2.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "ix": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ix.txt",
+      "author": "Siemens AG",
+      "source": "https://github.com/siemens/ix-icons",
+      "license_url": "https://github.com/siemens/ix-icons/blob/bcc53b686715a112db383c95be70dfaa62b284cd/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/siemens/ix-icons at commit bcc53b686715a112db383c95be70dfaa62b284cd. MIT grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "keyline-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/keyline-icons.txt",
+      "author": "Keyline Icons",
+      "source": "https://github.com/keyline-icons/keyline-icons",
+      "license_url": "https://github.com/keyline-icons/keyline-icons/blob/5ae153c43f1015f52d75549d2c053e6afd9423da/LICENSE",
+      "reason": "Direct publisher source: https://github.com/keyline-icons/keyline-icons at commit 5ae153c43f1015f52d75549d2c053e6afd9423da. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "la": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/la.txt",
+      "author": "Icons8",
+      "source": "https://github.com/icons8/line-awesome",
+      "license_url": "https://github.com/icons8/line-awesome/blob/124f409a1d954a6e9ec208e2993693f9cd3ffad9/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/icons8/line-awesome at commit 124f409a1d954a6e9ec208e2993693f9cd3ffad9. MIT grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "line-md": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/line-md.txt",
+      "author": "Vjacheslav Trushkin",
+      "source": "https://github.com/cyberalien/line-md",
+      "license_url": "https://github.com/cyberalien/line-md/blob/2ed22555cee9c1e50d4269865681d01ee8cffd7c/license.txt",
+      "reason": "Direct publisher source: https://github.com/cyberalien/line-md at commit 2ed22555cee9c1e50d4269865681d01ee8cffd7c. MIT grant verified in license.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "lineicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/lineicons.txt",
+      "author": "Lineicons",
+      "source": "https://github.com/LineiconsHQ/Lineicons",
+      "license_url": "https://github.com/LineiconsHQ/Lineicons/blob/2630a45a259164dea83497d6dfeb9050c054fc22/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/LineiconsHQ/Lineicons at commit 2630a45a259164dea83497d6dfeb9050c054fc22. MIT grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "logos": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/logos.txt",
+      "author": "Gil Barbara",
+      "source": "https://github.com/gilbarbara/logos",
+      "license_url": "https://github.com/gilbarbara/logos/blob/b9edc65f8946027cb5e2fe6c772e914cf3649fba/LICENSE.txt",
+      "reason": "Direct publisher source: https://github.com/gilbarbara/logos at commit b9edc65f8946027cb5e2fe6c772e914cf3649fba. CC0-1.0 grant verified in LICENSE.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. LICENSE.txt at the pinned revision is CC0-1.0 (the earlier CC-BY/GPL summary was inaccurate). Brand logos are trademarks of their owners.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "No attribution is required by CC0; retain this notice and the author attribution as a courtesy.",
+        "Trademark and publicity rights are not waived by CC0."
+      ]
+    },
+    "ls": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/ls.txt",
+      "author": "Kazuyuki Motoyama",
+      "source": "https://github.com/kudakurage/LigatureSymbols",
+      "license_url": "https://github.com/kudakurage/LigatureSymbols/blob/d54f43cd72d190b7a3c0b2ee1644fac770b4a146/README.md",
+      "reason": "Direct publisher source: https://github.com/kudakurage/LigatureSymbols at commit d54f43cd72d190b7a3c0b2ee1644fac770b4a146. OFL-1.1 grant verified in README.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The repository has no LICENSE file: the README declares the SIL Open Font License and the font name table records \"OFL license\" without a version, so OFL-1.1 is recorded and the complete OFL 1.1 text is bundled. Outlines come from the published SVG font (y-up font units placed on the font baseline); punctuation glyphs, which are not icon names, are skipped.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the OFL text and the upstream copyright notice.",
+        "The extracted SVG outlines are modified versions of the Font Software; do not use the upstream font name or any declared Reserved Font Name for them.",
+        "Do not sell the icons as standalone font software; embedding within this software is permitted.",
+        "Modified versions of the font software must remain under OFL-1.1."
+      ]
+    },
+    "lucide": {
+      "status": "include",
+      "license": "ISC AND MIT",
+      "license_file": "collections/licenses/lucide.txt",
+      "author": "Lucide Icons and Contributors",
+      "source": "https://github.com/lucide-icons/lucide",
+      "license_url": "https://github.com/lucide-icons/lucide/blob/3fef7aca71a50acc54bd2f24f0cc4747c22aa6d2/LICENSE",
+      "reason": "The pinned publisher LICENSE grants ISC for Lucide and MIT for the listed Feather-derived icons. Both grants and their copyright notices are retained in the license bundle.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "lucide-extended": {
+      "status": "include",
+      "license": "ISC",
+      "license_file": "collections/licenses/lucide-extended.txt",
+      "author": "Applifted and Lucide Icons contributors",
+      "source": "https://github.com/applifted/lucide-extended",
+      "license_url": "https://github.com/applifted/lucide-extended/blob/6b136abc0aa0880a82c9d6706fe9e0a3355857de/LICENSE",
+      "reason": "Direct publisher source: https://github.com/applifted/lucide-extended at commit 6b136abc0aa0880a82c9d6706fe9e0a3355857de. ISC grant verified in LICENSE, NOTICE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Only the Applifted additions (svg/filled, svg/duotone) are imported; base Lucide artwork is not duplicated here. NOTICE is bundled.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "lucide-lab": {
+      "status": "include",
+      "license": "ISC",
+      "license_file": "collections/licenses/lucide-lab.txt",
+      "author": "Lucide Icons and Contributors",
+      "source": "https://github.com/lucide-icons/lucide-lab",
+      "license_url": "https://github.com/lucide-icons/lucide-lab/blob/34b6526d0a67bbe67b8a54b9b101018b1377ef28/LICENSE",
+      "reason": "Direct publisher source: https://github.com/lucide-icons/lucide-lab at commit 34b6526d0a67bbe67b8a54b9b101018b1377ef28. ISC grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The lab README announces that the project moved to the main lucide repository, but at the pinned lucide revision that repository contains only the lab build scripts and no lab SVG artwork, so the publisher’s own lucide-lab repository remains the only direct source for these files.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "mage": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/mage.txt",
+      "author": "Mage Icons",
+      "source": "https://github.com/Mage-Icons/mage-icons",
+      "license_url": "https://github.com/Mage-Icons/mage-icons/blob/eef3df3c9690256e0c4a2170c335c83f004e236c/License.txt",
+      "reason": "Direct publisher source: https://github.com/Mage-Icons/mage-icons at commit eef3df3c9690256e0c4a2170c335c83f004e236c. Apache-2.0 grant verified in License.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "majesticons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/majesticons.txt",
+      "author": "Gerrit Halfmann",
+      "source": "https://github.com/halfmage/majesticons",
+      "license_url": "https://github.com/halfmage/majesticons/blob/c4b63e565fd03be0bdc9da578da1e52efbcd8856/LICENSE",
+      "reason": "Direct publisher source: https://github.com/halfmage/majesticons at commit c4b63e565fd03be0bdc9da578da1e52efbcd8856. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "maki": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/maki.txt",
+      "author": "Mapbox",
+      "source": "https://github.com/mapbox/maki",
+      "license_url": "https://github.com/mapbox/maki/blob/28e2a3602e4bde033a1dd388e86e9c117b425e34/LICENSE.txt",
+      "reason": "Direct publisher source: https://github.com/mapbox/maki at commit 28e2a3602e4bde033a1dd388e86e9c117b425e34. CC0-1.0 grant verified in LICENSE.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "No attribution is required by CC0; retain this notice and the author attribution as a courtesy.",
+        "Trademark and publicity rights are not waived by CC0."
+      ]
+    },
+    "map": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/map.txt",
+      "author": "Scott de Jonge",
+      "source": "https://github.com/scottdejonge/map-icons",
+      "license_url": "https://github.com/scottdejonge/map-icons/blob/dbf6fd7caedd60d11b5bfb5f267a114a6847d012/LICENSE",
+      "reason": "Direct publisher source: https://github.com/scottdejonge/map-icons at commit dbf6fd7caedd60d11b5bfb5f267a114a6847d012. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "material-icon-theme": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/material-icon-theme.txt",
+      "author": "Material Extensions",
+      "source": "https://github.com/material-extensions/vscode-material-icon-theme",
+      "license_url": "https://github.com/material-extensions/vscode-material-icon-theme/blob/ced21b9b5241c1efa502a8c46ec7363a690a7058/LICENSE",
+      "reason": "Direct publisher source: https://github.com/material-extensions/vscode-material-icon-theme at commit ced21b9b5241c1efa502a8c46ec7363a690a7058. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "matita": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/matita.txt",
+      "author": "matita.dev (herocreativ)",
+      "source": "https://github.com/matita-dev/icons",
+      "license_url": "https://registry.npmjs.org/@matita/icons/-/icons-0.6.0.tgz",
+      "reason": "Direct publisher source: https://github.com/matita-dev/icons (@matita/icons 0.6.0). MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The publisher draws every glyph in code and ships static SVG only in its npm release, so @matita/icons 0.6.0 (dist/svg, dist/svg-exact, dist/svg-pencil) is the direct source.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "mdi": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/mdi.txt",
+      "author": "Pictogrammers",
+      "source": "https://github.com/Templarian/MaterialDesign",
+      "license_url": "https://github.com/Templarian/MaterialDesign/blob/2424e748e0cc63ab7b9c095a099b9fe239b737c0/LICENSE",
+      "reason": "Direct publisher source: https://github.com/Templarian/MaterialDesign at commit 2424e748e0cc63ab7b9c095a099b9fe239b737c0. Apache-2.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The Pictogrammers Free License states \"Icons: Apache 2.0\"; only the icons are imported, not the MIT-licensed code.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "mdi-light": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/mdi-light.txt",
+      "author": "Pictogrammers",
+      "source": "https://github.com/Pictogrammers/MaterialDesignLight",
+      "license_url": "https://github.com/Pictogrammers/MaterialDesignLight/blob/425d0549efb458d1a7efb0bb2a844703e84ae884/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/Pictogrammers/MaterialDesignLight at commit 425d0549efb458d1a7efb0bb2a844703e84ae884. Apache-2.0 grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The Pictogrammers Free License states \"Icons: Apache 2.0\"; only the icons are imported, not the MIT-licensed code. The repository was redirected from Templarian/MaterialDesignLight to Pictogrammers/MaterialDesignLight.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "medical-icon": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/medical-icon.txt",
+      "author": "Samuel Frémondière",
+      "source": "https://github.com/samcome/webfont-medical-icons",
+      "license_url": "https://github.com/samcome/webfont-medical-icons/blob/1b415adc16607765594c4444c55b84b4ad796d23/LICENSE",
+      "reason": "Direct publisher source: https://github.com/samcome/webfont-medical-icons at commit 1b415adc16607765594c4444c55b84b4ad796d23. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "memory": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/memory.txt",
+      "author": "Pictogrammers",
+      "source": "https://github.com/Pictogrammers/Memory",
+      "license_url": "https://github.com/Pictogrammers/Memory/blob/05613390ba01aeeedc9a4a07bf52573827813a8e/LICENSE",
+      "reason": "Direct publisher source: https://github.com/Pictogrammers/Memory at commit 05613390ba01aeeedc9a4a07bf52573827813a8e. Apache-2.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The Pictogrammers Free License states \"Icons: Apache 2.0\"; only the pixels icons from packages/memory-svg are imported.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "meteocons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/meteocons.txt",
+      "author": "Bas Milius",
+      "source": "https://github.com/basmilius/meteocons",
+      "license_url": "https://registry.npmjs.org/@meteocons/svg/-/svg-3.0.0-next.10.tgz",
+      "reason": "Direct publisher source: https://github.com/basmilius/meteocons (@meteocons/svg 3.0.0-next.10). MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The publisher repository contains no committed SVG artwork (icons are exported from Figma by packages/exporter), so the publisher’s own npm release @meteocons/svg is the direct source. The npm latest tag (0.1.0) is not used: its package repository field points at basmilius/meteocons-poc, a different project. 3.0.0-next.10 is the newest published build whose repository field points at basmilius/meteocons, and the release archive itself ships the MIT LICENSE.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "meteor-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/meteor-icons.txt",
+      "author": "zkreations",
+      "source": "https://github.com/zkreations/meteor",
+      "license_url": "https://github.com/zkreations/meteor/blob/30b181881d7e62b016f84616a88af8c8eb351b0c/LICENSE",
+      "reason": "Direct publisher source: https://github.com/zkreations/meteor at commit 30b181881d7e62b016f84616a88af8c8eb351b0c. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The repository was renamed from zkreations/icons to zkreations/meteor; the canonical name is pinned.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "mi": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/mi.txt",
+      "author": "Mono Company BV",
+      "source": "https://github.com/mono-company/mono-icons",
+      "license_url": "https://github.com/mono-company/mono-icons/blob/43fac75e3d5ff38a55588e8c94a02ed96003a6ac/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/mono-company/mono-icons at commit 43fac75e3d5ff38a55588e8c94a02ed96003a6ac. MIT grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "mingcute": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/mingcute.txt",
+      "author": "MingCute Design",
+      "source": "https://github.com/Richard9394/MingCute",
+      "license_url": "https://github.com/Richard9394/MingCute/blob/9dc7d3ad074fb16477096a6a8109a6467d0e2fe3/LICENSE",
+      "reason": "Direct publisher source: https://github.com/Richard9394/MingCute at commit 9dc7d3ad074fb16477096a6a8109a6467d0e2fe3. Apache-2.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "mono-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/mono-icons.txt",
+      "author": "Mono Company BV",
+      "source": "https://github.com/mono-company/mono-icons",
+      "license_url": "https://github.com/mono-company/mono-icons/blob/43fac75e3d5ff38a55588e8c94a02ed96003a6ac/LICENSE.md",
+      "reason": "Direct publisher source: https://github.com/mono-company/mono-icons at commit 43fac75e3d5ff38a55588e8c94a02ed96003a6ac. MIT grant verified in LICENSE.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "mynaui": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/mynaui.txt",
+      "author": "Praveen Juge",
+      "source": "https://github.com/praveenjuge/mynaui-icons",
+      "license_url": "https://github.com/praveenjuge/mynaui-icons/blob/579977f9afb1991c24a32da73417a9cbcc4d5b22/LICENSE",
+      "reason": "Direct publisher source: https://github.com/praveenjuge/mynaui-icons at commit 579977f9afb1991c24a32da73417a9cbcc4d5b22. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "nimbus": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/nimbus.txt",
+      "author": "Tiendanube",
+      "source": "https://github.com/TiendaNube/nimbus-design-system",
+      "license_url": "https://github.com/TiendaNube/nimbus-design-system/blob/63e07bb4e92190d5f496b3ef73fd9f97f310df36/LICENSE",
+      "reason": "Direct publisher source: https://github.com/TiendaNube/nimbus-design-system at commit 63e07bb4e92190d5f496b3ef73fd9f97f310df36. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Sourced from Tiendanube’s maintained Nimbus Design System package @nimbus-ds/icons (version 1.28.0), not from the abandoned cyberalien fork. The earlier fork-only conclusion was caused by checking the deleted original repository rather than the publisher’s current monorepo.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "nonicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/nonicons.txt",
+      "author": "yamatsum",
+      "source": "https://github.com/ya2s/nonicons",
+      "license_url": "https://github.com/ya2s/nonicons/blob/a7d49eef27d1143b03a4eeb33859f411b9e93490/LICENSE",
+      "reason": "Direct publisher source: https://github.com/ya2s/nonicons at commit a7d49eef27d1143b03a4eeb33859f411b9e93490. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. The repository was transferred from yamatsum/nonicons to ya2s/nonicons; the canonical name is pinned and only src/icons/nonicons is imported (the bundled octicons copies are excluded).",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "octicon": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/octicon.txt",
+      "author": "GitHub Inc.",
+      "source": "https://github.com/primer/octicons",
+      "license_url": "https://github.com/primer/octicons/blob/68ec2de8d0ddfcbb7497da01d0b7d98eb5593020/LICENSE",
+      "reason": "Direct publisher source: https://github.com/primer/octicons at commit 68ec2de8d0ddfcbb7497da01d0b7d98eb5593020. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "oi": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/oi.txt",
+      "author": "Waybury",
+      "source": "https://github.com/iconic/open-iconic",
+      "license_url": "https://github.com/iconic/open-iconic/blob/1d1e8885c5031874b32f4e480e371ce2b1c24144/ICON-LICENSE",
+      "reason": "Direct publisher source: https://github.com/iconic/open-iconic at commit 1d1e8885c5031874b32f4e480e371ce2b1c24144. MIT grant verified in ICON-LICENSE, FONT-LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "ooui": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ooui.txt",
+      "author": "OOUI Team and other contributors",
+      "source": "https://github.com/wikimedia/oojs-ui",
+      "license_url": "https://github.com/wikimedia/oojs-ui/blob/035011633aaee50423a42c8e9ff3673cc944c587/LICENSE-MIT",
+      "reason": "Direct publisher source: https://github.com/wikimedia/oojs-ui at commit 035011633aaee50423a42c8e9ff3673cc944c587. MIT grant verified in LICENSE-MIT at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "openmoji": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/openmoji.txt",
+      "author": "OpenMoji (HfG Schwäbisch Gmünd)",
+      "source": "https://github.com/hfg-gmuend/openmoji",
+      "license_url": "https://github.com/hfg-gmuend/openmoji/blob/3e01de523ddefe9c5e46a7765b15efef04bf9002/LICENSE.txt",
+      "reason": "Direct publisher source: https://github.com/hfg-gmuend/openmoji at commit 3e01de523ddefe9c5e46a7765b15efef04bf9002. CC-BY-SA-4.0 grant verified in LICENSE.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Names come from the publisher’s data/openmoji.json annotations (which is why they are emoji names rather than codepoints); black outline variants get a -black suffix.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Distribute adapted icon files under the same CC-BY-SA version (share-alike).",
+        "Trademark rights are not granted."
+      ]
+    },
+    "osmic": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/osmic.txt",
+      "author": "GMGeo",
+      "source": "https://github.com/gmgeo/osmic",
+      "license_url": "https://github.com/gmgeo/osmic/blob/94b418619c72fd2caa0edfa08c7a959ac3f48b2a/LICENSE.txt",
+      "reason": "Direct publisher source: https://github.com/gmgeo/osmic at commit 94b418619c72fd2caa0edfa08c7a959ac3f48b2a. CC0-1.0 grant verified in LICENSE.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "No attribution is required by CC0; retain this notice and the author attribution as a courtesy.",
+        "Trademark and publicity rights are not waived by CC0."
+      ]
+    },
+    "oui": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/oui.txt",
+      "author": "OpenSearch Contributors",
+      "source": "https://github.com/opensearch-project/oui",
+      "license_url": "https://github.com/opensearch-project/oui/blob/aac55187d59acbcb4e91f7d10d417b0572094c5e/LICENSE.txt",
+      "reason": "Direct publisher source: https://github.com/opensearch-project/oui at commit aac55187d59acbcb4e91f7d10d417b0572094c5e. Apache-2.0 grant verified in LICENSE.txt, NOTICE.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Two different publisher files collapse to the same kebab name (faceNeutral.svg and face_neutral.svg); the camelCase file is kept under face-neutral-2 instead of dropping artwork.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.",
+        "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
+        "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
+      ]
+    },
+    "pepicons": {
+      "status": "exclude",
+      "reason": "The base Pepicons style has no upstream source. At the pinned revision the publisher ships exactly three SVG styles (packages/pepicons/svg/pencil, pop and print) and its README says \"Every icon available in 2 variants: Pop! and Print\"; the separate pepicons-pop, pepicons-pencil and pepicons-print prefixes carry those styles. A base-style set therefore cannot be derived from the original artwork without inventing or relabelling a style.",
+      "source": "https://github.com/CyCraft/pepicons",
+      "license_url": "https://github.com/CyCraft/pepicons/blob/abceaf505daf600c7d3d3d13a30cefbded9d23ae/README.md",
+      "obligations": []
+    },
+    "pepicons-pencil": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/pepicons-pencil.txt",
+      "author": "CyCraft",
+      "source": "https://github.com/CyCraft/pepicons",
+      "license_url": "https://github.com/CyCraft/pepicons/blob/abceaf505daf600c7d3d3d13a30cefbded9d23ae/LICENSE",
+      "reason": "Direct publisher source: https://github.com/CyCraft/pepicons at commit abceaf505daf600c7d3d3d13a30cefbded9d23ae. CC-BY-4.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Chosen from the publisher’s CC-BY-4.0 terms.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Do not imply endorsement by the upstream author.",
+        "Trademark rights are not granted."
+      ]
+    },
+    "pepicons-pop": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/pepicons-pop.txt",
+      "author": "CyCraft",
+      "source": "https://github.com/CyCraft/pepicons",
+      "license_url": "https://github.com/CyCraft/pepicons/blob/abceaf505daf600c7d3d3d13a30cefbded9d23ae/LICENSE",
+      "reason": "Direct publisher source: https://github.com/CyCraft/pepicons at commit abceaf505daf600c7d3d3d13a30cefbded9d23ae. CC-BY-4.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Chosen from the publisher’s CC-BY-4.0 terms.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Do not imply endorsement by the upstream author.",
+        "Trademark rights are not granted."
+      ]
+    },
+    "pepicons-print": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/pepicons-print.txt",
+      "author": "CyCraft",
+      "source": "https://github.com/CyCraft/pepicons",
+      "license_url": "https://github.com/CyCraft/pepicons/blob/abceaf505daf600c7d3d3d13a30cefbded9d23ae/LICENSE",
+      "reason": "Direct publisher source: https://github.com/CyCraft/pepicons at commit abceaf505daf600c7d3d3d13a30cefbded9d23ae. CC-BY-4.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Chosen from the publisher’s CC-BY-4.0 terms.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Do not imply endorsement by the upstream author.",
+        "Trademark rights are not granted."
+      ]
+    },
+    "ph": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ph.txt",
+      "author": "Phosphor Icons",
+      "source": "https://github.com/phosphor-icons/core",
+      "license_url": "https://github.com/phosphor-icons/core/blob/2b75f3ad12b420c9504ef05df8d2564a28f8500e/LICENSE",
+      "reason": "Direct publisher source: https://github.com/phosphor-icons/core at commit 2b75f3ad12b420c9504ef05df8d2564a28f8500e. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "picon": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/picon.txt",
+      "author": "Picon Contributors",
+      "source": "https://github.com/yne/picon",
+      "license_url": "https://github.com/yne/picon/blob/26b9f61b89711fab7cf8b4a4a7e46824c39f8cd9/OFL.txt",
+      "reason": "Direct publisher source: https://github.com/yne/picon at commit 26b9f61b89711fab7cf8b4a4a7e46824c39f8cd9. OFL-1.1 grant verified in OFL.txt at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Percent-encoded font glyph filenames and the publisher tag suffixes in solid names are handled explicitly: percent-encoded typographic glyphs are excluded, \".#\" tag suffixes are dropped, and the two stems that still collide (amp, cctv) keep their publisher tag as a suffix.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the OFL text and the upstream copyright notice.",
+        "The extracted SVG outlines are modified versions of the Font Software; do not use the upstream font name or any declared Reserved Font Name for them.",
+        "Do not sell the icons as standalone font software; embedding within this software is permitted.",
+        "Modified versions of the font software must remain under OFL-1.1."
+      ]
+    },
+    "pinhead": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/pinhead.txt",
+      "author": "Quincy Morgan",
+      "source": "https://github.com/waysidemapping/pinhead",
+      "license_url": "https://github.com/waysidemapping/pinhead/blob/11e2ebbdc2a2f29e1caceb07cdcdc98c57e089b3/LICENSE",
+      "reason": "Direct publisher source: https://github.com/waysidemapping/pinhead at commit 11e2ebbdc2a2f29e1caceb07cdcdc98c57e089b3. CC0-1.0 grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "No attribution is required by CC0; retain this notice and the author attribution as a courtesy.",
+        "Trademark and publicity rights are not waived by CC0."
+      ]
+    },
+    "pixel": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/pixel.txt",
+      "author": "HackerNoon",
+      "source": "https://github.com/hackernoon/pixel-icon-library",
+      "license_url": "https://github.com/hackernoon/pixel-icon-library/blob/5fe05c9c81a3eb43448e820b4521307102c248e7/LICENSE",
+      "reason": "Direct publisher source: https://github.com/hackernoon/pixel-icon-library at commit 5fe05c9c81a3eb43448e820b4521307102c248e7. CC-BY-4.0 grant verified in LICENSE, README.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Chosen from the publisher’s CC-BY-4.0 terms.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (normalization).",
+        "Do not imply endorsement by the upstream author.",
+        "Trademark rights are not granted."
+      ]
+    },
+    "pixelarticons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/pixelarticons.txt",
+      "author": "Gerrit Halfmann",
+      "source": "https://github.com/halfmage/pixelarticons",
+      "license_url": "https://github.com/halfmage/pixelarticons/blob/c9ecc2da61afde85dbe539025e3d931c6152ad75/LICENSE",
+      "reason": "Direct publisher source: https://github.com/halfmage/pixelarticons at commit c9ecc2da61afde85dbe539025e3d931c6152ad75. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "prime": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/prime.txt",
+      "author": "PrimeTek",
+      "source": "https://github.com/primefaces/primeicons",
+      "license_url": "https://github.com/primefaces/primeicons/blob/aed1ddac1f001b0889679dca9821539bc1a69cc9/LICENSE",
+      "reason": "Direct publisher source: https://github.com/primefaces/primeicons at commit aed1ddac1f001b0889679dca9821539bc1a69cc9. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "proicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/proicons.txt",
+      "author": "ProCode",
+      "source": "https://github.com/ProCode-Software/proicons",
+      "license_url": "https://github.com/ProCode-Software/proicons/blob/c7bf877563532e0e21ad76866c3306adfb03e499/LICENSE",
+      "reason": "Direct publisher source: https://github.com/ProCode-Software/proicons at commit c7bf877563532e0e21ad76866c3306adfb03e499. MIT grant verified in LICENSE at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "ps": {
+      "status": "include",
+      "license": "CC-BY-NC-4.0",
+      "license_file": "collections/licenses/ps.txt",
+      "author": "PrestaShop",
+      "source": "https://github.com/PrestaShop/prestashop-icon-font",
+      "license_url": "https://github.com/PrestaShop/prestashop-icon-font/blob/3e36134c27a5cb73696e066fa90e7a10231b9f49/README.md",
+      "reason": "Direct publisher source: https://github.com/PrestaShop/prestashop-icon-font at commit 3e36134c27a5cb73696e066fa90e7a10231b9f49. CC-BY-NC-4.0 grant verified in README.md at that revision; the verbatim grant, required license text and source/revision identification are bundled in this file. The assets are not relicensed under the MIT umbrella license. Icons are extracted from the publisher’s webfont: ps-icon-pack.css binds each icon name to the rendered character and the SVG font carries its outline. Painting is CC BY-NC 4.0 only (non-commercial); the repository has no LICENSE file, so the README grant is the evidence. No separate redistribution prohibition exists beyond the NC restriction.",
+      "obligations": [
+        "Keep the recorded upstream source URL and revision with any redistribution of these assets.",
+        "Credit the upstream author(s), link the license, and indicate that changes were made (font glyph extraction).",
+        "Use is limited to non-commercial purposes; commercial use requires separate permission from PrestaShop.",
+        "Do not imply endorsement by the upstream author.",
+        "Trademark rights are not granted.",
+        "Icons are non-commercial only; do not ship them in a commercially licensed or paid product without separate permission."
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+Publisher icon collection: Geoglyphs (geo)
+Icons: 30 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 30 icons + 0 aliases; 30 included, 0 excluded.
+Source: https://github.com/cugos/geoglyphs
+Upstream revision: 88ddb2ed5f3c6912b6b22501e1ca37db8df88ffb
+Author: CUGOS
+License: MIT
+License URL: https://github.com/cugos/geoglyphs/blob/88ddb2ed5f3c6912b6b22501e1ca37db8df88ffb/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/geo.txt, SHA-256 0e6ca8fd8642ffb203845109daea845a8c486495455e29ffbc33eef5d8028c83)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

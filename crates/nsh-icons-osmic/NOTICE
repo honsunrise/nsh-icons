@@ -1,0 +1,18 @@
+Publisher icon collection: Osmic (osmic)
+Icons: 169 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 169 icons + 0 aliases; 169 included, 0 excluded.
+Source: https://github.com/gmgeo/osmic
+Upstream revision: 94b418619c72fd2caa0edfa08c7a959ac3f48b2a
+Author: GMGeo
+License: CC0-1.0
+License URL: https://github.com/gmgeo/osmic/blob/94b418619c72fd2caa0edfa08c7a959ac3f48b2a/LICENSE.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/osmic.txt, SHA-256 131b1b75eaaca00aa6e4ddc3e544d8f7c5b0a41bb5e9700dba40053681db6b6a)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- No attribution is required by CC0; retain this notice and the author attribution as a courtesy.
+- Trademark and publicity rights are not waived by CC0.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

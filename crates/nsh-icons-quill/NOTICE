@@ -1,0 +1,19 @@
+Publisher icon collection: Quill Icons (quill)
+Icons: 133 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 133 icons + 0 aliases; 133 included, 0 excluded.
+Source: https://github.com/yourtempo/tempo-quill-icons
+Upstream revision: efc9e2c7a3399af392dc83cd36d90f481d2a7966
+Author: Casper Lourens
+License: MIT
+License URL: https://github.com/yourtempo/tempo-quill-icons/blob/efc9e2c7a3399af392dc83cd36d90f481d2a7966/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/quill.txt, SHA-256 432520f713574fb9d08d60d8c179b8a177b3866afc531367600d9d1eeafe4242)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.
+- Do not use the publisher name to endorse a derived product without written permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

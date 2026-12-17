@@ -1,0 +1,18 @@
+Publisher icon collection: Emoji One (Monotone) (emojione-monotone)
+Icons: 1407 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1407 icons + 0 aliases; 1407 included, 0 excluded.
+Source: https://github.com/EmojiTwo/emojitwo
+Upstream revision: 311eff547b3ff4a61fdbae897dd09d41416048fc (2.3.0)
+Author: Emoji One
+License: CC-BY-4.0
+License URL: https://raw.githubusercontent.com/EmojiTwo/emojitwo/311eff547b3ff4a61fdbae897dd09d41416048fc/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/emojione-monotone.txt, SHA-256 ccc512980a78d5e2c3d55e4f0e302c018b4f728b4497b3525bf167067f2bf992)
+Obligations:
+- Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.
+- Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.
+- No trademark rights are granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

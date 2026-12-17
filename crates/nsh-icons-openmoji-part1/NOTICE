@@ -1,0 +1,19 @@
+Publisher icon collection: OpenMoji (openmoji), part 1 of 2
+Icons: 8343 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 9134 icons + 0 aliases; 9134 included, 0 excluded.
+Source: https://github.com/hfg-gmuend/openmoji
+Upstream revision: 3e01de523ddefe9c5e46a7765b15efef04bf9002
+Author: OpenMoji (HfG Schwäbisch Gmünd)
+License: CC-BY-SA-4.0
+License URL: https://github.com/hfg-gmuend/openmoji/blob/3e01de523ddefe9c5e46a7765b15efef04bf9002/LICENSE.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/openmoji.txt, SHA-256 0906f2b93efbf39e271c61883d292204a8e4e3b72b7b4c53174dc22cbc805184)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Credit the upstream author(s), link the license, and indicate that changes were made (normalization).
+- Distribute adapted icon files under the same CC-BY-SA version (share-alike).
+- Trademark rights are not granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,1121 @@
+{
+  "schema": 1,
+  "collections": {
+    "qlementine-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/oclero/qlementine-icons",
+        "revision": "e7cf96d0c60836b285f117cede9ed8c4113ebfa8"
+      },
+      "assets": [
+        {
+          "glob": "sources/resources/icons/*/*/*.svg",
+          "stripPrefix": "sources/resources/icons/",
+          "rename": [
+            {
+              "pattern": "^(\\d+)/[^/]+/(.+)$",
+              "replacement": "$2-$1"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Qlementine Icons",
+        "palette": false,
+        "version": "1.16.1"
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "svg-files"
+      }
+    },
+    "radix-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/radix-ui/icons",
+        "revision": "112af91ad275a63c3a29b0da2588342af74ef9bf"
+      },
+      "assets": [
+        {
+          "glob": "packages/radix-icons/icons/*.svg",
+          "stripPrefix": "packages/radix-icons/icons/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Radix Icons",
+        "palette": false,
+        "version": "1.3.2"
+      }
+    },
+    "rivet-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/indiana-university/rivet-icons",
+        "revision": "9090adbfe37c997f4c8bb11468bec2a18b588ee2"
+      },
+      "assets": [
+        {
+          "glob": "src/icons/*.svg",
+          "stripPrefix": "src/icons/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Rivet Icons",
+        "palette": false,
+        "version": "3.0.1"
+      }
+    },
+    "roentgen": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/enzet/Roentgen",
+        "revision": "96444e9cb525ea6618d85f28193f42d1f25475f2"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Röntgen",
+        "palette": false,
+        "version": "0.16.0"
+      }
+    },
+    "selfhst": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/selfhst/icons",
+        "revision": "2102cc3ccf73394541eab751c1bc8f35deb79e06"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "selfh.st/icons",
+        "palette": true,
+        "version": "4.0.3"
+      }
+    },
+    "si": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/planetabhi/sargam-icons",
+        "revision": "fa55e536a8682acf19fec9795c208665fe0a9ff6"
+      },
+      "assets": [
+        {
+          "glob": "Icons/Line/*.svg",
+          "stripPrefix": "Icons/Line/"
+        },
+        {
+          "glob": "Icons/Fill/*.svg",
+          "stripPrefix": "Icons/Fill/",
+          "suffix": "-fill"
+        },
+        {
+          "glob": "Icons/Duotone/*.svg",
+          "stripPrefix": "Icons/Duotone/",
+          "suffix": "-duotone"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt",
+        "README.md"
+      ],
+      "info": {
+        "name": "Sargam Icons",
+        "palette": false,
+        "version": "1.6.7"
+      }
+    },
+    "sidekickicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/ndri/sidekickicons",
+        "revision": "90bf6564fde0d6027ec567b360f8e57a6602c588"
+      },
+      "assets": [
+        {
+          "glob": "optimized/24/outline/*.svg",
+          "stripPrefix": "optimized/24/outline/"
+        },
+        {
+          "glob": "optimized/24/solid/*.svg",
+          "stripPrefix": "optimized/24/solid/",
+          "suffix": "-solid"
+        },
+        {
+          "glob": "optimized/20/solid/*.svg",
+          "stripPrefix": "optimized/20/solid/",
+          "suffix": "-20-solid"
+        },
+        {
+          "glob": "optimized/16/solid/*.svg",
+          "stripPrefix": "optimized/16/solid/",
+          "suffix": "-16-solid"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "SidekickIcons",
+        "palette": false,
+        "version": "0.23.0"
+      }
+    },
+    "simple-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/simple-icons/simple-icons",
+        "revision": "9e2437ce2d46aa8054d8a00ac63370a44cf5e71a"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/"
+        },
+        {
+          "glob": "data/simple-icons.json"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md",
+        "DISCLAIMER.md",
+        "README.md"
+      ],
+      "metadataFiles": [
+        "data/simple-icons.json"
+      ],
+      "info": {
+        "name": "Simple Icons",
+        "palette": false,
+        "version": "16.37.0"
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "simple-icons-json",
+        "metadata": "data/simple-icons.json",
+        "licenses": [
+          "Apache-2.0",
+          "MIT",
+          "CC-BY-SA-4.0",
+          "CC-BY-4.0",
+          "CC0-1.0",
+          "CC-BY-SA-3.0",
+          "BSD-3-Clause",
+          "BSD-2-Clause",
+          "CC-BY-3.0",
+          "CC-BY-SA-2.5",
+          "CC-BY-SA-2.0",
+          "CC-BY-2.5",
+          "Unlicense",
+          "MPL-2.0",
+          "GPL-3.0",
+          "GPL-3.0-only",
+          "GPL-3.0-or-later",
+          "GPL-2.0",
+          "GPL-2.0-only",
+          "GPL-2.0-or-later",
+          "AGPL-3.0",
+          "AGPL-3.0-only",
+          "AGPL-3.0-or-later",
+          "LGPL-3.0",
+          "LGPL-2.1",
+          "CC-BY-ND-2.0",
+          "CC-BY-ND-4.0",
+          "CC-BY-NC-4.0",
+          "CC-BY-NC-SA-4.0",
+          "CC-BY-NC-SA-3.0",
+          "CC-BY-NC-ND-4.0"
+        ]
+      }
+    },
+    "simple-line-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/thesabbir/simple-line-icons",
+        "revision": "f3ed94dd797bdcab52d6f27ba589aea4bb6f3e4d"
+      },
+      "assets": [
+        {
+          "glob": "src/svgs/*.svg",
+          "stripPrefix": "src/svgs/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md",
+        "README.md"
+      ],
+      "info": {
+        "name": "Simple line icons",
+        "palette": false,
+        "version": "2.5.5"
+      }
+    },
+    "skill-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/tandpfun/skill-icons",
+        "revision": "7f7e691e71aec64e8354bf697835e009d1ad80f8"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "readme.md"
+      ],
+      "info": {
+        "name": "Skill Icons",
+        "palette": true,
+        "version": "1.0.0"
+      }
+    },
+    "stash": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/stash-ui/icons",
+        "revision": "44091b180904469d27cf9fa218b4bd0f4c1f9310"
+      },
+      "assets": [
+        {
+          "glob": "packages/regular/src/*.tsx"
+        },
+        {
+          "glob": "packages/solid/src/*.tsx"
+        },
+        {
+          "glob": "packages/light/src/*.tsx"
+        },
+        {
+          "glob": "packages/duotone/src/*.tsx"
+        },
+        {
+          "glob": "packages/editor/src/*.tsx"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "readme.md"
+      ],
+      "info": {
+        "name": "Stash Icons",
+        "palette": false
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "stash-tsx",
+        "packages": [
+          {
+            "path": "packages/regular/src",
+            "suffix": ""
+          },
+          {
+            "path": "packages/solid/src",
+            "suffix": "-solid"
+          },
+          {
+            "path": "packages/light/src",
+            "suffix": "-light"
+          },
+          {
+            "path": "packages/duotone/src",
+            "suffix": "-duotone"
+          },
+          {
+            "path": "packages/editor/src",
+            "suffix": "-editor"
+          }
+        ]
+      }
+    },
+    "subway": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/mariuszostrowski/subway",
+        "revision": "98cc590b68185db5746604cdb23831bb313f0c0f"
+      },
+      "assets": [
+        {
+          "glob": "SVG/*.svg",
+          "stripPrefix": "SVG/",
+          "rename": [
+            {
+              "pattern": "^\\s+|\\s+$",
+              "replacement": ""
+            },
+            {
+              "pattern": "^@$",
+              "replacement": "at"
+            },
+            {
+              "pattern": "\\+",
+              "replacement": "-plus"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md",
+        "README.md"
+      ],
+      "info": {
+        "name": "Subway Icon Set",
+        "palette": false
+      }
+    },
+    "svg-spinners": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/n3r4zzurr0/svg-spinners",
+        "revision": "abfa05c49acf005b8b1e0ef8eb25a67a7057eb20"
+      },
+      "assets": [
+        {
+          "glob": "svg-css/*.svg",
+          "stripPrefix": "svg-css/"
+        },
+        {
+          "glob": "svg-smil/*.svg",
+          "stripPrefix": "svg-smil/",
+          "suffix": "-smil"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "SVG Spinners",
+        "palette": false
+      }
+    },
+    "system-uicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/CoreyGinnivan/system-uicons",
+        "revision": "4a17b006f9f3a6f549631d408daae322737be366"
+      },
+      "assets": [
+        {
+          "glob": "src/images/icons/*.svg",
+          "stripPrefix": "src/images/icons/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "System UIcons",
+        "palette": false
+      }
+    },
+    "tabler": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/tabler/tabler-icons",
+        "revision": "58f60538fe2fab2e1459a09198f9bd3b033bf90e"
+      },
+      "assets": [
+        {
+          "glob": "icons/outline/*.svg",
+          "stripPrefix": "icons/outline/"
+        },
+        {
+          "glob": "icons/filled/*.svg",
+          "stripPrefix": "icons/filled/",
+          "suffix": "-filled"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Tabler Icons",
+        "palette": false,
+        "version": "3.51.0"
+      }
+    },
+    "tabler-flags": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/tabler/tabler-flags",
+        "revision": "d1e32af195f17ed270134dc5a26fcef8e4cb1d77"
+      },
+      "assets": [
+        {
+          "glob": "src/*.svg",
+          "stripPrefix": "src/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Tabler Flags",
+        "palette": true,
+        "version": "0.1.1"
+      }
+    },
+    "tdesign": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Tencent/tdesign-icons",
+        "revision": "8bbfc0d06237828d8843d47ca71992423071f4be"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "TDesign Icons",
+        "palette": false
+      }
+    },
+    "teenyicons": {
+      "source": {
+        "type": "archive",
+        "repository": "https://www.npmjs.com/package/teenyicons",
+        "revision": "0.4.1",
+        "url": "https://registry.npmjs.org/teenyicons/-/teenyicons-0.4.1.tgz",
+        "sha256": "10a70e0c4e1a63805d0d1d63386dfce480bb1762901841c92cb4bea41d271baa",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "outline/*.svg",
+          "stripPrefix": "outline/"
+        },
+        {
+          "glob": "solid/*.svg",
+          "stripPrefix": "solid/",
+          "suffix": "-solid"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md",
+        "package.json"
+      ],
+      "info": {
+        "name": "Teenyicons",
+        "palette": false,
+        "version": "0.4.1"
+      }
+    },
+    "temaki": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/rapideditor/temaki",
+        "revision": "ff12eb30f7f91b4c0e17594f8c548be29aa03f4b"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md",
+        "README.md"
+      ],
+      "info": {
+        "name": "Temaki",
+        "palette": false,
+        "version": "5.13.0"
+      }
+    },
+    "thesvg": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/glincker/thesvg",
+        "revision": "82ece06f1410dded11763d87e901ab4bf5ada321"
+      },
+      "assets": [
+        {
+          "glob": "public/icons/**/*.svg"
+        },
+        {
+          "glob": "src/data/icons.json"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "LEGAL.md",
+        "TRADEMARK.md",
+        "README.md"
+      ],
+      "metadataFiles": [
+        "src/data/icons.json"
+      ],
+      "info": {
+        "name": "theSVG",
+        "palette": false,
+        "version": "3.1.0"
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "thesvg-json",
+        "metadata": "src/data/icons.json",
+        "variant": "mono",
+        "licenses": [
+          "Apache-2.0",
+          "MIT",
+          "CC-BY-SA-4.0",
+          "CC-BY-4.0",
+          "CC0-1.0",
+          "CC-BY-SA-3.0",
+          "BSD-3-Clause",
+          "BSD-2-Clause",
+          "CC-BY-3.0",
+          "CC-BY-SA-2.5",
+          "CC-BY-SA-2.0",
+          "CC-BY-2.5",
+          "Unlicense",
+          "MPL-2.0",
+          "GPL-3.0",
+          "GPL-3.0-only",
+          "GPL-3.0-or-later",
+          "GPL-2.0",
+          "GPL-2.0-only",
+          "GPL-2.0-or-later",
+          "AGPL-3.0",
+          "AGPL-3.0-only",
+          "AGPL-3.0-or-later",
+          "LGPL-3.0",
+          "LGPL-2.1",
+          "CC-BY-ND-2.0",
+          "CC-BY-ND-4.0",
+          "CC-BY-NC-4.0",
+          "CC-BY-NC-SA-4.0",
+          "CC-BY-NC-SA-3.0",
+          "CC-BY-NC-ND-4.0"
+        ]
+      }
+    },
+    "thesvg-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/glincker/thesvg",
+        "revision": "82ece06f1410dded11763d87e901ab4bf5ada321"
+      },
+      "assets": [
+        {
+          "glob": "public/icons/**/*.svg"
+        },
+        {
+          "glob": "src/data/icons.json"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "LEGAL.md",
+        "TRADEMARK.md",
+        "README.md"
+      ],
+      "metadataFiles": [
+        "src/data/icons.json"
+      ],
+      "info": {
+        "name": "theSVG Color",
+        "palette": true,
+        "version": "3.1.0"
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "thesvg-json",
+        "metadata": "src/data/icons.json",
+        "variant": "color",
+        "licenses": [
+          "Apache-2.0",
+          "MIT",
+          "CC-BY-SA-4.0",
+          "CC-BY-4.0",
+          "CC0-1.0",
+          "CC-BY-SA-3.0",
+          "BSD-3-Clause",
+          "BSD-2-Clause",
+          "CC-BY-3.0",
+          "CC-BY-SA-2.5",
+          "CC-BY-SA-2.0",
+          "CC-BY-2.5",
+          "Unlicense",
+          "MPL-2.0",
+          "GPL-3.0",
+          "GPL-3.0-only",
+          "GPL-3.0-or-later",
+          "GPL-2.0",
+          "GPL-2.0-only",
+          "GPL-2.0-or-later",
+          "AGPL-3.0",
+          "AGPL-3.0-only",
+          "AGPL-3.0-or-later",
+          "LGPL-3.0",
+          "LGPL-2.1",
+          "CC-BY-ND-2.0",
+          "CC-BY-ND-4.0",
+          "CC-BY-NC-4.0",
+          "CC-BY-NC-SA-4.0",
+          "CC-BY-NC-SA-3.0",
+          "CC-BY-NC-ND-4.0"
+        ]
+      }
+    },
+    "token": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/0xa3k5/web3icons",
+        "revision": "fcd2737648c6feafd7de16566360637e737e4776"
+      },
+      "assets": [
+        {
+          "glob": "raw-svgs/tokens/mono/*.svg",
+          "stripPrefix": "raw-svgs/tokens/mono/",
+          "category": "tokens"
+        },
+        {
+          "glob": "raw-svgs/networks/mono/*.svg",
+          "stripPrefix": "raw-svgs/networks/mono/",
+          "category": "networks"
+        },
+        {
+          "glob": "raw-svgs/wallets/mono/*.svg",
+          "stripPrefix": "raw-svgs/wallets/mono/",
+          "category": "wallets"
+        },
+        {
+          "glob": "raw-svgs/exchanges/mono/*.svg",
+          "stripPrefix": "raw-svgs/exchanges/mono/",
+          "category": "exchanges"
+        }
+      ],
+      "licenseFiles": [
+        "LICENCE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Web3 Icons",
+        "palette": false,
+        "version": "4.0.59"
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "svg-files"
+      }
+    },
+    "token-branded": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/0xa3k5/web3icons",
+        "revision": "fcd2737648c6feafd7de16566360637e737e4776"
+      },
+      "assets": [
+        {
+          "glob": "raw-svgs/tokens/branded/*.svg",
+          "stripPrefix": "raw-svgs/tokens/branded/",
+          "category": "tokens"
+        },
+        {
+          "glob": "raw-svgs/networks/branded/*.svg",
+          "stripPrefix": "raw-svgs/networks/branded/",
+          "category": "networks"
+        },
+        {
+          "glob": "raw-svgs/wallets/branded/*.svg",
+          "stripPrefix": "raw-svgs/wallets/branded/",
+          "category": "wallets"
+        },
+        {
+          "glob": "raw-svgs/exchanges/branded/*.svg",
+          "stripPrefix": "raw-svgs/exchanges/branded/",
+          "category": "exchanges"
+        },
+        {
+          "glob": "raw-svgs/tokens/background/*.svg",
+          "stripPrefix": "raw-svgs/tokens/background/",
+          "suffix": "-background",
+          "category": "tokens"
+        },
+        {
+          "glob": "raw-svgs/networks/background/*.svg",
+          "stripPrefix": "raw-svgs/networks/background/",
+          "suffix": "-background",
+          "category": "networks"
+        },
+        {
+          "glob": "raw-svgs/wallets/background/*.svg",
+          "stripPrefix": "raw-svgs/wallets/background/",
+          "suffix": "-background",
+          "category": "wallets"
+        },
+        {
+          "glob": "raw-svgs/exchanges/background/*.svg",
+          "stripPrefix": "raw-svgs/exchanges/background/",
+          "suffix": "-background",
+          "category": "exchanges"
+        }
+      ],
+      "licenseFiles": [
+        "LICENCE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Web3 Icons Branded",
+        "palette": true,
+        "version": "4.0.59"
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "svg-files"
+      }
+    },
+    "topcoat": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/topcoat/icons",
+        "revision": "873e6773892461895439ed304be0d9d0174536ce"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "TopCoat Icons",
+        "palette": false,
+        "version": "0.2.0"
+      }
+    },
+    "twemoji": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/jdecked/twemoji",
+        "revision": "b6b55fef1e8636b540a6d016a4729ca8cdf2e60b"
+      },
+      "assets": [
+        {
+          "glob": "assets/svg/*.svg",
+          "stripPrefix": "assets/svg/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "LICENSE-GRAPHICS",
+        "README.md"
+      ],
+      "info": {
+        "name": "Twitter Emoji",
+        "palette": true,
+        "version": "17.0.3"
+      }
+    },
+    "typcn": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/stephenhutchings/typicons.font",
+        "revision": "0aa64f6ce8b892a83aeeafa42c74fb9c1f22ec84"
+      },
+      "assets": [
+        {
+          "glob": "src/svg/*.svg",
+          "stripPrefix": "src/svg/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENCE.md",
+        "README.md"
+      ],
+      "info": {
+        "name": "Typicons",
+        "palette": false,
+        "version": "2.1.2"
+      }
+    },
+    "uiw": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/uiwjs/icons",
+        "revision": "3f8a0bdbd69bebf1e2c73757c10bd9cc6c994241"
+      },
+      "assets": [
+        {
+          "glob": "icon/*.svg",
+          "stripPrefix": "icon/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "uiw icons",
+        "palette": false,
+        "version": "2.6.10"
+      }
+    },
+    "vaadin": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/vaadin/web-components",
+        "revision": "d0153f53a6d938b7ae4e6fb8ab76d3c5ad010be3"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons/assets/svg/*.svg",
+          "stripPrefix": "packages/icons/assets/svg/"
+        }
+      ],
+      "licenseFiles": [
+        "packages/icons/LICENSE",
+        "packages/icons/README.md"
+      ],
+      "info": {
+        "name": "Vaadin Icons",
+        "palette": false,
+        "version": "25.4.0-alpha6"
+      }
+    },
+    "vadivam": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/praveenjuge/vadivam",
+        "revision": "9de476fe73a35f9b6fd4070bc7c3361ea0f092d6"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/"
+        },
+        {
+          "glob": "icons-solid/*.svg",
+          "stripPrefix": "icons-solid/",
+          "suffix": "-solid"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Vadivam",
+        "palette": false,
+        "version": "0.0.81"
+      }
+    },
+    "vs": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/tablecheck/vesper-icons",
+        "revision": "c9b29ec09e495269a0c9ee8501e2c40b66a3abb7"
+      },
+      "assets": [
+        {
+          "glob": "fonts/vesper-icons-webfont.svg"
+        },
+        {
+          "glob": "css/vesper-icons.css"
+        },
+        {
+          "glob": "src/gfs/vesper-icons.gfs"
+        }
+      ],
+      "licenseFiles": [
+        "README.md",
+        "package.json"
+      ],
+      "info": {
+        "name": "Vesper Icons",
+        "palette": false,
+        "version": "5.10.3"
+      },
+      "adapter": "qz",
+      "adapterOptions": {
+        "kind": "vesper-font",
+        "font": "fonts/vesper-icons-webfont.svg",
+        "css": "css/vesper-icons.css"
+      }
+    },
+    "vscode-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/vscode-icons/vscode-icons",
+        "revision": "866d4f48701ba71e39d309e9e519bcf2eaf1c3e2"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "VSCode Icons",
+        "palette": true,
+        "version": "13.0.0"
+      }
+    },
+    "weui": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/weui/weui-icon",
+        "revision": "c9dc64ea1a9c4ba87c018bed214eb8731e6e2e04"
+      },
+      "assets": [
+        {
+          "glob": "src/assets/filled/*.svg",
+          "stripPrefix": "src/assets/filled/",
+          "suffix": "-filled"
+        },
+        {
+          "glob": "src/assets/outlined/*.svg",
+          "stripPrefix": "src/assets/outlined/",
+          "suffix": "-outlined"
+        }
+      ],
+      "licenseFiles": [
+        "package.json"
+      ],
+      "info": {
+        "name": "WeUI Icon",
+        "palette": false,
+        "version": "1.0.2"
+      }
+    },
+    "wi": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/erikflowers/weather-icons",
+        "revision": "c78b6af3853239d36e0dd7fa056d484b42ddd461"
+      },
+      "assets": [
+        {
+          "glob": "svg/wi-*.svg",
+          "stripPrefix": "svg/wi-",
+          "rename": [
+            {
+              "pattern": "^\\s+|\\s+$",
+              "replacement": ""
+            }
+          ],
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md",
+        "package.json",
+        "font/weathericons-regular-webfont.ttf"
+      ],
+      "info": {
+        "name": "Weather Icons",
+        "palette": false,
+        "version": "2.0.12"
+      }
+    },
+    "wordpress": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/WordPress/gutenberg",
+        "revision": "fc783ffd81e6c578d240f97a1a37f5431f81b8a3"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons/src/library/*.svg",
+          "stripPrefix": "packages/icons/src/library/"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md",
+        "packages/icons/README.md"
+      ],
+      "info": {
+        "name": "WordPress Icons",
+        "palette": false,
+        "version": "24.3.1"
+      }
+    },
+    "zondicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/dukestreetstudio/zondicons",
+        "revision": "de8d43dd4b08305c080f10c3a15c6099c9a2f7f8"
+      },
+      "assets": [
+        {
+          "glob": "src/*.svg",
+          "stripPrefix": "src/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Zondicons",
+        "palette": false,
+        "version": "0.1.0"
+      }
+    }
+  },
+  "excluded": {
+    "reicon": {
+      "reason": "No clear per-asset redistribution grant. The repository LICENSE is MIT for the project code, but the README credits Solar Icons (CC BY 4.0) and Zappicon as the base artwork without per-icon provenance or a per-icon license map, so the MIT text cannot be shown to cover the derived icon paths. The publisher also ships no standalone SVG documents; icons exist only as inline SVG strings inside data JSON files.",
+      "evidence": [
+        "https://github.com/dqev/reicon/blob/296ac5d691ced6f50103bd20003d48b85d975f6a/LICENSE",
+        "https://github.com/dqev/reicon/blob/296ac5d691ced6f50103bd20003d48b85d975f6a/README.md",
+        "https://github.com/dqev/reicon/tree/296ac5d691ced6f50103bd20003d48b85d975f6a/data"
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+Publisher icon collection: Kubernetes Icons (k8s)
+Icons: 39 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 39 icons + 0 aliases; 39 included, 0 excluded.
+Source: https://github.com/kubernetes/community/tree/main/icons
+Upstream revision: 307ae50e8e4246de172f195c73e3f026b4f0c7ff
+Author: The Kubernetes Authors
+License: Apache-2.0
+License URL: https://github.com/kubernetes/community/blob/307ae50e8e4246de172f195c73e3f026b4f0c7ff/icons/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/k8s.txt, SHA-256 477dca5aeacfe1149250ff7fd24da2d1f3b06b201aa3da52195dbed3dd36a1bb)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Retain the Apache-2.0 license text and the icons README notice, and state significant modifications (renames such as node -> worker-node and file selection).
+- The Kubernetes logo is a registered trademark of The Linux Foundation; use of it is subject to the Linux Foundation trademark guidelines at https://www.linuxfoundation.org/trademark-usage/.
+- Apache-2.0 grants no trademark rights.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

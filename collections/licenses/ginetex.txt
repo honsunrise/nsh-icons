@@ -1,0 +1,37 @@
+ginetex — GINETEX Care Symbols
+
+Upstream source: https://github.com/yessir-web-tech/ginetex-icons
+Upstream revision: 396ad5efc17dc784654dcf04ed63218dc5d79701
+License: MIT
+License evidence: https://github.com/yessir-web-tech/ginetex-icons/blob/396ad5efc17dc784654dcf04ed63218dc5d79701/LICENSE
+Retrieved: 2026-11-13
+
+This file is the notice bundle for the GINETEX Care Symbols icon set. The artwork remains
+licensed by its upstream authors under the terms reproduced verbatim below. The
+NSH umbrella wrapper code is MIT-licensed and does not relicense these assets.
+
+Author: YESSIR Organization
+--- BEGIN VERBATIM PUBLISHER GRANT (LICENSE) ---
+
+MIT License
+
+Copyright (c) 2024 Your Name
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+

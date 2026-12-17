@@ -1,0 +1,27 @@
+Publisher icon collection: theSVG Color (thesvg-color), part 1 of 4
+Icons: 1246 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 5842 icons + 0 aliases; 5842 included, 0 excluded.
+Source: https://github.com/glincker/thesvg
+Upstream revision: 82ece06f1410dded11763d87e901ab4bf5ada321 (3.1.0)
+Author: thesvg.org
+License: CC0-1.0 AND Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-ND-2.0 AND CC-BY-ND-4.0 AND CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND CC-BY-NC-SA-3.0 AND CC-BY-NC-ND-4.0 AND GPL-3.0 AND GPL-3.0-only AND GPL-3.0-or-later AND GPL-2.0 AND GPL-2.0-only AND GPL-2.0-or-later AND AGPL-3.0 AND AGPL-3.0-only AND AGPL-3.0-or-later AND LGPL-3.0 AND LGPL-2.1 AND Unlicense
+License URL: https://github.com/glincker/thesvg/blob/82ece06f1410dded11763d87e901ab4bf5ada321/src/data/icons.json
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/thesvg-color.txt, SHA-256 42c4cf287b801e6ff2c079e2b01f9852b5e4cc27475a9368be8d46e2514f000d)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Each included icon keeps the licence recorded for it by the upstream per-icon metadata; do not relicense the collection or individual icons under the project MIT licence.
+- Comply with the attribution and ShareAlike terms of the CC BY and CC BY-SA icons, and with the MIT, Apache-2.0, BSD, MPL-2.0 and Unlicense terms of the icons that declare them.
+- GPL-3.0 / GPL-2.0 / AGPL-3.0 icons: bundle the complete corresponding source (publisher SVGs, extraction recipe, generator and dependency lock); derivative icons must remain under the same GPL/AGPL licence, and the AGPL section 13 source offer applies to AGPL icons.
+- MPL-2.0 icons: file-level copyleft; modified versions of those icon files must remain MPL-2.0 and retain their notices; the published SVG is the source form.
+- CC BY-NC / CC BY-NC-SA / CC BY-NC-ND icons: non-commercial use only; downstream consumers must be told which icons are NC and must not use those specific icons commercially; attribution, ShareAlike and NoDerivatives terms apply as labelled.
+- CC BY-ND / CC BY-NC-ND icons: verbatim redistribution only; the build stores these publisher SVGs byte-for-byte and must not normalise, recolour, re-path or animate them; attribution required.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names and logos remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- Excluded with per-label evidence: Fair Use/Fair use (publisher LEGAL.md: no explicit open licence found; nominative fair use for brand identification only), brand-use (brand usage terms with no copyright licence), Trademark (trademark reference only, no copyright licence), Proprietary (publisher LEGAL.md: brand owns all rights; identification only), Unknown/TODO (no licence), Custom (brand site URL with no licence text) and PD (no SPDX identifier or dedication text).
+- NoDerivatives assets (including the 739 AWS CC BY-ND 2.0 icons in the colour variant) are copied as complete publisher SVG documents; the adapter does not modify them.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. The wrapper code is MIT; original asset licenses apply to their respective files.
+Complete corresponding source is bundled under source/: original publisher files, the extraction recipe, generator, dependency lock and reproduction command, together with this crate's SVG payloads, generated Rust static, Cargo metadata and this notice.

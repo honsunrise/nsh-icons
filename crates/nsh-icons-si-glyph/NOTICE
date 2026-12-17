@@ -1,0 +1,20 @@
+Publisher icon collection: SmartIcons Glyph (si-glyph)
+Icons: 799 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 799 icons + 0 aliases; 799 included, 0 excluded.
+Source: https://github.com/chutichhuy/glyph-iconset
+Upstream revision: 57c46538e9c962a5ab7397c0eba40abb4fc0df56
+Author: Huy Nguyen (chutichhuy) / SmartIcons
+License: CC-BY-SA-4.0
+License URL: https://github.com/chutichhuy/glyph-iconset/blob/57c46538e9c962a5ab7397c0eba40abb4fc0df56/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/si-glyph.txt, SHA-256 b0d917920eec34d6257e11f539b765a134f989680490122177b5449549d62e8f)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Credit Huy Nguyen / SmartIcons and link the license; state the renames and prefix removal.
+- Share-alike: redistribute adapted copies of these SVGs under CC-BY-SA-4.0.
+- The site glyph.smarticons.co is no longer the project home; the GitHub repository is the source of record.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

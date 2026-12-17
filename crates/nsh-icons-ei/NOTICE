@@ -1,0 +1,19 @@
+Publisher icon collection: Evil Icons (ei)
+Icons: 70 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 70 icons + 0 aliases; 70 included, 0 excluded.
+Source: https://github.com/evil-icons/evil-icons
+Upstream revision: 72b781ace97779928fc22bbd502fb49f022db8e4 (1.10.1)
+Author: Alexander Madyankin and Roman Shamin
+License: MIT
+License URL: https://raw.githubusercontent.com/evil-icons/evil-icons/72b781ace97779928fc22bbd502fb49f022db8e4/LICENSE.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ei.txt, SHA-256 8a0ec7e4537df6836f097dbe50aae279c0f92a7ebc1e516d6d06c266d996637a)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

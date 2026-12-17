@@ -1,0 +1,2361 @@
+{
+  "schema": 1,
+  "collections": {
+    "codicon": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/microsoft/vscode-codicons",
+        "revision": "8d1826a9bce0a52283ecaeb63499c149e97a4f14"
+      },
+      "assets": [
+        {
+          "glob": "src/icons/*.svg"
+        }
+      ],
+      "metadataFiles": [
+        "src/template/metadata.json",
+        "src/template/mapping.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "VS Code Codicons",
+        "palette": false,
+        "category": "Development",
+        "version": "0.0.46"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "codicon"
+      }
+    },
+    "fluent": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/microsoft/fluentui-system-icons",
+        "revision": "9eb184e96268d3293462f9d9d19225b4c7b07774"
+      },
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "assets": [
+        {
+          "glob": "assets/*/SVG/*.svg",
+          "exclude": [
+            "assets/*/SVG/*_color.svg"
+          ],
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "^ic_fluent_",
+              "replacement": ""
+            }
+          ],
+          "kebabCase": true
+        }
+      ],
+      "info": {
+        "name": "Fluent UI System Icons",
+        "palette": false,
+        "category": "UI",
+        "version": "1.1.345"
+      }
+    },
+    "fluent-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/microsoft/fluentui-system-icons",
+        "revision": "9eb184e96268d3293462f9d9d19225b4c7b07774"
+      },
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "assets": [
+        {
+          "glob": "assets/*/SVG/*_color.svg",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "^ic_fluent_",
+              "replacement": ""
+            }
+          ],
+          "kebabCase": true
+        }
+      ],
+      "info": {
+        "name": "Fluent UI System Icons Color",
+        "palette": true,
+        "category": "UI",
+        "version": "1.1.345"
+      }
+    },
+    "fluent-emoji": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/microsoft/fluentui-emoji",
+        "revision": "1ffb34c752ecf5d402f04cfb4b392c77f57c54bc"
+      },
+      "assets": [
+        {
+          "glob": "assets/**/3D/*.png"
+        }
+      ],
+      "metadataFiles": [
+        "assets/*/metadata.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Fluent Emoji",
+        "palette": true,
+        "category": "Emoji"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "emoji",
+        "variant": "_3d",
+        "format": "png",
+        "glob": "assets/**/3D/*.png"
+      }
+    },
+    "fluent-emoji-flat": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/microsoft/fluentui-emoji",
+        "revision": "1ffb34c752ecf5d402f04cfb4b392c77f57c54bc"
+      },
+      "assets": [
+        {
+          "glob": "assets/**/Flat/*.svg"
+        }
+      ],
+      "metadataFiles": [
+        "assets/*/metadata.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Fluent Emoji Flat",
+        "palette": true,
+        "category": "Emoji"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "emoji",
+        "variant": "_flat",
+        "format": "svg",
+        "glob": "assets/**/Flat/*.svg"
+      }
+    },
+    "fluent-emoji-high-contrast": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/microsoft/fluentui-emoji",
+        "revision": "1ffb34c752ecf5d402f04cfb4b392c77f57c54bc"
+      },
+      "assets": [
+        {
+          "glob": "assets/**/High Contrast/*.svg"
+        }
+      ],
+      "metadataFiles": [
+        "assets/*/metadata.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Fluent Emoji High Contrast",
+        "palette": false,
+        "category": "Emoji"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "emoji",
+        "variant": "_high_contrast",
+        "format": "svg",
+        "glob": "assets/**/High Contrast/*.svg"
+      }
+    },
+    "fluent-mdl2": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/microsoft/fluentui",
+        "revision": "1.4.9",
+        "url": "https://registry.npmjs.org/@fluentui/react-icons-mdl2/-/react-icons-mdl2-1.4.9.tgz",
+        "sha256": "91954183f592eb839095b90dfa8b575586f650e211ac691b25609224c2ac7431",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "lib/components/*.js"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Fluent UI MDL2 Icons",
+        "palette": false,
+        "category": "UI",
+        "version": "1.4.9"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "fluent-mdl2"
+      }
+    },
+    "material-symbols": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/google/material-design-icons",
+        "revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
+      },
+      "assets": [
+        {
+          "glob": "symbols/web/*/materialsymbolsoutlined/*_24px.svg"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_grad*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght100*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght300*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght500*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght600*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght700*"
+        },
+        {
+          "glob": "symbols/web/*/materialsymbolsrounded/*_24px.svg"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_grad*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght100*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght300*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght500*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght600*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght700*"
+        },
+        {
+          "glob": "symbols/web/*/materialsymbolssharp/*_24px.svg"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_grad*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght100*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght300*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght500*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght600*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght700*"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Material Symbols",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "material-symbols",
+        "weight": 400
+      }
+    },
+    "material-symbols-light": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/google/material-design-icons",
+        "revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7"
+      },
+      "assets": [
+        {
+          "glob": "symbols/web/*/materialsymbolsoutlined/*_24px.svg"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_grad*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght100*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght300*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght500*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght600*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsoutlined/*_wght700*"
+        },
+        {
+          "glob": "symbols/web/*/materialsymbolsrounded/*_24px.svg"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_grad*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght100*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght300*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght500*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght600*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolsrounded/*_wght700*"
+        },
+        {
+          "glob": "symbols/web/*/materialsymbolssharp/*_24px.svg"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_grad*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght100*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght300*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght500*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght600*"
+        },
+        {
+          "glob": "!symbols/web/*/materialsymbolssharp/*_wght700*"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Material Symbols Light",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "material-symbols",
+        "weight": 200
+      }
+    },
+    "noto": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/googlefonts/noto-emoji",
+        "revision": "99701e07d3d1fe1bdbcdb14964547f0fd592966f"
+      },
+      "assets": [
+        {
+          "glob": "2D/svg/emoji_u*.svg",
+          "stripPrefix": "2D/svg/",
+          "rename": [
+            {
+              "pattern": "^emoji_u",
+              "replacement": ""
+            }
+          ],
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "2D/svg/LICENSE"
+      ],
+      "info": {
+        "name": "Noto Emoji",
+        "palette": true,
+        "category": "Emoji"
+      }
+    },
+    "noto-v1": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/googlefonts/noto-emoji",
+        "revision": "ca22132c45adb022c1a6c6bed96df76cf0c4fb18"
+      },
+      "assets": [
+        {
+          "glob": "svg/emoji_u*.svg",
+          "stripPrefix": "svg/",
+          "rename": [
+            {
+              "pattern": "^emoji_u",
+              "replacement": ""
+            }
+          ],
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Noto Emoji v1",
+        "palette": true,
+        "category": "Emoji",
+        "version": "v2017-05-18-cook-color-fix"
+      }
+    },
+    "icon-park": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/bytedance/IconPark",
+        "revision": "1.4.2",
+        "url": "https://registry.npmjs.org/@icon-park/svg/-/svg-1.4.2.tgz",
+        "sha256": "fbd548c2d6c3830a56828c9cf09787d61ce2a74a4f398919059e111de17c504b",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "es/icons/*.js"
+        }
+      ],
+      "metadataFiles": [
+        "icons.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "IconPark",
+        "palette": false,
+        "category": "UI",
+        "version": "1.4.2"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "icon-park",
+        "theme": "outline"
+      }
+    },
+    "icon-park-outline": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/bytedance/IconPark",
+        "revision": "1.4.2",
+        "url": "https://registry.npmjs.org/@icon-park/svg/-/svg-1.4.2.tgz",
+        "sha256": "fbd548c2d6c3830a56828c9cf09787d61ce2a74a4f398919059e111de17c504b",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "es/icons/*.js"
+        }
+      ],
+      "metadataFiles": [
+        "icons.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "IconPark Outline",
+        "palette": false,
+        "category": "UI",
+        "version": "1.4.2"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "icon-park",
+        "theme": "outline"
+      }
+    },
+    "icon-park-solid": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/bytedance/IconPark",
+        "revision": "1.4.2",
+        "url": "https://registry.npmjs.org/@icon-park/svg/-/svg-1.4.2.tgz",
+        "sha256": "fbd548c2d6c3830a56828c9cf09787d61ce2a74a4f398919059e111de17c504b",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "es/icons/*.js"
+        }
+      ],
+      "metadataFiles": [
+        "icons.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "IconPark Solid",
+        "palette": false,
+        "category": "UI",
+        "version": "1.4.2"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "icon-park",
+        "theme": "filled"
+      }
+    },
+    "icon-park-twotone": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/bytedance/IconPark",
+        "revision": "1.4.2",
+        "url": "https://registry.npmjs.org/@icon-park/svg/-/svg-1.4.2.tgz",
+        "sha256": "fbd548c2d6c3830a56828c9cf09787d61ce2a74a4f398919059e111de17c504b",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "es/icons/*.js"
+        }
+      ],
+      "metadataFiles": [
+        "icons.json"
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "IconPark Two Tone",
+        "palette": true,
+        "category": "UI",
+        "version": "1.4.2"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "icon-park",
+        "theme": "two-tone"
+      }
+    },
+    "fa": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "a8386aae19e200ddb0f6845b5feeee5eb7013687"
+      },
+      "assets": [
+        {
+          "glob": "fonts/fontawesome-webfont.svg"
+        },
+        {
+          "glob": "src/icons.yml"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Font Awesome 4",
+        "palette": false,
+        "category": "UI",
+        "version": "4.7.0"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "font-awesome-4"
+      }
+    },
+    "fa-brands": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "afecf2af5d897b763e5e8e28d46aad2f710ccad6"
+      },
+      "assets": [
+        {
+          "glob": "svgs/brands/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 5 Brands",
+        "palette": false,
+        "category": "UI",
+        "version": "5.15.4"
+      }
+    },
+    "fa-regular": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "afecf2af5d897b763e5e8e28d46aad2f710ccad6"
+      },
+      "assets": [
+        {
+          "glob": "svgs/regular/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 5 Regular",
+        "palette": false,
+        "category": "UI",
+        "version": "5.15.4"
+      }
+    },
+    "fa-solid": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "afecf2af5d897b763e5e8e28d46aad2f710ccad6"
+      },
+      "assets": [
+        {
+          "glob": "svgs/solid/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 5 Solid",
+        "palette": false,
+        "category": "UI",
+        "version": "5.15.4"
+      }
+    },
+    "fa6-brands": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "af620534bfc3c2d4cbefcfeec29603bbe7809e64"
+      },
+      "assets": [
+        {
+          "glob": "svgs/brands/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 6 Brands",
+        "palette": false,
+        "category": "UI",
+        "version": "6.7.2"
+      }
+    },
+    "fa6-regular": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "af620534bfc3c2d4cbefcfeec29603bbe7809e64"
+      },
+      "assets": [
+        {
+          "glob": "svgs/regular/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 6 Regular",
+        "palette": false,
+        "category": "UI",
+        "version": "6.7.2"
+      }
+    },
+    "fa6-solid": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "af620534bfc3c2d4cbefcfeec29603bbe7809e64"
+      },
+      "assets": [
+        {
+          "glob": "svgs/solid/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 6 Solid",
+        "palette": false,
+        "category": "UI",
+        "version": "6.7.2"
+      }
+    },
+    "fa7-brands": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "14c65a3747d0f3b751f15831fc719236aea8729d"
+      },
+      "assets": [
+        {
+          "glob": "svgs/brands/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 7 Brands",
+        "palette": false,
+        "category": "UI",
+        "version": "7.3.1"
+      }
+    },
+    "fa7-regular": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "14c65a3747d0f3b751f15831fc719236aea8729d"
+      },
+      "assets": [
+        {
+          "glob": "svgs/regular/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 7 Regular",
+        "palette": false,
+        "category": "UI",
+        "version": "7.3.1"
+      }
+    },
+    "fa7-solid": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/FortAwesome/Font-Awesome",
+        "revision": "14c65a3747d0f3b751f15831fc719236aea8729d"
+      },
+      "assets": [
+        {
+          "glob": "svgs/solid/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Font Awesome 7 Solid",
+        "palette": false,
+        "category": "UI",
+        "version": "7.3.1"
+      }
+    },
+    "covid": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "covid/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Covid",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "covid",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "guidance": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "guidance/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Guidance",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "guidance",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "core/line/**/*.svg"
+        },
+        {
+          "glob": "core/remix/**/*.svg"
+        },
+        {
+          "glob": "core/solid/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "core/line",
+            "suffix": ""
+          },
+          {
+            "dir": "core/remix",
+            "suffix": "-remix"
+          },
+          {
+            "dir": "core/solid",
+            "suffix": "-solid"
+          }
+        ]
+      }
+    },
+    "streamline-block": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "block/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Block",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "block",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "core/duo/**/*.svg"
+        },
+        {
+          "glob": "core/flat/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "core/duo",
+            "suffix": ""
+          },
+          {
+            "dir": "core/flat",
+            "suffix": "-flat"
+          }
+        ]
+      }
+    },
+    "streamline-cyber": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "cyber/line/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Cyber",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "cyber/line",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-cyber-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "cyber/duotone/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Cyber Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "cyber/duotone",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-emojis": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "freebies-freemojis/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Emojis",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "freebies-freemojis",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-flex": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "flex/line/**/*.svg"
+        },
+        {
+          "glob": "flex/remix/**/*.svg"
+        },
+        {
+          "glob": "flex/solid/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Flex",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "flex/line",
+            "suffix": ""
+          },
+          {
+            "dir": "flex/remix",
+            "suffix": "-remix"
+          },
+          {
+            "dir": "flex/solid",
+            "suffix": "-solid"
+          }
+        ]
+      }
+    },
+    "streamline-flex-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "flex/duo/**/*.svg"
+        },
+        {
+          "glob": "flex/flat/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Flex Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "flex/duo",
+            "suffix": ""
+          },
+          {
+            "dir": "flex/flat",
+            "suffix": "-flat"
+          }
+        ]
+      }
+    },
+    "streamline-freehand": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "freehand/line/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Freehand",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "freehand/line",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-freehand-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "freehand/duotone/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Freehand Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "freehand/duotone",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-guidance": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "guidance/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Guidance (duplicate)",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "guidance",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-kameleon-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "kameleon/colors/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Kameleon Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "kameleon/colors",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-logos": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "logos/line/**/*.svg"
+        },
+        {
+          "glob": "logos/block/**/*.svg"
+        },
+        {
+          "glob": "logos/solid/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Logos",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "logos/line",
+            "suffix": ""
+          },
+          {
+            "dir": "logos/block",
+            "suffix": "-block"
+          },
+          {
+            "dir": "logos/solid",
+            "suffix": "-solid"
+          }
+        ]
+      }
+    },
+    "streamline-memes": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "memes/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Memes",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "memes",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-pixel": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "pixel/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Pixel",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "pixel",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-plump": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "plump/line/**/*.svg"
+        },
+        {
+          "glob": "plump/remix/**/*.svg"
+        },
+        {
+          "glob": "plump/solid/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Plump",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "plump/line",
+            "suffix": ""
+          },
+          {
+            "dir": "plump/remix",
+            "suffix": "-remix"
+          },
+          {
+            "dir": "plump/solid",
+            "suffix": "-solid"
+          }
+        ]
+      }
+    },
+    "streamline-plump-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "plump/duo/**/*.svg"
+        },
+        {
+          "glob": "plump/flat/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Plump Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "plump/duo",
+            "suffix": ""
+          },
+          {
+            "dir": "plump/flat",
+            "suffix": "-flat"
+          }
+        ]
+      }
+    },
+    "streamline-sharp": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "sharp/line/**/*.svg"
+        },
+        {
+          "glob": "sharp/remix/**/*.svg"
+        },
+        {
+          "glob": "sharp/solid/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Sharp",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "sharp/line",
+            "suffix": ""
+          },
+          {
+            "dir": "sharp/remix",
+            "suffix": "-remix"
+          },
+          {
+            "dir": "sharp/solid",
+            "suffix": "-solid"
+          }
+        ]
+      }
+    },
+    "streamline-sharp-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "sharp/duo/**/*.svg"
+        },
+        {
+          "glob": "sharp/flat/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Sharp Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "sharp/duo",
+            "suffix": ""
+          },
+          {
+            "dir": "sharp/flat",
+            "suffix": "-flat"
+          }
+        ]
+      }
+    },
+    "streamline-stickies-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "stickies/colors/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Stickies Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "stickies/colors",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "streamline-ultimate": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "ultimate/regular/**/*.svg"
+        },
+        {
+          "glob": "ultimate/bold/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Ultimate",
+        "palette": false,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "ultimate/regular",
+            "suffix": ""
+          },
+          {
+            "dir": "ultimate/bold",
+            "suffix": "-bold"
+          }
+        ]
+      }
+    },
+    "streamline-ultimate-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/webalys-hq/streamline-vectors",
+        "revision": "52d750c9ce051e51cb181b7a78932120c48541d0"
+      },
+      "assets": [
+        {
+          "glob": "ultimate/colors/**/*.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Streamline Ultimate Color",
+        "palette": true,
+        "category": "UI"
+      },
+      "adapter": "families",
+      "adapterOptions": {
+        "kind": "streamline",
+        "styles": [
+          {
+            "dir": "ultimate/colors",
+            "suffix": ""
+          }
+        ]
+      }
+    },
+    "withicons": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/line/*.svg",
+          "basename": true,
+          "suffix": ""
+        },
+        {
+          "glob": "dist/svg/blueprint/*.svg",
+          "basename": true,
+          "suffix": "-blueprint"
+        },
+        {
+          "glob": "dist/svg/duo/*.svg",
+          "basename": true,
+          "suffix": "-duo"
+        },
+        {
+          "glob": "dist/svg/engrave/*.svg",
+          "basename": true,
+          "suffix": "-engrave"
+        },
+        {
+          "glob": "dist/svg/gloss/*.svg",
+          "basename": true,
+          "suffix": "-gloss"
+        },
+        {
+          "glob": "dist/svg/sketch/*.svg",
+          "basename": true,
+          "suffix": "-sketch"
+        },
+        {
+          "glob": "dist/svg/solid/*.svg",
+          "basename": true,
+          "suffix": "-solid"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-anime": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/anime/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Anime",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-bauhaus": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/bauhaus/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Bauhaus",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-bento": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
+        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/bento/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Bento",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-brutal": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
+        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/brutal/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Brutal",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-christmas": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
+        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/christmas/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Christmas",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-chrome": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
+        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/chrome/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Chrome",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-clay": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
+        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/clay/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Clay",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-coquette": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/coquette/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Coquette",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-dock": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
+        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/dock/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Dock",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-glass": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/glass/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Glass",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-gothic": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/gothic/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Gothic",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-halloween": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
+        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/halloween/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Halloween",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-kawaii": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/kawaii/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Kawaii",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-liquid": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
+        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/liquid/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Liquid",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-lunar": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
+        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/lunar/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Lunar",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-luxe": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/luxe/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Luxe",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-pastel": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/pastel/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Pastel",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-plush": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/plush/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Plush",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-rangoli": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
+        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/rangoli/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Rangoli",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-retro": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/retro/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Retro",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-skeuo": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/skeuo/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Skeuo",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-soft3d": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/soft3d/-/soft3d-0.6.0.tgz",
+        "sha256": "22d7b17e47f098127f6b09d9fef83d485aa05c1c31a337981a576a2cf44923f2",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/soft3d/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Soft 3D",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-sticker": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
+        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/sticker/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Sticker",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-suite": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
+        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/suite/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Suite",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-utsav": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
+        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/utsav/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Utsav",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    },
+    "withicons-valentine": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/withevergrow/withicons",
+        "revision": "0.6.0",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
+        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/valentine/*.svg",
+          "basename": true,
+          "suffix": ""
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Withicons Valentine",
+        "palette": true,
+        "category": "UI",
+        "version": "0.6.0"
+      }
+    }
+  },
+  "excluded": {}
+}

@@ -1,0 +1,20 @@
+Publisher icon collection: SidekickIcons (sidekickicons)
+Icons: 644 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 644 icons + 0 aliases; 644 included, 0 excluded.
+Source: https://github.com/ndri/sidekickicons
+Upstream revision: 90bf6564fde0d6027ec567b360f8e57a6602c588 (0.23.0)
+Author: Andri Soone
+License: MIT
+License URL: https://github.com/ndri/sidekickicons/blob/90bf6564fde0d6027ec567b360f8e57a6602c588/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/sidekickicons.txt, SHA-256 89bdf96f5ab85ff36352c503b75c855bd81df4bf60815afa89a1ce8b6bd5428f)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

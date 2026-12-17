@@ -1,0 +1,10 @@
+{
+  "project": "OpenCC",
+  "version": "1.4.2",
+  "revision": "025f371dc76b598d77384fbdab90c937471844d8",
+  "source": "https://github.com/BYVoid/OpenCC/blob/025f371dc76b598d77384fbdab90c937471844d8/data/dictionary/TSCharacters.txt",
+  "git_blob_sha1": "fbe8912067fda73c3d3a491d5cc8bc3698125291",
+  "license": "Apache-2.0",
+  "license_file": "../../../assets/licenses/LICENSE-OPENCC.txt",
+  "usage": "Search-only character normalization using the first simplified candidate; not an OpenCC phrase or regional conversion implementation."
+}

@@ -1,0 +1,20 @@
+Publisher icon collection: Entypo+ (entypo)
+Icons: 336 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 336 icons + 0 aliases; 336 included, 0 excluded.
+Source: https://entypo.webflow.io/
+Upstream revision: entypo-plus-411-2026-11-13
+Author: Daniel Bruce (Entypo+)
+License: CC-BY-SA-4.0
+License URL: https://entypo.webflow.io/faq
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/entypo.txt, SHA-256 490b541d5f999d583fd0f3252ae768e548f774cb7085044eb9605c1ba2b4585d)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Credit "Entypo+ 411 carefully crafted premium pictograms by Daniel Bruce" together with the CC BY-SA 4.0 notice.
+- Share-alike: redistribute any adapted copies of these SVGs under CC BY-SA 4.0.
+- Copyright and Creative Commons licenses grant no trademark rights.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

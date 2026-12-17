@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "collections": {
+    "basil": {
+      "status": "exclude",
+      "author": "Craftwork Studio",
+      "source": "https://craftwork.design/product/basil",
+      "reason": "Craftwork's current Commercial License governs free packs and forbids the catalog's redistribution model: it forbids reselling, redistributing or sharing the free assets and forbids making \"an icon font, npm package, plugin or icon library from them for others\". The official product page links only a Figma community file that declares no license, and the CC-BY-4.0 label exists only in third-party metadata. Basil is excluded until Craftwork provides a separate written redistribution/CC-BY grant.",
+      "evidence": [
+        "https://craftwork.design/license",
+        "https://craftwork.design/product/basil",
+        "https://www.figma.com/community/file/931906394678748246"
+      ]
+    },
+    "ci": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/ci.txt",
+      "author": "Kryston Schwarze",
+      "source": "https://github.com/krystonschwarze/coolicons/tree/v4.1",
+      "license_url": "https://github.com/krystonschwarze/coolicons/blob/v4.1/README.md",
+      "reason": "Pinned to the publisher tag v4.1 (commit 42d70477683a0c44cd1732b32a9def8a94469c5a). The v4.1 README licenses the icons under Creative Commons Attribution 4.0; the repository LICENSE file is MIT only for the later v5 main branch and does not apply to this artwork.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Credit Kryston Schwarze, link the license, and indicate that changes were made (renames and SVG re-encoding).",
+        "Copyright and Creative Commons licenses grant no trademark rights."
+      ]
+    },
+    "entypo": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/entypo.txt",
+      "author": "Daniel Bruce (Entypo+)",
+      "source": "https://entypo.webflow.io/",
+      "license_url": "https://entypo.webflow.io/faq",
+      "reason": "The author publishes Entypo+ as 411 per-icon SVGs on his own site; the FAQ states the set is released under CC BY-SA 4.0. Every one of the 411 files was downloaded, hash-locked and verified (20x20 viewBox). 336 non-social icons are assigned to this prefix; the 75 Social Extension icons are assigned to entypo-social.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Credit \"Entypo+ 411 carefully crafted premium pictograms by Daniel Bruce\" together with the CC BY-SA 4.0 notice.",
+        "Share-alike: redistribute any adapted copies of these SVGs under CC BY-SA 4.0.",
+        "Copyright and Creative Commons licenses grant no trademark rights."
+      ]
+    },
+    "entypo-social": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/entypo-social.txt",
+      "author": "Daniel Bruce (Entypo+)",
+      "source": "https://entypo.webflow.io/",
+      "license_url": "https://entypo.webflow.io/faq",
+      "reason": "The Social Extension section of the author site lists 75 icons as per-icon SVGs on the author-controlled CDN; the site states the set is released under CC BY-SA 4.0. Files are hash-locked in the recipe.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Credit \"Entypo+ 411 carefully crafted premium pictograms by Daniel Bruce\" together with the CC BY-SA 4.0 notice.",
+        "Share-alike: redistribute any adapted copies of these SVGs under CC BY-SA 4.0.",
+        "Trademarks, brand names and logos are not licensed by the copyright grant; use them only to refer to the entities they represent and do not imply endorsement."
+      ]
+    },
+    "eos-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/eos-icons.txt",
+      "author": "SUSE UX/UI team (SUSE Software Solutions Germany GmbH)",
+      "source": "https://gitlab.com/SUSE-UIUX/eos-icons",
+      "license_url": "https://gitlab.com/SUSE-UIUX/eos-icons/-/blob/a21c4b9ba5667f103abc620975fec5ec98078d85/LICENSE",
+      "reason": "Pinned master commit a21c4b9ba5667f103abc620975fec5ec98078d85 (package version 5.4.0). Only the SUSE set is used: svg/*.svg, svg-outlined/*.svg and animated-svg/*.svg. The Google Material icons under svg/material/ are third-party artwork and are excluded.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission."
+      ]
+    },
+    "et": {
+      "status": "include",
+      "license": "GPL-3.0-or-later",
+      "license_file": "collections/licenses/et.txt",
+      "author": "Kenny Sing / Elegant Themes",
+      "source": "https://www.elegantthemes.com/blog/freebie-of-the-week/free-line-style-icons",
+      "license_url": "https://www.elegantthemes.com/blog/freebie-of-the-week/free-line-style-icons",
+      "reason": "The publisher article states the 100 line icons \"have been released under the GPL\" and links gnu.org/licenses/gpl.html (GPL v3). The pinned archive line-icons.zip (sha256 e194f5c485ac053fc6d49a648f9a645ba947450ff8a7744d201f7c3ce67fa457) contains the 100 SVGs but no license file, so the publisher grant is locked as an evidence sidecar from the publisher WordPress API.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "The generated per-prefix package containing these SVGs MUST be released under GPL-3.0-or-later, including its generated data, and MUST NOT be relabelled MIT; the MIT umbrella crate may only aggregate it as a separate work.",
+        "Publish the complete corresponding source of that package (exact SVG payloads, generator inputs and this notice) alongside any distribution.",
+        "Do not add restrictions beyond the GPL; recipients may use any later GPL version.",
+        "GPL grants no trademark rights."
+      ]
+    },
+    "gcp": {
+      "status": "exclude",
+      "author": "Google Cloud",
+      "source": "https://cloud.google.com/icons",
+      "reason": "Google Cloud distributes the product icon archives without any license or redistribution grant. The official product icon guide (May 2026) is silent on licensing and marks the legacy console icons \"Google Cloud Proprietary & Confidential\"; the zips contain no license file. The Apache-2.0 label exists only in third-party metadata, so gcp is excluded until Google publishes terms covering redistribution.",
+      "evidence": [
+        "https://cloud.google.com/icons",
+        "https://services.google.com/fh/files/misc/core-products-icons.zip",
+        "https://services.google.com/fh/files/misc/google-cloud-product-icons.pdf",
+        "https://services.google.com/fh/files/misc/google-cloud-legacy-icons.zip"
+      ]
+    },
+    "hugeicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/hugeicons.txt",
+      "author": "Hugeicons",
+      "source": "https://github.com/hugeicons/hugeicons",
+      "license_url": "https://github.com/hugeicons/hugeicons/blob/834e28d965946c1ee60d080027fe9dae4adc58d0/LICENSE.md",
+      "reason": "Pinned main commit 834e28d965946c1ee60d080027fe9dae4adc58d0. The free repository is MIT (LICENSE.md); only the free stroke icons in icons/*.svg are used. The Pro package (@hugeicons-pro/*) is a separate paid licence and is not included. Five byte-identical or typo duplicate filenames published alongside the canonical names are excluded to keep one icon per name.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission.",
+        "Only the free Hugeicons set is included; Pro assets are not."
+      ]
+    },
+    "iconoven": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/iconoven.txt",
+      "author": "Appic Marketing LLC (IconOven)",
+      "source": "https://iconoven.com/icons",
+      "license_url": "https://iconoven.com/licence/icons",
+      "reason": "Pinned npm package @iconoven/icons 1.0.1 (sha256 f2182611286b2afd180e65cfc774954ad355d28b9031aecdff1dca20798bbd8a). The publisher licence covers the free Stroke style with round and sharp corners; the SVGs are rendered from the publisher geometry data with the publisher renderer semantics ported into tools/collections/src/adapters/hard.rs (MIT). The 12 Pro styles are not in the free package and are not included.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission.",
+        "Only the free Stroke style (round and sharp corners) is MIT; Pro styles and brand logos are outside the grant.",
+        "The renderer port in the adapter is derived from the publisher MIT code and keeps the same copyright notice."
+      ]
+    },
+    "jam": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/jam.txt",
+      "author": "Michael Amprimo (Jam Icons)",
+      "source": "https://www.npmjs.com/package/jam-icons",
+      "license_url": "https://www.npmjs.com/package/jam-icons/v/2.0.0",
+      "reason": "The original repository github.com/michaelampr/jam was deleted and jam-icons.com is offline; the only publisher-controlled source that still exists is the official npm package jam-icons 2.0.0 (sha256 01b27ba5186f52df9cebc243a27a82da074e2ec4cf9e33d39306b5cfb4a2b95a, MIT, 896 SVGs). The previously listed 940-icon 3.1 inventory has no publisher source, so this prefix is pinned to the official 2.0.0 release (44 fewer icons). The third-party cyberalien/jam-backup mirror is not used.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission.",
+        "This prefix contains the publisher npm 2.0.0 release (896 icons); do not claim the deleted 3.x artwork is included."
+      ]
+    },
+    "k8s": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/k8s.txt",
+      "author": "The Kubernetes Authors",
+      "source": "https://github.com/kubernetes/community/tree/main/icons",
+      "license_url": "https://github.com/kubernetes/community/blob/307ae50e8e4246de172f195c73e3f026b4f0c7ff/icons/README.md",
+      "reason": "Pinned commit 307ae50e8e4246de172f195c73e3f026b4f0c7ff. The icons README offers a choice of Apache-2.0 or CC-BY-4.0; this catalog takes Apache-2.0. Unlabeled resources and infrastructure components are used, plus the labeled control-plane components, which are published only in labeled form. The Kubernetes logo is a Linux Foundation trademark and no trademark rights are granted.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the Apache-2.0 license text and the icons README notice, and state significant modifications (renames such as node -> worker-node and file selection).",
+        "The Kubernetes logo is a registered trademark of The Linux Foundation; use of it is subject to the Linux Foundation trademark guidelines at https://www.linuxfoundation.org/trademark-usage/.",
+        "Apache-2.0 grants no trademark rights."
+      ]
+    },
+    "lets-icons": {
+      "status": "exclude",
+      "author": "Leonid Tsvetkov",
+      "source": "https://www.figma.com/community/file/886554014393250663",
+      "reason": "The set exists only as a Figma community design file. The page carries no license field and its description contains no license statement, there is no publisher archive or repository, and downloading requires duplicating the file into a Figma account. No grant permitting redistribution exists, so lets-icons is excluded.",
+      "evidence": [
+        "https://www.figma.com/community/file/886554014393250663"
+      ]
+    },
+    "lsicon": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/lsicon.txt",
+      "author": "Wis Design (seergb)",
+      "source": "https://github.com/wisdesignsystem/lsicon",
+      "license_url": "https://github.com/wisdesignsystem/lsicon/blob/c74a3e88f146559b8810970e9e2f95e48e5900a8/LICENSE",
+      "reason": "Pinned commit c74a3e88f146559b8810970e9e2f95e48e5900a8. The publisher ships 1006 React TSX components with inline SVG and no standalone SVG tree; the adapter reads the static JSX (via @babel/parser, without executing it) and writes the inline <svg> document. Outline and filled components become -outline/-filled names.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission."
+      ]
+    },
+    "pajamas": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/pajamas.txt",
+      "author": "GitLab Inc.",
+      "source": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
+      "license_url": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/blob/90a1552aa95a4b1c0617179ba97ff6f6f20d0f84/packages/gitlab-svgs/LICENSE",
+      "reason": "The former gitlab-org/gitlab-svgs repository was archived and moved into the design.gitlab.com monorepo; pinned commit 90a1552aa95a4b1c0617179ba97ff6f6f20d0f84 of packages/gitlab-svgs. Only sprite_icons/*.svg are used; illustrations and file_icons are separate and are not included.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission.",
+        "Third-party artwork bundled elsewhere in the monorepo keeps its own license and is not included."
+      ]
+    },
+    "quill": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/quill.txt",
+      "author": "Casper Lourens",
+      "source": "https://github.com/yourtempo/tempo-quill-icons",
+      "license_url": "https://github.com/yourtempo/tempo-quill-icons/blob/efc9e2c7a3399af392dc83cd36d90f481d2a7966/LICENSE",
+      "reason": "Pinned commit efc9e2c7a3399af392dc83cd36d90f481d2a7966. All 133 publisher SVGs in icons/ are used; five filenames that contain spaces are normalized to kebab-case.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission."
+      ]
+    },
+    "ri": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/ri.txt",
+      "author": "Remix Design",
+      "source": "https://github.com/Remix-Design/RemixIcon/tree/v4.8.0",
+      "license_url": "https://github.com/Remix-Design/RemixIcon/blob/v4.8.0/License",
+      "reason": "Pinned to the publisher tag v4.8.0 (commit 8e543a8983790c20d7d8c696ae74023c69f379b7): at that tag the repository License is Apache-2.0 and package.json declares Apache-2.0. Later master (4.9+) uses the custom Remix Icon License v1.0 and must not be used for this catalog. The third-party cyberalien/RemixIcon fork is not used.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the Apache-2.0 license text and state significant modifications (SVG normalization).",
+        "Do not update this prefix to 4.9+ without legal review of the Remix Icon License v1.0.",
+        "Apache-2.0 grants no trademark rights."
+      ]
+    },
+    "si-glyph": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/si-glyph.txt",
+      "author": "Huy Nguyen (chutichhuy) / SmartIcons",
+      "source": "https://github.com/chutichhuy/glyph-iconset",
+      "license_url": "https://github.com/chutichhuy/glyph-iconset/blob/57c46538e9c962a5ab7397c0eba40abb4fc0df56/LICENSE",
+      "reason": "Pinned commit 57c46538e9c962a5ab7397c0eba40abb4fc0df56. All publisher files in svg/ are used with the redundant si-glyph- filename prefix removed. Four filenames end in punctuation (book-@, control-pad-, money-$, dice-6-); the trailing punctuation is removed, and the dice-6- duplicate of the publisher dice-6 file is excluded.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Credit Huy Nguyen / SmartIcons and link the license; state the renames and prefix removal.",
+        "Share-alike: redistribute adapted copies of these SVGs under CC-BY-SA-4.0.",
+        "The site glyph.smarticons.co is no longer the project home; the GitHub repository is the source of record."
+      ]
+    },
+    "solar": {
+      "status": "exclude",
+      "author": "480 Design (Damir Tuarshe)",
+      "source": "https://github.com/480-Design/Solar-Icon-Set",
+      "reason": "The publisher repository has no LICENSE file and its README has no license section; the Figma page and creator comments impose naming and template restrictions and contradict each other, and the open issue asking for a license has not been answered by the author. No explicit redistribution grant exists, so solar is excluded.",
+      "evidence": [
+        "https://github.com/480-Design/Solar-Icon-Set",
+        "https://github.com/480-Design/Solar-Icon-Set/issues/5",
+        "https://www.figma.com/community/file/1166831539721848736"
+      ]
+    },
+    "struq": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/struq.txt",
+      "author": "Roy Heilbron (Struq)",
+      "source": "https://struq.nl/iconen",
+      "license_url": "https://www.npmjs.com/package/@struq/icons/v/1.1.2",
+      "reason": "Pinned npm package @struq/icons 1.1.2 (sha256 b8550671f9aca55f78ba6e28418da91b129302f17bb875508ea75c6be7984d22, MIT). The 182 complete neutral SVG documents, catalog and draw runtime supply the base artwork and 118 draw variants. The adapter preserves the catalog tone settings and translates publisher draw timing to standalone SVG animation without executing downloaded JavaScript.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
+        "Do not use the publisher name to endorse a derived product without written permission."
+      ]
+    },
+    "websymbol": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/websymbol.txt",
+      "author": "Just Be Nice studio (Igor Kiselev)",
+      "source": "https://www.justbenice.ru/work/websymbols/",
+      "license_url": "https://www.justbenice.ru/work/websymbols/",
+      "reason": "The publisher page offers the Web Symbols Liga web package (sha256 1239d3d521d3672470b04771698f643089889ee2e46f690f2ba6a0f17c86aebd). The page states no license, but both fonts in that package carry the full SIL Open Font License 1.1 in their name table with copyright \"Just Be Nice studio\" and Reserved Font Name \"Web Symbols Liga\"; that embedded grant is reproduced verbatim in this bundle. The SVGs are extracted from the publisher SVG font; the 162 ligature glyphs yield 159 icons after entity-decoding duplicates. This is the 2015 Liga redesign, so names differ from the older 90-glyph Web Symbols font.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Keep the OFL 1.1 text and the Just Be Nice studio copyright notice with the artwork.",
+        "Do not use the Reserved Font Name \"Web Symbols Liga\" for a modified font; this catalog ships SVGs, not a font.",
+        "The OFL covers the font software and its outlines; trademark rights are not granted."
+      ]
+    },
+    "whh": {
+      "status": "include",
+      "license": "OFL-1.1 AND CC-BY-3.0",
+      "license_file": "collections/licenses/whh.txt",
+      "author": "WebHostingHub (WebHostingHub Glyphs)",
+      "source": "https://github.com/BanzaiTokyo/webhostinghub-glyphs",
+      "license_url": "https://github.com/BanzaiTokyo/webhostinghub-glyphs/blob/60e9e6909f790a9802907212f97c0adac67b18ad/README.md",
+      "reason": "The official webhostinghub.com/glyphs page is gone; the maintained glyphs repository linked from the project is the remaining publisher source (pinned commit 60e9e6909f790a9802907212f97c0adac67b18ad). Its README grants a mixed license: the font under SIL OFL 1.1, CSS/LESS/SASS under MIT (irrelevant here), and the pictograms under CC BY 3.0 with attribution. 2125 icons are extracted from the publisher SVG font. The repository has no LICENSE file; the README is the grant.",
+      "obligations": [
+        "Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.",
+        "Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).",
+        "Keep both notices: the SIL OFL 1.1 text for the font outlines and the CC BY 3.0 attribution for the pictograms.",
+        "Attribute \"WebHostingHub Glyphs - http://www.webhostinghub.com/glyphs/\" wherever the artwork is redistributed.",
+        "Do not use a Reserved Font Name for a modified font; this catalog ships SVGs, not a font.",
+        "The repository README advertises 2075 glyphs while the shipped font contains 2125 drawable glyphs after removing four infrastructure glyphs and four duplicate glyph names."
+      ]
+    }
+  }
+}

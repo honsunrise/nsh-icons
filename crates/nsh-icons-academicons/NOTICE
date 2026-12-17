@@ -1,0 +1,22 @@
+Publisher icon collection: Academicons (academicons)
+Icons: 158 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 158 icons + 0 aliases; 158 included, 0 excluded.
+Source: https://github.com/jpswalsh/academicons
+Upstream revision: 6b46772fcfca93da940cbe6735c44f55e7717ed5 (1.9.5)
+Author: James Walsh
+License: OFL-1.1
+License URL: https://raw.githubusercontent.com/jpswalsh/academicons/6b46772fcfca93da940cbe6735c44f55e7717ed5/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/academicons.txt, SHA-256 7c404c20d64300df08fd1e608390fdf9fac07c50dcee4aef69e9a33bc1d59299)
+Obligations:
+- Retain the OFL text and upstream copyright notice.
+- Do not sell the Font Software by itself; bundling/embedding with this software is permitted.
+- Do not use the upstream font name or any declared Reserved Font Name for modified versions; do not present the extracted SVGs as the official font.
+- Modified versions of the font software must remain under OFL-1.1.
+- The Academicons font is OFL-1.1; CSS/LESS/SASS are MIT and documentation is CC BY 3.0. Only the OFL-1.1 artwork is used here.
+- Many icons depict organisation logos; trademark rights are not granted.
+- The upstream OFL notice uses placeholder copyright fields; retain the Academicons attribution (James Walsh) and the OFL text.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

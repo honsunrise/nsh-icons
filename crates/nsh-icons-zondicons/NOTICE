@@ -1,0 +1,20 @@
+Publisher icon collection: Zondicons (zondicons)
+Icons: 297 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 297 icons + 0 aliases; 297 included, 0 excluded.
+Source: https://github.com/dukestreetstudio/zondicons
+Upstream revision: de8d43dd4b08305c080f10c3a15c6099c9a2f7f8 (0.1.0)
+Author: Steve Schoger / dukestreetstudio
+License: MIT
+License URL: https://github.com/dukestreetstudio/zondicons/blob/de8d43dd4b08305c080f10c3a15c6099c9a2f7f8/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/zondicons.txt, SHA-256 d97629863f07e8730b7007d62b4970becd5c5272ba9ab56a67091a6d8961c849)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

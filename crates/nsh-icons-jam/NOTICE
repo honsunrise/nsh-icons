@@ -1,0 +1,20 @@
+Publisher icon collection: Jam Icons (jam)
+Icons: 896 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 896 icons + 0 aliases; 896 included, 0 excluded.
+Source: https://www.npmjs.com/package/jam-icons
+Upstream revision: 2.0.0 (2.0.0)
+Author: Michael Amprimo (Jam Icons)
+License: MIT
+License URL: https://www.npmjs.com/package/jam-icons/v/2.0.0
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/jam.txt, SHA-256 86d74d09471a2a84e679572f566a1151ff18d9b5e942d9bd2830bd758b5faf54)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.
+- Do not use the publisher name to endorse a derived product without written permission.
+- This prefix contains the publisher npm 2.0.0 release (896 icons); do not claim the deleted 3.x artwork is included.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

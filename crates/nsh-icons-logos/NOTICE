@@ -1,0 +1,18 @@
+Publisher icon collection: SVG Logos (logos)
+Icons: 2070 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2070 icons + 0 aliases; 2070 included, 0 excluded.
+Source: https://github.com/gilbarbara/logos
+Upstream revision: b9edc65f8946027cb5e2fe6c772e914cf3649fba
+Author: Gil Barbara
+License: CC0-1.0
+License URL: https://github.com/gilbarbara/logos/blob/b9edc65f8946027cb5e2fe6c772e914cf3649fba/LICENSE.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/logos.txt, SHA-256 172d549a5c367054a5695ef483dd8d26978d838b0032bb3570a42d818ec53efc)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- No attribution is required by CC0; retain this notice and the author attribution as a courtesy.
+- Trademark and publicity rights are not waived by CC0.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

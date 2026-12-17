@@ -1,0 +1,19 @@
+Publisher icon collection: Emblemicons (emblemicons)
+Icons: 1064 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1064 icons + 0 aliases; 1064 included, 0 excluded.
+Source: https://github.com/emblemicons/emblemicons
+Upstream revision: 1d5703389ba16ce23b3598c70e3d9bb157fa2fa3
+Author: Manish Bharvey
+License: MIT
+License URL: https://raw.githubusercontent.com/emblemicons/emblemicons/1d5703389ba16ce23b3598c70e3d9bb157fa2fa3/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/emblemicons.txt, SHA-256 b3646a32569604466e6b67a9a80486fd93f580e03b549787613efadd3834afbe)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

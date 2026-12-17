@@ -1,0 +1,21 @@
+Publisher icon collection: Streamline Guidance (duplicate) (streamline-guidance)
+Icons: 360 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 360 icons + 0 aliases; 360 included, 0 excluded.
+Source: https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0
+Upstream revision: 52d750c9ce051e51cb181b7a78932120c48541d0
+Author: Streamline (Webalys)
+License: CC-BY-4.0
+License URL: https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/streamline-guidance.txt, SHA-256 67f1dec862eb749c6b86a05c4911a77720650994ffd24382c2356fe5c52d88bd)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.
+- Do not imply endorsement by the upstream author.
+- Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.
+- Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

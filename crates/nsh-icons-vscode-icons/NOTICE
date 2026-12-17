@@ -1,0 +1,23 @@
+Publisher icon collection: VSCode Icons (vscode-icons)
+Icons: 1664 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1664 icons + 0 aliases; 1664 included, 0 excluded.
+Source: https://github.com/vscode-icons/vscode-icons
+Upstream revision: 866d4f48701ba71e39d309e9e519bcf2eaf1c3e2 (13.0.0)
+Author: Roberto Huertas and contributors
+License: CC-BY-SA-4.0
+License URL: https://github.com/vscode-icons/vscode-icons/blob/866d4f48701ba71e39d309e9e519bcf2eaf1c3e2/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/vscode-icons.txt, SHA-256 33ae3dbd72bb34cbc0537bfb483d187c20adda214ebc7101a5525a38228fef7b)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Credit the upstream author(s), link the CC BY-SA 4.0 licence, and indicate that the icons were converted or renamed.
+- ShareAlike: adapted icon artwork must be distributed under CC BY-SA 4.0 (or a compatible licence); the wrapper code may remain under its own licence.
+- Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.
+- Do not imply endorsement by the upstream author.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- Branded file-type logos remain the property of their owners and are not licensed by the CC BY-SA grant; they are included only as file-type identification without any endorsement claim.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

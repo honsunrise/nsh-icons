@@ -1,0 +1,19 @@
+Publisher icon collection: Boxicons Filled (bxs)
+Icons: 1884 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1884 icons + 0 aliases; 1884 included, 0 excluded.
+Source: https://github.com/box-icons/boxicons-core
+Upstream revision: 07f17b2aced3ba51a88255b3ba3ee661a1556e52 (1.0.5)
+Author: Boxicons
+License: MIT
+License URL: https://raw.githubusercontent.com/box-icons/boxicons-core/07f17b2aced3ba51a88255b3ba3ee661a1556e52/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/bxs.txt, SHA-256 fac88a92097784258eb35b97edb2f5fd87fc2ece2fd28b19d86e284c055e069c)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

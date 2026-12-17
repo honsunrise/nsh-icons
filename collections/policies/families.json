@@ -1,0 +1,1224 @@
+{
+  "collections": {
+    "codicon": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/codicon.txt",
+      "author": "Microsoft Corporation",
+      "source": "https://github.com/microsoft/vscode-codicons/tree/8d1826a9bce0a52283ecaeb63499c149e97a4f14",
+      "license_url": "https://github.com/microsoft/vscode-codicons/blob/8d1826a9bce0a52283ecaeb63499c149e97a4f14/LICENSE",
+      "reason": "The publisher LICENSE is the full CC BY 4.0 legal code, covering src/icons; the LICENSE also records that the Git logo is CC BY 3.0 by Jason Long. Category and alias data come from the publisher metadata tables.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "The Git logo icon is CC-BY-3.0 by Jason Long; retain that attribution when the git logo is redistributed."
+      ]
+    },
+    "fluent": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fluent.txt",
+      "author": "Microsoft Corporation",
+      "source": "https://github.com/microsoft/fluentui-system-icons/tree/9eb184e96268d3293462f9d9d19225b4c7b07774",
+      "license_url": "https://github.com/microsoft/fluentui-system-icons/blob/9eb184e96268d3293462f9d9d19225b4c7b07774/LICENSE",
+      "reason": "The publisher repository carries an MIT LICENSE at the pinned tag 1.1.345; assets/**/SVG contains the original SVG artwork. Color files are the fluent-color subset and are not duplicated into fluent.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "fluent-color": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fluent-color.txt",
+      "author": "Microsoft Corporation",
+      "source": "https://github.com/microsoft/fluentui-system-icons/tree/9eb184e96268d3293462f9d9d19225b4c7b07774",
+      "license_url": "https://github.com/microsoft/fluentui-system-icons/blob/9eb184e96268d3293462f9d9d19225b4c7b07774/LICENSE",
+      "reason": "The publisher color SVG files live under the same MIT-licensed fluentui-system-icons tree; the prefix selects only *_color.svg files.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "fluent-emoji": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fluent-emoji.txt",
+      "author": "Microsoft Corporation",
+      "source": "https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+      "license_url": "https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE",
+      "reason": "The publisher repository is MIT licensed and contains the assets/**/3D/*.png artwork at the pinned commit. The 3D rendition is PNG-only upstream, so it is preserved as a self-contained raster-backed SVG using the publisher PNG and its intrinsic dimensions.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission.",
+        "The 3D rendition is embedded publisher PNG raster data; do not replace it with a redrawn vector."
+      ]
+    },
+    "fluent-emoji-flat": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fluent-emoji-flat.txt",
+      "author": "Microsoft Corporation",
+      "source": "https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+      "license_url": "https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE",
+      "reason": "The publisher repository is MIT licensed and contains the assets/**/Flat/*.svg artwork at the pinned commit. The 3D rendition is PNG-only upstream, so it is preserved as a self-contained raster-backed SVG using the publisher PNG and its intrinsic dimensions.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "fluent-emoji-high-contrast": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fluent-emoji-high-contrast.txt",
+      "author": "Microsoft Corporation",
+      "source": "https://github.com/microsoft/fluentui-emoji/tree/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc",
+      "license_url": "https://github.com/microsoft/fluentui-emoji/blob/1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/LICENSE",
+      "reason": "The publisher repository is MIT licensed and contains the assets/**/High Contrast/*.svg artwork at the pinned commit. The 3D rendition is PNG-only upstream, so it is preserved as a self-contained raster-backed SVG using the publisher PNG and its intrinsic dimensions.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "fluent-mdl2": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fluent-mdl2.txt",
+      "author": "Microsoft Corporation",
+      "source": "https://github.com/microsoft/fluentui/tree/6d3e9d686434d69ac8fc9ca4c4a93f3afaa3d676/packages/react-icons-mdl2",
+      "license_url": "https://github.com/microsoft/fluentui/blob/6d3e9d686434d69ac8fc9ca4c4a93f3afaa3d676/packages/react-icons-mdl2/LICENSE",
+      "reason": "The legacy master tree URL is gone; the surviving immutable publisher artifact is the official npm package @fluentui/react-icons-mdl2@1.4.9 (sha512 verified, gitHead 6d3e9d686434d69ac8fc9ca4c4a93f3afaa3d676). Its lib/components modules are static React createElement trees carrying the MIT-licensed SVG geometry.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "material-symbols": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/material-symbols.txt",
+      "author": "Google",
+      "source": "https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+      "license_url": "https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE",
+      "reason": "The publisher repository is Apache-2.0. symbols/web stores every icon under three shape directories with separate weight/grade/fill files; this prefix selects the 24px optical size at weight 400, fill 0 and fill 1, preserving outlined, rounded and sharp shapes.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners."
+      ]
+    },
+    "material-symbols-light": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/material-symbols-light.txt",
+      "author": "Google",
+      "source": "https://github.com/google/material-design-icons/tree/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+      "license_url": "https://github.com/google/material-design-icons/blob/10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7/LICENSE",
+      "reason": "The publisher repository is Apache-2.0. symbols/web stores every icon under three shape directories with separate weight/grade/fill files; this prefix selects the 24px optical size at weight 200, fill 0 and fill 1, preserving outlined, rounded and sharp shapes.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners."
+      ]
+    },
+    "noto": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/noto.txt",
+      "author": "Google Inc.",
+      "source": "https://github.com/googlefonts/noto-emoji/tree/99701e07d3d1fe1bdbcdb14964547f0fd592966f",
+      "license_url": "https://github.com/googlefonts/noto-emoji/blob/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/svg/LICENSE",
+      "reason": "The 2D SVG artwork is distributed under the Apache-2.0 file 2D/svg/LICENSE at the pinned commit (the repository root LICENSE covers the font, which is not shipped). Icon names use the publisher Unicode codepoint filenames because the publisher supplies no separate CLDR name table.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners."
+      ]
+    },
+    "noto-v1": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/noto-v1.txt",
+      "author": "Google Inc.",
+      "source": "https://github.com/googlefonts/noto-emoji/tree/ca22132c45adb022c1a6c6bed96df76cf0c4fb18",
+      "license_url": "https://github.com/googlefonts/noto-emoji/blob/ca22132c45adb022c1a6c6bed96df76cf0c4fb18/LICENSE",
+      "reason": "The v2017-05-18-cook-color-fix tag is Apache-2.0 at its root LICENSE and contains the older svg/emoji_u*.svg generation, distinct from the current 2D tree.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners."
+      ]
+    },
+    "icon-park": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/icon-park.txt",
+      "author": "ByteDance",
+      "source": "https://www.npmjs.com/package/@icon-park/svg/v/1.4.2",
+      "license_url": "https://github.com/bytedance/IconPark/blob/bed2e8d1e451ffc66cbc4def3ba54fcc1f318d9e/LICENSE",
+      "reason": "The official @icon-park/svg@1.4.2 npm package is Apache-2.0 (sha512 verified). Publisher components encode one source geometry with the official outline/filled/two-tone theme colour rules; this prefix renders the outline theme from those static component expressions.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners."
+      ]
+    },
+    "icon-park-outline": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/icon-park-outline.txt",
+      "author": "ByteDance",
+      "source": "https://www.npmjs.com/package/@icon-park/svg/v/1.4.2",
+      "license_url": "https://github.com/bytedance/IconPark/blob/bed2e8d1e451ffc66cbc4def3ba54fcc1f318d9e/LICENSE",
+      "reason": "The official @icon-park/svg@1.4.2 npm package is Apache-2.0 (sha512 verified). Publisher components encode one source geometry with the official outline/filled/two-tone theme colour rules; this prefix renders the outline theme from those static component expressions.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners.",
+        "icon-park and icon-park-outline select the same publisher outline theme and therefore contain equivalent artwork."
+      ]
+    },
+    "icon-park-solid": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/icon-park-solid.txt",
+      "author": "ByteDance",
+      "source": "https://www.npmjs.com/package/@icon-park/svg/v/1.4.2",
+      "license_url": "https://github.com/bytedance/IconPark/blob/bed2e8d1e451ffc66cbc4def3ba54fcc1f318d9e/LICENSE",
+      "reason": "The official @icon-park/svg@1.4.2 npm package is Apache-2.0 (sha512 verified). Publisher components encode one source geometry with the official outline/filled/two-tone theme colour rules; this prefix renders the filled theme from those static component expressions.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners."
+      ]
+    },
+    "icon-park-twotone": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/icon-park-twotone.txt",
+      "author": "ByteDance",
+      "source": "https://www.npmjs.com/package/@icon-park/svg/v/1.4.2",
+      "license_url": "https://github.com/bytedance/IconPark/blob/bed2e8d1e451ffc66cbc4def3ba54fcc1f318d9e/LICENSE",
+      "reason": "The official @icon-park/svg@1.4.2 npm package is Apache-2.0 (sha512 verified). Publisher components encode one source geometry with the official outline/filled/two-tone theme colour rules; this prefix renders the two-tone theme from those static component expressions.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.",
+        "State significant modifications (source-format conversion, extraction, normalization and SVG packaging).",
+        "Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners."
+      ]
+    },
+    "fa": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/fa.txt",
+      "author": "Dave Gandy",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/a8386aae19e200ddb0f6845b5feeee5eb7013687",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/a8386aae19e200ddb0f6845b5feeee5eb7013687/README.md#license",
+      "reason": "Font Awesome 4 has no per-icon SVG tree; its README License section declares the icon font under SIL OFL 1.1 and identifies Dave Gandy. The pinned v4.7.0 tag commit contains the SVG font used to decode glyph outlines.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the OFL text and the upstream copyright notice.",
+        "The extracted SVG outlines are modified versions of the Font Software; do not use the upstream font name or any Reserved Font Name for them and do not present them as the official font.",
+        "Do not sell the icons as standalone font software; embedding them in this software is permitted.",
+        "Modified versions of the font software must remain under OFL-1.1."
+      ]
+    },
+    "fa-brands": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa-brands.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/afecf2af5d897b763e5e8e28d46aad2f710ccad6",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/afecf2af5d897b763e5e8e28d46aad2f710ccad6/LICENSE.txt",
+      "reason": "The pinned Font Awesome 5.x tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/brands holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa-regular": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa-regular.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/afecf2af5d897b763e5e8e28d46aad2f710ccad6",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/afecf2af5d897b763e5e8e28d46aad2f710ccad6/LICENSE.txt",
+      "reason": "The pinned Font Awesome 5.x tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/regular holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa-solid": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa-solid.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/afecf2af5d897b763e5e8e28d46aad2f710ccad6",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/afecf2af5d897b763e5e8e28d46aad2f710ccad6/LICENSE.txt",
+      "reason": "The pinned Font Awesome 5.x tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/solid holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa6-brands": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa6-brands.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/af620534bfc3c2d4cbefcfeec29603bbe7809e64",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/af620534bfc3c2d4cbefcfeec29603bbe7809e64/LICENSE.txt",
+      "reason": "The pinned Font Awesome 6.7.2 tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/brands holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa6-regular": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa6-regular.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/af620534bfc3c2d4cbefcfeec29603bbe7809e64",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/af620534bfc3c2d4cbefcfeec29603bbe7809e64/LICENSE.txt",
+      "reason": "The pinned Font Awesome 6.7.2 tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/regular holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa6-solid": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa6-solid.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/af620534bfc3c2d4cbefcfeec29603bbe7809e64",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/af620534bfc3c2d4cbefcfeec29603bbe7809e64/LICENSE.txt",
+      "reason": "The pinned Font Awesome 6.7.2 tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/solid holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa7-brands": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa7-brands.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/14c65a3747d0f3b751f15831fc719236aea8729d",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/14c65a3747d0f3b751f15831fc719236aea8729d/LICENSE.txt",
+      "reason": "The pinned Font Awesome 7.3.1 tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/brands holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa7-regular": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa7-regular.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/14c65a3747d0f3b751f15831fc719236aea8729d",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/14c65a3747d0f3b751f15831fc719236aea8729d/LICENSE.txt",
+      "reason": "The pinned Font Awesome 7.3.1 tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/regular holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "fa7-solid": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fa7-solid.txt",
+      "author": "Fonticons, Inc. (Dave Gandy)",
+      "source": "https://github.com/FortAwesome/Font-Awesome/tree/14c65a3747d0f3b751f15831fc719236aea8729d",
+      "license_url": "https://github.com/FortAwesome/Font-Awesome/blob/14c65a3747d0f3b751f15831fc719236aea8729d/LICENSE.txt",
+      "reason": "The pinned Font Awesome 7.3.1 tree LICENSE.txt declares SVG icons CC BY 4.0; svgs/solid holds complete publisher SVG documents. Upstream fonts (OFL-1.1) and code (MIT) are not shipped.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not."
+      ]
+    },
+    "covid": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/covid.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "guidance": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/guidance.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-block": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-block.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-cyber": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-cyber.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-cyber-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-cyber-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-emojis": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-emojis.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-flex": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-flex.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-flex-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-flex-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-freehand": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-freehand.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-freehand-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-freehand-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-guidance": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-guidance.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision. (streamline-guidance duplicates the guidance directory exactly.)",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-kameleon-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-kameleon-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-logos": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-logos.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-memes": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-memes.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-pixel": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-pixel.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-plump": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-plump.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-plump-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-plump-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-sharp": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-sharp.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-sharp-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-sharp-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-stickies-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-stickies-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-ultimate": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-ultimate.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "streamline-ultimate-color": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/streamline-ultimate-color.txt",
+      "author": "Streamline (Webalys)",
+      "source": "https://github.com/webalys-hq/streamline-vectors/tree/52d750c9ce051e51cb181b7a78932120c48541d0",
+      "license_url": "https://github.com/webalys-hq/streamline-vectors/blob/52d750c9ce051e51cb181b7a78932120c48541d0/README.md#open-source-license",
+      "reason": "The publisher README Open-source license section declares the free vector sets CC BY 4.0 and requires attribution with a link to streamlinehq.com. The repository has no separate LICENSE file and no release tags; the pinned commit is the immutable main revision.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.",
+        "Do not imply endorsement by the upstream author.",
+        "Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.",
+        "Provide visible attribution to Streamline with a link to https://streamlinehq.com on pages that use the icons."
+      ]
+    },
+    "withicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects line, blueprint, duo, engrave, gloss, sketch, solid.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-anime": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-anime.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects anime.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-bauhaus": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-bauhaus.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects bauhaus.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-bento": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-bento.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core-plus@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects bento.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-brutal": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-brutal.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core-plus@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects brutal.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-christmas": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-christmas.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/holiday/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/holiday@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects christmas.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-chrome": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-chrome.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core-plus@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects chrome.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-clay": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-clay.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core-plus@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects clay.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-coquette": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-coquette.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects coquette.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-dock": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-dock.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core-plus@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects dock.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-glass": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-glass.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects glass.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-gothic": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-gothic.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects gothic.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-halloween": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-halloween.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/holiday/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/holiday@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects halloween.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-kawaii": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-kawaii.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects kawaii.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-liquid": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-liquid.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core-plus@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects liquid.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-lunar": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-lunar.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/holiday/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/holiday@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects lunar.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-luxe": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-luxe.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects luxe.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-pastel": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-pastel.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects pastel.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-plush": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-plush.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects plush.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-rangoli": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-rangoli.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/holiday/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/holiday@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects rangoli.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-retro": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-retro.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects retro.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-skeuo": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-skeuo.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects skeuo.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-soft3d": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-soft3d.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/soft3d/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/soft3d@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects soft3d.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-sticker": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-sticker.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects sticker.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-suite": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-suite.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/core-plus/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/core-plus@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects suite.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-utsav": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-utsav.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/holiday/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/holiday@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects utsav.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    },
+    "withicons-valentine": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/withicons-valentine.txt",
+      "author": "with icons contributors (Evergrow)",
+      "source": "https://www.npmjs.com/package/@withicons/holiday/v/0.6.0",
+      "license_url": "https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE",
+      "reason": "The official @withicons/holiday@0.6.0 npm package is MIT licensed (sha512 verified, gitHead 5ef485a16ca33ceb74a0208b6e0163e070f2ec32) and contains dist/svg per style. This prefix selects valentine.",
+      "obligations": [
+        "Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.",
+        "Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.",
+        "Retain the upstream copyright notice and permission text when redistributing the icons.",
+        "Do not use the authors’ names to endorse derived products without permission."
+      ]
+    }
+  }
+}

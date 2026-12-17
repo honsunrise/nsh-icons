@@ -1,0 +1,3007 @@
+{
+  "schema": 1,
+  "collections": {
+    "ci": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/krystonschwarze/coolicons",
+        "revision": "42d70477683a0c44cd1732b32a9def8a94469c5a"
+      },
+      "assets": [
+        {
+          "glob": "coolicons SVG/*/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "coolicons v4",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "4.1"
+      }
+    },
+    "entypo": {
+      "source": {
+        "type": "files",
+        "repository": "https://entypo.webflow.io/",
+        "revision": "entypo-plus-411-2026-11-13",
+        "files": [
+          {
+            "url": "https://entypo.webflow.io/faq",
+            "path": "LICENSE-evidence.html",
+            "sha256": "f7d77da2556d3ce20c203880e3adc870df5932ef617aa4e23b2d3a75930c1efa"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13d7ef585b18b3fbf607d_add-to-list.svg",
+            "path": "icons/add-to-list.svg",
+            "sha256": "5a3b796264a7830f5fe51532e86121b4311a3e5f2c748ea15ab9930635a1cd99"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13ddccb009532774742d4_add-user.svg",
+            "path": "icons/add-user.svg",
+            "sha256": "a82e2693a8bca7119947357c25f06f015682d59627bcba9b8d242c117de6b7bf"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13e45cb009532774742d7_address.svg",
+            "path": "icons/address.svg",
+            "sha256": "3d06b4238501190d7e0808ba8a5f36b7f2e3f001c87ca4d9fe804c00e3587df6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13e52f585b18b3fbf60e0_adjust.svg",
+            "path": "icons/adjust.svg",
+            "sha256": "c7fb224fcf6ab0ac9e113e5031b9eb1ba17af1cd65e3e8ff69778b24d3a05abc"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13e60f585b18b3fbf60ef_air.svg",
+            "path": "icons/air.svg",
+            "sha256": "0bdc2d5bc650399e7f9a31e2ae75595186f09892665ee615e7877ce443f6c15e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13e9043ca6d34777496b8_aircraft.svg",
+            "path": "icons/aircraft.svg",
+            "sha256": "d588b59529c06a4809223bd27be54f9e7034969d3b70ad5a5bac24e2c7489654"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13e9ef585b18b3fbf60f1_aircraft-landing.svg",
+            "path": "icons/aircraft-landing.svg",
+            "sha256": "d4e326835746c242a7e8945a69e78aa3e143557fab674d7115c4ecae4ab9adea"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13eaccb009532774742da_aircraft-take-off.svg",
+            "path": "icons/aircraft-take-off.svg",
+            "sha256": "53a9d1c2c62aec3606c5044f35a15153fed980bdc41c4a5b50ee8e3c6cec5539"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13ebaf585b18b3fbf60f4_align-bottom.svg",
+            "path": "icons/align-bottom.svg",
+            "sha256": "df22088c8bdb189cd226e80bf27ada02567056ef30c45966b0c26678e190b55e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13ecb43ca6d34777496b9_align-horizontal-middle.svg",
+            "path": "icons/align-horizontal-middle.svg",
+            "sha256": "ae89721d3853bf1a6affc9e997cda4fa398fef935e51c787acb8933c8142d18e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13edccb009532774742dd_align-left.svg",
+            "path": "icons/align-left.svg",
+            "sha256": "d44d53b96344e57ecf1306caef6f7272d2db493a08a18212bc4c4562745cc800"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13eedcb009532774742df_align-right.svg",
+            "path": "icons/align-right.svg",
+            "sha256": "5797e0b27bbb907251bf3546d48558953eecc95a9f999b5798aadaccf20552c3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13efdcb009532774742e0_align-top.svg",
+            "path": "icons/align-top.svg",
+            "sha256": "466a93337e50bbed3009d60f3fe84d14e4a8174d44e9804525ea28f27144d09c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13f0ccb009532774742e2_align-vertical-middle.svg",
+            "path": "icons/align-vertical-middle.svg",
+            "sha256": "da51f9f89a870713cde046f22702c17b6ccd27916dd8c4f42e833fb38605c645"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836c5a0fd324f2ccc44c9_app-store.svg",
+            "path": "icons/app-store.svg",
+            "sha256": "55cb68d8772b756f6e1433a63608d5cfa3bba14d075399b231d400f14fba29ad"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13f1af585b18b3fbf6101_archive.svg",
+            "path": "icons/archive.svg",
+            "sha256": "2f241f9c7055af4a216fbe5df2f73a0a6067be124c9919258cedd4cd94bc21e1"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b13f286ce3fe8c3f71ec07_area-graph.svg",
+            "path": "icons/area-graph.svg",
+            "sha256": "dc5b1ca8e072d0437008f0768bb1f0e058f102fcde0dcd38e627513108d0525a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b147cbf585b18b3fbf61c1_arrow-bold-down.svg",
+            "path": "icons/arrow-bold-down.svg",
+            "sha256": "41d8868ace06a2984fa6a0bfa70135cb2169d4b40cc7d9fcf12a52bc9bbfc070"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b147d943ca6d34777496fb_arrow-bold-left.svg",
+            "path": "icons/arrow-bold-left.svg",
+            "sha256": "911b8926dc7643c0e9e034273e5280839b4f7eac7fbf458b8929444a1ea01549"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b147e8cb00953277474375_arrow-bold-right.svg",
+            "path": "icons/arrow-bold-right.svg",
+            "sha256": "33547b22ca4860cbebb8c52c1d69c858b6ff19b7fda74b729eace740f0d5f1d0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b147f5cb00953277474377_arrow-bold-up.svg",
+            "path": "icons/arrow-bold-up.svg",
+            "sha256": "fa6e22c39bc70263d9d044d0c58b98f60ae8954b7337bca4af53ff3bff082f7e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b148056ce3fe8c3f71ec3e_arrow-down.svg",
+            "path": "icons/arrow-down.svg",
+            "sha256": "563db393433ffd885cf10f49bc927cbe339ae7577e5f5d126ac076a3f3e78bb5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1481b43ca6d34777496fd_arrow-left.svg",
+            "path": "icons/arrow-left.svg",
+            "sha256": "8b29448f1f1cf54ce9c79cd53254ead73a58a14a985d1b50e7291ac0194ea63c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1484d43ca6d3477749701_arrow-long-down.svg",
+            "path": "icons/arrow-long-down.svg",
+            "sha256": "c0fbc59c9a654a9a67707e2b9461cde2e97f33dd5763d9e1e716346c787ac5d2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b14859cb00953277474379_arrow-long-left.svg",
+            "path": "icons/arrow-long-left.svg",
+            "sha256": "dfb0a3cf2207045ddf5907f10c35ce585c3ce5e77f8eceb051847ca824befb72"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b148656ce3fe8c3f71ec43_arrow-long-right.svg",
+            "path": "icons/arrow-long-right.svg",
+            "sha256": "4d19f00ad11ec254da912c035786b4be7dfe76ecfd51219f35e74e190c0507ed"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1487acb0095327747437d_arrow-long-up.svg",
+            "path": "icons/arrow-long-up.svg",
+            "sha256": "94e7ab8a1f3d427ea39867d68a610183a3d1798737538688c1767111d84da135"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1482e43ca6d34777496ff_arrow-right.svg",
+            "path": "icons/arrow-right.svg",
+            "sha256": "9616d41fb1b038ecbbbec2c0210e9eea3c859d08ecbc0a382ec13244816cd91b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1483e6ce3fe8c3f71ec40_arrow-up.svg",
+            "path": "icons/arrow-up.svg",
+            "sha256": "8ad66289a1ea4177e812af759bdf2b600793f48ebff3678161d1904c2d4ea9b0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b14888f585b18b3fbf61d2_arrow-with-circle-down.svg",
+            "path": "icons/arrow-with-circle-down.svg",
+            "sha256": "4e2e846d0ece558380c00791eb576eb26eded65ab2a213a6c0e3cfbc5d84f4e9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b148accb0095327747438d_arrow-with-circle-left.svg",
+            "path": "icons/arrow-with-circle-left.svg",
+            "sha256": "68ae7804939747d9930cbfcfb5d814f58950b9daef57c3c0427ac6d97308aff4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b148bb43ca6d3477749704_arrow-with-circle-right.svg",
+            "path": "icons/arrow-with-circle-right.svg",
+            "sha256": "db200ad48eb4d4bc700e70745163f114976815db1cd6e1ebb7bb9578d6ca1a71"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b148cecb00953277474390_arrow-with-circle-up.svg",
+            "path": "icons/arrow-with-circle-up.svg",
+            "sha256": "6ec0490e3c49cebcd369ee76364012560abb802975bbee9dd4fcd946e1adc3c3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b148dccb00953277474394_attachment.svg",
+            "path": "icons/attachment.svg",
+            "sha256": "6584ce298dfbe9843c99b6f0706c6db31360bc58afed580d18f848aaa11ed0b9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a6f3dab6b5db23c4be66_awareness-ribbon.svg",
+            "path": "icons/awareness-ribbon.svg",
+            "sha256": "68fb25d81fafc57da604bdb8fca21d8e7c6b0b0f5666395cc5d111b1aec1cd64"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a716dab6b5db23c4be6b_back.svg",
+            "path": "icons/back.svg",
+            "sha256": "8a6f3e8cdf8d35634b5318692bcd9d116e72b2b9d4fa099f672f585191cec187"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a705a8a7eedc23df7506_back-in-time.svg",
+            "path": "icons/back-in-time.svg",
+            "sha256": "9796b23394cd35d3ecceef949091531f24ebe600907013a6b6a77186c0ad04f8"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836d67af1a3d945de93b6_baidu.svg",
+            "path": "icons/baidu.svg",
+            "sha256": "6496c6d6f36b2f19fb757d2253da79232ffd08fd04c214d40b9321ff0de89ee0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a7243fcaea9b3634ef48_bar-graph.svg",
+            "path": "icons/bar-graph.svg",
+            "sha256": "178e68a00e46ff235b0f4e19a62ea1a0c59b15dd1305f022691f4c201d144768"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a96aa8a7eedc23df7517_battery.svg",
+            "path": "icons/battery.svg",
+            "sha256": "225435fc1f6bbe23c38aeb7e58c3626f91902744c283ba43eb1bf050e588c9bf"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a977b936169d36228319_beamed-note.svg",
+            "path": "icons/beamed-note.svg",
+            "sha256": "edf81f441898a13a77dd4c5ccab68b55df3bc512b861cdc0364a1e57acb1ccb5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a9d5b936169d3622831f_bell.svg",
+            "path": "icons/bell.svg",
+            "sha256": "d64bdf41946ef144ebcaa1e00ee531677b02839f1d578c367793e46541286d9c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a9e4b936169d36228324_blackboard.svg",
+            "path": "icons/blackboard.svg",
+            "sha256": "ca5d941911a4c4bbb83b4bb80544d4910da4130789322a8bc866c890e1bdcd2e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3a9f6b936169d36228326_block.svg",
+            "path": "icons/block.svg",
+            "sha256": "9a66639501b8fee6145139ab4264b37c54247b811d8dd733bf05c6afba3a288c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3aa04a8a7eedc23df751d_book.svg",
+            "path": "icons/book.svg",
+            "sha256": "f76ba75bb94299456e23eaa619a4e6e8ae582ba024c96d3dbefb0e87bd42cb8c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3aa12dab6b5db23c4bee1_bookmark.svg",
+            "path": "icons/bookmark.svg",
+            "sha256": "4a73d0de16847e956b61d421f0f47985e90e158ca828148e1b86db3eaa41d78a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3aa25dab6b5db23c4bee2_bookmarks.svg",
+            "path": "icons/bookmarks.svg",
+            "sha256": "eec5e4c9a83eeed5b244fe58f992c39b67b1430c8a8129f61959834e56317fc9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3aa45a8a7eedc23df751f_bowl.svg",
+            "path": "icons/bowl.svg",
+            "sha256": "3119c6069b57b679c61344d8f9af6ba1a4d238cf4c8b0ae739da930d9603576a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ab1fb936169d36228338_box.svg",
+            "path": "icons/box.svg",
+            "sha256": "f492a350b5b47062868b2df7f52c366da9e78f94b7057280b90daa694617e5b3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ab353fcaea9b3634ef8f_briefcase.svg",
+            "path": "icons/briefcase.svg",
+            "sha256": "ee300c8f11ae5186e1b3bc2f9f821fa0345f78b37fa31e7f2863bb1fd8d93e5e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ab43b936169d3622833a_browser.svg",
+            "path": "icons/browser.svg",
+            "sha256": "d5d7d35048fbd25be248b5800bdc310ff597cfc8d7184750d7f65be2392597f4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ab52b936169d3622834c_brush.svg",
+            "path": "icons/brush.svg",
+            "sha256": "1a2eb8842c41ad32ce67ddbd507d2f1121ea2e92a36b69fbc45de1791bd13c6f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ab5f3fcaea9b3634ef92_bucket.svg",
+            "path": "icons/bucket.svg",
+            "sha256": "fb1f99ce0fe213145e93e190c7ffa91352bcff02f734907f00f096ee6027ff51"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f835db8971aed745b3a5b5_bug.svg",
+            "path": "icons/bug.svg",
+            "sha256": "96047dad36edf42cc61412d80d6041d39b8f1e6647e41077190dfa3e6a901806"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ab86dab6b5db23c4bf12_cake.svg",
+            "path": "icons/cake.svg",
+            "sha256": "d82b703e397d3f1cc169b89b962f14d7707bde6a6b0daef6542cf44a3c3bb1e9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ab93b936169d36228351_calculator.svg",
+            "path": "icons/calculator.svg",
+            "sha256": "5113530c635a0684017d4cfc9f8bcb39c6058a330f68ed27e5c2e223ea83897f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3aba2b936169d36228353_calendar.svg",
+            "path": "icons/calendar.svg",
+            "sha256": "c7fb050f373607b31286c00c39be7a42ab3f01b4f3e047a9d8093f6f13e6b686"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3abb23fcaea9b3634ef95_camera.svg",
+            "path": "icons/camera.svg",
+            "sha256": "cc204a352f119066a24b245faf72e7ffbe7eb0f794cc0b583360ac27bdb59de4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3abc1dab6b5db23c4bf17_ccw.svg",
+            "path": "icons/ccw.svg",
+            "sha256": "6e0fc17c08c8d269572b8a86e943355c19f6b5ffa9167b615d38536091bb7e2a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3abe2dab6b5db23c4bf1b_chat.svg",
+            "path": "icons/chat.svg",
+            "sha256": "4325d7cf06f9cf9f8ff0153897a3076cb494059c861f6ca05e9a2c131e44feb7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3abd2b936169d36228356_check.svg",
+            "path": "icons/check.svg",
+            "sha256": "5e6956a9f0b68d4a252f581ba757a5cc855a2d0ca89f4da3ce29bffc553ce734"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b04edab6b5db23c4bf8e_chevron-down.svg",
+            "path": "icons/chevron-down.svg",
+            "sha256": "aeae8d7677f6d9c719b0aeacb2edf0bbd8aebead566cbbca9e4c253c3ae87274"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b05edab6b5db23c4bf92_chevron-left.svg",
+            "path": "icons/chevron-left.svg",
+            "sha256": "2b4fe7e38bba3d318fda338ee85bf2feb99638a964eec1250c1350b01d6074ee"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b072dab6b5db23c4bf93_chevron-right.svg",
+            "path": "icons/chevron-right.svg",
+            "sha256": "55436e6d3ecf7fa8236f106fc32ac8075d0bb2ab2bf8c1faad66be705dd3eab0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b09db936169d36228494_chevron-small-down.svg",
+            "path": "icons/chevron-small-down.svg",
+            "sha256": "461ca1e0f0a0d50d351bbdcdbb6873e4ffd10c7978fb1b4bdff6075462925e1d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b0acdab6b5db23c4bf9c_chevron-small-left.svg",
+            "path": "icons/chevron-small-left.svg",
+            "sha256": "d1a0dd201e1a16a36e614dac731fc7551a15e9f8c8e14fbe1828997c5c0143d2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b0bcb936169d36228497_chevron-small-right.svg",
+            "path": "icons/chevron-small-right.svg",
+            "sha256": "b4f17470f67c865edb74490bf797ef884eb5384903f6d44e73daaa5e7985c177"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b0cbdab6b5db23c4bf9e_chevron-small-up.svg",
+            "path": "icons/chevron-small-up.svg",
+            "sha256": "ac865a6594a8c813542cda4447e464e94d5d3ea5d6b01041653482459efed5a7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b0d83fcaea9b3634efd7_chevron-thin-down.svg",
+            "path": "icons/chevron-thin-down.svg",
+            "sha256": "001f5446b43ca9a09d7eb08aaa121a4e4543740964d9f2c771824597f6da1b99"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b0e4b936169d36228498_chevron-thin-left.svg",
+            "path": "icons/chevron-thin-left.svg",
+            "sha256": "6053304db4bc7157b605d8e26894766125728208f35f5959355781fbf57d9a9e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b0f1a8a7eedc23df755c_chevron-thin-right.svg",
+            "path": "icons/chevron-thin-right.svg",
+            "sha256": "3c1966105db54d9ac19b6d43a08e1d033b0878f628ae854a12f6610767be4f57"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b0fda8a7eedc23df755e_chevron-thin-up.svg",
+            "path": "icons/chevron-thin-up.svg",
+            "sha256": "c5dc839d87a40193264497ef8fbfbc13ee0d4648d45f4235d74470cea949dd38"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b089b936169d36228490_chevron-up.svg",
+            "path": "icons/chevron-up.svg",
+            "sha256": "21f62fdebc32de4284021f20d77a4b4b503b4f911f98a3c78e172e19c0e6cae2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b10bdab6b5db23c4bfa2_chevron-with-circle-down.svg",
+            "path": "icons/chevron-with-circle-down.svg",
+            "sha256": "c93fea435f26c9d85c9d865a4bc50a4da003047c924a5f061d272b359e6cc95d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b1183fcaea9b3634efe7_chevron-with-circle-left.svg",
+            "path": "icons/chevron-with-circle-left.svg",
+            "sha256": "32c296d68e2dce9d7ade87ff10c7cea5cbc19f1d8c0b36d300471d2a5e79901a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b1243fcaea9b3634efe9_chevron-with-circle-right.svg",
+            "path": "icons/chevron-with-circle-right.svg",
+            "sha256": "2813532f786c31286c6e3714a0262001798ec5891937d0780a137999e0954af9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3b132dab6b5db23c4bfa5_chevron-with-circle-up.svg",
+            "path": "icons/chevron-with-circle-up.svg",
+            "sha256": "6093a622c4e20f2e93e1373df86e11f79700ef107107c31699ec479b1957c833"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf53b936169d362285f3_circle.svg",
+            "path": "icons/circle.svg",
+            "sha256": "37bf437a2f295f9432f2e3b91ba1244def1fc141d39502830ae043e52fcba621"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf0cb936169d362285ee_circle-with-cross.svg",
+            "path": "icons/circle-with-cross.svg",
+            "sha256": "c2047c01433497c540ce7908d8be7b2a867060b8df229d77b0f5e666804bcf71"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf1ddab6b5db23c4c1c4_circle-with-minus.svg",
+            "path": "icons/circle-with-minus.svg",
+            "sha256": "e4a95344cc171403f3c2f6084fdf1f07b17a0f47759c2c4b8acc8e8693ac5a64"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf46dab6b5db23c4c1c7_circle-with-plus.svg",
+            "path": "icons/circle-with-plus.svg",
+            "sha256": "ba7868adf16a689a7b9e8843d9dc50baf6c36df06a4820f3593b67b7ed906a87"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf66dab6b5db23c4c1ca_circular-graph.svg",
+            "path": "icons/circular-graph.svg",
+            "sha256": "2c27a23f1dec16f8053c8bef2ad41a9998298f466abf84eb48805dee0def5185"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf753fcaea9b3634f086_clapperboard.svg",
+            "path": "icons/clapperboard.svg",
+            "sha256": "5be815b7665b8f22f39534eb0c664b3faa94cc13ea975cde127ca10c1722a548"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf8ddab6b5db23c4c1cc_classic-computer.svg",
+            "path": "icons/classic-computer.svg",
+            "sha256": "9986cfaff398badf87d51a9a27d9b60a73f557624d7826c6ae13ac52231cd57b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bf9edab6b5db23c4c1f2_clipboard.svg",
+            "path": "icons/clipboard.svg",
+            "sha256": "231de1a7266ba04c78e161e19d194bcbb2c85c9fb1149fc332a4b0460c347b5a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bfae3fcaea9b3634f088_clock.svg",
+            "path": "icons/clock.svg",
+            "sha256": "b467d77cdcf61ee8cbf0b7c51dc1a7119802af366d0449e884f929d8de1217da"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bfbcdab6b5db23c4c1f4_cloud.svg",
+            "path": "icons/cloud.svg",
+            "sha256": "d9b81cedb83c660d23d31f3b010d0f51c612af4e1d3082685f4587eded5d3a16"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bfcedab6b5db23c4c1fb_code.svg",
+            "path": "icons/code.svg",
+            "sha256": "cd4cc1134fa5fa7be1903406fcf15224aad0a4ab6e507e896a6648d4aa969a87"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bfe3dab6b5db23c4c1fe_cog.svg",
+            "path": "icons/cog.svg",
+            "sha256": "dce2b89d8b211426127b178ff204ca7d69e688c7e20a6fd9a1331afcbfe21ca9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3bff1a8a7eedc23df7656_colours.svg",
+            "path": "icons/colours.svg",
+            "sha256": "dcfc86cc28d0e499b238b7a4d8f8532395738781d28780edbf32a85b1dd2471a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c00d3fcaea9b3634f08a_compass.svg",
+            "path": "icons/compass.svg",
+            "sha256": "7f1e8db3e3861ee550ebdc77f47b04307f5e7d9417e53d971ffdae15e5491142"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c01ea8a7eedc23df7658_controller-fast-backward.svg",
+            "path": "icons/controller-fast-backward.svg",
+            "sha256": "66c4b0ee79739f72503a96ca60c9af1b944a217f294da7985af81e335d8585d7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c02da8a7eedc23df765b_controller-fast-forward.svg",
+            "path": "icons/controller-fast-forward.svg",
+            "sha256": "0e43bd62311a2abb67684c27c2993223881566a6a5c6baa5da4b05e546ad6fbe"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c03ddab6b5db23c4c206_controller-jump-to-start.svg",
+            "path": "icons/controller-jump-to-start.svg",
+            "sha256": "d602cf2558c175a87c60085a481bb8767ec622c48fe151307b98fd102114cf02"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c0503fcaea9b3634f08e_controller-next.svg",
+            "path": "icons/controller-next.svg",
+            "sha256": "a2a1461268119f899d2ad85683d5d619f39f383ae1dca85d5e0a4ef4f2dde855"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c064dab6b5db23c4c207_controller-paus.svg",
+            "path": "icons/controller-paus.svg",
+            "sha256": "32e2d4f3a0c883e594c1829576db044a8d031b5c90f9e9e7afd18edb9d7ad7b0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c075b936169d3622860f_controller-play.svg",
+            "path": "icons/controller-play.svg",
+            "sha256": "58dcbef3c736ad587b108d745b46e3aca8d471faedeb533f31b28371d40f4797"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c083b936169d36228612_controller-record.svg",
+            "path": "icons/controller-record.svg",
+            "sha256": "f9b006c4c7e8e2727b74183573a033daf6d6c7f70dd85cef3b51a84726072f29"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c092b936169d36228614_controller-stop.svg",
+            "path": "icons/controller-stop.svg",
+            "sha256": "59db67bdff6f000c5b207165de3109af67fc854d88eb446db1d7d62892079fff"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c0a0b936169d36228618_controller-volume.svg",
+            "path": "icons/controller-volume.svg",
+            "sha256": "5dca789cd205be2b8e79e10e33c54d80d6aaf0ca949cd8898111f46559b9622c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c0c73fcaea9b3634f093_copy.svg",
+            "path": "icons/copy.svg",
+            "sha256": "4da6f2e91e5b7bd4818226f8c72027fae93754886659378151a3f1718b627229"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d07b5608e3f4389dbf4b_creative-commons.svg",
+            "path": "icons/creative-commons.svg",
+            "sha256": "a5fdffe721da54b73e04bbc726bb5503c6dd1a24b1b552d3fc2ad54b2f29c34c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d0988905a5f42386e030_creative-commons-attribution.svg",
+            "path": "icons/creative-commons-attribution.svg",
+            "sha256": "929f72540ef1d9b78d20b5e3e69e0ac37a9866fcfef9e0bb6850165661c1f55d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d0a6af20c3f6386691c8_creative-commons-noderivs.svg",
+            "path": "icons/creative-commons-noderivs.svg",
+            "sha256": "66f6298567239cd5364d1067ff2432a49485a0cc41d3360c6caa7977a17b3d10"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d0ba50d87cf623f7d593_creative-commons-noncommercial-eu.svg",
+            "path": "icons/creative-commons-noncommercial-eu.svg",
+            "sha256": "fd911b38e9231c3b6b58fb835fd91827e61616a2cd876e4134d74b094d7807af"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d0cd50d87cf623f7d595_creative-commons-noncommercial-us.svg",
+            "path": "icons/creative-commons-noncommercial-us.svg",
+            "sha256": "05ef0d95e6ee0bb312504ce8d7da482b758670afc9544a4c66f263c392ac928a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d0d95608e3f4389dbf60_creative-commons-public-domain.svg",
+            "path": "icons/creative-commons-public-domain.svg",
+            "sha256": "065d6a0f430fc303adddf3c0faa02b9b194adb21c8d1960ad37ff09e712bf10c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d0ea5608e3f4389dbf65_creative-commons-remix.svg",
+            "path": "icons/creative-commons-remix.svg",
+            "sha256": "37ce398601707de1e42ff5bb8ed2de0316f1703976764631bc7f74ab6a04d245"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d0f9af20c3f6386691cb_creative-commons-share.svg",
+            "path": "icons/creative-commons-share.svg",
+            "sha256": "870a0b80909cb88990dca7f60e1eb6eee215279e2bc3e36180cfe15d5547e464"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4d10650d87cf623f7d59c_creative-commons-sharealike.svg",
+            "path": "icons/creative-commons-sharealike.svg",
+            "sha256": "a07358fbdc9fe4ebc7e63c9b1e92d9b46f6e4bf1007f8b9041d23415a9883380"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c0e8b936169d36228640_credit.svg",
+            "path": "icons/credit.svg",
+            "sha256": "2a048d04bd3d919161342bf2d2e3a822758ea0f7e7e736066c0d2cdd4653d2a4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c0d8dab6b5db23c4c20e_credit-card.svg",
+            "path": "icons/credit-card.svg",
+            "sha256": "8b81c33a60539cbf3e3f4ab4b8088ee6e9b45f585407ed0e7b3a6ca73523459c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836128971aed745b3a5b6_crop.svg",
+            "path": "icons/crop.svg",
+            "sha256": "b7c3f821237eee0bcbc6cb3450476087dc2a452169026ca9648925f75fe2a341"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c0f8dab6b5db23c4c210_cross.svg",
+            "path": "icons/cross.svg",
+            "sha256": "597b84ef6680c3296300475151f9606288ff73b415dac3037f979e39638e36a2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c10db936169d36228641_cup.svg",
+            "path": "icons/cup.svg",
+            "sha256": "bf3df68b1a5de07d4c47b5dd557a64011b43a379c5db55bef5123e4212cf0635"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c126b936169d36228645_cw.svg",
+            "path": "icons/cw.svg",
+            "sha256": "3626121fec7722107d9f73185712bc80dec5de6e538fe38a9df21b2b091c99cb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c137b936169d36228648_cycle.svg",
+            "path": "icons/cycle.svg",
+            "sha256": "68895680d934e8cb57c5f869d5f3832c2423d9646625d27f2c98abb00c92c6b7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c1b83fcaea9b3634f09c_database.svg",
+            "path": "icons/database.svg",
+            "sha256": "e7da3d42debe7b0e00109ae82ca37217e74c84ca4ef19207c286cbba4fe4f5a3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c1c63fcaea9b3634f09d_dial-pad.svg",
+            "path": "icons/dial-pad.svg",
+            "sha256": "a9695df3131ffa4c2ec6f7e090a99e91be4b060d8147d5b7905675f70743b342"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c1d3dab6b5db23c4c21f_direction.svg",
+            "path": "icons/direction.svg",
+            "sha256": "9ea4b0eec82a4629fdc19a7ad8b1f84eace2eb12612cd264b4d70910f8e78db7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c1e3dab6b5db23c4c220_document.svg",
+            "path": "icons/document.svg",
+            "sha256": "a2527c2a90b1fab0bc2c880441b5afceba81327c3ec841dc2cf15349fd73283e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c1f3dab6b5db23c4c224_documents.svg",
+            "path": "icons/documents.svg",
+            "sha256": "e81f9a9899ccdf141051560ceb37d6c19619077a26c1c0ec0124725f533b9baa"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c204b936169d3622865f_dot-single.svg",
+            "path": "icons/dot-single.svg",
+            "sha256": "1f646efec47da48bed82133aaf06f5820e4501579fa862a075a2538da1780c13"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c22edab6b5db23c4c22d_dots-three-horizontal.svg",
+            "path": "icons/dots-three-horizontal.svg",
+            "sha256": "3dfc887c6f208567431e4a2911588e1da2b0d38cc1da9c3ffa05e82d6090e557"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c253b936169d36228667_dots-three-vertical.svg",
+            "path": "icons/dots-three-vertical.svg",
+            "sha256": "2096253664512af19ea12460c06618f0ec63e774d37fdf203c130a101ff920e3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c21e3fcaea9b3634f09f_dots-two-horizontal.svg",
+            "path": "icons/dots-two-horizontal.svg",
+            "sha256": "d7224d7e01479700f08a13c10ba72554639e0e606a3a4127eefc90b7121b94b9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2413fcaea9b3634f0a2_dots-two-vertical.svg",
+            "path": "icons/dots-two-vertical.svg",
+            "sha256": "84e10caae84f4e7b320a167d9d711f6c39a0659834edf335f8c086f57ef2b417"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2613fcaea9b3634f0a3_download.svg",
+            "path": "icons/download.svg",
+            "sha256": "f4546915294b0fb95be7f29f161c13de1eceb49ac241379d2da8a44700b853dd"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2733fcaea9b3634f0a4_drink.svg",
+            "path": "icons/drink.svg",
+            "sha256": "667ceed0714bf634fb9fd4a95fdf3e724adb7c971882dc952f326fe0a26cdf07"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c284dab6b5db23c4c233_drive.svg",
+            "path": "icons/drive.svg",
+            "sha256": "6b6803c00964c837dac33c9a4c91be5e197939e25e2837ae05ce91ba5bf661fa"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2953fcaea9b3634f0a6_drop.svg",
+            "path": "icons/drop.svg",
+            "sha256": "5c19d7a1ff676d0a0a17009d5b66ce5c1eb4dd5e8be50fbf04923a5302fe3c5d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2bcdab6b5db23c4c237_edit.svg",
+            "path": "icons/edit.svg",
+            "sha256": "6881eff80f0eae9a6413eedb0d7faeabc2c614f4199f6ae803baf995f9783244"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2cbdab6b5db23c4c239_email.svg",
+            "path": "icons/email.svg",
+            "sha256": "b5ebf507c2d4638f72b3f844131ed12a47c160aed6bf6583142161b9b54fe75d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2dadab6b5db23c4c23f_emoji-flirt.svg",
+            "path": "icons/emoji-flirt.svg",
+            "sha256": "1073176ea475f301430cb4a335d79b9e4d42b195ec9eb924f45cf643d9e314c8"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2e7b936169d3622868c_emoji-happy.svg",
+            "path": "icons/emoji-happy.svg",
+            "sha256": "d796a26d4197541412f05766a6bd5412c10214538311306283bfb7a2d63e7393"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c2f8b936169d3622868e_emoji-neutral.svg",
+            "path": "icons/emoji-neutral.svg",
+            "sha256": "2f2a14bfb89fd12a3a71c1d9d8a268756fc056f7bebcf5414aa13baa25a7d87f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c305dab6b5db23c4c240_emoji-sad.svg",
+            "path": "icons/emoji-sad.svg",
+            "sha256": "0168b572b644738ab96af99f39dab16570c36168e53608879124fe408ee0c1ef"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c315dab6b5db23c4c242_erase.svg",
+            "path": "icons/erase.svg",
+            "sha256": "e1f054a2b7f0c4f3962b6908f6995debf16e58750087dc10c7582bec04d94d02"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c322dab6b5db23c4c245_eraser.svg",
+            "path": "icons/eraser.svg",
+            "sha256": "6ac8a1cc0078fe809e95e06dc5c214fca6aa1a590ee5dc24081ab525ab2d0e45"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c331a8a7eedc23df768a_export.svg",
+            "path": "icons/export.svg",
+            "sha256": "2e24351de69df4061b0304360ef9c0894f103baa8bf0712fbbb483c43d06c35c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c344dab6b5db23c4c25f_eye.svg",
+            "path": "icons/eye.svg",
+            "sha256": "20d7b8cfae18fe779966206156b7f6f9914e13fcc670de7b4a9951d1f0960c1f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d06c7b1fb7312fd5766_eye-with-line.svg",
+            "path": "icons/eye-with-line.svg",
+            "sha256": "d9be11a14e72ac5ba9a6039a7b20fabdec30a3bb632d729798cece7ec697f120"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c354b936169d362286a2_feather.svg",
+            "path": "icons/feather.svg",
+            "sha256": "dc98b1092b3178ff36fc43a2030ebf06dbbf724d0a191f4ad7dff68ff1a5fa8b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f8362c7af1a3d945de9397_fingerprint.svg",
+            "path": "icons/fingerprint.svg",
+            "sha256": "c9499c6d565b95f3410a80849243e2c3027831353f220e433e30fb6d7dfcfde6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c3a5a8a7eedc23df768d_flag.svg",
+            "path": "icons/flag.svg",
+            "sha256": "e88d5240435908898e94ab162f160b88aa7c9b9481a0db4f5dd5f8ed28cad7ab"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c3b8b936169d362286a4_flash.svg",
+            "path": "icons/flash.svg",
+            "sha256": "82a9a84fc0f584168a70ed7afdbc661537d4fe2400ffb6d02061f9ce8c8497bc"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c3d4b936169d362286a7_flashlight.svg",
+            "path": "icons/flashlight.svg",
+            "sha256": "4a90078df4e1dd619e250b62297742d9b26b8d5e3c8fa28cf9c0f582f58dda6f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c3e4dab6b5db23c4c268_flat-brush.svg",
+            "path": "icons/flat-brush.svg",
+            "sha256": "1839789e44fa1d8b43d77a4e6eb834f3bd1f3b74cb2a26084c8ffa0580f96cef"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c3f6dab6b5db23c4c283_flow-branch.svg",
+            "path": "icons/flow-branch.svg",
+            "sha256": "8825101ce1fbc6a451aea5449965e0e408d553d2a947646e96eb2a417df7cd00"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c426a8a7eedc23df7694_flow-cascade.svg",
+            "path": "icons/flow-cascade.svg",
+            "sha256": "0e71aaabbfddc06be783f9c609c9c131336c891ed8e85ba3c5bdfd2f19899eec"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c435a8a7eedc23df7696_flow-line.svg",
+            "path": "icons/flow-line.svg",
+            "sha256": "817818f35723b9b5753a61eceff4c28a162c5a0fc2c665d3820f8af01d2175b3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c4473fcaea9b3634f0c6_flow-parallel.svg",
+            "path": "icons/flow-parallel.svg",
+            "sha256": "e4d4f400144765a37a3104f558f5fb7baca44f0d6d0c17f3ec730c98036f5b4b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c457dab6b5db23c4c28b_flow-tree.svg",
+            "path": "icons/flow-tree.svg",
+            "sha256": "3161d899c62364495c1198d41f9f0d0288307265a709a7354d4a5938c9b0c739"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d1ec7b1fb7312fd5767_flower.svg",
+            "path": "icons/flower.svg",
+            "sha256": "212b7e03c1688314da0112b607fdf63f925ebf49dbce40d2633df1499ae3714f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c47adab6b5db23c4c290_folder.svg",
+            "path": "icons/folder.svg",
+            "sha256": "f3b9bd26653b962039a5db7ed59a8fd568d050bb118ba48893b2f8c358685c81"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c48ab936169d362286b6_folder-images.svg",
+            "path": "icons/folder-images.svg",
+            "sha256": "730a6d17a91f0c600d8170b900daa2937cc7e9c0d3927e1aadfecd2df3369bfd"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c4993fcaea9b3634f0ca_folder-music.svg",
+            "path": "icons/folder-music.svg",
+            "sha256": "07f6543e4ee48e11350b28b592a2085622f16635248f808e37a307b2c3ecd417"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c4a6dab6b5db23c4c297_folder-video.svg",
+            "path": "icons/folder-video.svg",
+            "sha256": "f5b21e514405009b5a36d9e7f117bafb666b1eb3aefa6ef3bc9221cc09ceb1d1"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c575dab6b5db23c4c2ca_forward.svg",
+            "path": "icons/forward.svg",
+            "sha256": "82222281e71b4569ddd30b9d1d5fad31196eb366cc0ee66982d52ef663c1588b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c58a3fcaea9b3634f0d6_funnel.svg",
+            "path": "icons/funnel.svg",
+            "sha256": "680006447085666342092b4483589f97f68fdf1b1b9708cc58c102e98ad8b834"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c59aa8a7eedc23df769d_game-controller.svg",
+            "path": "icons/game-controller.svg",
+            "sha256": "69bf6a579c670fdc7ed7250384f8081e97dc7104930f663fa50a42cf972b2490"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c5d7b936169d362286e2_gauge.svg",
+            "path": "icons/gauge.svg",
+            "sha256": "eef3117fb5ee2de30e32f6e5a58fb588a50cacd89817db908120c927997ea249"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c5e6dab6b5db23c4c2da_globe.svg",
+            "path": "icons/globe.svg",
+            "sha256": "7db6af9160752d92ee4463b5c833cb760d348be1717d849d022a1c6751449b4c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836e9a0fd324f2ccc44f1_google-play.svg",
+            "path": "icons/google-play.svg",
+            "sha256": "31e1778081c873da24874f3f5e81a8d4e17825e70761f66cce738ec128983b3c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c5f2b936169d362286e5_graduation-cap.svg",
+            "path": "icons/graduation-cap.svg",
+            "sha256": "7696fd10e9b25e6b476dcf9457daff35a306a3208b7800381bd7b3f8d686bba4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c613dab6b5db23c4c2df_grid.svg",
+            "path": "icons/grid.svg",
+            "sha256": "9a739c2a6911d757a0d078f3efc1357f25f387f5465f703465eb4cfe780fb20e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c621a8a7eedc23df76a0_hair-cross.svg",
+            "path": "icons/hair-cross.svg",
+            "sha256": "540c323ce84bfdc81b31319ee77155e4794d9348c877473e84dd57207f26c581"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c62eb936169d362286e8_hand.svg",
+            "path": "icons/hand.svg",
+            "sha256": "395ba513643510347b91c0b8176da37591284f618ecd74bf382087847b6be369"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c671a8a7eedc23df76a3_heart.svg",
+            "path": "icons/heart.svg",
+            "sha256": "f5ac0e88d7c63436a29087b612319902e5bee2974e1b84c0e5c1b120f0ac6b01"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c63ab936169d362286eb_heart-outlined.svg",
+            "path": "icons/heart-outlined.svg",
+            "sha256": "56e358169d290d4de84fbe6fe24689b16f26ed26203935b72a88fd87dac99f64"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c695b936169d362286ef_help.svg",
+            "path": "icons/help.svg",
+            "sha256": "975e225d7106398d00ea2ef8c6e8fd47ced5f9338c224377c51df59cf26b9649"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c686b936169d362286ee_help-with-circle.svg",
+            "path": "icons/help-with-circle.svg",
+            "sha256": "0b0c30c9640c501c5e78139c2f6b0e42293feb6633fe90d4b416309ff7e02dcb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c6a7a8a7eedc23df76a6_home.svg",
+            "path": "icons/home.svg",
+            "sha256": "6e923c4d957e041dfdbd97ad8fe90ed6dca4a1a00ed8f47b855fd84065231c96"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c6c5dab6b5db23c4c2e8_hour-glass.svg",
+            "path": "icons/hour-glass.svg",
+            "sha256": "a60bc50449bef8c09f6e039483383ef8efbd59ef566c627c0625607110ef52f3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836fa7af1a3d945de93b9_houzz.svg",
+            "path": "icons/houzz.svg",
+            "sha256": "473eb1ab032cf75864ba1d3e0a405b42a05a577c7a3ec927c5b1fa5123ae6b47"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c6e6b936169d362286f8_image.svg",
+            "path": "icons/image.svg",
+            "sha256": "699a826b9e753173d285d9e61d480b8e35ec047c93d07ba51c8df7a83c1af3cc"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c6f4a8a7eedc23df76ab_image-inverted.svg",
+            "path": "icons/image-inverted.svg",
+            "sha256": "7f0c8d9a333b68b46f9cd7d3248135655cdd9186687857735bf966673cb70022"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c703b936169d362286fd_images.svg",
+            "path": "icons/images.svg",
+            "sha256": "bdc499fc96e89c3a4eea6adc8d8de3c8abf50a37e58f48f32df41d460b0c56be"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c72cb936169d362286fe_inbox.svg",
+            "path": "icons/inbox.svg",
+            "sha256": "9a0078e7cfe09757dee40ee03c9d7219e4d9ef397c482a718c9be152b80f24ec"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c752b936169d36228700_infinity.svg",
+            "path": "icons/infinity.svg",
+            "sha256": "ae7047fc98dc8e8e7c2eaa7cef64931f4bd86c537ac8140ca7f453853cc765cf"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c76bb936169d36228707_info.svg",
+            "path": "icons/info.svg",
+            "sha256": "c9e9672a6ec2a619c4d72409918dd3b91cfd644bcd92d5bea51f313e4e8655e6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c77ca8a7eedc23df76b2_info-with-circle.svg",
+            "path": "icons/info-with-circle.svg",
+            "sha256": "c7941b1319aab0022f5bca6ac5192eaca9c478fe5fa3d62ffaf52add956274ab"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c78d3fcaea9b3634f10d_install.svg",
+            "path": "icons/install.svg",
+            "sha256": "dfe41595d28da0befd41044f3e3516d1ae46297669a47c3e600b43714ff3819c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c7ada8a7eedc23df76b8_key.svg",
+            "path": "icons/key.svg",
+            "sha256": "ec6bc9cd9c212271003516785a4ec86f2d9ea69e5f44e655dcc43de4f1a13a50"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c9dedab6b5db23c4c335_keyboard.svg",
+            "path": "icons/keyboard.svg",
+            "sha256": "d227fb4c3c26d258c73cbf715675ea4f1f1c724ab0212175062abe0378741468"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c9f0b936169d36228760_lab-flask.svg",
+            "path": "icons/lab-flask.svg",
+            "sha256": "0a4f573828c8fceb76df42065ffedd1f92b10f0462d3c132c70a3fa8c55a20ec"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3c9ffdab6b5db23c4c338_landline.svg",
+            "path": "icons/landline.svg",
+            "sha256": "a20748508c39f337a4f9ea53ad794dc73a6129363897e3d8b72643d446a0c913"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ca0e3fcaea9b3634f13a_landscape.svg",
+            "path": "icons/landscape.svg",
+            "sha256": "2da22e1bc8ad80bc95449c7db4668d0e01bb53224dadf89f4bd8e530ff082e1d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cae6a8a7eedc23df76e0_language.svg",
+            "path": "icons/language.svg",
+            "sha256": "628f7af277cf2fdd5ed8f4b407cee98b35a555647a07be171c67788ca7da65f6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cafddab6b5db23c4c34b_laptop.svg",
+            "path": "icons/laptop.svg",
+            "sha256": "502334e20ab167ad4503171b0cd83d59c07ba744dc4c874026727a61f94d7247"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb0aa8a7eedc23df76e2_layers.svg",
+            "path": "icons/layers.svg",
+            "sha256": "337692e50266abea5691557a7a3cc5fb153edd9276c79c710b51aa2a8c5f263f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb1ab936169d3622877f_leaf.svg",
+            "path": "icons/leaf.svg",
+            "sha256": "c7d7776593fdd741acd42b5b86dda6177959474758333e6f4bb2c5a7533c4827"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb29dab6b5db23c4c354_level-down.svg",
+            "path": "icons/level-down.svg",
+            "sha256": "dba4c8c4fc3def12ab6b8afc4a26dccac162a0fe4f23a1f05b9632c54965b161"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb37dab6b5db23c4c355_level-up.svg",
+            "path": "icons/level-up.svg",
+            "sha256": "17f612972a54930b7bfb3ce51858a80db98d3ed78cfca27a8fc36f0856b44ff8"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb47a8a7eedc23df76e4_lifebuoy.svg",
+            "path": "icons/lifebuoy.svg",
+            "sha256": "2d2ce2b9b3a96b7377d8aeaae73e7f75d286be9b19975baf444719060dfab3b1"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb52a8a7eedc23df76e6_light-bulb.svg",
+            "path": "icons/light-bulb.svg",
+            "sha256": "354386aa225a5583d1ba7da8ab37015a0cf7ca427cdfb4ae1bd7912dbff5df30"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb5fdab6b5db23c4c356_light-down.svg",
+            "path": "icons/light-down.svg",
+            "sha256": "26ece9bce487f305ad5bc17c4481e06c2c0f06e6dbf58a6903796c876c2e8da2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb6cb936169d36228782_light-up.svg",
+            "path": "icons/light-up.svg",
+            "sha256": "c3f0b127d5a97eeb5bf26c18f3653bb72cb00cb6ab0e855283b8b58e6b82a12a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb7aa8a7eedc23df76eb_line-graph.svg",
+            "path": "icons/line-graph.svg",
+            "sha256": "878b100ee3d8f3dbbb6563c73d8a0e8b5ff5377316b498813817a6a7e5feac9e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb8db936169d36228786_link.svg",
+            "path": "icons/link.svg",
+            "sha256": "55323dad44d818a07674b6cafa8a71f21d3923504369e064015f86e4a22dbaa1"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cb9cb936169d3622878a_list.svg",
+            "path": "icons/list.svg",
+            "sha256": "86f2574f55cb7028442df774bd82e057f7afeb5d09d77cd2f7c334c16b177f5b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cbbdb936169d36228791_location.svg",
+            "path": "icons/location.svg",
+            "sha256": "020146653f81829dd62a93abb9d23108cf6ad3ecfd598b92e753d2c7ad347202"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cbaeb936169d3622878f_location-pin.svg",
+            "path": "icons/location-pin.svg",
+            "sha256": "a3395784ddbd6d6cab99814c17b5afab5367ea6f11d9a00a199c94ce54bbec0b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cbd93fcaea9b3634f148_lock.svg",
+            "path": "icons/lock.svg",
+            "sha256": "a409d9189327d2e70e6d04136791a88e907ef19a101f3260833b383977b0b38d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cbcaa8a7eedc23df76ef_lock-open.svg",
+            "path": "icons/lock-open.svg",
+            "sha256": "ac65b581f0c31cfd7b56d2dc97dd81739c731ddd705a9a7c0417c10440d743c0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cc01dab6b5db23c4c366_log-out.svg",
+            "path": "icons/log-out.svg",
+            "sha256": "cde1c7467247beafdb1e06fef42d4fdb7050496a2b04ae298a4eaa7a9be92175"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cbeddab6b5db23c4c363_login.svg",
+            "path": "icons/login.svg",
+            "sha256": "507d78e5f0f6a0f5102936e15ebccc8a0849d6666362dfff9c39439f425cb6e3"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3cc19b936169d3622879a_loop.svg",
+            "path": "icons/loop.svg",
+            "sha256": "1fdcc5a1befc49ac6e242fff8ed83a464f9d8bd90a379bd85ea4dbd726052615"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fc38a8a7eedc23df7ab7_magnet.svg",
+            "path": "icons/magnet.svg",
+            "sha256": "6cca2617ebc3350675f34c737fe40e231872123e8dd181a2bb0d36916e26e087"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fc48b936169d36228e04_magnifying-glass.svg",
+            "path": "icons/magnifying-glass.svg",
+            "sha256": "a8cda523da9239839bfcd74a648a961a0c1d903865888946d156563aae47c51a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fc54b936169d36228e07_mail.svg",
+            "path": "icons/mail.svg",
+            "sha256": "eb6e88067ea787e2f0d050d2574aa7da6beee201adafc634e0791735973c37c7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f8370d7af1a3d945de93ba_mail-with-circle.svg",
+            "path": "icons/mail-with-circle.svg",
+            "sha256": "077468503867acafb379f30a3a5618fdcc348dd56ba4e2a6c07f30492ff7ea1f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fc65b936169d36228e0a_man.svg",
+            "path": "icons/man.svg",
+            "sha256": "e22c3e7966c2f0116e3fa523176099a862dc5231eb5a03c97205f9f80d2c222b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fc743fcaea9b3634f4a1_map.svg",
+            "path": "icons/map.svg",
+            "sha256": "c82860b44ba2445fa23d782ec9702e26de6d5735506c06c763369f7c1a4c25dd"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fc86b936169d36228e10_mask.svg",
+            "path": "icons/mask.svg",
+            "sha256": "f00c89a0e7075f5c412b5f03ab60e684a638e246daf4587efc671eec5e04e0be"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fc943fcaea9b3634f4a2_medal.svg",
+            "path": "icons/medal.svg",
+            "sha256": "b081198d08b8725941c6f77f302225ad829d18d183c133127fb6621b06630bb5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fca0b936169d36228e13_megaphone.svg",
+            "path": "icons/megaphone.svg",
+            "sha256": "02e7b15f1029523d43e9fdacd66948ec0d3954a166e22d010dc6100c02aff9d0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fcaea8a7eedc23df7abb_menu.svg",
+            "path": "icons/menu.svg",
+            "sha256": "640534d5c4f3256d06893613ea5dc5e490f61842682488dce6ff05b04ee960b0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d30ca3b7c9a3d9e46c1_merge.svg",
+            "path": "icons/merge.svg",
+            "sha256": "a878f0428f0385182df17022b6720763bedbc3dd4e90a2ac82fd61f587f0ba76"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fcbbdab6b5db23c4c9b4_message.svg",
+            "path": "icons/message.svg",
+            "sha256": "ddc303eb86d3995dc869c4b98be6489ace044d7d8a1a05edde5c1df3995d6c84"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fcccb936169d36228e15_mic.svg",
+            "path": "icons/mic.svg",
+            "sha256": "c3ee94f553368f734234ece55ee94dcd7f41fa86251484ce9cf2a63a2905f7ef"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fcdaa8a7eedc23df7ac0_minus.svg",
+            "path": "icons/minus.svg",
+            "sha256": "618b40b74a4a2daf93ed77fcc02d44baf4f21fed4a8ea1acd9f7fbf4dfb7631a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fce8a8a7eedc23df7ac1_mobile.svg",
+            "path": "icons/mobile.svg",
+            "sha256": "4734c5681703952bb4e6fd9991ba44e186825610e2b0f823764551210676d0e0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fcf6b936169d36228e18_modern-mic.svg",
+            "path": "icons/modern-mic.svg",
+            "sha256": "38cde040cfe5d6ee65707cfbecce1ab87395e6cc8deccc2116393206766f3411"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd02dab6b5db23c4c9b9_moon.svg",
+            "path": "icons/moon.svg",
+            "sha256": "998d116687ca2023796757141963f421f1914605d9f4efd5b65327f38ec7ac5a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd13a8a7eedc23df7ac2_mouse.svg",
+            "path": "icons/mouse.svg",
+            "sha256": "a90868070d8fa82241531786c8779f9fe549aa2439bd8aab2045db60798a8756"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836477af1a3d945de939f_mouse-pointer.svg",
+            "path": "icons/mouse-pointer.svg",
+            "sha256": "3dc63e582a873678d5eafbfde4187424ddd3ba5c43d877ff91c628357c5db086"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd21a8a7eedc23df7ac3_music.svg",
+            "path": "icons/music.svg",
+            "sha256": "c02cbc455d631d68f2fd88787135d2aec0d24c0656fac456325f7b244b820cd4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd31dab6b5db23c4c9ba_network.svg",
+            "path": "icons/network.svg",
+            "sha256": "606fe39dcf5e73978e196e161f214a5497fc69fc8634204089f7773d1fbf6523"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd4fdab6b5db23c4c9bb_new.svg",
+            "path": "icons/new.svg",
+            "sha256": "65bf305e12e116964f2635336310e494e3d9afb409e87cfec43ad2acbbb52cab"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd42a8a7eedc23df7ac7_new-message.svg",
+            "path": "icons/new-message.svg",
+            "sha256": "514ea7a1403545b245c8352d6cd99c8a8067be7c46040a72a1556d14f066e26d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd5edab6b5db23c4c9bc_news.svg",
+            "path": "icons/news.svg",
+            "sha256": "72a9082d299cc7e9a8dca355fe6e242617ba245abc6e435dae98a13c886a5629"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f83660a0fd324f2ccc44a9_newsletter.svg",
+            "path": "icons/newsletter.svg",
+            "sha256": "27145fde60e608ed457616388becb22b6289ce20e6ea62b9eedb5e454bae0b5c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd71a8a7eedc23df7acb_note.svg",
+            "path": "icons/note.svg",
+            "sha256": "d78a1d000960256ca51786074b5b7301f2ea9dd7df43c53de779b08f538dc70d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fd7ea8a7eedc23df7acc_notification.svg",
+            "path": "icons/notification.svg",
+            "sha256": "678b1235cf2340fc21b3a2c15762cff2f7831892e612774af7bbdce185df0d78"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836787af1a3d945de93a2_notifications-off.svg",
+            "path": "icons/notifications-off.svg",
+            "sha256": "dc7134359e6eace9c14c3a07033fe30aec637c6f47d0bc77ec7902ddbef309e5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fde4dab6b5db23c4c9cb_old-mobile.svg",
+            "path": "icons/old-mobile.svg",
+            "sha256": "ce7b05d87928bb13e113b403dfb747e20cfba5867b245f86495692413e58cfc6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fe91dab6b5db23c4c9fb_old-phone.svg",
+            "path": "icons/old-phone.svg",
+            "sha256": "7272203a7df885e85b4b2c422d2d4e2f9976a5005420ec0b15dfd71158ee24fb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fea1b936169d36228e3f_open-book.svg",
+            "path": "icons/open-book.svg",
+            "sha256": "c6c8970d2db34d1e744f5b62fc0f208ab4f7d7900b4171886a683a742742afae"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3feafa8a7eedc23df7ad9_palette.svg",
+            "path": "icons/palette.svg",
+            "sha256": "5e73f10d6796678a4d8106f2c7a90662d8c61fea8ea9013c2d828797de7820bb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3febdb936169d36228e41_paper-plane.svg",
+            "path": "icons/paper-plane.svg",
+            "sha256": "4b99d79b069894fcea72f2520b2e3e992237c89132625c6d840b041f702af070"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fecaa8a7eedc23df7adc_pencil.svg",
+            "path": "icons/pencil.svg",
+            "sha256": "2cc12482c9db9229c76132aa1a6f57cef8ec7bc888094c51a6aac2c47d75023d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fee2dab6b5db23c4ca03_phone.svg",
+            "path": "icons/phone.svg",
+            "sha256": "a881ba3bc4f57f51024334365e8aadd47046a6a1c42676e3b82ae4a59cc869f2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3fef23fcaea9b3634f4d6_pie-chart.svg",
+            "path": "icons/pie-chart.svg",
+            "sha256": "eb23d22e69f4bef20a087e487876211209f0e3f3b29faa504852b67754e13e1a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3feff3fcaea9b3634f4d7_pin.svg",
+            "path": "icons/pin.svg",
+            "sha256": "2c18727e41c6f58a92897d1bd651e6b30992a7efe0736c7ce9d9d835d0786071"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff0da8a7eedc23df7ae1_plus.svg",
+            "path": "icons/plus.svg",
+            "sha256": "5da6d49e507b4c3222cdb58c26af700d24d7c59e8eb5a185cf5fdfa84a920c73"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff24dab6b5db23c4ca08_popup.svg",
+            "path": "icons/popup.svg",
+            "sha256": "8fc6a7467e88be622f9795b5101548c1f754e213b5daa6440d7e115e99967123"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff38dab6b5db23c4ca0e_power-plug.svg",
+            "path": "icons/power-plug.svg",
+            "sha256": "f8f138f3d5dea122d04e9387932a76400e73f39c99ca3bd06e1682143813d89f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff49dab6b5db23c4ca0f_price-ribbon.svg",
+            "path": "icons/price-ribbon.svg",
+            "sha256": "a04c78d80089a9c961e1239aeb18d2e377458c4387a637280bf4e433466bcf84"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff57b936169d36228e52_price-tag.svg",
+            "path": "icons/price-tag.svg",
+            "sha256": "4f7a02e140fc0e1df4655b5374a5085dacf285021a754cebe28564d14f2a2e0e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff653fcaea9b3634f4df_print.svg",
+            "path": "icons/print.svg",
+            "sha256": "ff57d256155043dfe431fd303779379570ceeb0d068cfcfcd51b5a18e2fdb090"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff74dab6b5db23c4ca12_progress-empty.svg",
+            "path": "icons/progress-empty.svg",
+            "sha256": "ebdfbc6d27ed20f4accf1e21ccddf00de4ed17b3e518ab9d5890de0ac847ca43"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ffa0dab6b5db23c4ca16_progress-full.svg",
+            "path": "icons/progress-full.svg",
+            "sha256": "550aaaa3037d14f41f9358b44e2465a34eb77d9ff572bc29bf166861ea9833c0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff81b936169d36228e55_progress-one.svg",
+            "path": "icons/progress-one.svg",
+            "sha256": "471443b007ad7c9aa473b2ea3e41ada51c3124adb73f14f2979629138c548627"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ff91dab6b5db23c4ca15_progress-two.svg",
+            "path": "icons/progress-two.svg",
+            "sha256": "3a4e8b2a406d8136e7fbda93ac89bcc67e699bbf1a353c73fdd48a1b1862cddc"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ffafa8a7eedc23df7afa_publish.svg",
+            "path": "icons/publish.svg",
+            "sha256": "71d061a0fcf1d2de98435d2f880929ec2b49daec25bc634269cfbc51d06bf5d4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ffc13fcaea9b3634f4e7_quote.svg",
+            "path": "icons/quote.svg",
+            "sha256": "3ff8f4d8286ebcd5a3368b249f9fd2f4527fc2c850d9cc03d2192ea0124aa669"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b3ffcfdab6b5db23c4ca17_radio.svg",
+            "path": "icons/radio.svg",
+            "sha256": "fe8349c07e59f93b30c8ce941fe2423512408de7f526be55e8dd0b649574caab"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d43c7b1fb7312fd5768_rainbow.svg",
+            "path": "icons/rainbow.svg",
+            "sha256": "5362196a08434cb94ac0e9127e65f2a1cd4825371663b421cc75f22afb6a072a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4003edab6b5db23c4ca1c_remove-user.svg",
+            "path": "icons/remove-user.svg",
+            "sha256": "18635263b0f94e401346d192f5c4228ddcaec6e4a6ae53c1ab93bd5930c73aa5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4005cb936169d36228e6c_reply.svg",
+            "path": "icons/reply.svg",
+            "sha256": "82f77c67ea7ac2db27e9fea60273d88f30c5e3738c73bf9447ba923c48b1bf5e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4004cb936169d36228e6a_reply-all.svg",
+            "path": "icons/reply-all.svg",
+            "sha256": "442cab7775787d118ad183e245cd6354645134bbd7b05af66a8c3cfc5fc5345d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4006aa8a7eedc23df7b07_resize-100%25.svg",
+            "path": "icons/resize-100.svg",
+            "sha256": "cbf185d2481dd6c0854a91175508b862fcdb1e4e3fe1f4014af7a959dedb8695"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40079a8a7eedc23df7b08_resize-full-screen.svg",
+            "path": "icons/resize-full-screen.svg",
+            "sha256": "a903b29f8fe6a05eee3b3dc0a96d04d29e15cc390258b4fd696b9984fdc60d71"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b400863fcaea9b3634f4f4_retweet.svg",
+            "path": "icons/retweet.svg",
+            "sha256": "944f33c8882526b2b8ee43ff834cd7a488223b22e3614e57f45c87341e614d05"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40092b936169d36228e73_rocket.svg",
+            "path": "icons/rocket.svg",
+            "sha256": "84a0448474472a2d273d30ee8b8bc844603eb37a0eccca18a883e0746a281915"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b400a0a8a7eedc23df7b0f_round-brush.svg",
+            "path": "icons/round-brush.svg",
+            "sha256": "339e3e51e9f8b60835d9c80b1d3aff403ee38d84fa31db431a5026e673677518"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b400acb936169d36228e77_rss.svg",
+            "path": "icons/rss.svg",
+            "sha256": "59d6a040de6af759b3e603dfe0003ae6cd2d9fe3bad70bd61aa891dc02b0f053"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b400c3dab6b5db23c4ca2b_ruler.svg",
+            "path": "icons/ruler.svg",
+            "sha256": "e1b010baf15c05586349b36240344fc4c014eb10e6d4b4fd9dfda6e62e94e099"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b400ddb936169d36228e7a_save.svg",
+            "path": "icons/save.svg",
+            "sha256": "b453101404b930dd56a2b771be17b07a16e92a19d71422c46690feac80f8079b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4010db936169d36228e7e_scissors.svg",
+            "path": "icons/scissors.svg",
+            "sha256": "98f41b7e6a38612dc3bb919d42db3e77e216a35cd434ed3d0b75ac333cd0e27a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4011f3fcaea9b3634f50d_select-arrows.svg",
+            "path": "icons/select-arrows.svg",
+            "sha256": "cc3f948ae574d2c6e36f758c8f9b253174fbe7e5c46fe58ee8cda59e7ffdfe1e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4013a3fcaea9b3634f513_share.svg",
+            "path": "icons/share.svg",
+            "sha256": "928d28671ff47d030ca1def7568b04d12c9fe2d39098465e8394c64a4ef20872"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4012cdab6b5db23c4ca35_share-alternitive.svg",
+            "path": "icons/share-alternitive.svg",
+            "sha256": "e01d188eb351a149502effbee21a106ed050f930bc6a40e3c0353df3136d3b55"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40163dab6b5db23c4ca3d_shareable.svg",
+            "path": "icons/shareable.svg",
+            "sha256": "db276f89ef247e3dfdc427804009f452c80150235eed9b353d2220675f1bcefe"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40151a8a7eedc23df7b17_shield.svg",
+            "path": "icons/shield.svg",
+            "sha256": "6585455ff142759e2d066ef745d71b1e901dcd047866ee6e6c467a373bdb95a9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d0eb936169d36228fba_shop.svg",
+            "path": "icons/shop.svg",
+            "sha256": "85b3a3586cc70d60de9c08002c46e54051cda38c5025f63b81ee30a005945042"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d3ddab6b5db23c4cce2_shopping-bag.svg",
+            "path": "icons/shopping-bag.svg",
+            "sha256": "cae60ca7b8e5444fe302be75d8ce566f55522d536812c2a0b423a7f424156cb8"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d4db936169d36228fc0_shopping-basket.svg",
+            "path": "icons/shopping-basket.svg",
+            "sha256": "6eaa6bbad5f083e392367f1ba2278dbbc15e8addaf06f7846b05bda12b4da67c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d5bdab6b5db23c4cce7_shopping-cart.svg",
+            "path": "icons/shopping-cart.svg",
+            "sha256": "806810916c883e2713b1481b4db6a58bae708380a7d1750781308bcc2f3766e7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d68dab6b5db23c4ccea_shuffle.svg",
+            "path": "icons/shuffle.svg",
+            "sha256": "6b1ff446750c94736b40db505ae10004d2f823feca3cfe8e2f9142c2f4287461"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d7adab6b5db23c4ccef_signal.svg",
+            "path": "icons/signal.svg",
+            "sha256": "952654f19b7ff181f6233be7031c42c8e5e7e2dceea104cad9ddd34b8f60c921"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d98a8a7eedc23df7bd8_sound.svg",
+            "path": "icons/sound.svg",
+            "sha256": "aa43791416b0e797b07499eb55cba7b2f82902a2528963d84693ef96d9001d08"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40d89dab6b5db23c4ccf2_sound-mix.svg",
+            "path": "icons/sound-mix.svg",
+            "sha256": "34706274539563bdcb5c887357fc6a4be7cf7f230d3577500ee86ae3b3341925"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40da6b936169d36229005_sound-mute.svg",
+            "path": "icons/sound-mute.svg",
+            "sha256": "19a8b45bc78f389bad1b0d06eebd5271b195284e4acde9b34befb0bad98fffb0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40dc6dab6b5db23c4ccf9_sports-club.svg",
+            "path": "icons/sports-club.svg",
+            "sha256": "8d6f83958507ddebb3e593e3ec02a2dc1e41be600b9c15fbbc8bad3df48bda0c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40dd23fcaea9b3634f61a_spreadsheet.svg",
+            "path": "icons/spreadsheet.svg",
+            "sha256": "49653db3cabf1cea637b911613545d03cdbdbeaddef76303bab8d56463bb6af6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40e25a8a7eedc23df7be0_squared-cross.svg",
+            "path": "icons/squared-cross.svg",
+            "sha256": "3e19644abc0e17e049240a51de414935843c94a3f18cc414d3c10dbf699c827a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40e39dab6b5db23c4cd03_squared-minus.svg",
+            "path": "icons/squared-minus.svg",
+            "sha256": "a44387bcb030c721b4cd3c55352085e240fea9491bd3fee12e1087a67a590132"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40e453fcaea9b3634f61e_squared-plus.svg",
+            "path": "icons/squared-plus.svg",
+            "sha256": "50421069c41b144752285f3cbe12a1e80e19664bf92687fa1c5e5d2918e3ca12"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40e58b936169d36229011_star.svg",
+            "path": "icons/star.svg",
+            "sha256": "f8329bc7bb9ef459f694ac2e08b90cfe05cb404debdd9e4d02d21e9fc6eead84"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40e6cb936169d36229013_star-outlined.svg",
+            "path": "icons/star-outlined.svg",
+            "sha256": "e228d07c2630e114e22738f3198acb05c6e797e95c74d8111e9cd1439e0bc37b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40e7d3fcaea9b3634f61f_stopwatch.svg",
+            "path": "icons/stopwatch.svg",
+            "sha256": "d2bc7e03bfdf998ce4dd4fa638ca7fdc2525e1c91d03fbe314e67761012eee9c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40e91b936169d36229017_suitcase.svg",
+            "path": "icons/suitcase.svg",
+            "sha256": "8a138f4cd869b88bd75ecac977b864357b9f4407638e4977115f14fc5aa7e6da"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40ea33fcaea9b3634f621_swap.svg",
+            "path": "icons/swap.svg",
+            "sha256": "b391fcec609c5a1e68102a503f6ef99c285bde922e41e49919fd038362408997"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40ec53fcaea9b3634f624_sweden.svg",
+            "path": "icons/sweden.svg",
+            "sha256": "26eb42cefdf089daac2b66ba3696b651ab089d12959373e1737a8a4cbd977804"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40edadab6b5db23c4cd0f_switch.svg",
+            "path": "icons/switch.svg",
+            "sha256": "1dbae6fd9890a793d3fdb13dee964968ea2f54c7ec43d18a1c39e876d2eb75e6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40ee83fcaea9b3634f628_tablet.svg",
+            "path": "icons/tablet.svg",
+            "sha256": "ad859270a65d8a5cb32bd9834ea613e03834d0376ab7630ee32698211455143c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f83693a0fd324f2ccc44b4_tablet-mobile-combo.svg",
+            "path": "icons/tablet-mobile-combo.svg",
+            "sha256": "e3f01b127f2bbeb6b00c25bb86ff9c7caa8437b73e8be07f994ae5d2904fc448"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40ef6dab6b5db23c4cd13_tag.svg",
+            "path": "icons/tag.svg",
+            "sha256": "ee33105987e42e2e81505c7ddea63b54a5159d314e8b26cda128c0239d3d0836"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41a803fcaea9b3634f6f7_text.svg",
+            "path": "icons/text.svg",
+            "sha256": "d4089bfe4d06327fbd8fd74ad43b1f95856f2755f171ed80d4ad6cf25099147b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40f06b936169d36229021_text-document.svg",
+            "path": "icons/text-document.svg",
+            "sha256": "744283fb25d0df0005572872ae5fb0f6a6e1e6bfeb7950b29a8b3d0eb19ab535"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40f14b936169d36229023_text-document-inverted.svg",
+            "path": "icons/text-document-inverted.svg",
+            "sha256": "6e2dc89902984b1b5fe631b5f2d42dbbdde84d6753c6a33ca4cde10cfc82f149"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40f253fcaea9b3634f62a_thermometer.svg",
+            "path": "icons/thermometer.svg",
+            "sha256": "ac1170f9bc8d309a140364e7b32f463023219664c52a3290ca2827dd497f20e1"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40f77a8a7eedc23df7bec_thumbs-down.svg",
+            "path": "icons/thumbs-down.svg",
+            "sha256": "8ff4e68a58cd565a3239a3825e5d4ecccb91d17b31118c40ab183871edfd6d99"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40f65dab6b5db23c4cd1b_thumbs-up.svg",
+            "path": "icons/thumbs-up.svg",
+            "sha256": "e9740e1c055430b747441735b563daf7a004c1ba84068d8c9582d8f17c53bb90"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40f86a8a7eedc23df7bee_thunder-cloud.svg",
+            "path": "icons/thunder-cloud.svg",
+            "sha256": "98db3ab6ec3b23546efa004463829643c1ea1c8a6482e81edebdd4df07289243"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40f96dab6b5db23c4cd1e_ticket.svg",
+            "path": "icons/ticket.svg",
+            "sha256": "e62b3907b13f1f2285800dd2962963e2d57ccf3a642816ff58a2270e831b5394"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40fa4b936169d3622904d_time-slot.svg",
+            "path": "icons/time-slot.svg",
+            "sha256": "0e60b3a61807be4d54bebaee37e74642dcd10b16c5fce8820bfbb5ad904e26df"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40fe2dab6b5db23c4cd31_tools.svg",
+            "path": "icons/tools.svg",
+            "sha256": "bbac86cc72557d2b4ba40bf8dbf8235f6418b267a96788f504b9b2d5544310c6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40ff1dab6b5db23c4cd34_traffic-cone.svg",
+            "path": "icons/traffic-cone.svg",
+            "sha256": "002c322a15535ffb99e885c4e391fbbf1910c89aeb9b921f0b679df17895b4cb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b40ffddab6b5db23c4cd38_trash.svg",
+            "path": "icons/trash.svg",
+            "sha256": "9a787dea2c7dd9192cdd5bf244b04aefc4f00e2b6d2b540a406f02d887226c6d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41012dab6b5db23c4cd3b_tree.svg",
+            "path": "icons/tree.svg",
+            "sha256": "770622c8782774f97a37505f903e048033bbec55d37562814cfbb2228ca5647e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41024a8a7eedc23df7bf4_triangle-down.svg",
+            "path": "icons/triangle-down.svg",
+            "sha256": "f8e7d4043335fb042ee08683589e74a0f6d5ef32e519e921a8a4f7faf6091cd2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41032dab6b5db23c4cd3d_triangle-left.svg",
+            "path": "icons/triangle-left.svg",
+            "sha256": "4ad67d4713e821212ebacabb38c30046f731110e17a7dcb4d17f7a008a1f2406"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4103fdab6b5db23c4cd41_triangle-right.svg",
+            "path": "icons/triangle-right.svg",
+            "sha256": "4ef22ed91e4e9a7a3232fffa902a934f685aa67fff230ba2786730d0205b33e0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41051dab6b5db23c4cd43_triangle-up.svg",
+            "path": "icons/triangle-up.svg",
+            "sha256": "a94d2ca9672eac15896d43cec9c5e35800b3e504c1f3d332f7074f4d676c33cb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41060b936169d3622905d_trophy.svg",
+            "path": "icons/trophy.svg",
+            "sha256": "487b5f4c14333dcd081361436c79cdd5162bf63f4dc4fd833d6fb373cfa4ec26"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4106bdab6b5db23c4cd45_tv.svg",
+            "path": "icons/tv.svg",
+            "sha256": "4d6f8b287a0d7b1de10728ec4153c0470001c212fe7328399bd4cc51d3c31b43"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41078a8a7eedc23df7bf9_typing.svg",
+            "path": "icons/typing.svg",
+            "sha256": "2f41aa2e097a8f2284c9fa58e78d1c265d9af5d9f9fceba907c67113c2dd38e5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41084dab6b5db23c4cd48_uninstall.svg",
+            "path": "icons/uninstall.svg",
+            "sha256": "5dc095a19e4cf300f36c9bff4164883aab57c4e7d47dc2b343cd52074121e66e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41092dab6b5db23c4cd4b_unread.svg",
+            "path": "icons/unread.svg",
+            "sha256": "a51dec5eeacf6fe975db73d48d64cd5f98e0cdc1f702b0272ad2cdc2c4b49159"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b410a23fcaea9b3634f642_untag.svg",
+            "path": "icons/untag.svg",
+            "sha256": "607d72c9749756dc3bf1b55a3cdbbe4eec4be821cc2ed22d94b49c14990f58f2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b410ceb936169d36229066_upload.svg",
+            "path": "icons/upload.svg",
+            "sha256": "d66e9991af1a32c839f669df832c1fa0c0f745e0ab7b3f912659553b958d50be"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b410b33fcaea9b3634f646_upload-to-cloud.svg",
+            "path": "icons/upload-to-cloud.svg",
+            "sha256": "92c0fc88761f00441cf8700116aec0a812fba20aec06ee453cff61ce10a3d4c5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b410deb936169d36229069_user.svg",
+            "path": "icons/user.svg",
+            "sha256": "4ead8c9bf22b2fd3d551f6309cc2d6433b624196ce7219862c1e244539ac95c9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b410f83fcaea9b3634f64c_users.svg",
+            "path": "icons/users.svg",
+            "sha256": "49b0365d4c63f7bb3b90e71cb4c5c6e5f6a1606966bdf43d34b50eea83714b4f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b4110cdab6b5db23c4cd53_v-card.svg",
+            "path": "icons/v-card.svg",
+            "sha256": "f15c99a27e6dcde8b3d5d46bc704bc116b6e4ac66b6f89a80c7047a5d7a155c6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41128a8a7eedc23df7c08_video.svg",
+            "path": "icons/video.svg",
+            "sha256": "e88956adbbcc830ddef7eb765bcb647e435123772828478276765eb1c3f69ce0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f836a7e529ad512c6ed997_video-camera.svg",
+            "path": "icons/video-camera.svg",
+            "sha256": "0efe79755851a35656614eaa31f155f0df978dcaa7177e888924aedb573599da"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41135b936169d3622906f_vinyl.svg",
+            "path": "icons/vinyl.svg",
+            "sha256": "3d4c84f5ddcb97b070b3ef881fedf37f89b112c0af48720635d6988d4c6c6221"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b411433fcaea9b3634f64e_voicemail.svg",
+            "path": "icons/voicemail.svg",
+            "sha256": "a8c816cea8a170c9217835cc614e3e2905b59fc414583e51e70eb33cbbe53f65"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b411563fcaea9b3634f651_wallet.svg",
+            "path": "icons/wallet.svg",
+            "sha256": "fbae44d48ec044328597f9b98bcb6dd81a769f032a060ff42c596699e2cc6d6a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41169a8a7eedc23df7c09_warning.svg",
+            "path": "icons/warning.svg",
+            "sha256": "d2f3c54bc95c595805ef773ee690ea929e50ac4c165bc421a0762deef1f45a98"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b41180b936169d36229072_water.svg",
+            "path": "icons/water.svg",
+            "sha256": "fe30ba24505d18459237b8236000beda2ceb3bb63fc7db4ecfe881b117f56cff"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54f8371d8971aed745b3a5c6_windows-store.svg",
+            "path": "icons/windows-store.svg",
+            "sha256": "31e45b5afdadb3597d8e7afb55a2afff1c45a8f7a9d09e4a2717e50636edc079"
+          }
+        ]
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE-evidence.html"
+      ],
+      "info": {
+        "name": "Entypo+",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Precise Shapes"
+        ]
+      }
+    },
+    "entypo-social": {
+      "source": {
+        "type": "files",
+        "repository": "https://entypo.webflow.io/",
+        "revision": "entypo-plus-411-2026-11-13",
+        "files": [
+          {
+            "url": "https://entypo.webflow.io/faq",
+            "path": "LICENSE-evidence.html",
+            "sha256": "f7d77da2556d3ce20c203880e3adc870df5932ef617aa4e23b2d3a75930c1efa"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b01fdf7cff80c063172563_500px.svg",
+            "path": "icons/500px.svg",
+            "sha256": "6ef96f5bdf5fb7ca9397203125c60ac8bcceefb8778cf9b5c5c4664f6f48ef8a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b01ff54dc141982c81b4e4_500px-with-circle.svg",
+            "path": "icons/500px-with-circle.svg",
+            "sha256": "809b23a6e1e7d7d2343a27675d0d9e2c9ba5c89f08d922d4c4f9ab1b9dce3c2e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0200d7cff80c063172583_basecamp.svg",
+            "path": "icons/basecamp.svg",
+            "sha256": "399d343531c5d5289f13f9620d1c5150f631ef4f4dc92db01826049f480b4da1"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0201fae3ce5bf63fa5575_behance.svg",
+            "path": "icons/behance.svg",
+            "sha256": "d16325290f7da4df53971de384c547e5f66a182fa9d7c3fb234f0c989fdfc14d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b020357cff80c063172588_creative-cloud.svg",
+            "path": "icons/creative-cloud.svg",
+            "sha256": "f6616f3b693065dd553b656da655b6f8bf7c8dba6e1668659edab256f696cb0e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afbf807cff80c063171b0b_dribbble.svg",
+            "path": "icons/dribbble.svg",
+            "sha256": "1169838df1f2bfd6fd1133938304e7e66b3a3d87934c594dcd7e8dde395bd833"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afbfa5ae3ce5bf63fa4ffa_dribbble-with-circle.svg",
+            "path": "icons/dribbble-with-circle.svg",
+            "sha256": "44ba24c04bdfbf86611f278a546a2547f5ceeb0bd59c5b68e7a69ecb5389581e"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0207d4dc141982c81b4e8_dropbox.svg",
+            "path": "icons/dropbox.svg",
+            "sha256": "4f36b858ffaea5012ee4f8d1355baff7eb549c0346c876e59c11099aeb0e3a42"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0209e9653009a2cbafe7f_evernote.svg",
+            "path": "icons/evernote.svg",
+            "sha256": "e5f302c52d123bbd2c763791877ab547fad43e9d35179b4a4e8f373ac69c885b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afdfca9653009a2cbaf6a9_facebook.svg",
+            "path": "icons/facebook.svg",
+            "sha256": "1797aaa57165a87f4245fa257c05a887a8ec4991ac34c82e522676f9fb9470cd"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afdfec7cff80c063171e77_facebook-with-circle.svg",
+            "path": "icons/facebook-with-circle.svg",
+            "sha256": "f31e17275f82195796f8d949ac02df16d81e02939474a5cc53cd6d6b57d9b92b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b020ee9653009a2cbafe81_flattr.svg",
+            "path": "icons/flattr.svg",
+            "sha256": "1a005f498dd2ae28cf943881f12802977d557b6adf0d1c4909fe25a0cf8c6841"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe0034dc141982c81af44_flickr.svg",
+            "path": "icons/flickr.svg",
+            "sha256": "b0ce9f3716910be925d7a4ec97101608b9fad0a49d16201c50a901144853a75f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe0137cff80c063171e7a_flickr-with-circle.svg",
+            "path": "icons/flickr-with-circle.svg",
+            "sha256": "f8cbd9fd6cb6f03d4c98438139ee614b3ebfc77ead5d4987e97c2b5054ba4f70"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0211c9653009a2cbafe82_foursquare.svg",
+            "path": "icons/foursquare.svg",
+            "sha256": "573c758fb29b11f68e3ee14eeb018958be018fb2c2833933e1325ec5dd59a0f9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe0329653009a2cbaf6af_github.svg",
+            "path": "icons/github.svg",
+            "sha256": "df1dce6bb3fd6a9592e1246c1bda946980529e7a978323139dbad7e777da7b37"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe0459653009a2cbaf6b0_github-with-circle.svg",
+            "path": "icons/github-with-circle.svg",
+            "sha256": "ae7b3b8f78e048367063a71d608e125d5036558b17f700c26f75cb5738255d3c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe05a7cff80c063171e7d_google%2B.svg",
+            "path": "icons/google.svg",
+            "sha256": "4eb71e2ba592da0471559cd4651d7f27cbe1464d7a65597a466d4fa9e5af047b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe06fae3ce5bf63fa516d_google%2B-with-circle.svg",
+            "path": "icons/google-with-circle.svg",
+            "sha256": "d1f31db6e07c8b2b79e3174a1fa56cf9d990a1bf862063963f34414d8f591c6c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b021547cff80c063172597_google-drive.svg",
+            "path": "icons/google-drive.svg",
+            "sha256": "16611b8b6590fa980334f7327ac3bf78a2006d0620f7f2a96ca37c95b7f929b6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0216e9653009a2cbafe8a_google-hangouts.svg",
+            "path": "icons/google-hangouts.svg",
+            "sha256": "15bdcd4ee1eee0945d03a08210b4ed72b447a98da261dba3aed57cd89d3bf79d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b021be7cff80c06317259f_grooveshark.svg",
+            "path": "icons/grooveshark.svg",
+            "sha256": "abdf296af92717621da983730fa3145dfa931895b48a1959bac1e0ee7cda0186"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b021d3ae3ce5bf63fa5585_icloud.svg",
+            "path": "icons/icloud.svg",
+            "sha256": "8064a191192540522a9b24776eec9d5d6b242300ba1161458064b44f85d090b9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe089ae3ce5bf63fa516e_instagram.svg",
+            "path": "icons/instagram.svg",
+            "sha256": "6c1b6e8d0c6fbd71782b5f2084ec04073b9eac0a251abbfee1b1fc6146a5b7ed"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe09eae3ce5bf63fa5170_instagram-with-circle.svg",
+            "path": "icons/instagram-with-circle.svg",
+            "sha256": "a7ad26eb0a29f051954e4aca9f420ac5932330207acc894cc9572cb01893a9ed"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe0ae7cff80c063171e84_lastfm.svg",
+            "path": "icons/lastfm.svg",
+            "sha256": "1b6027bfc5c144bf1415c699ecda44e194dad9d71be6692d003067856167a5d7"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe0c34dc141982c81af4e_lastfm-with-circle.svg",
+            "path": "icons/lastfm-with-circle.svg",
+            "sha256": "7f7cf5aa42eb3dfce27def2d760e508736114fd0a15098a5cb32f01583cd5622"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe0e17cff80c063171e89_linkedin.svg",
+            "path": "icons/linkedin.svg",
+            "sha256": "a381c75d46e11ab6ae40c81024fdcde6bd75c71e8a88c257cc52c2ba2fd3f987"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe5727cff80c063171f22_linkedin-with-circle.svg",
+            "path": "icons/linkedin-with-circle.svg",
+            "sha256": "f5c14d0e47de5bd1db9753df7f3c02454278a028f36ba8b2159d899adb2e5fef"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d56c7b1fb7312fd5769_medium.svg",
+            "path": "icons/medium.svg",
+            "sha256": "db807cd7ff2c6cfdde6a335b74bce098f9523a8675058cd9f9ccc67720beb73d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d650fefe47212a255eb_medium-with-circle.svg",
+            "path": "icons/medium-with-circle.svg",
+            "sha256": "32ac206a0c8e1e8823f9628dbc69541f84ee0e6781a94614fd71254806217667"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b022064dc141982c81b517_mixi.svg",
+            "path": "icons/mixi.svg",
+            "sha256": "f9420339ed09033e3f4b5364b7390fb59a1d64168d6b127eec58b4e908298578"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0221a9653009a2cbafe99_onedrive.svg",
+            "path": "icons/onedrive.svg",
+            "sha256": "e16e0893f0cc29517ad54406e8267008edd12150a6ac1274a11d03fd97585d00"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0223e7cff80c0631725aa_paypal.svg",
+            "path": "icons/paypal.svg",
+            "sha256": "950ae3903b8f937565fd1c2dd0557a40ca4e6f59dd99a14bac7f62faa8cf3f7d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b022567cff80c0631725ab_picasa.svg",
+            "path": "icons/picasa.svg",
+            "sha256": "a8f516a5c96c3c96e628f5fbbf41e705c57b04247cd5b7180bafaaf8933ea2d2"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe5869653009a2cbaf77d_pinterest.svg",
+            "path": "icons/pinterest.svg",
+            "sha256": "46957ae8cd7343b3afbda659b0ae021356b38de65f07f407f43036e9ddf8179b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe59b7cff80c063171f26_pinterest-with-circle.svg",
+            "path": "icons/pinterest-with-circle.svg",
+            "sha256": "d5931688f343ee002bdfcd623ef2478854b8065b28816cfad0b3c37cb0c1f63c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b022ef7cff80c0631725b6_qq.svg",
+            "path": "icons/qq.svg",
+            "sha256": "2cb3c2222d75e7b5918142338048a2a6d434c57e4ca469df44995cde74abe3db"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d79ca3b7c9a3d9e46de_qq-with-circle.svg",
+            "path": "icons/qq-with-circle.svg",
+            "sha256": "62a158b95c10a2079ee93faf59fca6e85e4c98ecee735e5970588199d8071ae9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4d88ca3b7c9a3d9e46e0_raft.svg",
+            "path": "icons/raft.svg",
+            "sha256": "021e1b2d1cefd6c663e868b2304b8075363eb9a4c2d2b94f3fa5bdbb7e33b420"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4db2c7b1fb7312fd5770_raft-with-circle.svg",
+            "path": "icons/raft-with-circle.svg",
+            "sha256": "ddd42ae18c366c81abb03991b15e09ac7e45393ebc829edbc85a9ba3bc7db7eb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe5bf9653009a2cbaf782_rdio.svg",
+            "path": "icons/rdio.svg",
+            "sha256": "84ace62bfcdb3d91cdba654ff8dacc324e006abd34cb87ef1cf57eab02f6c1b4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b023274dc141982c81b556_rdio-with-circle.svg",
+            "path": "icons/rdio-with-circle.svg",
+            "sha256": "d444dae1e296302125d0cf36565182e0c2390aaa9b286e800878bbc97cf06cf5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b023559653009a2cbafecb_renren.svg",
+            "path": "icons/renren.svg",
+            "sha256": "d9509c0319aa45d66b7997c80e1de29bd7021047419737063c402a25d2e2dff9"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b0236b9653009a2cbafecf_scribd.svg",
+            "path": "icons/scribd.svg",
+            "sha256": "c82419b93df07b8f864d45d10841e06c80299b1d076fb5f08458b5c97704e35a"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b023847cff80c0631725d4_sina-weibo.svg",
+            "path": "icons/sina-weibo.svg",
+            "sha256": "160c97ad2fe1cc89abc0c7e44af764ac6a0101b4d91671d232b01389ecc7d9e6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b023af7cff80c0631725d6_skype.svg",
+            "path": "icons/skype.svg",
+            "sha256": "1754a9a3455bd2a7bb65e96f10d7bb7013781f14592bd40ab6894253451d2808"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b023cb4dc141982c81b55f_skype-with-circle.svg",
+            "path": "icons/skype-with-circle.svg",
+            "sha256": "a8d893101582f80ceec89404b4e8765557ecd868700a10331452500e8a12a850"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b024c07cff80c0631725f6_slideshare.svg",
+            "path": "icons/slideshare.svg",
+            "sha256": "574fbea946465b03710c00d3cdf294307318f27e3f1076a6bde5b05934d894e0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b024d84dc141982c81b574_smashing.svg",
+            "path": "icons/smashing.svg",
+            "sha256": "dea49acbaa6775fb88f5c942ca369eef84d561d75706c1f18c0760fb9a0a1648"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b024ee4dc141982c81b575_soundcloud.svg",
+            "path": "icons/soundcloud.svg",
+            "sha256": "c72a95035a0126b433a4ef4ac7e7acbc94679cff3417a0beffaf19b683599ad0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b025069653009a2cbaff5b_spotify.svg",
+            "path": "icons/spotify.svg",
+            "sha256": "f3eaf67c811d2d0a4b00ed4c90c0b698fa1274d9ccfbcc91b952ea971eeaf69d"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b02518ae3ce5bf63fa55b5_spotify-with-circle.svg",
+            "path": "icons/spotify-with-circle.svg",
+            "sha256": "14368c187af13bb606b9a92f5311cf345414f265c35972a2844d01870e146920"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe5d7ae3ce5bf63fa51ad_stumbleupon.svg",
+            "path": "icons/stumbleupon.svg",
+            "sha256": "21764be6be1ae9f00dc8abd2173e69c9afc16d8f1767d96cd7538c906210214c"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe5e99653009a2cbaf785_stumbleupon-with-circle.svg",
+            "path": "icons/stumbleupon-with-circle.svg",
+            "sha256": "d8c5be9f04d44ccacdc7bf70ef77788696f8f0b20d7ef9d38565a02f304c5a8f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b025777cff80c06317260e_swarm.svg",
+            "path": "icons/swarm.svg",
+            "sha256": "f9b175af872758f26f05725e3db95688265f66121f18c22f4987e1f689191485"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54c0fdf2c2766cd440203662_tripadvisor.svg",
+            "path": "icons/tripadvisor.svg",
+            "sha256": "866b2d4b9589e725cc634091be1ff2f0c77480ce6b4e683f7166cf6d7b43fbcb"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe60c9653009a2cbaf789_tumblr.svg",
+            "path": "icons/tumblr.svg",
+            "sha256": "ca4163e81290740704624b2445011aca9750bccf159979423bec8d07e14430ea"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe61c7cff80c063171f35_tumblr-with-circle.svg",
+            "path": "icons/tumblr-with-circle.svg",
+            "sha256": "726ccb46a0e0634fd7f53aa6c631bde4b9c5c29aa73fe575bdb196b474f8e4e6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe632ae3ce5bf63fa51b1_twitter.svg",
+            "path": "icons/twitter.svg",
+            "sha256": "c95ebbd2a2cde9f806ebd7be2797c1c972fd6ce0a9f07f9fce827f22e9ce40fa"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54afe64e9653009a2cbaf7a5_twitter-with-circle.svg",
+            "path": "icons/twitter-with-circle.svg",
+            "sha256": "c9d48c3663f61310b214efe6fb8de54bd2085f209e28ed95604cb5bcbf77f035"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b127eb6ce3fe8c3f71eb43_vimeo.svg",
+            "path": "icons/vimeo.svg",
+            "sha256": "9495370c8842b9bd9e3be666c33ae3e6ceba6fcbe988ab69b58b9cebda5e074b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1280243ca6d3477749624_vimeo-with-circle.svg",
+            "path": "icons/vimeo-with-circle.svg",
+            "sha256": "5d3a01c37c5943af1e62008d642ea0dd5a6ae3679478450af60dd803a0289e0b"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1281df585b18b3fbf5f86_vine.svg",
+            "path": "icons/vine.svg",
+            "sha256": "c0d2d7b2393ab0854b5f432cccb85877b6c34e8af7006ac71792beabcb7cd785"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b128306ce3fe8c3f71eb45_vine-with-circle.svg",
+            "path": "icons/vine-with-circle.svg",
+            "sha256": "b0142fbab3fe8aa3342785d5e368b8ed9642ff94ec642fe188a2c27b3574b1a4"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b12866cb009532774741cd_vk.svg",
+            "path": "icons/vk.svg",
+            "sha256": "7b5e06063820c7026c252030e445a88f3946c49c4dc78e864766ae8f7081eeea"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b12892f585b18b3fbf5f88_vk-alternitive.svg",
+            "path": "icons/vk-alternitive.svg",
+            "sha256": "84b10fbf442cf9398a29fe30762c189b533c9c4cc88e18b7b7ce3fda9d5b12f5"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1287c43ca6d3477749626_vk-with-circle.svg",
+            "path": "icons/vk-with-circle.svg",
+            "sha256": "df111aa73f60d5509eaeca418e425db20b159055be1674c5113ad46673f6e1d6"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b128bb6ce3fe8c3f71eb46_xing.svg",
+            "path": "icons/xing.svg",
+            "sha256": "a78fce7abd179ebfcacb1bcd5e1a3a89c50e877b7d43169b02d2de4f463e876f"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b128cc6ce3fe8c3f71eb47_xing-with-circle.svg",
+            "path": "icons/xing-with-circle.svg",
+            "sha256": "2d6198b787dcda4f5d164fba8905a70175e43a9402bbb462f2a43a4096849fbd"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b128dff585b18b3fbf5f89_yelp.svg",
+            "path": "icons/yelp.svg",
+            "sha256": "562283d4bd443f2f8540b30a71bd799009fe8afc4dcc30e12bceee6757e6cb98"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4da7d2017d9b3d5b6c27_youko.svg",
+            "path": "icons/youko.svg",
+            "sha256": "6610a58c1e702476c19f48f405df799e4a026cf2b3282678a881e2f05f31b417"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54cb4dc0ca3b7c9a3d9e4715_youko-with-circle.svg",
+            "path": "icons/youko-with-circle.svg",
+            "sha256": "b395a8f27277b674dddee4244d2e59f5d78ca28ae6a6c10929306048dca08bc0"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b128f0cb009532774741cf_youtube.svg",
+            "path": "icons/youtube.svg",
+            "sha256": "29d68e65b57c22822a6c7ce52f9b0cdc7e49f3763cdbf45c7938519f96ef4d16"
+          },
+          {
+            "url": "https://daks2k3a4ib2z.cloudfront.net/532ab60ff3a4b2cc590003b4/54b1290343ca6d347774962a_youtube-with-circle.svg",
+            "path": "icons/youtube-with-circle.svg",
+            "sha256": "0c448f4b82cb320c4d7b926d381a2334e547e4183427990d119b4c31b25b77ba"
+          }
+        ]
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE-evidence.html"
+      ],
+      "info": {
+        "name": "Entypo+ Social",
+        "palette": false,
+        "category": "Logos"
+      }
+    },
+    "eos-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://gitlab.com/SUSE-UIUX/eos-icons",
+        "revision": "a21c4b9ba5667f103abc620975fec5ec98078d85"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "basename": true,
+          "kebabCase": true,
+          "category": "Filled"
+        },
+        {
+          "glob": "svg-outlined/*.svg",
+          "basename": true,
+          "kebabCase": true,
+          "suffix": "-outlined",
+          "category": "Outlined"
+        },
+        {
+          "glob": "animated-svg/*.svg",
+          "basename": true,
+          "kebabCase": true,
+          "category": "Animated"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "EOS Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "version": "5.4.0"
+      }
+    },
+    "et": {
+      "source": {
+        "type": "archive",
+        "repository": "https://www.elegantthemes.com/blog/freebie-of-the-week/free-line-style-icons",
+        "url": "https://www.elegantthemes.com/icons/line-icons.zip",
+        "sha256": "e194f5c485ac053fc6d49a648f9a645ba947450ff8a7744d201f7c3ce67fa457",
+        "revision": "line-icons-2014-01-24",
+        "stripComponents": 1,
+        "evidence": [
+          {
+            "url": "https://www.elegantthemes.com/blog/wp-json/wp/v2/posts?slug=free-line-style-icons&_fields=content",
+            "path": "PUBLISHER-GRANT.json",
+            "sha256": "1670aa7e310084d887a66d4af54baffed49b5b0d609de369bd29829bfcf25b1e"
+          }
+        ]
+      },
+      "assets": [
+        {
+          "glob": "SVG/individual icons/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "PUBLISHER-GRANT.json"
+      ],
+      "info": {
+        "name": "Elegant",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Precise Shapes"
+        ]
+      }
+    },
+    "hugeicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/hugeicons/hugeicons",
+        "revision": "834e28d965946c1ee60d080027fe9dae4adc58d0"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "basename": true,
+          "kebabCase": true,
+          "exclude": [
+            "icons/comment add-03.svg",
+            "icons/comment block-03.svg",
+            "icons/comment remove-03.svg",
+            "icons/image-flip -horizontal.svg",
+            "icons/rubber--duck.svg"
+          ],
+          "rename": [
+            {
+              "pattern": "\\s+-\\s*",
+              "replacement": "-"
+            },
+            {
+              "pattern": "\\s+",
+              "replacement": "-"
+            },
+            {
+              "pattern": "-{2,}",
+              "replacement": "-"
+            },
+            {
+              "pattern": "^-+|-+$",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Huge Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Has Padding",
+          "Uses Stroke"
+        ]
+      }
+    },
+    "iconoven": {
+      "source": {
+        "type": "archive",
+        "repository": "https://iconoven.com/icons",
+        "url": "https://registry.npmjs.org/@iconoven/icons/-/icons-1.0.1.tgz",
+        "sha256": "f2182611286b2afd180e65cfc774954ad355d28b9031aecdff1dca20798bbd8a",
+        "revision": "1.0.1",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/chunk-*.js"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "adapter": "hard",
+      "adapterOptions": {
+        "format": "iconoven-js",
+        "dataFile": "dist/chunk-*.js"
+      },
+      "info": {
+        "name": "IconOven",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "1.0.1"
+      }
+    },
+    "jam": {
+      "source": {
+        "type": "archive",
+        "repository": "https://www.npmjs.com/package/jam-icons",
+        "url": "https://registry.npmjs.org/jam-icons/-/jam-icons-2.0.0.tgz",
+        "sha256": "01b27ba5186f52df9cebc243a27a82da074e2ec4cf9e33d39306b5cfb4a2b95a",
+        "revision": "2.0.0",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Jam Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Has Padding"
+        ],
+        "version": "2.0.0"
+      }
+    },
+    "k8s": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/kubernetes/community",
+        "revision": "307ae50e8e4246de172f195c73e3f026b4f0c7ff"
+      },
+      "assets": [
+        {
+          "glob": "icons/svg/resources/unlabeled/*.svg",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "^api$",
+              "replacement": "api-server"
+            },
+            {
+              "pattern": "^c-c-m$",
+              "replacement": "cloud-controller-manager"
+            },
+            {
+              "pattern": "^c-m$",
+              "replacement": "controller-manager"
+            },
+            {
+              "pattern": "^c-role$",
+              "replacement": "clusterrole"
+            },
+            {
+              "pattern": "^cm$",
+              "replacement": "configmap"
+            },
+            {
+              "pattern": "^crb$",
+              "replacement": "clusterrolebinding"
+            },
+            {
+              "pattern": "^crd$",
+              "replacement": "customresourcedefinition"
+            },
+            {
+              "pattern": "^ds$",
+              "replacement": "daemonset"
+            },
+            {
+              "pattern": "^deploy$",
+              "replacement": "deployment"
+            },
+            {
+              "pattern": "^ep$",
+              "replacement": "endpoints"
+            },
+            {
+              "pattern": "^etcd$",
+              "replacement": "etcd-cluster"
+            },
+            {
+              "pattern": "^hpa$",
+              "replacement": "horizontalpodautoscaler"
+            },
+            {
+              "pattern": "^ing$",
+              "replacement": "ingress"
+            },
+            {
+              "pattern": "^k-proxy$",
+              "replacement": "kube-proxy"
+            },
+            {
+              "pattern": "^limits$",
+              "replacement": "limitrange"
+            },
+            {
+              "pattern": "^netpol$",
+              "replacement": "networkpolicy"
+            },
+            {
+              "pattern": "^node$",
+              "replacement": "worker-node"
+            },
+            {
+              "pattern": "^ns$",
+              "replacement": "namespace"
+            },
+            {
+              "pattern": "^psp$",
+              "replacement": "podsecuritypolicy"
+            },
+            {
+              "pattern": "^pv$",
+              "replacement": "persistentvolume"
+            },
+            {
+              "pattern": "^pvc$",
+              "replacement": "persistentvolumeclaim"
+            },
+            {
+              "pattern": "^quota$",
+              "replacement": "resourcequota"
+            },
+            {
+              "pattern": "^rb$",
+              "replacement": "rolebinding"
+            },
+            {
+              "pattern": "^rs$",
+              "replacement": "replicaset"
+            },
+            {
+              "pattern": "^sa$",
+              "replacement": "serviceaccount"
+            },
+            {
+              "pattern": "^sc$",
+              "replacement": "storageclass"
+            },
+            {
+              "pattern": "^sched$",
+              "replacement": "scheduler"
+            },
+            {
+              "pattern": "^sts$",
+              "replacement": "statefulset"
+            },
+            {
+              "pattern": "^svc$",
+              "replacement": "service"
+            },
+            {
+              "pattern": "^vol$",
+              "replacement": "volume"
+            }
+          ],
+          "category": "Resources"
+        },
+        {
+          "glob": "icons/svg/infrastructure_components/unlabeled/*.svg",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "^api$",
+              "replacement": "api-server"
+            },
+            {
+              "pattern": "^c-c-m$",
+              "replacement": "cloud-controller-manager"
+            },
+            {
+              "pattern": "^c-m$",
+              "replacement": "controller-manager"
+            },
+            {
+              "pattern": "^c-role$",
+              "replacement": "clusterrole"
+            },
+            {
+              "pattern": "^cm$",
+              "replacement": "configmap"
+            },
+            {
+              "pattern": "^crb$",
+              "replacement": "clusterrolebinding"
+            },
+            {
+              "pattern": "^crd$",
+              "replacement": "customresourcedefinition"
+            },
+            {
+              "pattern": "^ds$",
+              "replacement": "daemonset"
+            },
+            {
+              "pattern": "^deploy$",
+              "replacement": "deployment"
+            },
+            {
+              "pattern": "^ep$",
+              "replacement": "endpoints"
+            },
+            {
+              "pattern": "^etcd$",
+              "replacement": "etcd-cluster"
+            },
+            {
+              "pattern": "^hpa$",
+              "replacement": "horizontalpodautoscaler"
+            },
+            {
+              "pattern": "^ing$",
+              "replacement": "ingress"
+            },
+            {
+              "pattern": "^k-proxy$",
+              "replacement": "kube-proxy"
+            },
+            {
+              "pattern": "^limits$",
+              "replacement": "limitrange"
+            },
+            {
+              "pattern": "^netpol$",
+              "replacement": "networkpolicy"
+            },
+            {
+              "pattern": "^node$",
+              "replacement": "worker-node"
+            },
+            {
+              "pattern": "^ns$",
+              "replacement": "namespace"
+            },
+            {
+              "pattern": "^psp$",
+              "replacement": "podsecuritypolicy"
+            },
+            {
+              "pattern": "^pv$",
+              "replacement": "persistentvolume"
+            },
+            {
+              "pattern": "^pvc$",
+              "replacement": "persistentvolumeclaim"
+            },
+            {
+              "pattern": "^quota$",
+              "replacement": "resourcequota"
+            },
+            {
+              "pattern": "^rb$",
+              "replacement": "rolebinding"
+            },
+            {
+              "pattern": "^rs$",
+              "replacement": "replicaset"
+            },
+            {
+              "pattern": "^sa$",
+              "replacement": "serviceaccount"
+            },
+            {
+              "pattern": "^sc$",
+              "replacement": "storageclass"
+            },
+            {
+              "pattern": "^sched$",
+              "replacement": "scheduler"
+            },
+            {
+              "pattern": "^sts$",
+              "replacement": "statefulset"
+            },
+            {
+              "pattern": "^svc$",
+              "replacement": "service"
+            },
+            {
+              "pattern": "^vol$",
+              "replacement": "volume"
+            }
+          ],
+          "category": "Infrastructure"
+        },
+        {
+          "glob": "icons/svg/control_plane_components/labeled/*.svg",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "^api$",
+              "replacement": "api-server"
+            },
+            {
+              "pattern": "^c-c-m$",
+              "replacement": "cloud-controller-manager"
+            },
+            {
+              "pattern": "^c-m$",
+              "replacement": "controller-manager"
+            },
+            {
+              "pattern": "^c-role$",
+              "replacement": "clusterrole"
+            },
+            {
+              "pattern": "^cm$",
+              "replacement": "configmap"
+            },
+            {
+              "pattern": "^crb$",
+              "replacement": "clusterrolebinding"
+            },
+            {
+              "pattern": "^crd$",
+              "replacement": "customresourcedefinition"
+            },
+            {
+              "pattern": "^ds$",
+              "replacement": "daemonset"
+            },
+            {
+              "pattern": "^deploy$",
+              "replacement": "deployment"
+            },
+            {
+              "pattern": "^ep$",
+              "replacement": "endpoints"
+            },
+            {
+              "pattern": "^etcd$",
+              "replacement": "etcd-cluster"
+            },
+            {
+              "pattern": "^hpa$",
+              "replacement": "horizontalpodautoscaler"
+            },
+            {
+              "pattern": "^ing$",
+              "replacement": "ingress"
+            },
+            {
+              "pattern": "^k-proxy$",
+              "replacement": "kube-proxy"
+            },
+            {
+              "pattern": "^limits$",
+              "replacement": "limitrange"
+            },
+            {
+              "pattern": "^netpol$",
+              "replacement": "networkpolicy"
+            },
+            {
+              "pattern": "^node$",
+              "replacement": "worker-node"
+            },
+            {
+              "pattern": "^ns$",
+              "replacement": "namespace"
+            },
+            {
+              "pattern": "^psp$",
+              "replacement": "podsecuritypolicy"
+            },
+            {
+              "pattern": "^pv$",
+              "replacement": "persistentvolume"
+            },
+            {
+              "pattern": "^pvc$",
+              "replacement": "persistentvolumeclaim"
+            },
+            {
+              "pattern": "^quota$",
+              "replacement": "resourcequota"
+            },
+            {
+              "pattern": "^rb$",
+              "replacement": "rolebinding"
+            },
+            {
+              "pattern": "^rs$",
+              "replacement": "replicaset"
+            },
+            {
+              "pattern": "^sa$",
+              "replacement": "serviceaccount"
+            },
+            {
+              "pattern": "^sc$",
+              "replacement": "storageclass"
+            },
+            {
+              "pattern": "^sched$",
+              "replacement": "scheduler"
+            },
+            {
+              "pattern": "^sts$",
+              "replacement": "statefulset"
+            },
+            {
+              "pattern": "^svc$",
+              "replacement": "service"
+            },
+            {
+              "pattern": "^vol$",
+              "replacement": "volume"
+            }
+          ],
+          "category": "Control Plane"
+        }
+      ],
+      "licenseFiles": [
+        "icons/README.md"
+      ],
+      "info": {
+        "name": "Kubernetes Icons",
+        "palette": true,
+        "category": "Programming",
+        "tags": [
+          "Precise Shapes"
+        ]
+      }
+    },
+    "lsicon": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/wisdesignsystem/lsicon",
+        "revision": "c74a3e88f146559b8810970e9e2f95e48e5900a8"
+      },
+      "assets": [
+        {
+          "glob": "components/*.tsx"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "adapter": "hard",
+      "adapterOptions": {
+        "format": "lsicon-tsx",
+        "componentGlob": "components/*.tsx"
+      },
+      "info": {
+        "name": "Lsicon",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ]
+      }
+    },
+    "pajamas": {
+      "source": {
+        "type": "git",
+        "repository": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
+        "revision": "90a1552aa95a4b1c0617179ba97ff6f6f20d0f84"
+      },
+      "assets": [
+        {
+          "glob": "packages/gitlab-svgs/sprite_icons/*.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "packages/gitlab-svgs/LICENSE"
+      ],
+      "info": {
+        "name": "Gitlab SVGs",
+        "palette": false,
+        "category": "UI Other / Mixed Grid"
+      }
+    },
+    "quill": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/yourtempo/tempo-quill-icons",
+        "revision": "efc9e2c7a3399af392dc83cd36d90f481d2a7966"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Quill Icons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ]
+      }
+    },
+    "ri": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Remix-Design/RemixIcon",
+        "revision": "8e543a8983790c20d7d8c696ae74023c69f379b7"
+      },
+      "assets": [
+        {
+          "glob": "icons/*/*-line.svg",
+          "basename": true
+        },
+        {
+          "glob": "icons/*/*-fill.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "License"
+      ],
+      "info": {
+        "name": "Remix Icon",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "4.8.0"
+      }
+    },
+    "si-glyph": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/chutichhuy/glyph-iconset",
+        "revision": "57c46538e9c962a5ab7397c0eba40abb4fc0df56"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "basename": true,
+          "exclude": [
+            "svg/si-glyph-dice-6-.svg"
+          ],
+          "rename": [
+            {
+              "pattern": "^si-glyph-",
+              "replacement": ""
+            },
+            {
+              "pattern": "-@$",
+              "replacement": ""
+            },
+            {
+              "pattern": "-\\$$",
+              "replacement": ""
+            },
+            {
+              "pattern": "-$",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "SmartIcons Glyph",
+        "palette": false
+      }
+    },
+    "struq": {
+      "source": {
+        "type": "archive",
+        "repository": "https://struq.nl/iconen",
+        "url": "https://registry.npmjs.org/@struq/icons/-/icons-1.1.2.tgz",
+        "sha256": "b8550671f9aca55f78ba6e28418da91b129302f17bb875508ea75c6be7984d22",
+        "revision": "1.1.2",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "dist/svg/neutral/*.svg",
+          "basename": true
+        }
+      ],
+      "metadataFiles": ["dist/catalog.json", "dist/draw/index.js"],
+      "adapter": "struq",
+      "adapterOptions": { "accentOpacity": 0.5 },
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Struq Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "1.1.2"
+      }
+    },
+    "websymbol": {
+      "source": {
+        "type": "archive",
+        "repository": "https://www.justbenice.ru/work/websymbols/",
+        "url": "https://www.justbenice.ru/wp-content/uploads/2023/01/justbenice-WebSymbolsLiga-Regular.zip",
+        "sha256": "1239d3d521d3672470b04771698f643089889ee2e46f690f2ba6a0f17c86aebd",
+        "revision": "WebSymbolsLiga-Regular-1.000",
+        "stripComponents": 1
+      },
+      "assets": [
+        {
+          "glob": "websymbolsligaregular.svg"
+        }
+      ],
+      "licenseFiles": [
+        "websymbolsligaregular.ttf"
+      ],
+      "adapter": "hard",
+      "adapterOptions": {
+        "format": "svg-font",
+        "fontFile": "websymbolsligaregular.svg",
+        "singleCharacter": "skip",
+        "category": "Glyphs"
+      },
+      "info": {
+        "name": "Web Symbols Liga",
+        "palette": false
+      }
+    },
+    "whh": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/BanzaiTokyo/webhostinghub-glyphs",
+        "revision": "60e9e6909f790a9802907212f97c0adac67b18ad"
+      },
+      "assets": [
+        {
+          "glob": "WebHostingHub-Glyphs.svg"
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "adapter": "hard",
+      "adapterOptions": {
+        "format": "svg-font",
+        "fontFile": "WebHostingHub-Glyphs.svg",
+        "skipGlyphs": [
+          ".notdef",
+          ".null",
+          "nonmarkingreturn",
+          "undefined"
+        ],
+        "uppercaseSuffix": true,
+        "singleCharacter": "keep",
+        "category": "Glyphs"
+      },
+      "info": {
+        "name": "WebHostingHub Glyphs",
+        "palette": false
+      }
+    }
+  },
+  "excluded": {
+    "basil": {
+      "reason": "Craftwork Studio grants no permission to redistribute these icons: the current Commercial License that governs free packs forbids reselling, redistributing or sharing the assets and forbids making \"an icon font, npm package, plugin or icon library from them for others\". The official Figma community file states no license at all (the CC-BY-4.0 claim exists only in third-party metadata).",
+      "evidence": [
+        "https://craftwork.design/license",
+        "https://craftwork.design/product/basil",
+        "https://www.figma.com/community/file/931906394678748246"
+      ]
+    },
+    "gcp": {
+      "reason": "Google Cloud publishes the product icon archives without any license or redistribution grant; the official product icon guide is silent on licensing and marks the legacy console icons \"Google Cloud Proprietary & Confidential\". The Apache-2.0 claim exists only in third-party metadata.",
+      "evidence": [
+        "https://cloud.google.com/icons",
+        "https://services.google.com/fh/files/misc/core-products-icons.zip",
+        "https://services.google.com/fh/files/misc/google-cloud-product-icons.pdf"
+      ]
+    },
+    "lets-icons": {
+      "reason": "Leonid Tsvetkov publishes this set only as a Figma community design file with no license field, no license statement in the description, and no downloadable archive. There is no publisher grant permitting redistribution.",
+      "evidence": [
+        "https://www.figma.com/community/file/886554014393250663"
+      ]
+    },
+    "solar": {
+      "reason": "480 Design ships the Solar Icon Set without a LICENSE file, and the repository README contains no license section. The creator comments impose naming and distribution restrictions and are contradicted elsewhere; no explicit redistribution grant exists. Issue #5 asking for a license is still open.",
+      "evidence": [
+        "https://github.com/480-Design/Solar-Icon-Set",
+        "https://github.com/480-Design/Solar-Icon-Set/issues/5",
+        "https://www.figma.com/community/file/1166831539721848736"
+      ]
+    }
+  }
+}

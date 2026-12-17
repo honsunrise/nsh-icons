@@ -1,0 +1,18 @@
+Publisher icon collection: Circum Icons (circum)
+Icons: 288 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 288 icons + 0 aliases; 288 included, 0 excluded.
+Source: https://github.com/Klarr-Agency/Circum-Icons
+Upstream revision: cec1364b5199f55e946a9a8360385a958b98cc60 (1.0.0)
+Author: Klarr Agency
+License: MPL-2.0
+License URL: https://raw.githubusercontent.com/Klarr-Agency/Circum-Icons/cec1364b5199f55e946a9a8360385a958b98cc60/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/circum.txt, SHA-256 367a6b201dfb64928328d12e724fb519930b82dc4f7250ec49a642123453f733)
+Obligations:
+- Distribute MPL-2.0 licensed files and any modified versions under MPL-2.0, and make the source of modified files available.
+- Include the MPL-2.0 text and retain copyright notices.
+- No trademark rights are granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

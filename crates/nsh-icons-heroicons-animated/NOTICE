@@ -1,0 +1,18 @@
+Publisher icon collection: Heroicons Animated (heroicons-animated)
+Icons: 316 icons (aliases and hidden icons included; 316 with a static pose).
+Upstream inventory: 316 icons + 0 aliases; 316 included, 0 excluded.
+Source: https://github.com/Aniket-508/heroicons-animated
+Upstream revision: 8cbdcf9dfc2bea00c6696d9b3b9c6ad03c95b7e9
+Author: Aniket Pawar
+License: MIT
+License URL: https://github.com/Aniket-508/heroicons-animated/blob/8cbdcf9dfc2bea00c6696d9b3b9c6ad03c95b7e9/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/heroicons-animated.txt, SHA-256 080a972137bff8ba48056a82c51e5c071fbefa54435b6bf78b7dc4c93df93288)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

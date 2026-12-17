@@ -1,0 +1,50 @@
+Emblemicons (emblemicons) — publisher notice bundle
+
+Direct publisher source: https://github.com/emblemicons/emblemicons
+Pinned revision: 1d5703389ba16ce23b3598c70e3d9bb157fa2fa3 (master)
+License: MIT
+Publisher: Manish Bharvey
+Retrieved: 2026-11-13
+
+This bundle covers artwork extracted directly from the publisher inputs
+identified above. The artwork remains licensed by the publisher under the
+terms reproduced verbatim. The NSH wrapper code is MIT-licensed and does
+not relicense these assets.
+
+--- PUBLISHER GRANT / COPYRIGHT ---
+
+--- BEGIN emblemicons/emblemicons/LICENSE.md @ 1d5703389ba16ce23b3598c70e3d9bb157fa2fa3 (verbatim) ---
+MIT License
+
+Copyright (c) 2020 Manish Bharvey
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- END emblemicons/emblemicons/LICENSE.md @ 1d5703389ba16ce23b3598c70e3d9bb157fa2fa3 (verbatim) ---
+
+--- NOTES ---
+
+* The transparent assets/svg tree is extracted; assets/svg-bg-white contains white-background variants of the same artwork.
+
+--- OBLIGATIONS ---
+
+* Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+* Include the upstream author attribution, source URL and license in the generated attribution manifest.
+* Do not use the authors' names to endorse derived products without permission.
+* Copyright and trademark rights are not granted; brand names and logos remain their owners' property.

@@ -1,0 +1,19 @@
+Publisher icon collection: Akar Icons (akar-icons)
+Icons: 454 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 454 icons + 0 aliases; 454 included, 0 excluded.
+Source: https://github.com/artcoholic/akar-icons
+Upstream revision: a88023a51bfc3cb86c3bbb3db8fce39b1a58729b (1.9.31)
+Author: Arturo Wibawa
+License: MIT
+License URL: https://raw.githubusercontent.com/artcoholic/akar-icons/a88023a51bfc3cb86c3bbb3db8fce39b1a58729b/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/akar-icons.txt, SHA-256 333d0af8cb1b82b754c178dbe25537bc6cad4213d6e4e42e0dce238ce0f9eedf)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

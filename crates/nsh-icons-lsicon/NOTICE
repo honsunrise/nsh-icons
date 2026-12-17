@@ -1,0 +1,19 @@
+Publisher icon collection: Lsicon (lsicon)
+Icons: 1006 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1006 icons + 0 aliases; 1006 included, 0 excluded.
+Source: https://github.com/wisdesignsystem/lsicon
+Upstream revision: c74a3e88f146559b8810970e9e2f95e48e5900a8
+Author: Wis Design (seergb)
+License: MIT
+License URL: https://github.com/wisdesignsystem/lsicon/blob/c74a3e88f146559b8810970e9e2f95e48e5900a8/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/lsicon.txt, SHA-256 dcb5cc56ccf36c32e61970469691bc2bed5f68cb31438114a37606ae336a5000)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.
+- Do not use the publisher name to endorse a derived product without written permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

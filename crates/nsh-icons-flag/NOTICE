@@ -1,0 +1,19 @@
+Publisher icon collection: Flag Icons (flag)
+Icons: 271 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 271 icons + 0 aliases; 271 included, 0 excluded.
+Source: https://github.com/lipis/flag-icons
+Upstream revision: ac7e0eb3259eb62aa6100c435607e2fe03896a97 (7.6.0)
+Author: Panayiotis Lipiridis
+License: MIT
+License URL: https://raw.githubusercontent.com/lipis/flag-icons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/flag.txt, SHA-256 89f60def7a80041454dff76627577ca3112a5aa06ff5733a87efdf57e83983ec)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

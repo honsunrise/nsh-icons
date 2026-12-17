@@ -1,0 +1,21 @@
+Publisher icon collection: Font Awesome 6 Regular (fa6-regular)
+Icons: 163 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 163 icons + 0 aliases; 163 included, 0 excluded.
+Source: https://github.com/FortAwesome/Font-Awesome/tree/af620534bfc3c2d4cbefcfeec29603bbe7809e64
+Upstream revision: af620534bfc3c2d4cbefcfeec29603bbe7809e64 (6.7.2)
+Author: Fonticons, Inc. (Dave Gandy)
+License: CC-BY-4.0
+License URL: https://github.com/FortAwesome/Font-Awesome/blob/af620534bfc3c2d4cbefcfeec29603bbe7809e64/LICENSE.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/fa6-regular.txt, SHA-256 a843e526649d6c5631deaa427ddbcf6b6f93fcc060ba0bd7f68f1dfb90f73ff1)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Credit the upstream author(s), link the CC BY 4.0 license, and state that the files were converted or normalized for this catalog.
+- Do not imply endorsement by the upstream author.
+- Creative Commons licenses do not grant trademark rights; brand names and logos remain the property of their owners.
+- Only CC-BY-4.0 SVG icons are shipped; Font Awesome fonts (OFL-1.1) and code (MIT) are not.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

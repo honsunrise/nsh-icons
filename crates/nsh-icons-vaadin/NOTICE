@@ -1,0 +1,22 @@
+Publisher icon collection: Vaadin Icons (vaadin)
+Icons: 636 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 636 icons + 0 aliases; 636 included, 0 excluded.
+Source: https://github.com/vaadin/web-components
+Upstream revision: d0153f53a6d938b7ae4e6fb8ab76d3c5ad010be3 (25.4.0-alpha6)
+Author: Vaadin Ltd
+License: CC-BY-4.0
+License URL: https://github.com/vaadin/web-components/blob/d0153f53a6d938b7ae4e6fb8ab76d3c5ad010be3/packages/icons/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/vaadin.txt, SHA-256 ffd75e1a4010032e8ad893f8aed040e8f9b9671ab61abb0b31cdcd44831f49bd)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.
+- Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.
+- Do not imply endorsement by the upstream author.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- The Apache-2.0 licence text is retained for the upstream source code; it does not replace the CC BY 4.0 icon grant.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

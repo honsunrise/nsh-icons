@@ -1,0 +1,21 @@
+Publisher icon collection: Sargam Icons (si)
+Icons: 1299 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1299 icons + 0 aliases; 1299 included, 0 excluded.
+Source: https://github.com/planetabhi/sargam-icons
+Upstream revision: fa55e536a8682acf19fec9795c208665fe0a9ff6 (1.6.7)
+Author: Abhimanyu Rana (@planetabhi)
+License: MIT
+License URL: https://github.com/planetabhi/sargam-icons/blob/fa55e536a8682acf19fec9795c208665fe0a9ff6/LICENSE.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/si.txt, SHA-256 325d618191c6aa182e80746fcf9a9a7bda5d2b755bf93e7ca706d88b2d34545c)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- Upstream uses a modified MIT text: reproduce LICENSE.txt verbatim rather than substituting the canonical MIT template.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

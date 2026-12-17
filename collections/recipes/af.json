@@ -1,0 +1,2002 @@
+{
+  "schema": 1,
+  "collections": {
+    "academicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/jpswalsh/academicons",
+        "revision": "6b46772fcfca93da940cbe6735c44f55e7717ed5"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md",
+        "package.json",
+        ".npmignore"
+      ],
+      "info": {
+        "name": "Academicons",
+        "palette": false,
+        "category": "Thematic",
+        "version": "1.9.5"
+      }
+    },
+    "akar-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/artcoholic/akar-icons",
+        "revision": "a88023a51bfc3cb86c3bbb3db8fce39b1a58729b"
+      },
+      "assets": [
+        {
+          "glob": "src/svg/*.svg",
+          "stripPrefix": "src/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Akar Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "1.9.31"
+      }
+    },
+    "andrsrxn": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/andrsrxn/icons",
+        "revision": "dfcfe55e90e2b09ffacb39b4384101382a804978"
+      },
+      "assets": [
+        {
+          "glob": "packages/raw-icons/src/ui/*.svg",
+          "stripPrefix": "packages/raw-icons/src/ui/",
+          "basename": true,
+          "category": "ui"
+        },
+        {
+          "glob": "packages/raw-icons/src/flags/*.svg",
+          "stripPrefix": "packages/raw-icons/src/flags/",
+          "basename": true,
+          "prefix": "flag-",
+          "category": "flags"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "andrsrxn/icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ]
+      }
+    },
+    "ant-design": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/ant-design/ant-design-icons",
+        "revision": "7f2516ac91226d2b41f93b35cb5197c8d94f7189"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons-svg/svg/outlined/*.svg",
+          "stripPrefix": "packages/icons-svg/svg/outlined/",
+          "basename": true,
+          "category": "outlined"
+        },
+        {
+          "glob": "packages/icons-svg/svg/filled/*.svg",
+          "stripPrefix": "packages/icons-svg/svg/filled/",
+          "basename": true,
+          "suffix": "-filled",
+          "category": "filled"
+        },
+        {
+          "glob": "packages/icons-svg/svg/twotone/*.svg",
+          "stripPrefix": "packages/icons-svg/svg/twotone/",
+          "basename": true,
+          "suffix": "-twotone",
+          "category": "twotone"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Ant Design Icons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Has Padding"
+        ]
+      }
+    },
+    "arcticons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Arcticons-Team/Arcticons",
+        "revision": "4352d0e53c991111c5bca22d116aba227196ad7c"
+      },
+      "assets": [
+        {
+          "glob": "icons/black/*.svg",
+          "stripPrefix": "icons/black/",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "^_",
+              "replacement": ""
+            },
+            {
+              "pattern": "_",
+              "replacement": "-"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Arcticons",
+        "palette": false,
+        "category": "High Detail",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ]
+      }
+    },
+    "at-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Voxybuns/at-icons",
+        "revision": "625801c41bbdee4131cc0823e8688a5f0279e976"
+      },
+      "assets": [
+        {
+          "glob": "addons/at-icons/animation/*.svg",
+          "stripPrefix": "addons/at-icons/animation/",
+          "basename": true,
+          "prefix": "animation-",
+          "kebabCase": true,
+          "category": "animation"
+        },
+        {
+          "glob": "addons/at-icons/control/*.svg",
+          "stripPrefix": "addons/at-icons/control/",
+          "basename": true,
+          "prefix": "control-",
+          "kebabCase": true,
+          "category": "control"
+        },
+        {
+          "glob": "addons/at-icons/mesh/*.svg",
+          "stripPrefix": "addons/at-icons/mesh/",
+          "basename": true,
+          "prefix": "mesh-",
+          "kebabCase": true,
+          "category": "mesh"
+        },
+        {
+          "glob": "addons/at-icons/node/*.svg",
+          "stripPrefix": "addons/at-icons/node/",
+          "basename": true,
+          "prefix": "node-",
+          "kebabCase": true,
+          "category": "node"
+        },
+        {
+          "glob": "addons/at-icons/node2d/*.svg",
+          "stripPrefix": "addons/at-icons/node2d/",
+          "basename": true,
+          "prefix": "node2d-",
+          "kebabCase": true,
+          "category": "node2d"
+        },
+        {
+          "glob": "addons/at-icons/node3d/*.svg",
+          "stripPrefix": "addons/at-icons/node3d/",
+          "basename": true,
+          "prefix": "node3d-",
+          "kebabCase": true,
+          "category": "node3d"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "@icons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ]
+      }
+    },
+    "bi": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/twbs/icons",
+        "revision": "829d2bc2b87543c7d781c815ca4f0feee8cf9e45"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Bootstrap Icons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes"
+        ],
+        "version": "1.13.2"
+      }
+    },
+    "bitcoin-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/BitcoinDesign/Bitcoin-Icons",
+        "revision": "bd5a9b0334073d4bb8899effeb06bcc400127700"
+      },
+      "assets": [
+        {
+          "glob": "svg/outline/*.svg",
+          "stripPrefix": "svg/outline/",
+          "basename": true,
+          "exclude": [
+            "svg/outline/satoshi-v1.svg",
+            "svg/outline/satoshi-v2.svg",
+            "svg/outline/satoshi-v3.svg"
+          ],
+          "category": "outline"
+        },
+        {
+          "glob": "svg/filled/*.svg",
+          "stripPrefix": "svg/filled/",
+          "basename": true,
+          "suffix": "-filled",
+          "exclude": [
+            "svg/filled/satoshi-v1.svg",
+            "svg/filled/satoshi-v2.svg",
+            "svg/filled/satoshi-v3.svg"
+          ],
+          "category": "filled"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "LICENSE-MIT"
+      ],
+      "info": {
+        "name": "Bitcoin Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "0.1.11"
+      }
+    },
+    "boxicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/box-icons/boxicons-core",
+        "revision": "07f17b2aced3ba51a88255b3ba3ee661a1556e52"
+      },
+      "assets": [
+        {
+          "glob": "svg/basic/*.svg",
+          "stripPrefix": "svg/basic/bx-",
+          "basename": true,
+          "category": "basic"
+        },
+        {
+          "glob": "svg/filled/*.svg",
+          "stripPrefix": "svg/filled/bx-",
+          "basename": true,
+          "suffix": "-filled",
+          "category": "filled"
+        },
+        {
+          "glob": "svg/brands/*.svg",
+          "stripPrefix": "svg/brands/bx-",
+          "basename": true,
+          "suffix": "-brands",
+          "category": "brands"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Boxicons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.0.5"
+      }
+    },
+    "bpmn": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/bpmn-io/bpmn-font",
+        "revision": "d6ee8cdab50e1f5ff151d20fef7dd51a75e6024d"
+      },
+      "assets": [
+        {
+          "glob": "source/symbols/**/*.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "BPMN",
+        "palette": false,
+        "tags": [
+          "Has Padding"
+        ],
+        "version": "0.13.0"
+      }
+    },
+    "brandico": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/fontello/brandico.font",
+        "revision": "13c5a1e8fcacbbc53c6fab2ae57a331a337899fe"
+      },
+      "assets": [
+        {
+          "glob": "src/svg/*.svg",
+          "stripPrefix": "src/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Brandico",
+        "palette": false,
+        "category": "Logos"
+      }
+    },
+    "bubbles": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/leemonade/bubbles",
+        "revision": "5abbec4ca92be64aa25fcb1c925207bf2d7d5913"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons/src/outline/*.svg",
+          "stripPrefix": "packages/icons/src/outline/",
+          "basename": true,
+          "category": "outline"
+        },
+        {
+          "glob": "packages/icons/src/solid/*.svg",
+          "stripPrefix": "packages/icons/src/solid/",
+          "basename": true,
+          "suffix": "-solid",
+          "category": "solid"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Bubbles",
+        "palette": false,
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ]
+      }
+    },
+    "bx": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/box-icons/boxicons-core",
+        "revision": "07f17b2aced3ba51a88255b3ba3ee661a1556e52"
+      },
+      "assets": [
+        {
+          "glob": "svg/basic/*.svg",
+          "stripPrefix": "svg/basic/bx-",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Boxicons Basic",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.0.5"
+      }
+    },
+    "bxl": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/box-icons/boxicons-core",
+        "revision": "07f17b2aced3ba51a88255b3ba3ee661a1556e52"
+      },
+      "assets": [
+        {
+          "glob": "svg/brands/*.svg",
+          "stripPrefix": "svg/brands/bx-",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Boxicons Brands",
+        "palette": false,
+        "category": "Logos",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.0.5"
+      }
+    },
+    "bxs": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/box-icons/boxicons-core",
+        "revision": "07f17b2aced3ba51a88255b3ba3ee661a1556e52"
+      },
+      "assets": [
+        {
+          "glob": "svg/filled/*.svg",
+          "stripPrefix": "svg/filled/bx-",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Boxicons Filled",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.0.5"
+      }
+    },
+    "bytesize": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/danklammer/bytesize-icons",
+        "revision": "210d2f81c340c838053eed4c5a0385fbf2a033e9"
+      },
+      "assets": [
+        {
+          "glob": "dist/icons/*.svg",
+          "stripPrefix": "dist/icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Bytesize Icons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "1.4.0"
+      }
+    },
+    "carbon": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/carbon-design-system/carbon",
+        "revision": "1e17b61f5dc8873d68eabcc5c3cce2da41c4e5ba"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons/src/svg/32/**/*.svg",
+          "stripPrefix": "packages/icons/src/svg/32/",
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Carbon",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ]
+      }
+    },
+    "catppuccin": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/catppuccin/vscode-icons",
+        "revision": "b6915da9f6889b683a110aa747de96c2820a537d"
+      },
+      "assets": [
+        {
+          "glob": "icons/mocha/*.svg",
+          "stripPrefix": "icons/mocha/",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "^_",
+              "replacement": ""
+            },
+            {
+              "pattern": "_",
+              "replacement": "-"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Catppuccin Icons",
+        "palette": true,
+        "category": "Programming",
+        "version": "1.26.0"
+      }
+    },
+    "charm": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/jaynewey/charm-icons",
+        "revision": "8115fa8fd3e1008815fe2734117e37d2b30882f1"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Charm Icons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "0.12.1"
+      }
+    },
+    "cib": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/coreui/coreui-icons",
+        "revision": "88d1cfc47fc3cc84114de2a01b04db11a941bdf9"
+      },
+      "assets": [
+        {
+          "glob": "svg/brand/*.svg",
+          "stripPrefix": "svg/brand/cib-",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "CoreUI Brands",
+        "palette": false,
+        "category": "Logos",
+        "version": "3.1.0"
+      }
+    },
+    "cif": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/coreui/coreui-icons",
+        "revision": "88d1cfc47fc3cc84114de2a01b04db11a941bdf9"
+      },
+      "assets": [
+        {
+          "glob": "svg/flag/*.svg",
+          "stripPrefix": "svg/flag/cif-",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "CoreUI Flags",
+        "palette": true,
+        "category": "Flags",
+        "version": "3.1.0"
+      }
+    },
+    "cil": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/coreui/coreui-icons",
+        "revision": "88d1cfc47fc3cc84114de2a01b04db11a941bdf9"
+      },
+      "assets": [
+        {
+          "glob": "svg/free/*.svg",
+          "stripPrefix": "svg/free/cil-",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "CoreUI Free",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "version": "3.1.0"
+      }
+    },
+    "circle-flags": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/HatScripts/circle-flags",
+        "revision": "379588b5da95482d6bbf10bd45644a35b0609ea6"
+      },
+      "assets": [
+        {
+          "glob": "flags/*.svg",
+          "stripPrefix": "flags/",
+          "basename": true,
+          "category": "countries"
+        },
+        {
+          "glob": "flags/language/*.svg",
+          "stripPrefix": "flags/language/",
+          "basename": true,
+          "prefix": "language-",
+          "category": "language"
+        },
+        {
+          "glob": "flags/other/*.svg",
+          "stripPrefix": "flags/other/",
+          "basename": true,
+          "prefix": "other-",
+          "category": "other"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Circle Flags",
+        "palette": true,
+        "category": "Flags"
+      }
+    },
+    "circum": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Klarr-Agency/Circum-Icons",
+        "revision": "cec1364b5199f55e946a9a8360385a958b98cc60"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Circum Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Has Padding"
+        ],
+        "version": "1.0.0"
+      }
+    },
+    "clarity": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/vmware-archive/clarity-assets",
+        "revision": "a84864f436294097ede3199e9be7c3fe9d95593e"
+      },
+      "assets": [
+        {
+          "glob": "icons/core/*.svg",
+          "stripPrefix": "icons/core/",
+          "basename": true,
+          "prefix": "core-",
+          "category": "core"
+        },
+        {
+          "glob": "icons/essential/*.svg",
+          "stripPrefix": "icons/essential/",
+          "basename": true,
+          "prefix": "essential-",
+          "category": "essential"
+        },
+        {
+          "glob": "icons/commerce/*.svg",
+          "stripPrefix": "icons/commerce/",
+          "basename": true,
+          "prefix": "commerce-",
+          "category": "commerce"
+        },
+        {
+          "glob": "icons/chart/*.svg",
+          "stripPrefix": "icons/chart/",
+          "basename": true,
+          "prefix": "chart-",
+          "category": "chart"
+        },
+        {
+          "glob": "icons/media/*.svg",
+          "stripPrefix": "icons/media/",
+          "basename": true,
+          "prefix": "media-",
+          "category": "media"
+        },
+        {
+          "glob": "icons/social/*.svg",
+          "stripPrefix": "icons/social/",
+          "basename": true,
+          "prefix": "social-",
+          "category": "social"
+        },
+        {
+          "glob": "icons/technology/*.svg",
+          "stripPrefix": "icons/technology/",
+          "basename": true,
+          "prefix": "technology-",
+          "category": "technology"
+        },
+        {
+          "glob": "icons/text-edit/*.svg",
+          "stripPrefix": "icons/text-edit/",
+          "basename": true,
+          "prefix": "text-edit-",
+          "category": "text-edit"
+        },
+        {
+          "glob": "icons/travel/*.svg",
+          "stripPrefix": "icons/travel/",
+          "basename": true,
+          "prefix": "travel-",
+          "category": "travel"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "NOTICE.txt"
+      ],
+      "info": {
+        "name": "Clarity",
+        "palette": false,
+        "category": "UI Other / Mixed Grid",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ]
+      }
+    },
+    "codex": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/davidabou/icons",
+        "revision": "81b56245e7dc6799ca2b7fb93f4ca54a5f93be36"
+      },
+      "assets": [
+        {
+          "glob": "src/icons/*.svg",
+          "stripPrefix": "src/icons/",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "CodeX Icons",
+        "palette": false,
+        "category": "UI Other / Mixed Grid",
+        "tags": [
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "0.3.0"
+      }
+    },
+    "coolicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/krystonschwarze/coolicons",
+        "revision": "5e1b87e100c52f6f333d1308f94e1e22744ed274"
+      },
+      "assets": [
+        {
+          "glob": "icons/svg/line/regular/*.svg",
+          "stripPrefix": "icons/svg/line/regular/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "coolicons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "5.3.0"
+      }
+    },
+    "cryptocurrency": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/spothq/cryptocurrency-icons",
+        "revision": "1a63530be6e374711a8554f31b17e4cb92c25fa5"
+      },
+      "assets": [
+        {
+          "glob": "svg/black/*.svg",
+          "stripPrefix": "svg/black/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Cryptocurrency Icons",
+        "palette": false,
+        "category": "Logos",
+        "version": "0.18.1"
+      }
+    },
+    "cryptocurrency-color": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/spothq/cryptocurrency-icons",
+        "revision": "1a63530be6e374711a8554f31b17e4cb92c25fa5"
+      },
+      "assets": [
+        {
+          "glob": "svg/color/*.svg",
+          "stripPrefix": "svg/color/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Cryptocurrency Color Icons",
+        "palette": true,
+        "category": "Logos",
+        "version": "0.18.1"
+      }
+    },
+    "cuida": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Sysvale/cuida-icons",
+        "revision": "ad4789a44ae7f4c0c7c996e97a8b0e60474befb8"
+      },
+      "assets": [
+        {
+          "glob": "svg-icons/*.svg",
+          "stripPrefix": "svg-icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Cuida Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.18.0"
+      }
+    },
+    "dashicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/WordPress/dashicons",
+        "revision": "628951563b9c0f0d293af8e40c9b0b3da5e2880d"
+      },
+      "assets": [
+        {
+          "glob": "sources/svg/*.svg",
+          "stripPrefix": "sources/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "package.json"
+      ],
+      "info": {
+        "name": "Dashicons",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "0.9.0"
+      }
+    },
+    "devicon": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/devicons/devicon",
+        "revision": "32fe1d3b3f36ad11f90ab94f7db59738139c2bf6"
+      },
+      "assets": [
+        {
+          "glob": "icons/*/*.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Devicon",
+        "palette": true,
+        "category": "Programming",
+        "version": "2.18.0"
+      }
+    },
+    "devicon-line": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/devicons/devicon",
+        "revision": "32fe1d3b3f36ad11f90ab94f7db59738139c2bf6"
+      },
+      "assets": [
+        {
+          "glob": "icons/*/*-line*.svg",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "-line-wordmark$",
+              "replacement": "-wordmark"
+            },
+            {
+              "pattern": "-line$",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Devicon Line",
+        "palette": false,
+        "category": "Programming",
+        "version": "2.18.0"
+      }
+    },
+    "devicon-original": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/devicons/devicon",
+        "revision": "32fe1d3b3f36ad11f90ab94f7db59738139c2bf6"
+      },
+      "assets": [
+        {
+          "glob": "icons/*/*-original*.svg",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "-original-wordmark$",
+              "replacement": "-wordmark"
+            },
+            {
+              "pattern": "-original$",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Devicon Original",
+        "palette": true,
+        "category": "Programming",
+        "version": "2.18.0"
+      }
+    },
+    "devicon-plain": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/devicons/devicon",
+        "revision": "32fe1d3b3f36ad11f90ab94f7db59738139c2bf6"
+      },
+      "assets": [
+        {
+          "glob": "icons/*/*-plain*.svg",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "-plain-wordmark$",
+              "replacement": "-wordmark"
+            },
+            {
+              "pattern": "-plain$",
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Devicon Plain",
+        "palette": false,
+        "category": "Programming",
+        "version": "2.18.0"
+      }
+    },
+    "dinkie-icons": {
+      "source": {
+        "type": "archive",
+        "repository": "https://github.com/atelier-anchor/dinkie-icons",
+        "revision": "0.4.6",
+        "url": "https://registry.npmjs.org/@dinkie-icons/react/-/react-0.4.6.tgz",
+        "sha256": "d3e0032c3e806f58f5a4dad2a13a0e1a198f6aabe4a9b9a475a8ee0d6d427dbe",
+        "stripComponents": 1,
+        "evidence": [
+          {
+            "url": "https://raw.githubusercontent.com/atelier-anchor/dinkie-icons/bd7be6a283e545c0776e59d8454df581212feed2/LICENSE",
+            "sha256": "e771bda6cb01565e37fba10da81e4690ed86f54669adcacef2210276b334a46e",
+            "path": "LICENSE"
+          }
+        ]
+      },
+      "assets": [
+        {
+          "glob": "dist/dinkie-icons-react.js"
+        }
+      ],
+      "licenseFiles": [
+        "package.json",
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Dinkie Icons",
+        "palette": false,
+        "category": "UI Other / Mixed Grid",
+        "version": "0.4.6"
+      },
+      "adapter": "af",
+      "adapterOptions": {
+        "kind": "dinkie",
+        "module": "dist/dinkie-icons-react.js"
+      }
+    },
+    "doodle-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/oreo-design/doodle-icons",
+        "revision": "f356216199f7e5bc08a18fa4a977757768a2b069"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Oreo Doodle Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "0.3.0"
+      }
+    },
+    "duo-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/fernandcf/duo-icons",
+        "revision": "82883aabbf6841f84b9ee8979382c5fb8ad96b3f"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Duoicons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.1.4"
+      }
+    },
+    "ei": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/evil-icons/evil-icons",
+        "revision": "72b781ace97779928fc22bbd502fb49f022db8e4"
+      },
+      "assets": [
+        {
+          "glob": "assets/icons/*.svg",
+          "stripPrefix": "assets/icons/ei-",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Evil Icons",
+        "palette": false,
+        "category": "UI Other / Mixed Grid",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.10.1"
+      }
+    },
+    "el": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/dovy/elusive-icons",
+        "revision": "5ddd9167c8479ec07b78f3ba7150dc4ad32cc7bc"
+      },
+      "assets": [
+        {
+          "glob": "dev/icons-svg/*.svg",
+          "stripPrefix": "dev/icons-svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md",
+        "package.json",
+        "bower.json"
+      ],
+      "info": {
+        "name": "Elusive Icons",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "version": "2.0.0"
+      }
+    },
+    "emblemicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/emblemicons/emblemicons",
+        "revision": "1d5703389ba16ce23b3598c70e3d9bb157fa2fa3"
+      },
+      "assets": [
+        {
+          "glob": "assets/svg/*.svg",
+          "stripPrefix": "assets/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Emblemicons",
+        "palette": false
+      }
+    },
+    "emojione": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/EmojiTwo/emojitwo",
+        "revision": "311eff547b3ff4a61fdbae897dd09d41416048fc"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Emoji One (Colored)",
+        "palette": true,
+        "category": "Emoji",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "2.3.0"
+      }
+    },
+    "emojione-monotone": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/EmojiTwo/emojitwo",
+        "revision": "311eff547b3ff4a61fdbae897dd09d41416048fc"
+      },
+      "assets": [
+        {
+          "glob": "svg_bw/*.svg",
+          "stripPrefix": "svg_bw/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Emoji One (Monotone)",
+        "palette": false,
+        "category": "Emoji",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "2.3.0"
+      }
+    },
+    "emojione-v1": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/joypixels/emojione-legacy",
+        "revision": "02a689484c131db90ac64a064e39c90cbe6b939e"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Emoji One (v1)",
+        "palette": true,
+        "category": "Emoji"
+      }
+    },
+    "energy-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Sam-r-passmore/energy-icons",
+        "revision": "3278ae9cc224d3880c056d0cf614b02eb19cb0ec"
+      },
+      "assets": [
+        {
+          "glob": "icons/*/20.svg",
+          "stripPrefix": "icons/",
+          "rename": [
+            {
+              "pattern": "^(.+)/20$",
+              "replacement": "$1-20"
+            }
+          ]
+        },
+        {
+          "glob": "icons/*/20-bold.svg",
+          "stripPrefix": "icons/",
+          "rename": [
+            {
+              "pattern": "^(.+)/20-bold$",
+              "replacement": "$1-20-bold"
+            }
+          ]
+        },
+        {
+          "glob": "icons/*/48.svg",
+          "stripPrefix": "icons/",
+          "rename": [
+            {
+              "pattern": "^(.+)/48$",
+              "replacement": "$1-48"
+            }
+          ]
+        },
+        {
+          "glob": "icons/*/48-bold.svg",
+          "stripPrefix": "icons/",
+          "rename": [
+            {
+              "pattern": "^(.+)/48-bold$",
+              "replacement": "$1-48-bold"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Energy Icons",
+        "palette": false,
+        "category": "UI Other / Mixed Grid",
+        "tags": [
+          "Has Padding"
+        ],
+        "version": "1.8.0"
+      }
+    },
+    "ep": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/element-plus/element-plus-icons",
+        "revision": "e9cb3c980a07eeb8c320bb39e9a2fe2217e0a258"
+      },
+      "assets": [
+        {
+          "glob": "packages/svg/*.svg",
+          "stripPrefix": "packages/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Element Plus",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "2.3.2"
+      }
+    },
+    "eva": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/akveo/eva-icons",
+        "revision": "70d2471ff88ab1385d3310b93a406243377b53d5"
+      },
+      "assets": [
+        {
+          "glob": "package/icons/fill/svg/*.svg",
+          "stripPrefix": "package/icons/fill/svg/",
+          "basename": true,
+          "suffix": "-fill",
+          "category": "fill"
+        },
+        {
+          "glob": "package/icons/outline/svg/*.svg",
+          "stripPrefix": "package/icons/outline/svg/",
+          "basename": true,
+          "suffix": "-outline",
+          "category": "outline"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.txt"
+      ],
+      "info": {
+        "name": "Eva Icons",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.1.3"
+      }
+    },
+    "f7": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/framework7io/framework7-icons",
+        "revision": "7fb38494ba82cbef74d4f7e725431544c8ea1ee5"
+      },
+      "assets": [
+        {
+          "glob": "package/svg/*.svg",
+          "stripPrefix": "package/svg/",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "_",
+              "replacement": "-"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Framework7 Icons",
+        "palette": false,
+        "category": "UI Other / Mixed Grid",
+        "tags": [
+          "Has Padding"
+        ],
+        "version": "5.0.5"
+      }
+    },
+    "fad": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/fefanto/fontaudio",
+        "revision": "320ea19819bf66429fa772d6c04614ae75815895"
+      },
+      "assets": [
+        {
+          "glob": "svgs/*.svg",
+          "stripPrefix": "svgs/fad-",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md",
+        "LICENSE"
+      ],
+      "info": {
+        "name": "FontAudio",
+        "palette": false,
+        "category": "Thematic",
+        "tags": [
+          "Has Padding"
+        ]
+      }
+    },
+    "famicons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/familyjs/famicons",
+        "revision": "e702639cfe08c6ff087d25b34c57540c1f63c1e3"
+      },
+      "assets": [
+        {
+          "glob": "src/svg/*.svg",
+          "stripPrefix": "src/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Famicons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "7.2.3"
+      }
+    },
+    "fe": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/feathericon/feathericon",
+        "revision": "c60fd50debdce9fc6bfda37eda2d7c812e769d03"
+      },
+      "assets": [
+        {
+          "glob": "src/svg/*.svg",
+          "stripPrefix": "src/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Feather Icon",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.0.2"
+      }
+    },
+    "feather": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/feathericons/feather",
+        "revision": "3dc050d97405062eba78aa57115c0a15c63abdaa"
+      },
+      "assets": [
+        {
+          "glob": "icons/*.svg",
+          "stripPrefix": "icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Feather Icons",
+        "palette": false,
+        "tags": [
+          "Precise Shapes",
+          "Has Padding",
+          "Uses Stroke"
+        ],
+        "version": "4.29.2"
+      }
+    },
+    "file-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/file-icons/icons",
+        "revision": "e6e6e6ac8cb1d91867167c228c00a667f4d47101"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "File Icons",
+        "palette": false,
+        "category": "Programming"
+      }
+    },
+    "flag": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/lipis/flag-icons",
+        "revision": "ac7e0eb3259eb62aa6100c435607e2fe03896a97"
+      },
+      "assets": [
+        {
+          "glob": "flags/4x3/*.svg",
+          "stripPrefix": "flags/4x3/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Flag Icons",
+        "palette": true,
+        "category": "Flags",
+        "tags": [
+          "Uses Stroke"
+        ],
+        "version": "7.6.0"
+      }
+    },
+    "flagpack": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/Yummygum/flagpack-core",
+        "revision": "6e57695337a46831d3772ab4945d7a7f8e25d5c1"
+      },
+      "assets": [
+        {
+          "glob": "svg/m/*.svg",
+          "stripPrefix": "svg/m/",
+          "basename": true,
+          "kebabCase": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Flagpack",
+        "palette": true,
+        "category": "Flags",
+        "version": "2.1.0"
+      }
+    },
+    "flat-color-icons": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/icons8/flat-color-icons",
+        "revision": "1bf90d5ff118bc6690120ff9fdfe234565b7e414"
+      },
+      "assets": [
+        {
+          "glob": "svg/*.svg",
+          "stripPrefix": "svg/",
+          "basename": true,
+          "rename": [
+            {
+              "pattern": "_",
+              "replacement": "-"
+            }
+          ]
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Flat Color Icons",
+        "palette": true,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Precise Shapes",
+          "Has Padding"
+        ],
+        "version": "1.0.2"
+      }
+    },
+    "flat-ui": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/designmodo/Flat-UI",
+        "revision": "cead40a83b12b678e278fd63dcbb06eb0a6520f4"
+      },
+      "assets": [
+        {
+          "glob": "app/images/icons/*.svg",
+          "stripPrefix": "app/images/icons/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "README.md"
+      ],
+      "info": {
+        "name": "Flat UI Icons",
+        "palette": true,
+        "version": "1.4.0"
+      }
+    },
+    "flowbite": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/themesberg/flowbite-icons",
+        "revision": "4f85985690fdd553e029f7415d90d32142bb5452"
+      },
+      "assets": [
+        {
+          "glob": "src/outline/**/*.svg",
+          "basename": true,
+          "category": "outline"
+        },
+        {
+          "glob": "src/solid/**/*.svg",
+          "basename": true,
+          "suffix": "-solid",
+          "category": "solid"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Flowbite Icons",
+        "palette": false,
+        "category": "UI 24px",
+        "tags": [
+          "Uses Stroke"
+        ],
+        "version": "1.5.0"
+      }
+    },
+    "fontelico": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/fontello/fontelico.font",
+        "revision": "2148ba79fe25287cfc06e6eb76e184fd533846fc"
+      },
+      "assets": [
+        {
+          "glob": "src/svg/*.svg",
+          "stripPrefix": "src/svg/",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "README.md"
+      ],
+      "info": {
+        "name": "Fontelico",
+        "palette": false
+      }
+    },
+    "fontisto": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/kenangundogan/fontisto",
+        "revision": "ab2364a6e61bd6e4af1cf62a167485d658911ded"
+      },
+      "assets": [
+        {
+          "glob": "icons/svg/**/*.svg",
+          "basename": true
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "info": {
+        "name": "Fontisto",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Precise Shapes"
+        ],
+        "version": "3.0.4"
+      }
+    },
+    "formkit": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/formkit/formkit",
+        "revision": "990590a376c965e7a8fbd6f7061bc5b7528528f0"
+      },
+      "assets": [
+        {
+          "glob": "packages/icons/src/icons/**/*.ts"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE",
+        "packages/icons/LICENSE",
+        "packages/icons/package.json"
+      ],
+      "info": {
+        "name": "FormKit Icons",
+        "palette": false,
+        "category": "UI 16px / 32px",
+        "tags": [
+          "Precise Shapes"
+        ],
+        "version": "2.5.0"
+      },
+      "adapter": "af",
+      "adapterOptions": {
+        "kind": "formkit",
+        "glob": "packages/icons/src/icons/**/*.ts"
+      }
+    },
+    "foundation": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/zurb/foundation-icons",
+        "revision": "74f63dc35d569a8b796e86add76a0a535f96f734"
+      },
+      "assets": [
+        {
+          "glob": "foundation_icons_*/fonts/*.ttf"
+        },
+        {
+          "glob": "foundation_icons_*/stylesheets/*.css"
+        }
+      ],
+      "licenseFiles": [
+        "README.markdown",
+        "MIT-LICENSE.txt"
+      ],
+      "info": {
+        "name": "Foundation",
+        "palette": false,
+        "category": "Archive / Unmaintained",
+        "tags": [
+          "Has Padding"
+        ]
+      },
+      "adapter": "af",
+      "adapterOptions": {
+        "kind": "foundation",
+        "sets": [
+          {
+            "prefix": "",
+            "category": "general",
+            "font": "foundation_icons_general/fonts/general_foundicons.ttf",
+            "css": "foundation_icons_general/stylesheets/general_foundicons.css"
+          },
+          {
+            "prefix": "enclosed-",
+            "category": "enclosed",
+            "font": "foundation_icons_general_enclosed/fonts/general_enclosed_foundicons.ttf",
+            "css": "foundation_icons_general_enclosed/stylesheets/general_enclosed_foundicons.css"
+          },
+          {
+            "prefix": "social-",
+            "category": "social",
+            "font": "foundation_icons_social/fonts/social_foundicons.ttf",
+            "css": "foundation_icons_social/stylesheets/social_foundicons.css"
+          },
+          {
+            "prefix": "",
+            "category": "accessibility",
+            "font": "foundation_icons_accessibility/fonts/accessibility_foundicons.ttf",
+            "css": "foundation_icons_accessibility/stylesheets/accessibility_foundicons.css"
+          }
+        ]
+      }
+    },
+    "fxemoji": {
+      "source": {
+        "type": "git",
+        "repository": "https://github.com/mozilla/fxemoji",
+        "revision": "270af343bee346d8221f87806d2b1eee0438431a"
+      },
+      "assets": [
+        {
+          "glob": "svgs/people/u1F454-tie.svg",
+          "stripPrefix": "svgs/people/",
+          "basename": true,
+          "suffix": "-people",
+          "exclude": [
+            "svgs/**/*.layer*.svg"
+          ],
+          "category": "people"
+        },
+        {
+          "glob": "svgs/people/*.svg",
+          "stripPrefix": "svgs/people/",
+          "basename": true,
+          "exclude": [
+            "svgs/people/u1F454-tie.svg",
+            "svgs/**/*.layer*.svg"
+          ],
+          "category": "people"
+        },
+        {
+          "glob": "svgs/objects/*.svg",
+          "stripPrefix": "svgs/objects/",
+          "basename": true,
+          "exclude": [
+            "svgs/**/*.layer*.svg"
+          ],
+          "category": "objects"
+        },
+        {
+          "glob": "svgs/nature/*.svg",
+          "stripPrefix": "svgs/nature/",
+          "basename": true,
+          "exclude": [
+            "svgs/**/*.layer*.svg"
+          ],
+          "category": "nature"
+        },
+        {
+          "glob": "svgs/places/*.svg",
+          "stripPrefix": "svgs/places/",
+          "basename": true,
+          "exclude": [
+            "svgs/**/*.layer*.svg"
+          ],
+          "category": "places"
+        },
+        {
+          "glob": "svgs/symbols/*.svg",
+          "stripPrefix": "svgs/symbols/",
+          "basename": true,
+          "exclude": [
+            "svgs/**/*.layer*.svg"
+          ],
+          "category": "symbols"
+        },
+        {
+          "glob": "svgs/flags/*.svg",
+          "stripPrefix": "svgs/flags/",
+          "basename": true,
+          "exclude": [
+            "svgs/**/*.layer*.svg"
+          ],
+          "category": "flags"
+        }
+      ],
+      "licenseFiles": [
+        "LICENSE.md"
+      ],
+      "info": {
+        "name": "Firefox OS Emoji",
+        "palette": true,
+        "category": "Emoji",
+        "version": "0.0.2"
+      }
+    }
+  },
+  "excluded": {}
+}

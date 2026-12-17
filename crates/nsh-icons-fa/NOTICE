@@ -1,0 +1,21 @@
+Publisher icon collection: Font Awesome 4 (fa)
+Icons: 786 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 675 icons + 111 aliases; 786 included, 0 excluded.
+Source: https://github.com/FortAwesome/Font-Awesome/tree/a8386aae19e200ddb0f6845b5feeee5eb7013687
+Upstream revision: a8386aae19e200ddb0f6845b5feeee5eb7013687 (4.7.0)
+Author: Dave Gandy
+License: OFL-1.1
+License URL: https://github.com/FortAwesome/Font-Awesome/blob/a8386aae19e200ddb0f6845b5feeee5eb7013687/README.md#license
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/fa.txt, SHA-256 53ca7cd265c1460b949c07b350e5279c47211a539d949d917aea8dd3d5fadc27)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Retain the OFL text and the upstream copyright notice.
+- The extracted SVG outlines are modified versions of the Font Software; do not use the upstream font name or any Reserved Font Name for them and do not present them as the official font.
+- Do not sell the icons as standalone font software; embedding them in this software is permitted.
+- Modified versions of the font software must remain under OFL-1.1.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

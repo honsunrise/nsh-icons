@@ -1,0 +1,19 @@
+Publisher icon collection: Framework7 Icons (f7)
+Icons: 1252 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1252 icons + 0 aliases; 1252 included, 0 excluded.
+Source: https://github.com/framework7io/framework7-icons
+Upstream revision: 7fb38494ba82cbef74d4f7e725431544c8ea1ee5 (5.0.5)
+Author: Vladimir Kharlampidi
+License: MIT
+License URL: https://raw.githubusercontent.com/framework7io/framework7-icons/7fb38494ba82cbef74d4f7e725431544c8ea1ee5/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/f7.txt, SHA-256 980e12c190bbd0adde30c7aeca42cac16d517d156b5f2ff72decd0ac11a78d7a)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

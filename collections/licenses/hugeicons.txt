@@ -1,0 +1,38 @@
+hugeicons — Huge Icons
+
+Publisher source: https://github.com/hugeicons/hugeicons
+Pinned revision: main (commit 834e28d965946c1ee60d080027fe9dae4adc58d0)
+License: MIT
+License evidence: https://github.com/hugeicons/hugeicons/blob/834e28d965946c1ee60d080027fe9dae4adc58d0/LICENSE.md
+Retrieved: 2026-11-13
+Verification: commit resolved with git; 6138 free icons from icons/*.svg (5 duplicate filenames excluded)
+
+This file is the license bundle for the hugeicons icon set in this catalog. The
+artwork is redistributed from the publisher source named above; the publisher's
+grant and copyright notice are reproduced verbatim, followed by the license text
+the grant references where the publisher file does not already contain it.
+
+================================================================================
+PUBLISHER GRANT AND COPYRIGHT
+================================================================================
+MIT License
+
+Copyright (c) 2025 Hugeicons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

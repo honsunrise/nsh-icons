@@ -1,0 +1,18 @@
+Publisher icon collection: Lucide Extended (lucide-extended)
+Icons: 2900 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2900 icons + 0 aliases; 2900 included, 0 excluded.
+Source: https://github.com/applifted/lucide-extended
+Upstream revision: 6b136abc0aa0880a82c9d6706fe9e0a3355857de
+Author: Applifted and Lucide Icons contributors
+License: ISC
+License URL: https://github.com/applifted/lucide-extended/blob/6b136abc0aa0880a82c9d6706fe9e0a3355857de/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/lucide-extended.txt, SHA-256 0240c38e474690e9b5b69a3a56e9e0484194e330f082c75f2645f5349633d9b4)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

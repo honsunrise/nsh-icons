@@ -1,0 +1,55 @@
+[package]
+name = "nsh-icons-kubai"
+version = "0.1.0"
+edition = "2024"
+description = "Kubai icons for Native Shell (nshm): typed catalog, SVG colors, TSX <KubaiIcon /> and native sampled animation"
+repository = "https://github.com/honsunrise/nsh-icons"
+license = "MIT AND OFL-1.1"
+readme = "README.md"
+keywords = ["nsh", "nshm", "icons", "svg", "kubai"]
+categories = ["gui", "graphics"]
+include = [
+    "/Cargo.toml",
+    "/README.md",
+    "/LICENSE*",
+    "/nsh.json",
+    "/src/**",
+    "/tsx/**",
+    "/data/rest.bin",
+    "/data/duotone.zlib",
+    "/data/line.zlib",
+    "/data/provenance.json",
+    "/examples/**",
+    "/tests/**",
+]
+
+[features]
+default = ["data", "nsh", "animation"]
+data = []
+nsh = ["dep:nsh-core", "nsh-icons-core/nsh"]
+animation = ["dep:nsh-icons-kubai-motion"]
+example-macos = ["data", "nsh", "animation", "dep:nsh-platform-macos"]
+
+[dependencies]
+base64 = "0.23"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+nsh-core = { version = "0.10.0", features = ["svg"], optional = true }
+nsh-icons-core = { path = "../nsh-icons-core", version = "0.1.0", default-features = false }
+nsh-icons-kubai-motion = { path = "../nsh-icons-kubai-motion", version = "0.1.0", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+nsh-platform-macos = { version = "0.10.0", optional = true, default-features = false }
+
+[[example]]
+name = "gallery"
+required-features = ["example-macos"]
+
+[[example]]
+name = "export"
+required-features = ["animation"]
+
+[dev-dependencies]
+roxmltree = "0.21"
+nsh-core = { version = "0.10.0", features = ["svg"] }

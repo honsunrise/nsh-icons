@@ -1,0 +1,122 @@
+FormKit Icons (formkit) — publisher notice bundle
+
+Direct publisher source: https://github.com/formkit/formkit
+Pinned revision: 990590a376c965e7a8fbd6f7061bc5b7528528f0 (master)
+License: MIT
+Publisher: FormKit, Inc
+Retrieved: 2026-11-13
+
+This bundle covers artwork extracted directly from the publisher inputs
+identified above. The artwork remains licensed by the publisher under the
+terms reproduced verbatim. The NSH wrapper code is MIT-licensed and does
+not relicense these assets.
+
+--- PUBLISHER GRANT / COPYRIGHT ---
+
+--- BEGIN formkit/formkit/LICENSE @ 990590a376c965e7a8fbd6f7061bc5b7528528f0 (verbatim) ---
+MIT License
+
+Copyright (c) 2022-2026 FormKit, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- END formkit/formkit/LICENSE @ 990590a376c965e7a8fbd6f7061bc5b7528528f0 (verbatim) ---
+--- BEGIN formkit/formkit/packages/icons/LICENSE @ 990590a376c965e7a8fbd6f7061bc5b7528528f0 (verbatim) ---
+MIT License
+
+Copyright (c) 2021-2026 FormKit, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- END formkit/formkit/packages/icons/LICENSE @ 990590a376c965e7a8fbd6f7061bc5b7528528f0 (verbatim) ---
+--- BEGIN formkit/formkit/packages/icons/package.json @ 990590a376c965e7a8fbd6f7061bc5b7528528f0 (verbatim) ---
+{
+  "name": "@formkit/icons",
+  "version": "2.5.0",
+  "type": "module",
+  "description": "Icons for FormKit inputs.",
+  "main": "dist/index.cjs",
+  "types": "dist/index.d.cts",
+  "exports": {
+    "./package.json": "./package.json",
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "development": "./dist/index.dev.mjs",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./*": "./dist/*"
+  },
+  "keywords": [
+    "vue",
+    "forms",
+    "inputs",
+    "icons"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/formkit/formkit.git",
+    "directory": "packages/icons"
+  },
+  "contributors": [
+    "Andrew Boyd <andrew@formkit.com>"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "jest"
+  },
+  "dependencies": {
+    "@formkit/core": "workspace:^"
+  }
+}
+--- END formkit/formkit/packages/icons/package.json @ 990590a376c965e7a8fbd6f7061bc5b7528528f0 (verbatim) ---
+
+--- NOTES ---
+
+* The icons package ships each icon as a TypeScript module exporting a complete SVG template literal; the adapter decodes those literals without executing them.
+* The monorepo root package.json is UNLICENSED; packages/icons/LICENSE grants MIT for the icon package.
+
+--- OBLIGATIONS ---
+
+* Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+* Include the upstream author attribution, source URL and license in the generated attribution manifest.
+* Do not use the authors' names to endorse derived products without permission.
+* Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+* The monorepo root is UNLICENSED; only packages/icons is used, under its MIT LICENSE.

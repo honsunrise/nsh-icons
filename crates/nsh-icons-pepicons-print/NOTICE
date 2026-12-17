@@ -1,0 +1,19 @@
+Publisher icon collection: Pepicons Print (pepicons-print)
+Icons: 1275 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1275 icons + 0 aliases; 1275 included, 0 excluded.
+Source: https://github.com/CyCraft/pepicons
+Upstream revision: abceaf505daf600c7d3d3d13a30cefbded9d23ae (3.1.6)
+Author: CyCraft
+License: CC-BY-4.0
+License URL: https://github.com/CyCraft/pepicons/blob/abceaf505daf600c7d3d3d13a30cefbded9d23ae/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/pepicons-print.txt, SHA-256 8d4d7b1ddbea9afd1f11894d2cb8fd2980944b2a0d93ddf5bf715f5d646879e7)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Credit the upstream author(s), link the license, and indicate that changes were made (normalization).
+- Do not imply endorsement by the upstream author.
+- Trademark rights are not granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

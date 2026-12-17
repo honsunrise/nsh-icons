@@ -1,0 +1,18 @@
+Publisher icon collection: Line MD (line-md)
+Icons: 1222 icons (aliases and hidden icons included; 1220 with a static pose).
+Upstream inventory: 1222 icons + 0 aliases; 1222 included, 0 excluded.
+Source: https://github.com/cyberalien/line-md
+Upstream revision: 2ed22555cee9c1e50d4269865681d01ee8cffd7c
+Author: Vjacheslav Trushkin
+License: MIT
+License URL: https://github.com/cyberalien/line-md/blob/2ed22555cee9c1e50d4269865681d01ee8cffd7c/license.txt
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/line-md.txt, SHA-256 2041083d643d971bb3c2584dedd2a55240d04d0a781fab4449209d27e300be27)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

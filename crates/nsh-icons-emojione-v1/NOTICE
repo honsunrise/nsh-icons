@@ -1,0 +1,19 @@
+Publisher icon collection: Emoji One (v1) (emojione-v1)
+Icons: 1262 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1262 icons + 0 aliases; 1262 included, 0 excluded.
+Source: https://github.com/joypixels/emojione-legacy
+Upstream revision: 02a689484c131db90ac64a064e39c90cbe6b939e
+Author: Emoji One
+License: CC-BY-SA-4.0
+License URL: https://raw.githubusercontent.com/joypixels/emojione-legacy/02a689484c131db90ac64a064e39c90cbe6b939e/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/emojione-v1.txt, SHA-256 365be4f7dd422fa0ef8be448b2b9ce473c013973165e4ed4de5241a9b9fa2065)
+Obligations:
+- Give appropriate credit to the publisher, link the CC BY-SA 4.0 license, and indicate that the artwork was converted or normalised.
+- Adaptations (including format conversions) must be shared under CC BY-SA 4.0 or a compatible license.
+- Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.
+- No trademark rights are granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

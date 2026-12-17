@@ -1,0 +1,18 @@
+Publisher icon collection: Phosphor Icons (ph)
+Icons: 9072 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 9072 icons + 0 aliases; 9072 included, 0 excluded.
+Source: https://github.com/phosphor-icons/core
+Upstream revision: 2b75f3ad12b420c9504ef05df8d2564a28f8500e
+Author: Phosphor Icons
+License: MIT
+License URL: https://github.com/phosphor-icons/core/blob/2b75f3ad12b420c9504ef05df8d2564a28f8500e/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ph.txt, SHA-256 fb97c36b42c4f983141275f0eab90ee9a1383e4408c6af003a5302e5ddbfae9a)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

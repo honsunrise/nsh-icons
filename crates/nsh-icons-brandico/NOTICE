@@ -1,0 +1,19 @@
+Publisher icon collection: Brandico (brandico)
+Icons: 45 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 45 icons + 0 aliases; 45 included, 0 excluded.
+Source: https://github.com/fontello/brandico.font
+Upstream revision: 13c5a1e8fcacbbc53c6fab2ae57a331a337899fe
+Author: Fontello
+License: CC-BY-SA-3.0
+License URL: https://raw.githubusercontent.com/fontello/brandico.font/13c5a1e8fcacbbc53c6fab2ae57a331a337899fe/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/brandico.txt, SHA-256 f71ee3b0a25e9e78132de5fae71d601eeb8e8695c29be1c9275a5354fa4a796c)
+Obligations:
+- Give appropriate credit to the publisher, link the CC BY-SA 3.0 license, and indicate that the artwork was converted or normalised.
+- Adaptations (including format conversions) must be shared under CC BY-SA 3.0 or a later compatible license.
+- Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.
+- No trademark rights are granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

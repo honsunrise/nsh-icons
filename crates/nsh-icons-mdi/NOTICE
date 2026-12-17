@@ -1,0 +1,19 @@
+Publisher icon collection: Material Design Icons (mdi)
+Icons: 7447 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 7447 icons + 0 aliases; 7447 included, 0 excluded.
+Source: https://github.com/Templarian/MaterialDesign
+Upstream revision: 2424e748e0cc63ab7b9c095a099b9fe239b737c0
+Author: Pictogrammers
+License: Apache-2.0
+License URL: https://github.com/Templarian/MaterialDesign/blob/2424e748e0cc63ab7b9c095a099b9fe239b737c0/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/mdi.txt, SHA-256 d11990c77cba1287d040eb61e589cf2f87b77b471c4fd519c2fe4d24b7d3276e)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

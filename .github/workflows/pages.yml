@@ -1,0 +1,182 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "Optional Git ref (tag, branch, or SHA) to build and deploy"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NSH_VERSION: v0.10.0
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_PROFILE_RELEASE_DEBUG: "0"
+
+jobs:
+  verify-collections:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            tools/collections
+            tools/xtask
+          shared-key: verify-collections
+          cache-on-failure: true
+      - name: Cache publisher snapshots
+        uses: actions/cache@v6
+        with:
+          path: tools/collections/.cache
+          key: collections-cache-${{ hashFiles('collections/sources.json', 'collections/sources.lock.json') }}
+          restore-keys: collections-cache-
+      - name: Verify publisher sources and licenses
+        run: |
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- collections fetch
+          git diff --exit-code -- collections/sources.lock.json
+          cargo test --manifest-path tools/collections/Cargo.toml --locked
+          cargo test --manifest-path tools/xtask/Cargo.toml --locked
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- collections generate --check
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website sync-icon-licenses --check
+
+  test-rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            website/native
+            tools/xtask
+          shared-key: test-rust
+          cache-on-failure: true
+      - name: Build static website icon packs
+        run: cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website build-packs
+      - name: Test icon crates and website pack runtime
+        run: |
+          cargo test --workspace --locked
+          cargo test --manifest-path website/native/Cargo.toml --lib --locked
+
+  test-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            website/native -> ../target
+            tools/xtask
+          shared-key: nsh-test-ui
+          cache-on-failure: true
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
+      - name: Build static website icon packs
+        run: cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website build-packs
+      - name: Test native keyboard interaction
+        run: nsh test website/keyboard.test.tsx
+
+  build-site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pages: read
+    env:
+      CC_wasm32_unknown_unknown: clang
+      AR_wasm32_unknown_unknown: llvm-ar
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Install native build tools
+        run: sudo apt-get update && sudo apt-get install -y clang llvm libclang-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            website/native -> ../target
+            tools/xtask
+          shared-key: nsh-web-site
+          cache-on-failure: true
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
+          components: web
+      - name: Build static website icon packs
+        run: cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website build-packs
+      - name: Build the NSH WebAssembly site
+        run: |
+          nsh package website --target web --out dist
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website patch-web-aa dist/nsh-icons
+      - name: Check Pages artifact
+        run: |
+          test -s dist/nsh-icons/index.html
+          test -s dist/nsh-icons/manifest.webmanifest
+          test -s dist/nsh-icons/favicon.ico
+          test -s dist/nsh-icons/apple-touch-icon.png
+          grep -q 'href="./favicon.ico"' dist/nsh-icons/index.html
+          ls dist/nsh-icons/assets/@nsh-icons-site/packs/lucide/index.*.pack >/dev/null
+          find dist/nsh-icons -type f \( -name '*.br' -o -name '*.gz' \) -delete
+          touch dist/nsh-icons/.nojekyll
+      - name: Upload site preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: nsh-icons-site
+          path: dist/nsh-icons
+      - name: Configure Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v6
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/nsh-icons
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: [verify-collections, test-rust, test-ui, build-site]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages-deployment
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

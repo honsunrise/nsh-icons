@@ -1,0 +1,18 @@
+Publisher icon collection: Heroicons (heroicons)
+Icons: 1288 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1288 icons + 0 aliases; 1288 included, 0 excluded.
+Source: https://github.com/tailwindlabs/heroicons
+Upstream revision: 616b7a4dbbf3d011760af8066262cd5c6b3868f3
+Author: Tailwind Labs, Inc.
+License: MIT
+License URL: https://github.com/tailwindlabs/heroicons/blob/616b7a4dbbf3d011760af8066262cd5c6b3868f3/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/heroicons.txt, SHA-256 0de7cef88a5ec98a3942b45e57f1bfcabfdb414629b6cc9bd928e22eec63a844)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

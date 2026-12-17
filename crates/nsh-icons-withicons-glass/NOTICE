@@ -1,0 +1,19 @@
+Publisher icon collection: Withicons Glass (withicons-glass)
+Icons: 1000 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1000 icons + 0 aliases; 1000 included, 0 excluded.
+Source: https://www.npmjs.com/package/@withicons/core/v/0.6.0
+Upstream revision: 0.6.0 (0.6.0)
+Author: with icons contributors (Evergrow)
+License: MIT
+License URL: https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/withicons-glass.txt, SHA-256 f6a141f9de26d23058434beb811eebcd3b03d60ccf0d9957f4db986db1f52452)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

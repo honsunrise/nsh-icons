@@ -1,0 +1,21 @@
+Publisher icon collection: PrestaShop Icon Font (ps)
+Icons: 479 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 479 icons + 0 aliases; 479 included, 0 excluded.
+Source: https://github.com/PrestaShop/prestashop-icon-font
+Upstream revision: 3e36134c27a5cb73696e066fa90e7a10231b9f49
+Author: PrestaShop
+License: CC-BY-NC-4.0
+License URL: https://github.com/PrestaShop/prestashop-icon-font/blob/3e36134c27a5cb73696e066fa90e7a10231b9f49/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ps.txt, SHA-256 f54e2fe518a6060a2518ccd34d78f7b82ef0e1ebcc7237d2cc923ed424fbbe98)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Credit the upstream author(s), link the license, and indicate that changes were made (font glyph extraction).
+- Use is limited to non-commercial purposes; commercial use requires separate permission from PrestaShop.
+- Do not imply endorsement by the upstream author.
+- Trademark rights are not granted.
+- Icons are non-commercial only; do not ship them in a commercially licensed or paid product without separate permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

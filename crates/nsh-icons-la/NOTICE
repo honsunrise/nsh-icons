@@ -1,0 +1,18 @@
+Publisher icon collection: Line Awesome (la)
+Icons: 1555 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1555 icons + 0 aliases; 1555 included, 0 excluded.
+Source: https://github.com/icons8/line-awesome
+Upstream revision: 124f409a1d954a6e9ec208e2993693f9cd3ffad9
+Author: Icons8
+License: MIT
+License URL: https://github.com/icons8/line-awesome/blob/124f409a1d954a6e9ec208e2993693f9cd3ffad9/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/la.txt, SHA-256 cc34e30768c2017c134f2659a77c556d78e783d72ba70c0f3ddfff978e195638)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,20 @@
+Publisher icon collection: Noto Emoji v1 (noto-v1)
+Icons: 2115 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2115 icons + 0 aliases; 2115 included, 0 excluded.
+Source: https://github.com/googlefonts/noto-emoji/tree/ca22132c45adb022c1a6c6bed96df76cf0c4fb18
+Upstream revision: ca22132c45adb022c1a6c6bed96df76cf0c4fb18 (v2017-05-18-cook-color-fix)
+Author: Google Inc.
+License: Apache-2.0
+License URL: https://github.com/googlefonts/noto-emoji/blob/ca22132c45adb022c1a6c6bed96df76cf0c4fb18/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/noto-v1.txt, SHA-256 1a9fe53734c0b318dd168124e014d8c22a29a94283ee052612d86294a056e74c)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution files.
+- State significant modifications (source-format conversion, extraction, normalization and SVG packaging).
+- Apache-2.0 grants no trademark rights; trademarks and brand names remain the property of their owners.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

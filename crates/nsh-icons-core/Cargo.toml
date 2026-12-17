@@ -1,0 +1,25 @@
+[package]
+name = "nsh-icons-core"
+version = "0.1.0"
+edition = "2024"
+description = "Offline icon runtime and NSH module (nshm): publisher collections, SVG documents, <Icon /> and compact per-icon storage"
+license = "MIT"
+repository = "https://github.com/honsunrise/nsh-icons"
+keywords = ["nsh", "nshm", "icons", "svg", "native"]
+categories = ["gui", "graphics"]
+include = [
+    "/Cargo.toml",
+    "/LICENSE*",
+    "/nsh.json",
+    "/src/**",
+    "/tests/**",
+]
+
+[features]
+default = ["nsh"]
+nsh = ["dep:nsh-core"]
+
+[dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+nsh-core = { version = "0.10.0", features = ["svg"], optional = true }
+roxmltree = "0.21"

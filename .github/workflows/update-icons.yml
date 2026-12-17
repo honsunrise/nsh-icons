@@ -1,0 +1,195 @@
+name: Update Icons & Release
+
+on:
+  schedule:
+    # Weekly every Monday at 02:00 UTC
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Optional comma-separated prefixes to check (e.g. lucide,kubai,tabler). Empty = all Git sets."
+        required: false
+        default: ""
+        type: string
+      bump:
+        description: "Version bump when updates are found"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - none
+      dry_run:
+        description: "Check for upstream updates without committing or releasing"
+        required: false
+        default: false
+        type: boolean
+      max_publishes:
+        description: "Max crates to publish to crates.io in this run"
+        required: false
+        default: "30"
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-icons-release
+  cancel-in-progress: false
+
+env:
+  NSH_VERSION: v0.10.0
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_PROFILE_RELEASE_DEBUG: "0"
+
+jobs:
+  update-and-verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      has_changes: ${{ steps.update.outputs.has_changes }}
+      released: ${{ steps.release.outputs.released }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            website/native
+            website/native -> ../target
+            examples/rust-app/native
+            tools/collections
+            tools/xtask
+          shared-key: update-icons-release
+          cache-on-failure: true
+
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
+
+      - name: Cache publisher snapshots
+        uses: actions/cache@v6
+        with:
+          path: tools/collections/.cache
+          key: collections-cache-${{ hashFiles('collections/sources.json', 'collections/sources.lock.json') }}
+          restore-keys: collections-cache-
+
+      - name: Check and update Git-backed icon collections
+        id: update
+        run: |
+          args=(release update-icons --summary-file /tmp/update-summary.json --notes-file /tmp/release-notes.md)
+          if [ -n "${{ inputs.only }}" ]; then
+            args+=(--only "${{ inputs.only }}")
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- "${args[@]}"
+          updated_count=$(jq '.updated | length' /tmp/update-summary.json)
+          echo "updated_count=${updated_count}" >> "$GITHUB_OUTPUT"
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "## Icon Update Report"
+            cat /tmp/release-notes.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Bump workspace version
+        id: version
+        if: steps.update.outputs.has_changes == 'true' && inputs.dry_run != true && inputs.bump != 'none'
+        run: |
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release bump-version --bump "${{ inputs.bump || 'patch' }}"
+          version=$(cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release version)
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify collections, licenses, Rust workspace, examples, and UI tests
+        if: steps.update.outputs.has_changes == 'true' && inputs.dry_run != true
+        run: |
+          cargo test --manifest-path tools/collections/Cargo.toml --locked
+          cargo test --manifest-path tools/xtask/Cargo.toml --locked
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release publish-crates --preflight --all
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- collections generate --check
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website sync-icon-licenses --check
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website build-packs
+          cargo test --workspace --locked
+          cargo test --manifest-path website/native/Cargo.toml --lib --locked
+          cargo check --manifest-path examples/rust-app/native/Cargo.toml --locked
+          nsh test website/keyboard.test.tsx
+
+      - name: Commit, push to main, tag, and create GitHub Release
+        id: release
+        if: steps.update.outputs.has_changes == 'true' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          version="${{ steps.version.outputs.version }}"
+          if [ -n "$version" ]; then
+            commit_msg="chore(release): update icons and release v${version}"
+          else
+            commit_msg="chore(icons): update upstream icon collections"
+          fi
+
+          git add -A
+          git commit -m "$commit_msg"
+          git push origin HEAD:main
+
+          if [ -n "$version" ]; then
+            tag="v${version}"
+            git tag -a "$tag" -m "Release ${tag}"
+            git push origin "$tag"
+            gh release create "$tag" \
+              --title "$tag" \
+              --notes-file /tmp/release-notes.md
+            echo "released=true" >> "$GITHUB_OUTPUT"
+            echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+            echo "tag=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish updated crates and nshm modules to crates.io
+        if: steps.release.outputs.released == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release publish-crates \
+            --from-summary /tmp/update-summary.json \
+            --max-publishes "${{ inputs.max_publishes || '30' }}" \
+            --report-file /tmp/publish-report.json
+          {
+            echo "## crates.io / nshm Publish Report"
+            echo '```json'
+            cat /tmp/publish-report.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-pages:
+    needs: [update-and-verify]
+    if: needs.update-and-verify.outputs.has_changes == 'true' && inputs.dry_run != true
+    uses: ./.github/workflows/pages.yml
+    with:
+      ref: ${{ needs.update-and-verify.outputs.tag || 'main' }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

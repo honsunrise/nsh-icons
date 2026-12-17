@@ -1,0 +1,19 @@
+Publisher icon collection: Cuida Icons (cuida)
+Icons: 182 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 182 icons + 0 aliases; 182 included, 0 excluded.
+Source: https://github.com/Sysvale/cuida-icons
+Upstream revision: ad4789a44ae7f4c0c7c996e97a8b0e60474befb8 (1.18.0)
+Author: Sysvale
+License: Apache-2.0
+License URL: https://raw.githubusercontent.com/Sysvale/cuida-icons/ad4789a44ae7f4c0c7c996e97a8b0e60474befb8/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/cuida.txt, SHA-256 f840b307c89504ae09a68e5b0f524d96bc4e2e783834fbd31b43ce9411e12d9d)
+Obligations:
+- Include a copy of the Apache License 2.0 with the generated per-prefix package/NOTICE.
+- Retain any publisher NOTICE or attribution text.
+- State significant modifications (SVG extraction and normalisation) as required by section 4(b).
+- Trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

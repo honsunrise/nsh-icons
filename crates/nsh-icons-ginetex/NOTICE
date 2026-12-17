@@ -1,0 +1,18 @@
+Publisher icon collection: GINETEX Care Symbols (ginetex)
+Icons: 50 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 50 icons + 0 aliases; 50 included, 0 excluded.
+Source: https://github.com/yessir-web-tech/ginetex-icons
+Upstream revision: 396ad5efc17dc784654dcf04ed63218dc5d79701
+Author: YESSIR Organization
+License: MIT
+License URL: https://github.com/yessir-web-tech/ginetex-icons/blob/396ad5efc17dc784654dcf04ed63218dc5d79701/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ginetex.txt, SHA-256 876ed9b81dd1e3c3a81e3e85c265b78595de4709b724ddc9b5be449f32caf3d1)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

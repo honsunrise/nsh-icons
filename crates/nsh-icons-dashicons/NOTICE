@@ -1,0 +1,19 @@
+Publisher icon collection: Dashicons (dashicons)
+Icons: 342 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 342 icons + 0 aliases; 342 included, 0 excluded.
+Source: https://github.com/WordPress/dashicons
+Upstream revision: 628951563b9c0f0d293af8e40c9b0b3da5e2880d (0.9.0)
+Author: WordPress
+License: GPL-2.0-or-later
+License URL: https://raw.githubusercontent.com/WordPress/dashicons/628951563b9c0f0d293af8e40c9b0b3da5e2880d/package.json
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/dashicons.txt, SHA-256 2747a9b5c56b0b302d75d86c1bc599b9df5ab6336102579de6489545458e9714)
+Obligations:
+- The generated per-prefix data package containing this artwork MUST be distributed under GPL-2.0-or-later, not MIT.
+- Provide the complete corresponding source (SVG payloads plus generator/source metadata) with any distribution.
+- Retain copyright and license notices; do not add restrictions beyond the GPL.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. The wrapper code is MIT; original asset licenses apply to their respective files.
+Complete corresponding source is bundled under source/: original publisher files, the extraction recipe, generator, dependency lock and reproduction command, together with this crate's SVG payloads, generated Rust static, Cargo metadata and this notice.

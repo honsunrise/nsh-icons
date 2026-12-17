@@ -1,0 +1,24 @@
+Publisher icon collection: Vesper Icons (vs)
+Icons: 159 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 154 icons + 5 aliases; 159 included, 0 excluded.
+Source: https://github.com/tablecheck/vesper-icons
+Upstream revision: c9b29ec09e495269a0c9ee8501e2c40b66a3abb7 (5.10.3)
+Author: TableCheck Inc. (formerly KK Vesper)
+License: OFL-1.1
+License URL: https://github.com/tablecheck/vesper-icons/blob/c9b29ec09e495269a0c9ee8501e2c40b66a3abb7/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/vs.txt, SHA-256 9d332818a575e49a040459e0c0e5147d2cc362bb9d10752e2238aecbd8aee32d)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the SIL Open Font License text and the upstream copyright notice.
+- Icon SVGs are derived from the upstream font software; keep them under OFL-1.1 and provide the corresponding source.
+- Do not use any Reserved Font Name or present the extracted icons as the official upstream font.
+- Do not sell the extracted icons as standalone font software.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- The full MIT text is included because the CSS class map used for naming is MIT-licensed upstream code.
+- Attribution: “Vesper Icons by TableCheck - https://corp.tablecheck.com”.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

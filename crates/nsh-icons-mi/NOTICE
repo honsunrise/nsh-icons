@@ -1,0 +1,18 @@
+Publisher icon collection: Mono Icons (mi)
+Icons: 180 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 180 icons + 0 aliases; 180 included, 0 excluded.
+Source: https://github.com/mono-company/mono-icons
+Upstream revision: 43fac75e3d5ff38a55588e8c94a02ed96003a6ac
+Author: Mono Company BV
+License: MIT
+License URL: https://github.com/mono-company/mono-icons/blob/43fac75e3d5ff38a55588e8c94a02ed96003a6ac/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/mi.txt, SHA-256 811e699dd3568986bcfba6ede4d6e1499cd9cccae2888ef51a231edb329f01cd)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

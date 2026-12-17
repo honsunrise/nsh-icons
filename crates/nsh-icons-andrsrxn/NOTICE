@@ -1,0 +1,19 @@
+Publisher icon collection: andrsrxn/icons (andrsrxn)
+Icons: 3034 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 3034 icons + 0 aliases; 3034 included, 0 excluded.
+Source: https://github.com/andrsrxn/icons
+Upstream revision: dfcfe55e90e2b09ffacb39b4384101382a804978
+Author: Andrés Raxón
+License: MIT
+License URL: https://raw.githubusercontent.com/andrsrxn/icons/dfcfe55e90e2b09ffacb39b4384101382a804978/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/andrsrxn.txt, SHA-256 d882bd1bab86ef4c33f8af846526a71766afc470ed4b35aefe360ba798b89a4f)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

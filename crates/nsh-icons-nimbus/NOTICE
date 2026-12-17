@@ -1,0 +1,18 @@
+Publisher icon collection: Nimbus Icons (nimbus)
+Icons: 216 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 216 icons + 0 aliases; 216 included, 0 excluded.
+Source: https://github.com/TiendaNube/nimbus-design-system
+Upstream revision: 63e07bb4e92190d5f496b3ef73fd9f97f310df36 (1.28.0)
+Author: Tiendanube
+License: MIT
+License URL: https://github.com/TiendaNube/nimbus-design-system/blob/63e07bb4e92190d5f496b3ef73fd9f97f310df36/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/nimbus.txt, SHA-256 114bb077db3e94560b824de551e3afae6cb1300b21fd2aecd2dcb251ee26723e)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

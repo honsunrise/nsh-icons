@@ -1,0 +1,18 @@
+Publisher icon collection: CoreUI Brands (cib)
+Icons: 828 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 828 icons + 0 aliases; 828 included, 0 excluded.
+Source: https://github.com/coreui/coreui-icons
+Upstream revision: 88d1cfc47fc3cc84114de2a01b04db11a941bdf9 (3.1.0)
+Author: creativeLabs Łukasz Holeczek
+License: CC0-1.0
+License URL: https://raw.githubusercontent.com/coreui/coreui-icons/88d1cfc47fc3cc84114de2a01b04db11a941bdf9/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/cib.txt, SHA-256 f549d2aeefb61a8384da0fa7af8e0514da93c8793f62c1102347a62d3e30b247)
+Obligations:
+- CC0 requires no attribution, but retain the recorded publisher source URL and revision in the attribution manifest.
+- Trademark rights are not waived; brand names and logos remain their owners' property.
+- Brand icons are trademarks of their owners; use them only to represent the referenced company, product or service.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

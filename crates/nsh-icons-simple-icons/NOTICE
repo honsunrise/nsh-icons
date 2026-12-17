@@ -1,0 +1,26 @@
+Publisher icon collection: Simple Icons (simple-icons)
+Icons: 3447 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 3447 icons + 0 aliases; 3447 included, 0 excluded.
+Source: https://github.com/simple-icons/simple-icons
+Upstream revision: 9e2437ce2d46aa8054d8a00ac63370a44cf5e71a (16.37.0)
+Author: Simple Icons contributors
+License: CC0-1.0 AND Apache-2.0 AND MIT AND BSD-3-Clause AND MPL-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-ND-4.0 AND CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND CC-BY-NC-SA-3.0 AND CC-BY-NC-ND-4.0 AND GPL-3.0-only AND GPL-3.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND AGPL-3.0-only AND AGPL-3.0-or-later AND Unlicense
+License URL: https://github.com/simple-icons/simple-icons/blob/9e2437ce2d46aa8054d8a00ac63370a44cf5e71a/data/simple-icons.json
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/simple-icons.txt, SHA-256 70d33fa21d5d3d599987fd9fcdc56d74bb34958966845a91bb95305a49d95c85)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Each included icon keeps the licence recorded for it by the upstream per-icon metadata; do not relicense the collection or individual icons under the project MIT licence.
+- Comply with the attribution and ShareAlike terms of the CC BY and CC BY-SA icons, and with the MIT, Apache-2.0, BSD, MPL-2.0 and Unlicense terms of the icons that declare them.
+- GPL-3.0 / GPL-2.0 / AGPL-3.0 icons: bundle the complete corresponding source (publisher SVGs, extraction recipe, generator and dependency lock); derivative icons must remain under the same GPL/AGPL licence, and the AGPL section 13 source offer applies to AGPL icons.
+- MPL-2.0 icons: file-level copyleft; modified versions of those icon files must remain MPL-2.0 and retain their notices; the published SVG is the source form.
+- CC BY-NC / CC BY-NC-SA / CC BY-NC-ND icons: non-commercial use only; downstream consumers must be told which icons are NC and must not use those specific icons commercially; attribution, ShareAlike and NoDerivatives terms apply as labelled.
+- CC BY-ND / CC BY-NC-ND icons: verbatim redistribution only; the build stores these publisher SVGs byte-for-byte and must not normalise, recolour, re-path or animate them; attribution required.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names and logos remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- 23 'custom' icons are excluded per asset after reviewing the linked pages: they are brand terms of service, trademark policies, logo-request forms, or inclusion-only approvals (Qase, MiniMax) and grant no artwork redistribution licence. The exact URLs and observations are recorded in the licence bundle's per-asset appendix.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. The wrapper code is MIT; original asset licenses apply to their respective files.
+Complete corresponding source is bundled under source/: original publisher files, the extraction recipe, generator, dependency lock and reproduction command, together with this crate's SVG payloads, generated Rust static, Cargo metadata and this notice.

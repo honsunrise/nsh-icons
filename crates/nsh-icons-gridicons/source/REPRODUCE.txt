@@ -1,0 +1,50 @@
+Publisher collection: gridicons
+Publisher revision: bd720823c87d927d9eddf5f7f3530f7f23548ed7
+Publisher version: (not declared)
+Reproduction metadata: source/manifest.json.gz (SHA-256 de70699994a13d6f91d9a981c84e761441bdd5f9401b992a285b921416135579)
+
+Generator archive and pinned dependency lock:
+- source/tools-collections.tar.gz (SHA-256 125ace8411ce1562b0277cd8b6a51ee5a165db65444514e18528a18bdcac39b7)
+- source/LICENSE-MIT.txt (generator tooling license)
+
+Archive contents (SHA-256):
+- tools/collections/Cargo.lock (SHA-256 6ac0087befbe4cd0c2d01c8f2e9780a770c7a320920b522f1733dc9b008a2d37)
+- tools/collections/Cargo.toml (SHA-256 0e2ae3dc325fca17d27c5ebffce37cab4d8c9add9cf80d258c4513796e5207df)
+- tools/collections/src/adapters/af.rs (SHA-256 2cb716c81832ba17437e9669f182c41e482394868e8131470ab970025d7a76d8)
+- tools/collections/src/adapters/common.rs (SHA-256 9ad27e2eebf4bbef1db92b4477d97f5aacc4554a51fb0e392cda1813598e4787)
+- tools/collections/src/adapters/families.rs (SHA-256 fe50f38c13e58f3d5b3cf25b65b11eeed08171306169cbb7ff2031014495fafc)
+- tools/collections/src/adapters/gp.rs (SHA-256 5de9bf20d771429bd32895c073631eb31e121b172748d91983b679d01e8c1286)
+- tools/collections/src/adapters/hard.rs (SHA-256 49915458b71ff4295d4a9ab6acdbbfddf737f38dd386d7477fe2832bb0f4e30e)
+- tools/collections/src/adapters/mod.rs (SHA-256 f9e28cb9761b0df4ed7f280ef6c1684939266b815254c25e23da7762ce6ed301)
+- tools/collections/src/adapters/motion_tsx/choreography.rs (SHA-256 69af92d33a61f8edbc87d779ee40a45ee0bac287f5c7bb41049939ecc259e84c)
+- tools/collections/src/adapters/motion_tsx/geometry.rs (SHA-256 692d35b8375a5da5ee2b2760527f392d563ef8588d44e54962b8a54e4367cf65)
+- tools/collections/src/adapters/motion_tsx/mod.rs (SHA-256 94bfeee2a7bc366cdff9d8aa66bdc11c65d170b25a974bd52131974273d9bf0d)
+- tools/collections/src/adapters/motion_tsx/render.rs (SHA-256 a93d789800e351a2faa52d23ef97135fc303ae8189f8abae7b8bbfd1410712d4)
+- tools/collections/src/adapters/motion_tsx/smil.rs (SHA-256 6853fbe93c01125f7ccc46320c2ae80ef864722717a3f6e8ae707d2ad6bd7c42)
+- tools/collections/src/adapters/motion_tsx/value.rs (SHA-256 f92bc0cd302ececd8a947d0d92cbfd58b19f1556a8f81fa2e2858ab2b50ef7e1)
+- tools/collections/src/adapters/qz.rs (SHA-256 ad32c32360be8399ad4a471036d945c3732f7cab8c410affd6c95c282de3681a)
+- tools/collections/src/adapters/struq.rs (SHA-256 796d17f10cf1a72f30ee4785e87ed9b850e49469830f4996ba19a1fd966fc0c0)
+- tools/collections/src/css_pose.rs (SHA-256 2b7a4ff7ecab3f39288a8d7241a9017278bd3538f2fb911a4d6521d06ea85697)
+- tools/collections/src/deterministic_gzip.rs (SHA-256 1bf0a24f541f279a26b21759bfd0194f0ac4e816c984726a0818ee3832e5d807)
+- tools/collections/src/fetch.rs (SHA-256 8a0a62abbadc0d490ae6bd3b41c1696969d1f2b2a4089cf2842435f3b55148a4)
+- tools/collections/src/generate.rs (SHA-256 3ae13cf1766ac7e8c70195bc1d2a62acfc296135e68a0e440de1281b2bda371a)
+- tools/collections/src/generator.rs (SHA-256 172896ac628ed8c445947ae3ba957ec45b4d4d70ed5fd389fa897b93f6de9ea8)
+- tools/collections/src/lib.rs (SHA-256 532cc29140533a0104ac12f65deb6a9af77483663fc814951f9a3e3d415c0d3d)
+- tools/collections/src/license_file.rs (SHA-256 e2622466cefc82ee33ee5b04eab835207edb02754c39188fefe4ad072edc5951)
+- tools/collections/src/main.rs (SHA-256 9f2ff6a906d83972088e47d8dd8a1e581e9173a2a30723f7da223590393c04df)
+- tools/collections/src/reproduce.rs (SHA-256 1f31f14f035794d5f9f722584d174d6eebd40ef37b3cca318aae76374f6cf80a)
+- tools/collections/src/shard_verify.rs (SHA-256 ebe7b8fcc93d710de1542888d0d4e89b1026b06740328f01ed561debd22676cb)
+- tools/collections/src/sources.rs (SHA-256 96cdaee798a4342290d80b19a4ea29e14a2d1b9e4eb8840c349b15b8f2db72f4)
+- tools/collections/src/sync_nshm.rs (SHA-256 80d24b63d0b692b55718b103e3ecfafa9ba20750fe8c677d1035acfe00aeec5b)
+- tools/collections/src/unpack.rs (SHA-256 3a84cc8c7f689680fe9cba501e20b01145c536e30e8d8f009c5d8a9bdf60349b)
+
+Reproduce and verify data (from this extracted crate directory):
+  tar -xzf source/tools-collections.tar.gz -C source
+  cargo run --manifest-path source/tools/collections/Cargo.toml --locked -- reproduce .
+
+Generated contents:
+- data/index.bin, data/names.bin, data/payload.bin: sorted index, UTF-8 names and
+  per-icon zlib-compressed SVG documents.
+- src/lib.rs: the generated static collection and metadata.
+- THIRD-PARTY-LICENSE.txt: byte-exact upstream asset license bundle.
+- NOTICE: attribution, obligations and modifications.

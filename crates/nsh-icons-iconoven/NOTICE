@@ -1,0 +1,21 @@
+Publisher icon collection: IconOven (iconoven)
+Icons: 13094 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 13094 icons + 0 aliases; 13094 included, 0 excluded.
+Source: https://iconoven.com/icons
+Upstream revision: 1.0.1 (1.0.1)
+Author: Appic Marketing LLC (IconOven)
+License: MIT
+License URL: https://iconoven.com/licence/icons
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/iconoven.txt, SHA-256 60aba51674c05a491a0dd5f2896912dbdf5e1110e87c3ef501ac0443eaacd6ea)
+Obligations:
+- Ship this license bundle verbatim with every redistribution of the generated per-prefix package and keep the recorded publisher source URL and pinned revision.
+- Attribute the publisher, link the recorded source URL, and state that the artwork was normalized for this catalog (renamed, re-encoded as standalone SVG, and where applicable extracted from the format the publisher ships).
+- Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.
+- Do not use the publisher name to endorse a derived product without written permission.
+- Only the free Stroke style (round and sharp corners) is MIT; Pro styles and brand logos are outside the grant.
+- The renderer port in the adapter is derived from the publisher MIT code and keeps the same copyright notice.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

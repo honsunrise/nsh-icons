@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "nsh-icons-core",
+      "version": "0.1.0",
+      "path": "../../crates/nsh-icons-core",
+      "module": "nsh-icons-core"
+    },
+    {
+      "name": "nsh-icons-kubai",
+      "version": "0.1.0",
+      "path": "../../crates/nsh-icons-kubai",
+      "module": "nsh-icons-kubai/native",
+      "exports": {
+        "nsh-icons-kubai": "tsx/index.ts",
+        "nsh-icons-kubai/duotone": "tsx/duotone.ts",
+        "nsh-icons-kubai/line": "tsx/line.ts"
+      },
+      "dependencies": [
+        "nsh-icons-core"
+      ]
+    },
+    {
+      "name": "nsh-icons-lucide",
+      "version": "0.1.0",
+      "path": "../../crates/nsh-icons-lucide",
+      "module": "nsh-icons-lucide/native",
+      "exports": {
+        "nsh-icons-lucide": "tsx/index.ts"
+      },
+      "dependencies": [
+        "nsh-icons-core"
+      ]
+    },
+    {
+      "name": "nsh-icons-tabler",
+      "version": "0.1.0",
+      "path": "../../crates/nsh-icons-tabler",
+      "module": "nsh-icons-tabler/native",
+      "exports": {
+        "nsh-icons-tabler": "tsx/index.ts"
+      },
+      "dependencies": [
+        "nsh-icons-core"
+      ]
+    }
+  ]
+}

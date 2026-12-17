@@ -1,0 +1,21 @@
+Publisher icon collection: WordPress Icons (wordpress)
+Icons: 348 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 348 icons + 0 aliases; 348 included, 0 excluded.
+Source: https://github.com/WordPress/gutenberg
+Upstream revision: fc783ffd81e6c578d240f97a1a37f5431f81b8a3 (24.3.1)
+Author: WordPress contributors
+License: GPL-2.0-or-later
+License URL: https://github.com/WordPress/gutenberg/blob/fc783ffd81e6c578d240f97a1a37f5431f81b8a3/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/wordpress.txt, SHA-256 c2821b78e02a7a01a5cd215b249d3206f5f6be2c0c17002fcb10a5c4e3036464)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- GPL-2.0-or-later: redistribute the icon sources with the complete corresponding source and licence text, and license derivative icons under the GPL.
+- Do not add restrictions beyond the GPL when redistributing the icons.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. The wrapper code is MIT; original asset licenses apply to their respective files.
+Complete corresponding source is bundled under source/: original publisher files, the extraction recipe, generator, dependency lock and reproduction command, together with this crate's SVG payloads, generated Rust static, Cargo metadata and this notice.

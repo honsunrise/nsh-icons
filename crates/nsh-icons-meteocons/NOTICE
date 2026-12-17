@@ -1,0 +1,18 @@
+Publisher icon collection: Meteocons (meteocons)
+Icons: 2076 icons (aliases and hidden icons included; 1940 with a static pose).
+Upstream inventory: 2076 icons + 0 aliases; 2076 included, 0 excluded.
+Source: https://github.com/basmilius/meteocons
+Upstream revision: @meteocons/svg 3.0.0-next.10 (3.0.0-next.10)
+Author: Bas Milius
+License: MIT
+License URL: https://registry.npmjs.org/@meteocons/svg/-/svg-3.0.0-next.10.tgz
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/meteocons.txt, SHA-256 d52aaf71ee894fad5ad81282b1a5d78cef3c66058c1b5d0e679d933576f71a2e)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

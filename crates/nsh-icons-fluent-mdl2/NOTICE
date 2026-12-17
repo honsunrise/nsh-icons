@@ -1,0 +1,19 @@
+Publisher icon collection: Fluent UI MDL2 Icons (fluent-mdl2)
+Icons: 1736 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1736 icons + 0 aliases; 1736 included, 0 excluded.
+Source: https://github.com/microsoft/fluentui/tree/6d3e9d686434d69ac8fc9ca4c4a93f3afaa3d676/packages/react-icons-mdl2
+Upstream revision: 1.4.9 (1.4.9)
+Author: Microsoft Corporation
+License: MIT
+License URL: https://github.com/microsoft/fluentui/blob/6d3e9d686434d69ac8fc9ca4c4a93f3afaa3d676/packages/react-icons-mdl2/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/fluent-mdl2.txt, SHA-256 d098a843d1800bb7b4899d1457f8847a9b3d1eb2cef3cb1f71f085f2ac97ba61)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

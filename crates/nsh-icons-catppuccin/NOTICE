@@ -1,0 +1,19 @@
+Publisher icon collection: Catppuccin Icons (catppuccin)
+Icons: 656 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 656 icons + 0 aliases; 656 included, 0 excluded.
+Source: https://github.com/catppuccin/vscode-icons
+Upstream revision: b6915da9f6889b683a110aa747de96c2820a537d (1.26.0)
+Author: Catppuccin
+License: MIT
+License URL: https://raw.githubusercontent.com/catppuccin/vscode-icons/b6915da9f6889b683a110aa747de96c2820a537d/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/catppuccin.txt, SHA-256 e1a9dc61d8aee232ce29ece16a206372bde2364e594c22f27abcf43b7264a9c5)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

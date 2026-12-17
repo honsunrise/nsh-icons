@@ -1,0 +1,18 @@
+Publisher icon collection: Firefox OS Emoji (fxemoji), part 1 of 2
+Icons: 482 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1036 icons + 0 aliases; 1036 included, 0 excluded.
+Source: https://github.com/mozilla/fxemoji
+Upstream revision: 270af343bee346d8221f87806d2b1eee0438431a (0.0.2)
+Author: Mozilla
+License: CC-BY-4.0
+License URL: https://raw.githubusercontent.com/mozilla/fxemoji/270af343bee346d8221f87806d2b1eee0438431a/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/fxemoji.txt, SHA-256 27fb3e25e7a2b53c511d508523fc45ea817c502f2f038367315802e5c73f8cc1)
+Obligations:
+- Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.
+- Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.
+- No trademark rights are granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

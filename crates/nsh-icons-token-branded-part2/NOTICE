@@ -1,0 +1,20 @@
+Publisher icon collection: Web3 Icons Branded (token-branded), part 2 of 2
+Icons: 1524 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 4165 icons + 0 aliases; 4165 included, 0 excluded.
+Source: https://github.com/0xa3k5/web3icons
+Upstream revision: fcd2737648c6feafd7de16566360637e737e4776 (4.0.59)
+Author: 0xa3k5
+License: MIT
+License URL: https://github.com/0xa3k5/web3icons/blob/fcd2737648c6feafd7de16566360637e737e4776/LICENCE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/token-branded.txt, SHA-256 6b7c35d0a463b748bc2486ca69c1b34b0d844ad477ad66cca401c42e6c8de80b)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,20 @@
+{
+  "name": "nsh-icons-tsx-example",
+  "id": "dev.nsh.icons.example",
+  "version": "0.1.0",
+  "build": 1,
+  "dependencies": {
+    "nsh-icons-core": {
+      "path": "../../crates/nsh-icons-core"
+    },
+    "nsh-icons-lucide": {
+      "path": "../../crates/nsh-icons-lucide"
+    },
+    "nsh-icons-kubai": {
+      "path": "../../crates/nsh-icons-kubai"
+    },
+    "nsh-icons-tabler": {
+      "path": "../../crates/nsh-icons-tabler"
+    }
+  }
+}

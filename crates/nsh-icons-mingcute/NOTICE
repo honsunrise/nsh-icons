@@ -1,0 +1,19 @@
+Publisher icon collection: MingCute Icons (mingcute)
+Icons: 4526 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 4526 icons + 0 aliases; 4526 included, 0 excluded.
+Source: https://github.com/Richard9394/MingCute
+Upstream revision: 9dc7d3ad074fb16477096a6a8109a6467d0e2fe3
+Author: MingCute Design
+License: Apache-2.0
+License URL: https://github.com/Richard9394/MingCute/blob/9dc7d3ad074fb16477096a6a8109a6467d0e2fe3/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/mingcute.txt, SHA-256 ac2b4e42b2dc64b878a5d2e6ac472a175ba708917f11d540855b44fbe8756a42)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,19 @@
+Publisher icon collection: Fontelico (fontelico)
+Icons: 34 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 34 icons + 0 aliases; 34 included, 0 excluded.
+Source: https://github.com/fontello/fontelico.font
+Upstream revision: 2148ba79fe25287cfc06e6eb76e184fd533846fc
+Author: Fontello
+License: CC-BY-SA-3.0
+License URL: https://raw.githubusercontent.com/fontello/fontelico.font/2148ba79fe25287cfc06e6eb76e184fd533846fc/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/fontelico.txt, SHA-256 63ccb274c70655131424190154dbd7ed15b8d2bbc51fd52f358a6287ac4f45cf)
+Obligations:
+- Give appropriate credit to the publisher, link the CC BY-SA 3.0 license, and indicate that the artwork was converted or normalised.
+- Adaptations (including format conversions) must be shared under CC BY-SA 3.0 or a later compatible license.
+- Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.
+- No trademark rights are granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

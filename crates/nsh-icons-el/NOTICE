@@ -1,0 +1,20 @@
+Publisher icon collection: Elusive Icons (el)
+Icons: 304 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 304 icons + 0 aliases; 304 included, 0 excluded.
+Source: https://github.com/dovy/elusive-icons
+Upstream revision: 5ddd9167c8479ec07b78f3ba7150dc4ad32cc7bc (2.0.0)
+Author: Team Redux
+License: OFL-1.1
+License URL: https://raw.githubusercontent.com/dovy/elusive-icons/5ddd9167c8479ec07b78f3ba7150dc4ad32cc7bc/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/el.txt, SHA-256 b5225ba8b3b06f7fd48f2fccd9ccbee703151c1f4c2c7a69716a94d64bcea777)
+Obligations:
+- Retain the OFL text and upstream copyright notice.
+- Do not sell the Font Software by itself; bundling/embedding with this software is permitted.
+- Do not use the upstream font name or any declared Reserved Font Name for modified versions; do not present the extracted SVGs as the official font.
+- Modified versions of the font software must remain under OFL-1.1.
+- The documentation is CC BY 3.0 and CSS is MIT; only the OFL-1.1 icon artwork is used here.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

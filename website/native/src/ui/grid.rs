@@ -1,0 +1,464 @@
+//! Catalog data and selection bindings for the application's continuous grid.
+use super::components as ui;
+use super::thumbnails::{Thumbnail, Thumbnails};
+use crate::{
+    model::{self, Item, Library},
+    state::{ClearScope, SiteState},
+    theme,
+};
+use nsh_core::prelude::*;
+use super::chrome_icons::Lucide;
+use std::{cell::RefCell, rc::Rc, time::Duration};
+
+pub fn grid(state: SiteState) -> AnyElement {
+    let catalog = element_ref();
+    let empty_seen = stored(false);
+    let thumbnails = Rc::new(RefCell::new(Thumbnails::default()));
+    let fast_scrolling = signal(false);
+    let last_scroll_y = stored(0.0_f32);
+    let scroll_settle_seq = stored(0_u64);
+    let ink = computed(move || {
+        let _appearance = dark();
+        let rgb = color(theme::ink()).to_rgb();
+        let byte = |channel: f32| (channel.clamp(0.0, 1.0) * 255.0).round() as u8;
+        [byte(rgb.r), byte(rgb.g), byte(rgb.b)]
+    });
+    // Filter changes reset the list; opening/closing detail does not touch it.
+    effect(move || {
+        let _filters = (
+            state.library.get(),
+            state.category.get(),
+            state.motion_filter.get(),
+        );
+        state.query.with(|_| {});
+        last_scroll_y.replace(0.0);
+        fast_scrolling.set(false);
+        catalog.scroll_to(point(px(0.0), px(0.0)), false);
+    });
+    effect(move || {
+        if state.filtered.with(Vec::len) > 0 {
+            empty_seen.replace(false);
+        }
+    });
+    // Undo restores the filters and then the offset that belonged to them.
+    // The short delay lets the virtual list rebuild before it scrolls.
+    effect(move || {
+        if let Some(offset) = state.pending_scroll.get() {
+            set_timeout(Duration::from_millis(16), move || {
+                last_scroll_y.replace(offset.y.0);
+                catalog.scroll_to(offset, false);
+                state.pending_scroll.set(None);
+            });
+        }
+    });
+    view()
+        .test_id("grid-panel")
+        .relative()
+        .flex_1()
+        .min_h(px(0.0))
+        .w_full()
+        .flex_col()
+        .child(
+            ui::catalog_flow(
+                move || state.filtered.with(Vec::len),
+                move |at| {
+                    let item = computed(move || {
+                        state.filtered.with(|items| items.get(at.index()).copied())
+                    });
+                    let thumbnails = Rc::clone(&thumbnails);
+                    let source = computed(move || {
+                        let Some(current) = item.get() else {
+                            return Thumbnail::pending();
+                        };
+                        let ink_rgb = ink.get();
+                        let dark_mode = dark();
+                        // Cache hits skip fast-scroll deferral and avoid subscribing to `chunk_rev`.
+                        if let Some(cached) =
+                            thumbnails.borrow_mut().get_cached(current, ink_rgb, dark_mode)
+                        {
+                            return cached;
+                        }
+                        if fast_scrolling.get() {
+                            return Thumbnail::pending();
+                        }
+                        let _chk = state.store.chunk_rev.get();
+                        thumbnails
+                            .borrow_mut()
+                            .render_or_fetch(state.store, current, ink_rgb, dark_mode)
+                    });
+                    tile(state, item, source)
+                },
+            )
+            .test_id("icon-grid")
+            .element_ref(&catalog)
+            .keys(move || {
+                state
+                    .filtered
+                    .with(|items| items.iter().map(|item| item.key()).collect::<Vec<_>>())
+            })
+            .on_scroll(move |event: &ScrollEvent| {
+                state.catalog_scroll.replace(event.offset);
+                let prev_y = last_scroll_y.with(|y| {
+                    let prev = *y;
+                    *y = event.offset.y.0;
+                    prev
+                });
+                let delta = (event.offset.y.0 - prev_y).abs();
+                if delta > 180.0 {
+                    if !fast_scrolling.get_untracked() {
+                        fast_scrolling.set(true);
+                    }
+                }
+                if fast_scrolling.get_untracked() {
+                    let seq = scroll_settle_seq.with(|s| {
+                        *s = s.wrapping_add(1);
+                        *s
+                    });
+                    set_timeout(Duration::from_millis(75), move || {
+                        if scroll_settle_seq.with(|s| *s) == seq {
+                            fast_scrolling.set(false);
+                        }
+                    });
+                }
+            })
+            .empty(empty_state(state, empty_seen)),
+        )
+        .child(dynamic(move || match state.loading.get() {
+            Some(library) => loading_state(library).into_element(),
+            None => view().into_element(),
+        }))
+        .into_element()
+}
+
+fn loading_state(library: Library) -> AnyElement {
+    let columns = if crate::state::wide() { 6 } else { 2 };
+    let mut rows = view().w_full().flex_col().gap(px(12.0));
+    for _ in 0..3 {
+        let mut row = view().w_full().flex_row().gap(px(12.0));
+        for _ in 0..columns {
+            row = row.child(
+                view()
+                    .flex_1()
+                    .h(px(144.0))
+                    .flex_col()
+                    .items_center()
+                    .justify_center()
+                    .gap(px(12.0))
+                    .rounded(px(ui::RADIUS_LG))
+                    .border_1()
+                    .border_color(theme::line())
+                    .bg(theme::sheet())
+                    .child(
+                        view()
+                            .size(px(44.0))
+                            .rounded(px(ui::RADIUS_MD))
+                            .bg(theme::raised()),
+                    )
+                    .child(
+                        view()
+                            .w(px(68.0))
+                            .h(px(9.0))
+                            .rounded(px(4.0))
+                            .bg(theme::raised()),
+                    )
+                    .child(
+                        view()
+                            .w(px(44.0))
+                            .h(px(7.0))
+                            .rounded(px(4.0))
+                            .bg(theme::inset()),
+                    ),
+            );
+        }
+        rows = rows.child(row);
+    }
+    view()
+        .test_id("loading-state")
+        .absolute()
+        .inset_0()
+        .z_index(3)
+        .bg(theme::background())
+        .flex_col()
+        .gap(px(20.0))
+        .child(
+            view()
+                .w_full()
+                .gap(px(4.0))
+                .child(
+                    text(format!("Loading {}…", library.name()))
+                        .font_family(theme::sans())
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_size(px(14.0))
+                        .line_height(px(20.0))
+                        .text_color(theme::ink()),
+                )
+                .child(
+                    text("Fetching compact search index on demand.")
+                        .font_family(theme::sans())
+                        .text_size(px(12.0))
+                        .line_height(px(18.0))
+                        .text_color(theme::quiet()),
+                ),
+        )
+        .child(rows)
+        .label(format!("Loading {}.", library.name()))
+        .into_element()
+}
+
+fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> AnyElement {
+    // Bind hover and lazy player mount to the item, not the recycled virtual-scroll slot.
+    // Keeping the player mounted after mouse-leave allows smooth reverse playback back to rest.
+    let hovered = signal(None::<Item>);
+    let mounted = signal(None::<Item>);
+    let animation_item = computed(move || {
+        let current = item.get().filter(|c| c.supports_motion())?;
+        let modal_inspect = state.inspect.get() && !crate::state::docked_inspector();
+        if reduce_motion() || modal_inspect || mounted.get() != Some(current) {
+            return None;
+        }
+        Some(current)
+    });
+    let animation_active = computed(move || {
+        let Some(current) = animation_item.get() else {
+            return false;
+        };
+        hovered.get() == Some(current)
+    });
+    view()
+        .test_id("catalog-cell")
+        .w_full()
+        .on_mouse_enter(move |_: &MouseEvent| {
+            let Some(it) = item.get_untracked().filter(|c| c.supports_motion()) else {
+                return;
+            };
+            if let Some(mcid) = it.kubai_motion_chunk_id() {
+                let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
+            }
+            mounted.set(Some(it));
+            hovered.set(Some(it));
+        })
+        .on_mouse_leave(move |_: &MouseEvent| {
+            if hovered.get_untracked().is_some() {
+                hovered.set(None);
+            }
+        })
+        .child(
+            ui::catalog_tile(
+                move || item.get().map_or_else(String::new, Item::name),
+                move || {
+                    let Some(current) = item.get() else {
+                        return String::new();
+                    };
+                    let primary = current.category();
+                    let label = model::category_label(&primary);
+                    match state.category.get() {
+                        Some(selected) if selected != primary => format!(
+                            "{} · {}",
+                            model::category_label(&selected),
+                            label
+                        ),
+                        _ => label,
+                    }
+                },
+                move || {
+                    item.get()
+                        .is_some_and(|current| state.current() == Some(current))
+                },
+                ui::catalog_image(state, source, animation_item, animation_active).into_element(),
+            )
+            .disabled(move || item.get().is_none())
+            .on_press(move |_: &()| {
+                if let Some(current) = item.get_untracked() {
+                    state.select(current);
+                }
+            })
+            .accessibility_label(move || {
+                item.get().map(|current| {
+                    SharedString::from(format!(
+                        "{} icon, {}",
+                        current.library().name(),
+                        current.name()
+                    ))
+                })
+            }),
+        )
+        .into_element()
+}
+
+fn empty_state(state: SiteState, empty_seen: Stored<bool>) -> AnyElement {
+    let first = !empty_seen.with(|seen| *seen);
+    empty_seen.replace(true);
+    let reveal = animated_value(if first && !reduce_motion() { 0.0 } else { 1.0 });
+    if first && !reduce_motion() {
+        request_animation_frame(move |_| {
+            reveal.timing(1.0, ui::motion::EMPTY_MS, Easing::EaseOut);
+        });
+    }
+    let query = move || state.query.get();
+    let category = move || state.category.get();
+    let has_query = move || !query().trim().is_empty();
+    let has_category = move || category().is_some();
+    let title = move || {
+        if has_query() {
+            format!("No icons match “{}”", query().trim())
+        } else if let Some(category) = category() {
+            format!("No icons in {}", model::category_label(&category))
+        } else {
+            "No icons in this set".to_owned()
+        }
+    };
+    let best_other_set = computed(move || {
+        let current = state.library.get();
+        state.search_set_matches.with(|matches| {
+            matches
+                .iter()
+                .copied()
+                .find(|entry| entry.library != current)
+        })
+    });
+    let description = move || {
+        if has_query() {
+            if let Some(other) = best_other_set.get() {
+                if let Some(n) = other.icon_matches.filter(|&n| n > 0) {
+                    return format!(
+                        "No matches in {}, but {} has {} matching icons.",
+                        state.library.get().name(),
+                        other.library.name(),
+                        model::count(n),
+                    );
+                }
+                return format!(
+                    "No icon named “{}” in {}, or open the {} set directly.",
+                    query().trim(),
+                    state.library.get().name(),
+                    other.library.name(),
+                );
+            }
+        }
+        match (has_query(), has_category()) {
+            (true, true) => "Try another word, or clear the category filter.".to_owned(),
+            (true, false) => "Try another word, or clear the search.".to_owned(),
+            (false, true) => "Choose another category or clear the filter.".to_owned(),
+            (false, false) => "This set has no icons to show.".to_owned(),
+        }
+    };
+    view()
+        .test_id("empty-state")
+        .bind_opacity(&reveal)
+        .w_full()
+        .py(px(48.0))
+        .px(px(24.0))
+        .items_center()
+        .justify_center()
+        .child(
+            view()
+                .w_full()
+                .max_w(px(520.0))
+                .items_center()
+                .gap(px(16.0))
+                .rounded(px(16.0))
+                .border_1()
+                .border_color(theme::line())
+                .bg(theme::sheet())
+                .p(px(32.0))
+                .child(
+                    view()
+                        .size(px(56.0))
+                        .rounded(px(16.0))
+                        .bg(theme::accent_soft())
+                        .items_center()
+                        .justify_center()
+                        .child(ui::glyph(Lucide::SearchX, 24.0, theme::accent_ink)),
+                )
+                .child(
+                    text(title)
+                        .w_full()
+                        .number_of_lines(2)
+                        .text_center()
+                        .font_family(theme::sans())
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_size(px(18.0))
+                        .line_height(px(24.0))
+                        .text_color(theme::ink()),
+                )
+                .child(
+                    text(description)
+                        .w_full()
+                        .max_w(px(380.0))
+                        .text_center()
+                        .font_family(theme::sans())
+                        .text_size(px(13.0))
+                        .line_height(px(19.0))
+                        .text_color(theme::quiet()),
+                )
+                .child(
+                    view()
+                        .flex_row()
+                        .flex_wrap()
+                        .justify_center()
+                        .gap(px(8.0))
+                        .child(dynamic(move || {
+                            let Some(other) = best_other_set.get() else {
+                                return view().into_element();
+                            };
+                            let action_label = if let Some(n) = other.icon_matches.filter(|&n| n > 0) {
+                                format!(
+                                    "View {} in {}",
+                                    model::count(n),
+                                    other.library.name()
+                                )
+                            } else {
+                                format!("Open {}", other.library.name())
+                            };
+                            ui::primary_action(action_label, Lucide::ArrowUpRight)
+                                .on_press(move |_: &()| {
+                                    state.set_library_from_search(
+                                        other.library,
+                                        other.icon_matches,
+                                        other.name_matched,
+                                    );
+                                })
+                                .into_element()
+                        }))
+                        .child(when(has_query, move || {
+                            if best_other_set.get().is_some() {
+                                ui::action("Clear search").on_press(move |_: &()| {
+                                    state.clear_filters_with_undo(ClearScope::Search)
+                                })
+                            } else {
+                                ui::primary_action("Clear search", Lucide::X).on_press(
+                                    move |_: &()| {
+                                        state.clear_filters_with_undo(ClearScope::Search)
+                                    },
+                                )
+                            }
+                        }))
+                        .child(when(
+                            move || has_query() && has_category(),
+                            move || {
+                                ui::action("Clear category").on_press(move |_: &()| {
+                                    state.clear_filters_with_undo(ClearScope::Category)
+                                })
+                            },
+                        ))
+                        .child(when(
+                            move || !has_query() && has_category(),
+                            move || {
+                                ui::primary_action("Clear category", Lucide::ListFilter)
+                                    .on_press(move |_: &()| {
+                                        state.clear_filters_with_undo(ClearScope::Category)
+                                    })
+                            },
+                        ))
+                        .child(when(
+                            move || !has_query() && !has_category(),
+                            move || {
+                                ui::action("Clear filters").on_press(move |_: &()| {
+                                    state.clear_filters_with_undo(ClearScope::All)
+                                })
+                            },
+                        )),
+                ),
+        )
+        .into_element()
+}

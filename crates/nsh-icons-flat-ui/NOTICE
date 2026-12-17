@@ -1,0 +1,19 @@
+Publisher icon collection: Flat UI Icons (flat-ui)
+Icons: 101 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 101 icons + 0 aliases; 101 included, 0 excluded.
+Source: https://github.com/designmodo/Flat-UI
+Upstream revision: cead40a83b12b678e278fd63dcbb06eb0a6520f4 (1.4.0)
+Author: Designmodo, Inc.
+License: MIT
+License URL: https://raw.githubusercontent.com/designmodo/Flat-UI/cead40a83b12b678e278fd63dcbb06eb0a6520f4/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/flat-ui.txt, SHA-256 e8f2a6f88a5627d905bdc3b0bbcab2528cef0c95c4b7155b0110606adb47c949)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

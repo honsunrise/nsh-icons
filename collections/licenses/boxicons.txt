@@ -1,0 +1,50 @@
+Boxicons (boxicons) — publisher notice bundle
+
+Direct publisher source: https://github.com/box-icons/boxicons-core
+Pinned revision: 07f17b2aced3ba51a88255b3ba3ee661a1556e52 (main)
+License: MIT
+Publisher: Boxicons
+Retrieved: 2026-11-13
+
+This bundle covers artwork extracted directly from the publisher inputs
+identified above. The artwork remains licensed by the publisher under the
+terms reproduced verbatim. The NSH wrapper code is MIT-licensed and does
+not relicense these assets.
+
+--- PUBLISHER GRANT / COPYRIGHT ---
+
+--- BEGIN box-icons/boxicons-core/LICENSE @ 07f17b2aced3ba51a88255b3ba3ee661a1556e52 (verbatim) ---
+MIT License
+
+Copyright (c) 2026 Boxicons
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--- END box-icons/boxicons-core/LICENSE @ 07f17b2aced3ba51a88255b3ba3ee661a1556e52 (verbatim) ---
+
+--- NOTES ---
+
+* The v3 wrapper repository box-icons/boxicons contains no SVG assets; the publisher's artwork lives in box-icons/boxicons-core.
+
+--- OBLIGATIONS ---
+
+* Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+* Include the upstream author attribution, source URL and license in the generated attribution manifest.
+* Do not use the authors' names to endorse derived products without permission.
+* Copyright and trademark rights are not granted; brand names and logos remain their owners' property.

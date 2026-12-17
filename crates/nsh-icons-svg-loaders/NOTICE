@@ -1,0 +1,18 @@
+Publisher icon collection: SVG Loaders (svg-loaders)
+Icons: 12 icons (aliases and hidden icons included; 12 with a static pose).
+Upstream inventory: 12 icons + 0 aliases; 12 included, 0 excluded.
+Source: https://github.com/SamHerbert/SVG-Loaders
+Upstream revision: 561eacac2f46e2b02e48df547324dcea94a6a1c5
+Author: Sam Herbert
+License: MIT
+License URL: https://github.com/SamHerbert/SVG-Loaders/blob/561eacac2f46e2b02e48df547324dcea94a6a1c5/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/svg-loaders.txt, SHA-256 68f76345ea89946b938e81b64227b4742a7d29e14d6183a05629a320c156086c)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

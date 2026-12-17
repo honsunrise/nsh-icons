@@ -1,0 +1,20 @@
+Publisher icon collection: Simple line icons (simple-line-icons)
+Icons: 189 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 189 icons + 0 aliases; 189 included, 0 excluded.
+Source: https://github.com/thesabbir/simple-line-icons
+Upstream revision: f3ed94dd797bdcab52d6f27ba589aea4bb6f3e4d (2.5.5)
+Author: Sabbir Ahmed & contributors
+License: MIT
+License URL: https://github.com/thesabbir/simple-line-icons/blob/f3ed94dd797bdcab52d6f27ba589aea4bb6f3e4d/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/simple-line-icons.txt, SHA-256 b47e2557c42aca5fcda396a1cc32c7969daf5e6d07a20c6fec499da6758dcfa5)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

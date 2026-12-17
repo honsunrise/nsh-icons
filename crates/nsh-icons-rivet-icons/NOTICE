@@ -1,0 +1,20 @@
+Publisher icon collection: Rivet Icons (rivet-icons)
+Icons: 210 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 210 icons + 0 aliases; 210 included, 0 excluded.
+Source: https://github.com/indiana-university/rivet-icons
+Upstream revision: 9090adbfe37c997f4c8bb11468bec2a18b588ee2 (3.0.1)
+Author: Indiana University
+License: BSD-3-Clause
+License URL: https://github.com/indiana-university/rivet-icons/blob/9090adbfe37c997f4c8bb11468bec2a18b588ee2/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/rivet-icons.txt, SHA-256 bb2782cfd3aebddef2c94e9d4f04727741422ef6a12c1a608f25dd09eff64cff)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the copyright notice, the three conditions and the disclaimer when redistributing the icons.
+- Do not use the names of the copyright holder or contributors to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

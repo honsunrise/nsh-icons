@@ -1,0 +1,18 @@
+Publisher icon collection: Ionicons (ion)
+Icons: 1357 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1357 icons + 0 aliases; 1357 included, 0 excluded.
+Source: https://github.com/ionic-team/ionicons
+Upstream revision: d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee
+Author: Ionic
+License: MIT
+License URL: https://github.com/ionic-team/ionicons/blob/d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ion.txt, SHA-256 98f4ae7eca028562863a2b3616546513323f7c8800e4828964830ae6efc86d31)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

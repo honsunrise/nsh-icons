@@ -1,0 +1,9 @@
+{
+  "nsh": ">=0.10",
+  "exports": {
+    "nsh-icons-fa-regular": "tsx/index.ts"
+  },
+  "dependencies": {
+    "nsh-icons-core": "^0.1"
+  }
+}

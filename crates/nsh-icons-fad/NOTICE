@@ -1,0 +1,18 @@
+Publisher icon collection: FontAudio (fad)
+Icons: 155 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 155 icons + 0 aliases; 155 included, 0 excluded.
+Source: https://github.com/fefanto/fontaudio
+Upstream revision: 320ea19819bf66429fa772d6c04614ae75815895
+Author: @fefanto
+License: CC-BY-4.0
+License URL: https://raw.githubusercontent.com/fefanto/fontaudio/320ea19819bf66429fa772d6c04614ae75815895/README.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/fad.txt, SHA-256 5c2150c66cda9b8342190ba96c399c885d444f3e50568088b81fc5fc8b24d4eb)
+Obligations:
+- Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.
+- Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.
+- No trademark rights are granted.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

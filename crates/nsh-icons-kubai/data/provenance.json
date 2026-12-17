@@ -1,0 +1,36 @@
+{
+  "source": "https://github.com/kubai087/kubai-icons",
+  "commit": "a4e5b68f086d701db8d6beea54a7eb86991b4786",
+  "version": "0.24.2",
+  "count": 3160,
+  "duotoneCount": 814,
+  "lineCount": 1450,
+  "totalCount": 5424,
+  "frameCount": 61,
+  "filterNormalization": "SourceAlpha padded to the filter region by transparent compositing (resvg 0.46)",
+  "bases": 995,
+  "composites": 2165,
+  "textNormalization": {
+    "output": "svg-path",
+    "glyphs": "data/glyphs.json",
+    "sourceMetadata": "cargo xtask kubai extract-glyphs",
+    "fonts": [
+      {
+        "coverage": "latin",
+        "family": "JetBrains Mono",
+        "weight": "Bold",
+        "license": "OFL-1.1",
+        "licensePath": "LICENSE-JETBRAINS-MONO",
+        "sha256": "d22c4f3821d725eb01210d278d95dfcfcaadc34699a06658d47c8a5cc5830ada"
+      },
+      {
+        "coverage": "cjk",
+        "family": "Noto Sans CJK SC",
+        "weight": "Bold",
+        "license": "OFL-1.1",
+        "licensePath": "LICENSE-NOTO",
+        "sha256": "b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a"
+      }
+    ]
+  }
+}

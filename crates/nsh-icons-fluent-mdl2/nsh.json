@@ -1,0 +1,9 @@
+{
+  "nsh": ">=0.10",
+  "exports": {
+    "nsh-icons-fluent-mdl2": "tsx/index.ts"
+  },
+  "dependencies": {
+    "nsh-icons-core": "^0.1"
+  }
+}

@@ -1,0 +1,19 @@
+Publisher icon collection: Material Design Light (mdi-light)
+Icons: 284 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 284 icons + 0 aliases; 284 included, 0 excluded.
+Source: https://github.com/Pictogrammers/MaterialDesignLight
+Upstream revision: 425d0549efb458d1a7efb0bb2a844703e84ae884
+Author: Pictogrammers
+License: Apache-2.0
+License URL: https://github.com/Pictogrammers/MaterialDesignLight/blob/425d0549efb458d1a7efb0bb2a844703e84ae884/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/mdi-light.txt, SHA-256 e58e54dc7c2a817b2b04820f7c884aac95c9ad000cf3617146f25aacce83ba10)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

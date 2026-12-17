@@ -1,0 +1,20 @@
+Publisher icon collection: TDesign Icons (tdesign)
+Icons: 2358 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2358 icons + 0 aliases; 2358 included, 0 excluded.
+Source: https://github.com/Tencent/tdesign-icons
+Upstream revision: 8bbfc0d06237828d8843d47ca71992423071f4be
+Author: TDesign (Tencent)
+License: MIT
+License URL: https://github.com/Tencent/tdesign-icons/blob/8bbfc0d06237828d8843d47ca71992423071f4be/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/tdesign.txt, SHA-256 af4478b3505170109d493f9b20ec8a1d994ddca6cd91ef7c68076d9d54c519e3)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

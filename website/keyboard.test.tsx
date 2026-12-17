@@ -1,0 +1,185 @@
+import { open, test } from "nsh/test";
+
+test("Sidebar arrows move focus and Enter switches the icon set", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Lucide icon, folder");
+  await app.keyboard.press("tab"); // Motion filter tabs (All / Animated / Static)
+  await app.keyboard.press("tab"); // License tier filter
+  await app.keyboard.press("tab"); // First navigation row (Kubai in Recommended)
+  await app.keyboard.press("down");
+  await app.keyboard.press("enter");
+  await app.waitFor("label:Kubai Duotone icon, folder");
+  await app.keyboard.press("up");
+  await app.keyboard.press("enter");
+  await app.waitFor("label:Kubai icon, folder");
+});
+
+test("Single global search finds icons across sets and lets users switch sets", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Lucide icon, folder");
+  // Global search box is the only search input (no redundant sidebar set-search input)
+  await app.waitFor("id:set-search-input", { state: "gone" });
+  await app.type("id:search-input", "folder");
+  await app.waitFor("id:search-sets-bar");
+  await app.waitFor("id:search-set-chip-vscode-icons");
+  // Switching to the top matching set from search results preserves the active search query
+  await app.press("id:search-set-chip-vscode-icons");
+  await app.waitFor("label:VSCode Icons icon, default-folder");
+  await app.waitFor("id:search-sets-bar");
+  // Clear search restores full set navigation
+  await app.press("id:search-clear");
+  await app.waitFor("id:search-sets-bar", { state: "gone" });
+});
+
+test("Inspector shows Install above Code, playback controls, scrubber, and motion filtering", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Lucide icon, folder");
+  await app.press("label:Switch to dark studio theme");
+  await app.waitFor("label:Switch to warm light theme");
+  await app.press("label:Switch to warm light theme");
+  await app.waitFor("label:Switch to dark studio theme");
+
+  // Open in-app License Reader directly from the masthead license chip
+  await app.press("id:masthead-license");
+  await app.waitFor("id:license-reader");
+  await app.waitFor("Verbatim upstream license");
+  await app.press("label:Close license reader");
+  await app.waitFor("id:license-reader", { state: "gone" });
+
+  // Open in-app License policy & tiers overview from sidebar footer
+  await app.press("id:open-license-policy");
+  await app.waitFor("Wrapper code vs. icon artwork");
+  await app.press("label:Close license reader");
+  await app.waitFor("id:license-reader", { state: "gone" });
+
+  await app.press("label:Lucide icon, folder");
+  await app.waitFor("id:detail");
+  // Standalone Install section is visible directly above Code without switching tabs
+  await app.waitFor("id:install-section");
+  await app.waitFor("id:copy-install-snippet");
+  await app.waitFor("Copy TSX");
+  await app.press("label:Stroke width 2.5");
+  // Enter an arbitrary custom hex color and verify live readout, popover picker, and TSX/Rust snippets
+  await app.type("id:custom-color-input", "#ff5500");
+  await app.waitFor("text:Custom  #ff5500");
+  await app.press("id:custom-color-trigger");
+  await app.waitFor("id:custom-color-picker");
+  await app.keyboard.press("escape");
+  await app.waitFor("id:custom-color-picker", { state: "gone" });
+  await app.press("label:Show Rust snippet");
+  await app.waitFor("Copy Rust");
+  await app.press("label:Show TSX snippet");
+  await app.waitFor("Copy TSX");
+  await app.press("id:inspector-license");
+  await app.waitFor("id:license-reader");
+  await app.waitFor("Verbatim upstream license");
+  await app.press("label:Close license reader");
+  await app.waitFor("id:license-reader", { state: "gone" });
+  // Closing the license reader returns to the docked specimen inspector
+  await app.waitFor("id:detail");
+
+  // Switch directly to another icon in the grid without closing the docked inspector
+  await app.press("label:Lucide icon, a-arrow-down");
+  await app.waitFor("text:a-arrow-down");
+  // Step forward and backward via header buttons and arrow keys, then close with Escape
+  await app.press("id:inspector-next");
+  await app.waitFor("text:a-arrow-up");
+  await app.press("id:inspector-prev");
+  await app.waitFor("text:a-arrow-down");
+  await app.keyboard.press("right");
+  await app.waitFor("text:a-arrow-up");
+  await app.keyboard.press("left");
+  await app.waitFor("text:a-arrow-down");
+  await app.keyboard.press("escape");
+  await app.waitFor("id:detail", { state: "gone" });
+
+  // Icon-level Motion filter separates animated icons from static ones even inside mixed sets
+  await app.press("label:Filter icons: Animated");
+  await app.waitFor("text:13 sets with animated icons");
+  await app.waitFor("label:Kubai icon, folder");
+  // Mixed collection (EOS Icons) shows only its 10 animated icons under Animated filter
+  await app.press("label:Select icon set EOS Icons (nsh-icons-eos-icons · animated)");
+  await app.waitFor("text:10 animated");
+  // Switch to Kubai Duotone and verify timeline scrubber, repeat mode, speed, and frame range
+  await app.press("label:Select icon set Kubai Duotone (nsh-icons-kubai/duotone)");
+  await app.waitFor("label:Kubai Duotone icon, folder");
+  await app.press("label:Kubai Duotone icon, folder");
+  await app.waitFor("id:detail");
+  await app.press("text:Animation");
+  await app.waitFor("id:preview-timeline");
+  await app.waitFor("id:preview-scrubber");
+  await app.waitFor("id:repeat-mode-control");
+  await app.waitFor("id:speed-control");
+  await app.waitFor("id:frame-range-slider");
+  // Switch repeat mode & playback speed and verify play/pause button responds
+  await app.press("label:Loop playback continuously");
+  await app.press("label:Playback speed 2×");
+  await app.press("id:preview-replay");
+  await app.press("label:Close icon details");
+  await app.waitFor("id:detail", { state: "gone" });
+
+  await app.press("label:Select icon set Kubai Line (nsh-icons-kubai/line)");
+  await app.waitFor("label:Kubai Line icon, folder");
+  await app.press("label:Kubai Line icon, folder");
+  await app.waitFor("id:detail");
+  await app.press("text:Duo");
+  await app.press("label:Stroke width 1.5");
+  await app.waitFor("id:preview-timeline");
+  await app.press("label:Close icon details");
+  await app.waitFor("id:detail", { state: "gone" });
+
+  // Verify non-Kubai animated publisher collections expose playback timeline & controls
+  await app.press("label:Select icon set Lucide Animated (nsh-icons-lucide-animated · animated)");
+  await app.waitFor("label:Lucide Animated icon, a-arrow-down");
+  await app.press("label:Lucide Animated icon, a-arrow-down");
+  await app.waitFor("id:detail");
+  await app.waitFor("id:preview-timeline");
+  await app.waitFor("id:preview-scrubber");
+  await app.press("label:Close icon details");
+  await app.waitFor("id:detail", { state: "gone" });
+
+  // Verify SVG Spinners loads cleanly with timeline controls
+  await app.press("label:Select icon set SVG Spinners (nsh-icons-svg-spinners · animated)");
+  await app.waitFor("label:SVG Spinners icon, clock");
+  await app.press("label:SVG Spinners icon, clock");
+  await app.waitFor("id:detail");
+  await app.waitFor("id:preview-timeline");
+  await app.waitFor("id:preview-scrubber");
+  await app.press("label:Close icon details");
+  await app.waitFor("id:detail", { state: "gone" });
+
+  // Restore All icons filter
+  await app.press("label:Filter icons: All");
+  await app.waitFor("text:267 sets shown");
+});
+
+test("Editing the search dismisses the stale Undo toast", async () => {
+  const app = await open(".", {
+    platform: "macos",
+    width: 1440,
+    height: 900,
+    clock: {},
+  });
+  await app.waitFor("label:Lucide icon, folder");
+  await app.type("id:search-input", "qwertyuiopasdfgh");
+  await app.waitFor("id:empty-state");
+  await app.clock!.runFor(300);
+  await app.press("text:Clear search");
+  await app.clock!.runFor(200);
+  await app.waitFor("text:Search cleared");
+  await app.type("id:search-input", "folder");
+  await app.waitFor("text:Search cleared", { state: "gone", timeout: 1000 });
+});
+
+test("Narrow viewport falls back to modal inspector sheet with prev/next stepping", async () => {
+  const app = await open(".", { platform: "macos", width: 640, height: 900 });
+  await app.waitFor("label:Lucide icon, a-arrow-down");
+  await app.press("label:Lucide icon, a-arrow-down");
+  await app.waitFor("id:detail");
+  await app.press("id:inspector-next");
+  await app.waitFor("text:a-arrow-up");
+  await app.press("id:inspector-prev");
+  await app.waitFor("text:a-arrow-down");
+  await app.press("label:Close icon details");
+  await app.waitFor("id:detail", { state: "gone" });
+});

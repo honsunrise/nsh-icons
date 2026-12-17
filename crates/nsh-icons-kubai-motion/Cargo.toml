@@ -1,0 +1,16 @@
+[package]
+name = "nsh-icons-kubai-motion"
+version = "0.1.0"
+edition = "2024"
+description = "Lossless delta-encoded layered animation payloads for nsh-icons-kubai"
+repository = "https://github.com/honsunrise/nsh-icons"
+license = "MIT AND OFL-1.1"
+keywords = ["nsh", "nshm", "icons", "svg", "kubai"]
+categories = ["gui", "graphics"]
+include = [
+    "/Cargo.toml",
+    "/LICENSE",
+    "/LICENSE-ICONS",
+    "/src/**",
+    "/data/motion.bin",
+]

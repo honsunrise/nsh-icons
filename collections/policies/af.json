@@ -1,0 +1,945 @@
+{
+  "collections": {
+    "academicons": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/academicons.txt",
+      "author": "James Walsh",
+      "source": "https://github.com/jpswalsh/academicons",
+      "license_url": "https://raw.githubusercontent.com/jpswalsh/academicons/6b46772fcfca93da940cbe6735c44f55e7717ed5/README.md",
+      "reason": "Included: package.json declares OFL-1.1 and the README License section assigns SIL OFL 1.1 to the font; .npmignore keeps svg/ in the published package, so the SVG sources are distributed under that grant.",
+      "obligations": [
+        "Retain the OFL text and upstream copyright notice.",
+        "Do not sell the Font Software by itself; bundling/embedding with this software is permitted.",
+        "Do not use the upstream font name or any declared Reserved Font Name for modified versions; do not present the extracted SVGs as the official font.",
+        "Modified versions of the font software must remain under OFL-1.1.",
+        "The Academicons font is OFL-1.1; CSS/LESS/SASS are MIT and documentation is CC BY 3.0. Only the OFL-1.1 artwork is used here.",
+        "Many icons depict organisation logos; trademark rights are not granted.",
+        "The upstream OFL notice uses placeholder copyright fields; retain the Academicons attribution (James Walsh) and the OFL text."
+      ]
+    },
+    "akar-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/akar-icons.txt",
+      "author": "Arturo Wibawa",
+      "source": "https://github.com/artcoholic/akar-icons",
+      "license_url": "https://raw.githubusercontent.com/artcoholic/akar-icons/a88023a51bfc3cb86c3bbb3db8fce39b1a58729b/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at artcoholic/akar-icons@a88023a51bfc3cb86c3bbb3db8fce39b1a58729b; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "andrsrxn": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/andrsrxn.txt",
+      "author": "Andrés Raxón",
+      "source": "https://github.com/andrsrxn/icons",
+      "license_url": "https://raw.githubusercontent.com/andrsrxn/icons/dfcfe55e90e2b09ffacb39b4384101382a804978/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at andrsrxn/icons@dfcfe55e90e2b09ffacb39b4384101382a804978; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "ant-design": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ant-design.txt",
+      "author": "HeskeyBaozi",
+      "source": "https://github.com/ant-design/ant-design-icons",
+      "license_url": "https://raw.githubusercontent.com/ant-design/ant-design-icons/7f2516ac91226d2b41f93b35cb5197c8d94f7189/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at ant-design/ant-design-icons@7f2516ac91226d2b41f93b35cb5197c8d94f7189; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "arcticons": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/arcticons.txt",
+      "author": "Donnnno",
+      "source": "https://github.com/Arcticons-Team/Arcticons",
+      "license_url": "https://raw.githubusercontent.com/Arcticons-Team/Arcticons/4352d0e53c991111c5bca22d116aba227196ad7c/README.md",
+      "reason": "Included: the README assigns CC BY-SA 4.0 to the icons; the repository LICENSE is GPL-3.0 for the Android app code and does not relicense the artwork.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY-SA 4.0 license, and indicate that the artwork was converted or normalised.",
+        "Adaptations (including format conversions) must be shared under CC BY-SA 4.0 or a compatible license.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted.",
+        "The application code is GPL-3.0; this extraction uses only the icons, which the README licenses under CC BY-SA 4.0.",
+        "Adaptations of the icons (including format/normalisation changes) must be shared under CC BY-SA 4.0 or a compatible license."
+      ]
+    },
+    "at-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/at-icons.txt",
+      "author": "Valentin Fossati",
+      "source": "https://github.com/Voxybuns/at-icons",
+      "license_url": "https://raw.githubusercontent.com/Voxybuns/at-icons/625801c41bbdee4131cc0823e8688a5f0279e976/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at Voxybuns/at-icons@625801c41bbdee4131cc0823e8688a5f0279e976; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "bi": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/bi.txt",
+      "author": "The Bootstrap Authors",
+      "source": "https://github.com/twbs/icons",
+      "license_url": "https://raw.githubusercontent.com/twbs/icons/829d2bc2b87543c7d781c815ca4f0feee8cf9e45/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at twbs/icons@829d2bc2b87543c7d781c815ca4f0feee8cf9e45; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "bitcoin-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/bitcoin-icons.txt",
+      "author": "Bitcoin Design Community",
+      "source": "https://github.com/BitcoinDesign/Bitcoin-Icons",
+      "license_url": "https://raw.githubusercontent.com/BitcoinDesign/Bitcoin-Icons/bd5a9b0334073d4bb8899effeb06bcc400127700/LICENSE",
+      "reason": "Included: LICENSE assigns MIT to all icons except the Satoshi V1/V2 symbols (described only as 'Creative Commons licensed') and the public-domain Bitcoin symbol; the Satoshi v1/v2/v3 artwork is excluded from the explicit asset rules because no versioned grant is stated.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property.",
+        "The Publisher's LICENSE does not identify a Creative Commons version for the Satoshi V1/V2 symbols; the v1/v2/v3 Satoshi artwork is therefore excluded from the explicit asset rules. The Bitcoin symbol is public domain and the remaining icons are MIT."
+      ]
+    },
+    "boxicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/boxicons.txt",
+      "author": "Boxicons",
+      "source": "https://github.com/box-icons/boxicons-core",
+      "license_url": "https://raw.githubusercontent.com/box-icons/boxicons-core/07f17b2aced3ba51a88255b3ba3ee661a1556e52/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at box-icons/boxicons-core@07f17b2aced3ba51a88255b3ba3ee661a1556e52; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "bpmn": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/bpmn.txt",
+      "author": "Camunda Services GmbH",
+      "source": "https://github.com/bpmn-io/bpmn-font",
+      "license_url": "https://raw.githubusercontent.com/bpmn-io/bpmn-font/d6ee8cdab50e1f5ff151d20fef7dd51a75e6024d/LICENSE",
+      "reason": "Included: OFL-1.1 grant verified in the publisher's own LICENSE at bpmn-io/bpmn-font@d6ee8cdab50e1f5ff151d20fef7dd51a75e6024d; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the OFL text and upstream copyright notice.",
+        "Do not sell the Font Software by itself; bundling/embedding with this software is permitted.",
+        "Do not use the upstream font name or any declared Reserved Font Name for modified versions; do not present the extracted SVGs as the official font.",
+        "Modified versions of the font software must remain under OFL-1.1."
+      ]
+    },
+    "brandico": {
+      "status": "include",
+      "license": "CC-BY-SA-3.0",
+      "license_file": "collections/licenses/brandico.txt",
+      "author": "Fontello",
+      "source": "https://github.com/fontello/brandico.font",
+      "license_url": "https://raw.githubusercontent.com/fontello/brandico.font/13c5a1e8fcacbbc53c6fab2ae57a331a337899fe/README.md",
+      "reason": "Included: the README licence section links CC BY-SA 3.0 for the icons and SIL OFL for the font; the repository ships no LICENSE file.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY-SA 3.0 license, and indicate that the artwork was converted or normalised.",
+        "Adaptations (including format conversions) must be shared under CC BY-SA 3.0 or a later compatible license.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted."
+      ]
+    },
+    "bubbles": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/bubbles.txt",
+      "author": "Leemons",
+      "source": "https://github.com/leemonade/bubbles",
+      "license_url": "https://raw.githubusercontent.com/leemonade/bubbles/5abbec4ca92be64aa25fcb1c925207bf2d7d5913/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at leemonade/bubbles@5abbec4ca92be64aa25fcb1c925207bf2d7d5913; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "bx": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/bx.txt",
+      "author": "Boxicons",
+      "source": "https://github.com/box-icons/boxicons-core",
+      "license_url": "https://raw.githubusercontent.com/box-icons/boxicons-core/07f17b2aced3ba51a88255b3ba3ee661a1556e52/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at box-icons/boxicons-core@07f17b2aced3ba51a88255b3ba3ee661a1556e52; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "bxl": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/bxl.txt",
+      "author": "Boxicons",
+      "source": "https://github.com/box-icons/boxicons-core",
+      "license_url": "https://raw.githubusercontent.com/box-icons/boxicons-core/07f17b2aced3ba51a88255b3ba3ee661a1556e52/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at box-icons/boxicons-core@07f17b2aced3ba51a88255b3ba3ee661a1556e52; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "bxs": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/bxs.txt",
+      "author": "Boxicons",
+      "source": "https://github.com/box-icons/boxicons-core",
+      "license_url": "https://raw.githubusercontent.com/box-icons/boxicons-core/07f17b2aced3ba51a88255b3ba3ee661a1556e52/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at box-icons/boxicons-core@07f17b2aced3ba51a88255b3ba3ee661a1556e52; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "bytesize": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/bytesize.txt",
+      "author": "Dan Klammer",
+      "source": "https://github.com/danklammer/bytesize-icons",
+      "license_url": "https://raw.githubusercontent.com/danklammer/bytesize-icons/210d2f81c340c838053eed4c5a0385fbf2a033e9/LICENSE.md",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE.md at danklammer/bytesize-icons@210d2f81c340c838053eed4c5a0385fbf2a033e9; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "carbon": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/carbon.txt",
+      "author": "IBM",
+      "source": "https://github.com/carbon-design-system/carbon",
+      "license_url": "https://raw.githubusercontent.com/carbon-design-system/carbon/1e17b61f5dc8873d68eabcc5c3cce2da41c4e5ba/LICENSE",
+      "reason": "Included: Apache-2.0 grant verified in the publisher's own LICENSE at carbon-design-system/carbon@1e17b61f5dc8873d68eabcc5c3cce2da41c4e5ba; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Include a copy of the Apache License 2.0 with the generated per-prefix package/NOTICE.",
+        "Retain any publisher NOTICE or attribution text.",
+        "State significant modifications (SVG extraction and normalisation) as required by section 4(b).",
+        "Trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "catppuccin": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/catppuccin.txt",
+      "author": "Catppuccin",
+      "source": "https://github.com/catppuccin/vscode-icons",
+      "license_url": "https://raw.githubusercontent.com/catppuccin/vscode-icons/b6915da9f6889b683a110aa747de96c2820a537d/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at catppuccin/vscode-icons@b6915da9f6889b683a110aa747de96c2820a537d; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "charm": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/charm.txt",
+      "author": "Jay Newey",
+      "source": "https://github.com/jaynewey/charm-icons",
+      "license_url": "https://raw.githubusercontent.com/jaynewey/charm-icons/8115fa8fd3e1008815fe2734117e37d2b30882f1/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at jaynewey/charm-icons@8115fa8fd3e1008815fe2734117e37d2b30882f1; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "cib": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/cib.txt",
+      "author": "creativeLabs Łukasz Holeczek",
+      "source": "https://github.com/coreui/coreui-icons",
+      "license_url": "https://raw.githubusercontent.com/coreui/coreui-icons/88d1cfc47fc3cc84114de2a01b04db11a941bdf9/LICENSE",
+      "reason": "Included: CC0-1.0 grant verified in the publisher's own LICENSE at coreui/coreui-icons@88d1cfc47fc3cc84114de2a01b04db11a941bdf9; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "CC0 requires no attribution, but retain the recorded publisher source URL and revision in the attribution manifest.",
+        "Trademark rights are not waived; brand names and logos remain their owners' property.",
+        "Brand icons are trademarks of their owners; use them only to represent the referenced company, product or service."
+      ]
+    },
+    "cif": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/cif.txt",
+      "author": "creativeLabs Łukasz Holeczek",
+      "source": "https://github.com/coreui/coreui-icons",
+      "license_url": "https://raw.githubusercontent.com/coreui/coreui-icons/88d1cfc47fc3cc84114de2a01b04db11a941bdf9/LICENSE",
+      "reason": "Included: CC0-1.0 grant verified in the publisher's own LICENSE at coreui/coreui-icons@88d1cfc47fc3cc84114de2a01b04db11a941bdf9; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "CC0 requires no attribution, but retain the recorded publisher source URL and revision in the attribution manifest.",
+        "Trademark rights are not waived; brand names and logos remain their owners' property."
+      ]
+    },
+    "cil": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/cil.txt",
+      "author": "creativeLabs Łukasz Holeczek",
+      "source": "https://github.com/coreui/coreui-icons",
+      "license_url": "https://raw.githubusercontent.com/coreui/coreui-icons/88d1cfc47fc3cc84114de2a01b04db11a941bdf9/LICENSE",
+      "reason": "Included: CC-BY-4.0 grant verified in the publisher's own LICENSE at coreui/coreui-icons@88d1cfc47fc3cc84114de2a01b04db11a941bdf9; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted.",
+        "Attribution to CoreUI is required by CC BY 4.0."
+      ]
+    },
+    "circle-flags": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/circle-flags.txt",
+      "author": "HatScripts",
+      "source": "https://github.com/HatScripts/circle-flags",
+      "license_url": "https://raw.githubusercontent.com/HatScripts/circle-flags/379588b5da95482d6bbf10bd45644a35b0609ea6/LICENSE.md",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE.md at HatScripts/circle-flags@379588b5da95482d6bbf10bd45644a35b0609ea6; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "circum": {
+      "status": "include",
+      "license": "MPL-2.0",
+      "license_file": "collections/licenses/circum.txt",
+      "author": "Klarr Agency",
+      "source": "https://github.com/Klarr-Agency/Circum-Icons",
+      "license_url": "https://raw.githubusercontent.com/Klarr-Agency/Circum-Icons/cec1364b5199f55e946a9a8360385a958b98cc60/LICENSE",
+      "reason": "Included: MPL-2.0 grant verified in the publisher's own LICENSE at Klarr-Agency/Circum-Icons@cec1364b5199f55e946a9a8360385a958b98cc60; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Distribute MPL-2.0 licensed files and any modified versions under MPL-2.0, and make the source of modified files available.",
+        "Include the MPL-2.0 text and retain copyright notices.",
+        "No trademark rights are granted."
+      ]
+    },
+    "clarity": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/clarity.txt",
+      "author": "VMware",
+      "source": "https://github.com/vmware-archive/clarity-assets",
+      "license_url": "https://raw.githubusercontent.com/vmware-archive/clarity-assets/a84864f436294097ede3199e9be7c3fe9d95593e/LICENSE",
+      "reason": "Included: the archived clarity-assets repository carries the MIT license and NOTICE for the artwork; the main clarity repository is archived code, not the asset source.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "codex": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/codex.txt",
+      "author": "CodeX",
+      "source": "https://github.com/davidabou/icons",
+      "license_url": "https://raw.githubusercontent.com/davidabou/icons/81b56245e7dc6799ca2b7fb93f4ca54a5f93be36/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at davidabou/icons@81b56245e7dc6799ca2b7fb93f4ca54a5f93be36; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "coolicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/coolicons.txt",
+      "author": "Kryston Schwarze",
+      "source": "https://github.com/krystonschwarze/coolicons",
+      "license_url": "https://raw.githubusercontent.com/krystonschwarze/coolicons/5e1b87e100c52f6f333d1308f94e1e22744ed274/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at krystonschwarze/coolicons@5e1b87e100c52f6f333d1308f94e1e22744ed274; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "cryptocurrency": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/cryptocurrency.txt",
+      "author": "Christopher Downer",
+      "source": "https://github.com/spothq/cryptocurrency-icons",
+      "license_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+      "reason": "Included: CC0-1.0 grant verified in the publisher's own LICENSE.md at spothq/cryptocurrency-icons@1a63530be6e374711a8554f31b17e4cb92c25fa5; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "CC0 requires no attribution, but retain the recorded publisher source URL and revision in the attribution manifest.",
+        "Trademark rights are not waived; brand names and logos remain their owners' property."
+      ]
+    },
+    "cryptocurrency-color": {
+      "status": "include",
+      "license": "CC0-1.0",
+      "license_file": "collections/licenses/cryptocurrency-color.txt",
+      "author": "Christopher Downer",
+      "source": "https://github.com/spothq/cryptocurrency-icons",
+      "license_url": "https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md",
+      "reason": "Included: CC0-1.0 grant verified in the publisher's own LICENSE.md at spothq/cryptocurrency-icons@1a63530be6e374711a8554f31b17e4cb92c25fa5; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "CC0 requires no attribution, but retain the recorded publisher source URL and revision in the attribution manifest.",
+        "Trademark rights are not waived; brand names and logos remain their owners' property."
+      ]
+    },
+    "cuida": {
+      "status": "include",
+      "license": "Apache-2.0",
+      "license_file": "collections/licenses/cuida.txt",
+      "author": "Sysvale",
+      "source": "https://github.com/Sysvale/cuida-icons",
+      "license_url": "https://raw.githubusercontent.com/Sysvale/cuida-icons/ad4789a44ae7f4c0c7c996e97a8b0e60474befb8/LICENSE",
+      "reason": "Included: Apache-2.0 grant verified in the publisher's own LICENSE at Sysvale/cuida-icons@ad4789a44ae7f4c0c7c996e97a8b0e60474befb8; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Include a copy of the Apache License 2.0 with the generated per-prefix package/NOTICE.",
+        "Retain any publisher NOTICE or attribution text.",
+        "State significant modifications (SVG extraction and normalisation) as required by section 4(b).",
+        "Trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "dashicons": {
+      "status": "include",
+      "license": "GPL-2.0-or-later",
+      "license_file": "collections/licenses/dashicons.txt",
+      "author": "WordPress",
+      "source": "https://github.com/WordPress/dashicons",
+      "license_url": "https://raw.githubusercontent.com/WordPress/dashicons/628951563b9c0f0d293af8e40c9b0b3da5e2880d/package.json",
+      "reason": "Included: package.json declares GPL-2.0-or-later; the bundled LICENSE file is GPLv3 text, so this distribution uses the declared GPLv2-or-later grant.",
+      "obligations": [
+        "The generated per-prefix data package containing this artwork MUST be distributed under GPL-2.0-or-later, not MIT.",
+        "Provide the complete corresponding source (SVG payloads plus generator/source metadata) with any distribution.",
+        "Retain copyright and license notices; do not add restrictions beyond the GPL."
+      ]
+    },
+    "devicon": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/devicon.txt",
+      "author": "konpa",
+      "source": "https://github.com/devicons/devicon",
+      "license_url": "https://raw.githubusercontent.com/devicons/devicon/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at devicons/devicon@32fe1d3b3f36ad11f90ab94f7db59738139c2bf6; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "devicon-line": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/devicon-line.txt",
+      "author": "konpa",
+      "source": "https://github.com/devicons/devicon",
+      "license_url": "https://raw.githubusercontent.com/devicons/devicon/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at devicons/devicon@32fe1d3b3f36ad11f90ab94f7db59738139c2bf6; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "devicon-original": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/devicon-original.txt",
+      "author": "konpa",
+      "source": "https://github.com/devicons/devicon",
+      "license_url": "https://raw.githubusercontent.com/devicons/devicon/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at devicons/devicon@32fe1d3b3f36ad11f90ab94f7db59738139c2bf6; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "devicon-plain": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/devicon-plain.txt",
+      "author": "konpa",
+      "source": "https://github.com/devicons/devicon",
+      "license_url": "https://raw.githubusercontent.com/devicons/devicon/32fe1d3b3f36ad11f90ab94f7db59738139c2bf6/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at devicons/devicon@32fe1d3b3f36ad11f90ab94f7db59738139c2bf6; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "dinkie-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/dinkie-icons.txt",
+      "author": "atelierAnchor",
+      "source": "https://github.com/atelier-anchor/dinkie-icons",
+      "license_url": "https://raw.githubusercontent.com/atelier-anchor/dinkie-icons/bd7be6a283e545c0776e59d8454df581212feed2/LICENSE",
+      "reason": "Included: the publisher npm package declares MIT in package.json and the repository LICENSE at tag v0.4.6 grants MIT; artwork is the publisher's own rendered React build.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property.",
+        "The publisher npm tarball does not ship a LICENSE file; retain the reproduction of the repository MIT grant for tag v0.4.6 and the package.json license declaration."
+      ]
+    },
+    "doodle-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/doodle-icons.txt",
+      "author": "Nicole Tang",
+      "source": "https://github.com/oreo-design/doodle-icons",
+      "license_url": "https://raw.githubusercontent.com/oreo-design/doodle-icons/f356216199f7e5bc08a18fa4a977757768a2b069/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at oreo-design/doodle-icons@f356216199f7e5bc08a18fa4a977757768a2b069; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "duo-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/duo-icons.txt",
+      "author": "fernandcf",
+      "source": "https://github.com/fernandcf/duo-icons",
+      "license_url": "https://raw.githubusercontent.com/fernandcf/duo-icons/82883aabbf6841f84b9ee8979382c5fb8ad96b3f/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at fernandcf/duo-icons@82883aabbf6841f84b9ee8979382c5fb8ad96b3f; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "ei": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ei.txt",
+      "author": "Alexander Madyankin and Roman Shamin",
+      "source": "https://github.com/evil-icons/evil-icons",
+      "license_url": "https://raw.githubusercontent.com/evil-icons/evil-icons/72b781ace97779928fc22bbd502fb49f022db8e4/LICENSE.txt",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE.txt at evil-icons/evil-icons@72b781ace97779928fc22bbd502fb49f022db8e4; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "el": {
+      "status": "include",
+      "license": "OFL-1.1",
+      "license_file": "collections/licenses/el.txt",
+      "author": "Team Redux",
+      "source": "https://github.com/dovy/elusive-icons",
+      "license_url": "https://raw.githubusercontent.com/dovy/elusive-icons/5ddd9167c8479ec07b78f3ba7150dc4ad32cc7bc/README.md",
+      "reason": "Included: the repository ships no LICENSE file; package.json declares OFL-1.1 and MIT, and the README assigns SIL OFL 1.1 to the font whose SVG sources are used here.",
+      "obligations": [
+        "Retain the OFL text and upstream copyright notice.",
+        "Do not sell the Font Software by itself; bundling/embedding with this software is permitted.",
+        "Do not use the upstream font name or any declared Reserved Font Name for modified versions; do not present the extracted SVGs as the official font.",
+        "Modified versions of the font software must remain under OFL-1.1.",
+        "The documentation is CC BY 3.0 and CSS is MIT; only the OFL-1.1 icon artwork is used here."
+      ]
+    },
+    "emblemicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/emblemicons.txt",
+      "author": "Manish Bharvey",
+      "source": "https://github.com/emblemicons/emblemicons",
+      "license_url": "https://raw.githubusercontent.com/emblemicons/emblemicons/1d5703389ba16ce23b3598c70e3d9bb157fa2fa3/LICENSE.md",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE.md at emblemicons/emblemicons@1d5703389ba16ce23b3598c70e3d9bb157fa2fa3; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "emojione": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/emojione.txt",
+      "author": "Emoji One",
+      "source": "https://github.com/EmojiTwo/emojitwo",
+      "license_url": "https://raw.githubusercontent.com/EmojiTwo/emojitwo/311eff547b3ff4a61fdbae897dd09d41416048fc/LICENSE.md",
+      "reason": "Included: CC-BY-4.0 grant verified in the publisher's own LICENSE.md at EmojiTwo/emojitwo@311eff547b3ff4a61fdbae897dd09d41416048fc; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted."
+      ]
+    },
+    "emojione-monotone": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/emojione-monotone.txt",
+      "author": "Emoji One",
+      "source": "https://github.com/EmojiTwo/emojitwo",
+      "license_url": "https://raw.githubusercontent.com/EmojiTwo/emojitwo/311eff547b3ff4a61fdbae897dd09d41416048fc/LICENSE.md",
+      "reason": "Included: CC-BY-4.0 grant verified in the publisher's own LICENSE.md at EmojiTwo/emojitwo@311eff547b3ff4a61fdbae897dd09d41416048fc; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted."
+      ]
+    },
+    "emojione-v1": {
+      "status": "include",
+      "license": "CC-BY-SA-4.0",
+      "license_file": "collections/licenses/emojione-v1.txt",
+      "author": "Emoji One",
+      "source": "https://github.com/joypixels/emojione-legacy",
+      "license_url": "https://raw.githubusercontent.com/joypixels/emojione-legacy/02a689484c131db90ac64a064e39c90cbe6b939e/LICENSE.md",
+      "reason": "Included: CC-BY-SA-4.0 grant verified in the publisher's own LICENSE.md at joypixels/emojione-legacy@02a689484c131db90ac64a064e39c90cbe6b939e; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY-SA 4.0 license, and indicate that the artwork was converted or normalised.",
+        "Adaptations (including format conversions) must be shared under CC BY-SA 4.0 or a compatible license.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted."
+      ]
+    },
+    "energy-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/energy-icons.txt",
+      "author": "Sam Passmore",
+      "source": "https://github.com/Sam-r-passmore/energy-icons",
+      "license_url": "https://raw.githubusercontent.com/Sam-r-passmore/energy-icons/3278ae9cc224d3880c056d0cf614b02eb19cb0ec/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at Sam-r-passmore/energy-icons@3278ae9cc224d3880c056d0cf614b02eb19cb0ec; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "ep": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/ep.txt",
+      "author": "Element Plus",
+      "source": "https://github.com/element-plus/element-plus-icons",
+      "license_url": "https://raw.githubusercontent.com/element-plus/element-plus-icons/e9cb3c980a07eeb8c320bb39e9a2fe2217e0a258/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at element-plus/element-plus-icons@e9cb3c980a07eeb8c320bb39e9a2fe2217e0a258; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "eva": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/eva.txt",
+      "author": "Akveo",
+      "source": "https://github.com/akveo/eva-icons",
+      "license_url": "https://raw.githubusercontent.com/akveo/eva-icons/70d2471ff88ab1385d3310b93a406243377b53d5/LICENSE.txt",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE.txt at akveo/eva-icons@70d2471ff88ab1385d3310b93a406243377b53d5; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "f7": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/f7.txt",
+      "author": "Vladimir Kharlampidi",
+      "source": "https://github.com/framework7io/framework7-icons",
+      "license_url": "https://raw.githubusercontent.com/framework7io/framework7-icons/7fb38494ba82cbef74d4f7e725431544c8ea1ee5/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at framework7io/framework7-icons@7fb38494ba82cbef74d4f7e725431544c8ea1ee5; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "fad": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fad.txt",
+      "author": "@fefanto",
+      "source": "https://github.com/fefanto/fontaudio",
+      "license_url": "https://raw.githubusercontent.com/fefanto/fontaudio/320ea19819bf66429fa772d6c04614ae75815895/README.md",
+      "reason": "Included: the README assigns CC BY 4.0 to all .svg icons; the repository LICENSE is MIT and applies to code.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted."
+      ]
+    },
+    "famicons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/famicons.txt",
+      "author": "Family",
+      "source": "https://github.com/familyjs/famicons",
+      "license_url": "https://raw.githubusercontent.com/familyjs/famicons/e702639cfe08c6ff087d25b34c57540c1f63c1e3/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at familyjs/famicons@e702639cfe08c6ff087d25b34c57540c1f63c1e3; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "fe": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fe.txt",
+      "author": "Megumi Hano",
+      "source": "https://github.com/feathericon/feathericon",
+      "license_url": "https://raw.githubusercontent.com/feathericon/feathericon/c60fd50debdce9fc6bfda37eda2d7c812e769d03/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at feathericon/feathericon@c60fd50debdce9fc6bfda37eda2d7c812e769d03; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "feather": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/feather.txt",
+      "author": "Cole Bemis",
+      "source": "https://github.com/feathericons/feather",
+      "license_url": "https://raw.githubusercontent.com/feathericons/feather/3dc050d97405062eba78aa57115c0a15c63abdaa/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at feathericons/feather@3dc050d97405062eba78aa57115c0a15c63abdaa; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "file-icons": {
+      "status": "include",
+      "license": "ISC",
+      "license_file": "collections/licenses/file-icons.txt",
+      "author": "John Gardner",
+      "source": "https://github.com/file-icons/icons",
+      "license_url": "https://raw.githubusercontent.com/file-icons/icons/e6e6e6ac8cb1d91867167c228c00a667f4d47101/LICENSE.md",
+      "reason": "Included: ISC grant verified in the publisher's own LICENSE.md at file-icons/icons@e6e6e6ac8cb1d91867167c228c00a667f4d47101; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and permission notice in all copies of the generated package/NOTICE.",
+        "Include the upstream author attribution and source URL in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission."
+      ]
+    },
+    "flag": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/flag.txt",
+      "author": "Panayiotis Lipiridis",
+      "source": "https://github.com/lipis/flag-icons",
+      "license_url": "https://raw.githubusercontent.com/lipis/flag-icons/ac7e0eb3259eb62aa6100c435607e2fe03896a97/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at lipis/flag-icons@ac7e0eb3259eb62aa6100c435607e2fe03896a97; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "flagpack": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/flagpack.txt",
+      "author": "Yummygum",
+      "source": "https://github.com/Yummygum/flagpack-core",
+      "license_url": "https://raw.githubusercontent.com/Yummygum/flagpack-core/6e57695337a46831d3772ab4945d7a7f8e25d5c1/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at Yummygum/flagpack-core@6e57695337a46831d3772ab4945d7a7f8e25d5c1; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "flat-color-icons": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/flat-color-icons.txt",
+      "author": "Icons8",
+      "source": "https://github.com/icons8/flat-color-icons",
+      "license_url": "https://raw.githubusercontent.com/icons8/flat-color-icons/1bf90d5ff118bc6690120ff9fdfe234565b7e414/LICENSE.md",
+      "reason": "Included: LICENSE.md releases the pack under either MIT or the Good Boy License; this distribution elects MIT.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property.",
+        "The publisher ships no filled MIT copyright line; attribute Icons8 and reproduce the dual MIT/Good Boy election from LICENSE.md."
+      ]
+    },
+    "flat-ui": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/flat-ui.txt",
+      "author": "Designmodo, Inc.",
+      "source": "https://github.com/designmodo/Flat-UI",
+      "license_url": "https://raw.githubusercontent.com/designmodo/Flat-UI/cead40a83b12b678e278fd63dcbb06eb0a6520f4/LICENSE",
+      "reason": "Included: the README dual-licenses Flat UI Free under CC BY 3.0 and MIT; the repository LICENSE is MIT and this distribution elects MIT.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "flowbite": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/flowbite.txt",
+      "author": "Themesberg",
+      "source": "https://github.com/themesberg/flowbite-icons",
+      "license_url": "https://raw.githubusercontent.com/themesberg/flowbite-icons/4f85985690fdd553e029f7415d90d32142bb5452/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at themesberg/flowbite-icons@4f85985690fdd553e029f7415d90d32142bb5452; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "fontelico": {
+      "status": "include",
+      "license": "CC-BY-SA-3.0",
+      "license_file": "collections/licenses/fontelico.txt",
+      "author": "Fontello",
+      "source": "https://github.com/fontello/fontelico.font",
+      "license_url": "https://raw.githubusercontent.com/fontello/fontelico.font/2148ba79fe25287cfc06e6eb76e184fd533846fc/README.md",
+      "reason": "Included: the README licence section links CC BY-SA 3.0 for the icons and SIL OFL for the font; the repository ships no LICENSE file.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY-SA 3.0 license, and indicate that the artwork was converted or normalised.",
+        "Adaptations (including format conversions) must be shared under CC BY-SA 3.0 or a later compatible license.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted."
+      ]
+    },
+    "fontisto": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/fontisto.txt",
+      "author": "Kenan Gündoğan",
+      "source": "https://github.com/kenangundogan/fontisto",
+      "license_url": "https://raw.githubusercontent.com/kenangundogan/fontisto/ab2364a6e61bd6e4af1cf62a167485d658911ded/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE at kenangundogan/fontisto@ab2364a6e61bd6e4af1cf62a167485d658911ded; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "formkit": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/formkit.txt",
+      "author": "FormKit, Inc",
+      "source": "https://github.com/formkit/formkit",
+      "license_url": "https://raw.githubusercontent.com/formkit/formkit/990590a376c965e7a8fbd6f7061bc5b7528528f0/LICENSE",
+      "reason": "Included: MIT grant verified in the publisher's own LICENSE, packages/icons/LICENSE, packages/icons/package.json at formkit/formkit@990590a376c965e7a8fbd6f7061bc5b7528528f0; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property.",
+        "The monorepo root is UNLICENSED; only packages/icons is used, under its MIT LICENSE."
+      ]
+    },
+    "foundation": {
+      "status": "include",
+      "license": "MIT",
+      "license_file": "collections/licenses/foundation.txt",
+      "author": "Zurb",
+      "source": "https://github.com/zurb/foundation-icons",
+      "license_url": "https://raw.githubusercontent.com/zurb/foundation-icons/74f63dc35d569a8b796e86add76a0a535f96f734/README.markdown",
+      "reason": "Included: README.markdown carries the full MIT grant; the 45-byte MIT-LICENSE.txt contains only the ZURB copyright line.",
+      "obligations": [
+        "Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.",
+        "Include the upstream author attribution, source URL and license in the generated attribution manifest.",
+        "Do not use the authors' names to endorse derived products without permission.",
+        "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
+      ]
+    },
+    "fxemoji": {
+      "status": "include",
+      "license": "CC-BY-4.0",
+      "license_file": "collections/licenses/fxemoji.txt",
+      "author": "Mozilla",
+      "source": "https://github.com/mozilla/fxemoji",
+      "license_url": "https://raw.githubusercontent.com/mozilla/fxemoji/270af343bee346d8221f87806d2b1eee0438431a/LICENSE.md",
+      "reason": "Included: CC-BY-4.0 grant verified in the publisher's own LICENSE.md at mozilla/fxemoji@270af343bee346d8221f87806d2b1eee0438431a; artwork is extracted directly from the original publisher source with no intermediary catalog.",
+      "obligations": [
+        "Give appropriate credit to the publisher, link the CC BY 4.0 license, and indicate that the artwork was converted or normalised.",
+        "Retain the source URL and revision in the attribution manifest and per-prefix package/NOTICE.",
+        "No trademark rights are granted."
+      ]
+    }
+  }
+}

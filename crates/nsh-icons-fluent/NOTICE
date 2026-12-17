@@ -1,0 +1,19 @@
+Publisher icon collection: Fluent UI System Icons (fluent)
+Icons: All included icons from 2 data packages in this merged collection.
+Upstream inventory: 19997 icons + 0 aliases; 19997 included, 0 excluded.
+Source: https://github.com/microsoft/fluentui-system-icons/tree/9eb184e96268d3293462f9d9d19225b4c7b07774
+Upstream revision: 9eb184e96268d3293462f9d9d19225b4c7b07774 (1.1.345)
+Author: Microsoft Corporation
+License: MIT
+License URL: https://github.com/microsoft/fluentui-system-icons/blob/9eb184e96268d3293462f9d9d19225b4c7b07774/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/fluent.txt, SHA-256 f7b968ad59dd9814e1a6811d6d015a9e4bd83a86d3332d1999a201953309e70e)
+Obligations:
+- Copy this license bundle verbatim into the generated per-prefix package/NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL and this license in the generated attribution manifest/NOTICE.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

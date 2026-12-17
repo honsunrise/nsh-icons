@@ -1,0 +1,18 @@
+Publisher icon collection: Nonicons (nonicons)
+Icons: 69 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 69 icons + 0 aliases; 69 included, 0 excluded.
+Source: https://github.com/ya2s/nonicons
+Upstream revision: a7d49eef27d1143b03a4eeb33859f411b9e93490
+Author: yamatsum
+License: MIT
+License URL: https://github.com/ya2s/nonicons/blob/a7d49eef27d1143b03a4eeb33859f411b9e93490/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/nonicons.txt, SHA-256 9c8dd5666a71d96abc35dc5a8a882a7b5c137bd174bba2ba534d45c8f012e0f5)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

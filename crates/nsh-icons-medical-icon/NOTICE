@@ -1,0 +1,18 @@
+Publisher icon collection: Medical Icons (medical-icon)
+Icons: 144 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 144 icons + 0 aliases; 144 included, 0 excluded.
+Source: https://github.com/samcome/webfont-medical-icons
+Upstream revision: 1b415adc16607765594c4444c55b84b4ad796d23
+Author: Samuel Frémondière
+License: MIT
+License URL: https://github.com/samcome/webfont-medical-icons/blob/1b415adc16607765594c4444c55b84b4ad796d23/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/medical-icon.txt, SHA-256 7c34a86ce3bf2c8f803c23b4172f8f5101c733b26074ee5cc8c48546f60c25a1)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

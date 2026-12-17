@@ -1,0 +1,19 @@
+Publisher icon collection: Element Plus (ep)
+Icons: 293 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 293 icons + 0 aliases; 293 included, 0 excluded.
+Source: https://github.com/element-plus/element-plus-icons
+Upstream revision: e9cb3c980a07eeb8c320bb39e9a2fe2217e0a258 (2.3.2)
+Author: Element Plus
+License: MIT
+License URL: https://raw.githubusercontent.com/element-plus/element-plus-icons/e9cb3c980a07eeb8c320bb39e9a2fe2217e0a258/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/ep.txt, SHA-256 6200d52156fb0e6cc48c5eb14494c74b9432b96f0cf2dd26e867f107eed84bd9)
+Obligations:
+- Retain the publisher copyright notice and this permission notice in the generated per-prefix package/NOTICE.
+- Include the upstream author attribution, source URL and license in the generated attribution manifest.
+- Do not use the authors' names to endorse derived products without permission.
+- Copyright and trademark rights are not granted; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -1,0 +1,19 @@
+Publisher icon collection: Memory Icons (memory)
+Icons: 652 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 652 icons + 0 aliases; 652 included, 0 excluded.
+Source: https://github.com/Pictogrammers/Memory
+Upstream revision: 05613390ba01aeeedc9a4a07bf52573827813a8e
+Author: Pictogrammers
+License: Apache-2.0
+License URL: https://github.com/Pictogrammers/Memory/blob/05613390ba01aeeedc9a4a07bf52573827813a8e/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/memory.txt, SHA-256 5ae11f9e27b302a8b43e9bb82e9410c136ccc52baf0a5a0e3aef595eb54b401c)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

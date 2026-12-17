@@ -1,0 +1,19 @@
+Publisher icon collection: IWWA Icons (iwwa)
+Icons: 105 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 105 icons + 0 aliases; 105 included, 0 excluded.
+Source: https://github.com/innowatio/iwwa-icons
+Upstream revision: f9292a1d82dad72106365628144587d83d6a5712
+Author: innowatio
+License: Apache-2.0
+License URL: https://github.com/innowatio/iwwa-icons/blob/f9292a1d82dad72106365628144587d83d6a5712/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/iwwa.txt, SHA-256 89343dcc90ff73dceaf7432c92551d05007de3785e4af36e3efbe68c4826d1b1)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the Apache-2.0 license text and any upstream NOTICE/attribution file.
+- State significant modifications (normalization and SVG extraction) in the package NOTICE.
+- Apache-2.0 grants no trademark rights; brand names remain their owners’ property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

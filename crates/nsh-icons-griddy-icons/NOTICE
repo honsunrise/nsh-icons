@@ -1,0 +1,18 @@
+Publisher icon collection: Griddy Icons (griddy-icons)
+Icons: 2318 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2318 icons + 0 aliases; 2318 included, 0 excluded.
+Source: https://github.com/griddy-icons/griddy-icons
+Upstream revision: 4448f3eafb26fdb930af77a36e22337261a57205
+Author: Griddy Icons
+License: MIT
+License URL: https://github.com/griddy-icons/griddy-icons/blob/4448f3eafb26fdb930af77a36e22337261a57205/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/griddy-icons.txt, SHA-256 35ca95a2bae0a54b69b74ca2b01bd411aed29a64aee6222fae03bf7517005d1a)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

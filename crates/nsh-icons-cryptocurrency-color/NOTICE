@@ -1,0 +1,17 @@
+Publisher icon collection: Cryptocurrency Color Icons (cryptocurrency-color)
+Icons: 483 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 483 icons + 0 aliases; 483 included, 0 excluded.
+Source: https://github.com/spothq/cryptocurrency-icons
+Upstream revision: 1a63530be6e374711a8554f31b17e4cb92c25fa5 (0.18.1)
+Author: Christopher Downer
+License: CC0-1.0
+License URL: https://raw.githubusercontent.com/spothq/cryptocurrency-icons/1a63530be6e374711a8554f31b17e4cb92c25fa5/LICENSE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/cryptocurrency-color.txt, SHA-256 10270f93fbe7ff4e560195f89277f117ff631ebad2afcc6848fa26fabe5f4894)
+Obligations:
+- CC0 requires no attribution, but retain the recorded publisher source URL and revision in the attribution manifest.
+- Trademark rights are not waived; brand names and logos remain their owners' property.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

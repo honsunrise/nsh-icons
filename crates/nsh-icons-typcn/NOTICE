@@ -1,0 +1,23 @@
+Publisher icon collection: Typicons (typcn)
+Icons: 336 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 336 icons + 0 aliases; 336 included, 0 excluded.
+Source: https://github.com/stephenhutchings/typicons.font
+Upstream revision: 0aa64f6ce8b892a83aeeafa42c74fb9c1f22ec84 (2.1.2)
+Author: Stephen Hutchings
+License: CC-BY-SA-4.0
+License URL: https://github.com/stephenhutchings/typicons.font/blob/0aa64f6ce8b892a83aeeafa42c74fb9c1f22ec84/LICENCE.md
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/typcn.txt, SHA-256 f66d88e6d1f381e6cad6ae7d3141a042b1e1949810e9e2855614b80a50f6c297)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Credit the upstream author(s), link the CC BY-SA 4.0 licence, and indicate that the icons were converted or renamed.
+- ShareAlike: adapted icon artwork must be distributed under CC BY-SA 4.0 (or a compatible licence); the wrapper code may remain under its own licence.
+- Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.
+- Do not imply endorsement by the upstream author.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+- The upstream font files remain under OFL-1.1; the bundle retains both licence texts.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

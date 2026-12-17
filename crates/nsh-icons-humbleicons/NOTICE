@@ -1,0 +1,18 @@
+Publisher icon collection: Humbleicons (humbleicons)
+Icons: 286 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 286 icons + 0 aliases; 286 included, 0 excluded.
+Source: https://github.com/zraly/humbleicons
+Upstream revision: cd7bfc886fff96ee2ce01ee52d6a5fcf5bd5290e
+Author: Jiří Zralý
+License: MIT
+License URL: https://github.com/zraly/humbleicons/blob/cd7bfc886fff96ee2ce01ee52d6a5fcf5bd5290e/license
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/humbleicons.txt, SHA-256 e2d0b50ef19119cb6b7fb0ebbb33540fdae910db83f4731f7ba39d39910a1174)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

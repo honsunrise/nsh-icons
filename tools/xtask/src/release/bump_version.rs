@@ -21,7 +21,7 @@ pub struct BumpedCrate {
 }
 
 fn semver_tuple(ver: &str) -> Option<(u64, u64, u64)> {
-    let re = Regex::new(r"^(\d+)\.(\d+)\.(\d+)$").unwrap();
+    let re = Regex::new(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$").unwrap();
     let caps = re.captures(ver)?;
     Some((
         caps[1].parse().ok()?,
@@ -31,6 +31,9 @@ fn semver_tuple(ver: &str) -> Option<(u64, u64, u64)> {
 }
 
 fn semver_caret_compatible(req_ver: &str, actual_ver: &str) -> bool {
+    if let Some(exact) = req_ver.strip_prefix('=') {
+        return exact.trim() == actual_ver;
+    }
     let (Some((rmaj, rmin, rpat)), Some((amaj, amin, apat))) =
         (semver_tuple(req_ver), semver_tuple(actual_ver))
     else {
@@ -43,6 +46,84 @@ fn semver_caret_compatible(req_ver: &str, actual_ver: &str) -> bool {
     } else {
         amaj == 0 && amin == 0 && apat == rpat
     }
+}
+
+fn validate_selective_bump_target(
+    name: &str,
+    old_ver: &str,
+    new_ver: &str,
+) -> Result<(), String> {
+    let old_t = semver_tuple(old_ver)
+        .ok_or_else(|| format!("Crate {name} has invalid current version: {old_ver}"))?;
+    let new_t = semver_tuple(new_ver)
+        .ok_or_else(|| format!("Invalid target version for {name}: {new_ver}"))?;
+    if new_t < old_t {
+        return Err(format!(
+            "Explicit version {new_ver} would downgrade {name} from {old_ver}"
+        ));
+    }
+    if new_t == old_t {
+        return Err(format!(
+            "Target version {new_ver} for {name} is not greater than current version {old_ver}"
+        ));
+    }
+    if name == "nsh-icons-core" && !semver_caret_compatible(old_ver, new_ver) {
+        return Err(format!(
+            "SemVer-breaking nsh-icons-core bump ({old_ver} -> {new_ver}) requires a workspace-wide bump (omit --crates) so all dependent crates update their nsh-icons-core requirement"
+        ));
+    }
+    Ok(())
+}
+
+fn format_dep_version_preserving_op(old_ver: &str, new_ver: &str) -> String {
+    if old_ver.starts_with('=') {
+        format!("={new_ver}")
+    } else {
+        new_ver.to_string()
+    }
+}
+
+fn resolve_global_bump_version(
+    root_version: &str,
+    crate_versions: &[(&str, &str)],
+    bump: Option<&str>,
+    explicit: Option<&str>,
+) -> Result<String, String> {
+    let mut highest_ver = root_version;
+    let mut highest_tuple = semver_tuple(root_version)
+        .ok_or_else(|| format!("Current workspace version is not valid semver: {root_version}"))?;
+    for &(name, ver) in crate_versions {
+        let tup = semver_tuple(ver)
+            .ok_or_else(|| format!("Crate {name} has invalid semver version: {ver}"))?;
+        if tup > highest_tuple {
+            highest_tuple = tup;
+            highest_ver = ver;
+        }
+    }
+
+    if let Some(exp) = explicit {
+        let target = compute_next_version(highest_ver, None, Some(exp))?;
+        let target_tuple = semver_tuple(&target)
+            .ok_or_else(|| format!("Invalid explicit semver version: {exp}"))?;
+        if target_tuple < highest_tuple {
+            let ahead: Vec<String> = crate_versions
+                .iter()
+                .filter(|&&(_, v)| semver_tuple(v).is_some_and(|t| t > target_tuple))
+                .map(|&(n, v)| format!("{n}@{v}"))
+                .collect();
+            return Err(format!(
+                "Explicit global version {target} would downgrade crates already ahead ({})",
+                if ahead.is_empty() {
+                    format!("workspace@{highest_ver}")
+                } else {
+                    ahead.join(", ")
+                }
+            ));
+        }
+        return Ok(target);
+    }
+
+    compute_next_version(highest_ver, bump, None)
 }
 
 pub fn expand_per_crate_targets(
@@ -67,6 +148,22 @@ pub fn expand_per_crate_targets(
             }
             if selected.insert(dep.clone()) {
                 stack.push(dep.clone());
+            }
+        }
+        // Pull in any non-catalog workspace crate that depends on `cur` (when `cur` is not
+        // `nsh-icons-core`): this keeps exact-pinned pairs (Kubai + Motion) and sharded
+        // merged/part families (e.g. thesvg-color + part1..4) in lockstep.
+        if cur != "nsh-icons-core" {
+            for (rev_name, rev_crate) in crate_map {
+                if rev_name == "nsh-icons-catalog" {
+                    continue;
+                }
+                if (rev_crate.exact_deps.iter().any(|d| d == &cur)
+                    || rev_crate.deps.iter().any(|d| d == &cur))
+                    && selected.insert(rev_name.clone())
+                {
+                    stack.push(rev_name.clone());
+                }
             }
         }
     }
@@ -98,7 +195,8 @@ fn update_cargo_manifest_selective(
             let dep_name = &caps[2];
             let old_ver = &caps[3];
             if let Some(new_ver) = bumped_deps.get(dep_name) {
-                format!("{prefix}\"{new_ver}\"")
+                let formatted = format_dep_version_preserving_op(old_ver, new_ver);
+                format!("{prefix}\"{formatted}\"")
             } else {
                 format!("{prefix}\"{old_ver}\"")
             }
@@ -174,7 +272,7 @@ pub fn compute_next_version(
     bump: Option<&str>,
     explicit: Option<&str>,
 ) -> Result<String, String> {
-    let semver_re = Regex::new(r"^(\d+)\.(\d+)\.(\d+)$").unwrap();
+    let semver_re = Regex::new(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$").unwrap();
     if let Some(exp) = explicit {
         let clean = exp.strip_prefix('v').unwrap_or(exp);
         if !semver_re.is_match(clean) {
@@ -245,11 +343,16 @@ fn update_cargo_manifest(file_path: &Path, new_version: &str) -> Result<bool, St
         .replace(&before, format!("${{1}}\"{new_version}\""))
         .into_owned();
     let dep_ver_re = Regex::new(
-        r#"(nsh-icons-[a-z0-9-]+\s*=\s*\{[^}]*path\s*=\s*"[^"]+"[^}]*version\s*=\s*)"[^"]+""#,
+        r#"(nsh-icons-[a-z0-9-]+\s*=\s*\{[^}]*path\s*=\s*"[^"]+"[^}]*version\s*=\s*)"([^"]+)""#,
     )
     .unwrap();
     let after = dep_ver_re
-        .replace_all(&step1, format!("${{1}}\"{new_version}\""))
+        .replace_all(&step1, |caps: &regex::Captures<'_>| {
+            let prefix = &caps[1];
+            let old_ver = &caps[2];
+            let formatted = format_dep_version_preserving_op(old_ver, new_version);
+            format!("{prefix}\"{formatted}\"")
+        })
         .into_owned();
     if after != before {
         fs::write(file_path, &after)
@@ -321,6 +424,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut bump = "patch".to_string();
     let mut explicit: Option<String> = None;
     let mut explicit_crates: Vec<String> = Vec::new();
+    let mut has_crates_flag = false;
     let mut from_summary: Option<PathBuf> = None;
     let mut report_file: Option<PathBuf> = None;
     let mut skip_lock = false;
@@ -355,6 +459,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 );
             }
             "--crates" => {
+                has_crates_flag = true;
                 i += 1;
                 let val = args.get(i).ok_or("--crates requires a value")?;
                 for part in val.split(',').map(str::trim).filter(|s| !s.is_empty()) {
@@ -380,7 +485,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
 
     let root = repo_root();
-    if !explicit_crates.is_empty() || from_summary.is_some() {
+    if has_crates_flag && explicit_crates.is_empty() && from_summary.is_none() {
+        return Err("--crates was passed with no crate names; omit --crates for a workspace-wide bump".to_string());
+    }
+    if has_crates_flag || from_summary.is_some() {
         let crate_map = load_workspace_crates(&root)?;
         let mut requested = explicit_crates;
         if let Some(path) = &from_summary {
@@ -404,6 +512,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         for name in &targets {
             let old_ver = crate_map[name].version.clone();
             let new_ver = compute_next_version(&old_ver, Some(&bump), explicit.as_deref())?;
+            validate_selective_bump_target(name, &old_ver, &new_ver)?;
             bumped_versions.insert(name.clone(), new_ver.clone());
             bumped_list.push(BumpedCrate {
                 name: name.clone(),
@@ -465,11 +574,16 @@ pub fn run(args: &[String]) -> Result<(), String> {
             });
         }
 
-        // If nsh-icons-core itself was bumped across a SemVer boundary, update nsh.json core reqs.
-        if let Some(new_core) = bumped_versions.get("nsh-icons-core") {
-            let core_req = caret_core_requirement(new_core)?;
-            for krate in crate_map.values() {
-                update_nsh_json_version(&krate.dir.join("nsh.json"), &krate.version, &core_req)?;
+        // Update nsh.json only for crates actually bumped in this per-crate run.
+        let effective_core_ver = bumped_versions
+            .get("nsh-icons-core")
+            .cloned()
+            .or_else(|| crate_map.get("nsh-icons-core").map(|c| c.version.clone()))
+            .unwrap_or_else(|| "0.1.0".to_string());
+        let core_req = caret_core_requirement(&effective_core_ver)?;
+        for item in &bumped_list {
+            if let Some(krate) = crate_map.get(&item.name) {
+                update_nsh_json_version(&krate.dir.join("nsh.json"), &item.new_version, &core_req)?;
             }
         }
 
@@ -488,7 +602,17 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
     let root_cargo_path = root.join("Cargo.toml");
     let old_version = read_current_version(&root_cargo_path)?;
-    let new_version = compute_next_version(&old_version, Some(&bump), explicit.as_deref())?;
+    let crate_map = load_workspace_crates(&root)?;
+    let crate_versions: Vec<(&str, &str)> = crate_map
+        .values()
+        .map(|c| (c.name.as_str(), c.version.as_str()))
+        .collect();
+    let new_version = resolve_global_bump_version(
+        &old_version,
+        &crate_versions,
+        Some(&bump),
+        explicit.as_deref(),
+    )?;
     let core_req = caret_core_requirement(&new_version)?;
 
     println!(
@@ -619,6 +743,8 @@ mod tests {
         assert_eq!(compute_next_version("0.1.9", Some("minor"), None).unwrap(), "0.2.0");
         assert_eq!(compute_next_version("0.2.3", Some("major"), None).unwrap(), "1.0.0");
         assert_eq!(compute_next_version("0.1.0", None, Some("v0.3.0")).unwrap(), "0.3.0");
+        assert!(compute_next_version("0.1.0", None, Some("0.1.02")).is_err());
+        assert!(semver_tuple("0.1.02").is_none());
         assert_eq!(caret_core_requirement("0.1.4").unwrap(), "^0.1");
         assert_eq!(caret_core_requirement("1.2.0").unwrap(), "^1.2");
     }
@@ -632,6 +758,19 @@ mod tests {
             expand_per_crate_targets(&crate_map, &["nsh-icons-kubai".to_string()]).unwrap();
         assert_eq!(kubai, vec!["nsh-icons-kubai", "nsh-icons-kubai-motion"]);
 
+        // Reverse exact-pin expansion: bumping motion alone must include kubai.
+        let kubai_from_motion =
+            expand_per_crate_targets(&crate_map, &["nsh-icons-kubai-motion".to_string()]).unwrap();
+        assert_eq!(
+            kubai_from_motion,
+            vec!["nsh-icons-kubai", "nsh-icons-kubai-motion"]
+        );
+
+        assert!(validate_selective_bump_target("nsh-icons-simple-icons", "0.1.1", "0.1.0").is_err());
+        assert!(validate_selective_bump_target("nsh-icons-simple-icons", "0.1.1", "0.1.1").is_err());
+        assert!(validate_selective_bump_target("nsh-icons-simple-icons", "0.1.1", "0.1.2").is_ok());
+        assert!(validate_selective_bump_target("nsh-icons-core", "0.1.1", "0.2.0").is_err());
+
         let lucide =
             expand_per_crate_targets(&crate_map, &["nsh-icons-lucide".to_string()]).unwrap();
         assert_eq!(lucide, vec!["nsh-icons-lucide"]);
@@ -641,6 +780,12 @@ mod tests {
         assert!(sharded.contains(&"nsh-icons-thesvg-color".to_string()));
         assert!(sharded.contains(&"nsh-icons-thesvg-color-part1".to_string()));
         assert!(!sharded.contains(&"nsh-icons-core".to_string()));
+
+        // Selecting any part shard must expand to its merged parent and all sibling parts.
+        let from_part =
+            expand_per_crate_targets(&crate_map, &["nsh-icons-thesvg-color-part1".to_string()])
+                .unwrap();
+        assert_eq!(from_part, sharded);
     }
 
     #[test]
@@ -653,5 +798,24 @@ mod tests {
         assert!(updated.contains(r#""nsh-icons-core": "^0.2""#));
         assert!(updated.contains(r#"version = \"0.2.0\", default-features = false"#));
         assert!(!updated.contains("0.1.0"));
+    }
+
+    #[test]
+    fn exact_pin_prefix_preserved_and_global_bump_monotonic() {
+        assert_eq!(format_dep_version_preserving_op("=0.1.1", "0.1.2"), "=0.1.2");
+        assert_eq!(format_dep_version_preserving_op("0.1.1", "0.1.2"), "0.1.2");
+        assert!(semver_caret_compatible("=0.1.1", "0.1.1"));
+        assert!(!semver_caret_compatible("=0.1.1", "0.1.2"));
+
+        let crates = vec![("nsh-icons-core", "0.1.0"), ("nsh-icons-kubai", "0.1.1")];
+        assert_eq!(
+            resolve_global_bump_version("0.1.0", &crates, Some("patch"), None).unwrap(),
+            "0.1.2"
+        );
+        assert!(resolve_global_bump_version("0.1.0", &crates, None, Some("0.1.0")).is_err());
+        assert_eq!(
+            resolve_global_bump_version("0.1.0", &crates, None, Some("0.1.1")).unwrap(),
+            "0.1.1"
+        );
     }
 }

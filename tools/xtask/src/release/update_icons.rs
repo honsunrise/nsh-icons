@@ -111,7 +111,50 @@ fn shallow_checkout(repository: &str, commit: &str, dest: &Path, cwd: &Path) -> 
     Ok(())
 }
 
-fn restore_paths(rel_paths: &[&str], root: &Path) {
+fn check_clean_paths(rel_paths: &[&str], root: &Path) -> Result<(), String> {
+    let mut args = vec!["status", "--porcelain", "--"];
+    args.extend_from_slice(rel_paths);
+    let out = run_cmd_capture("git", &args, root)?;
+    let dirty: Vec<&str> = out.lines().filter(|l| !l.trim().is_empty()).collect();
+    if !dirty.is_empty() {
+        return Err(format!(
+            "refusing to update dirty paths (commit or stash local edits first): {}",
+            dirty.join(", ")
+        ));
+    }
+    Ok(())
+}
+
+fn snapshots_dir(root: &Path) -> PathBuf {
+    root.join("tools/collections/.cache/snapshots")
+}
+
+fn verify_kubai_license_unchanged(
+    upstream_dir: &Path,
+    approved_license_path: &Path,
+) -> Result<(), String> {
+    let candidate_path = ["licenses/LICENSE-ICONS", "LICENSE-ICONS"]
+        .into_iter()
+        .map(|rel| upstream_dir.join(rel))
+        .find(|p| p.exists())
+        .ok_or_else(|| {
+            "upstream Kubai repository is missing licenses/LICENSE-ICONS; manual license review required"
+                .to_string()
+        })?;
+    let approved = fs::read_to_string(approved_license_path)
+        .map_err(|e| format!("read {}: {e}", approved_license_path.display()))?;
+    let upstream = fs::read_to_string(&candidate_path)
+        .map_err(|e| format!("read {}: {e}", candidate_path.display()))?;
+    let norm = |s: &str| s.replace("\r\n", "\n").trim_end().to_string();
+    if norm(&approved) != norm(&upstream) {
+        return Err(
+            "upstream Kubai LICENSE-ICONS changed; manual license review required".to_string(),
+        );
+    }
+    Ok(())
+}
+
+fn restore_paths(rel_paths: &[&str], root: &Path) -> Result<(), String> {
     let tracked: Vec<&str> = rel_paths
         .iter()
         .copied()
@@ -120,8 +163,9 @@ fn restore_paths(rel_paths: &[&str], root: &Path) {
     if !tracked.is_empty() {
         let mut args = vec!["checkout", "--"];
         args.extend(tracked);
-        let _ = run_cmd_capture("git", &args, root);
+        run_cmd_capture("git", &args, root)?;
     }
+    Ok(())
 }
 
 fn write_reports(
@@ -146,8 +190,55 @@ fn run_self_subcommand(args: &[&str], root: &Path) -> Result<String, String> {
     run_cmd_capture(&exe_s, args, root)
 }
 
+fn validate_only_filter(
+    has_only_flag: bool,
+    only: &[String],
+    sources: &Value,
+) -> Result<Option<HashSet<String>>, String> {
+    if !has_only_flag {
+        return Ok(None);
+    }
+    if only.is_empty() {
+        return Err("--only was passed with no collection prefixes".to_string());
+    }
+    let collections = sources["collections"]
+        .as_object()
+        .ok_or("sources.json missing collections object")?;
+    let mut unknown: Vec<String> = only
+        .iter()
+        .filter(|prefix| prefix.as_str() != "kubai" && !collections.contains_key(prefix.as_str()))
+        .cloned()
+        .collect();
+    if !unknown.is_empty() {
+        unknown.sort();
+        unknown.dedup();
+        return Err(format!("unknown --only prefix(es): {}", unknown.join(", ")));
+    }
+    Ok(Some(only.iter().cloned().collect()))
+}
+
+fn extract_prefix_icon_count(estimated: &Value, prefix: &str) -> Option<u64> {
+    let packages = estimated.get("packages")?.as_array()?;
+    let mut sum = 0u64;
+    let mut found = false;
+    for pkg in packages {
+        if pkg.get("prefix").and_then(Value::as_str) != Some(prefix) {
+            continue;
+        }
+        if pkg.get("kind").and_then(Value::as_str) == Some("merged") {
+            continue;
+        }
+        if let Some(icons) = pkg.get("icons").and_then(Value::as_u64) {
+            sum += icons;
+            found = true;
+        }
+    }
+    found.then_some(sum)
+}
+
 pub fn run(args: &[String]) -> Result<(), String> {
     let mut only: Vec<String> = Vec::new();
+    let mut has_only_flag = false;
     let mut dry_run = false;
     let mut summary_file: Option<PathBuf> = None;
     let mut notes_file: Option<PathBuf> = None;
@@ -169,6 +260,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             }
             "--dry-run" => dry_run = true,
             "--only" => {
+                has_only_flag = true;
                 i += 1;
                 let val = args.get(i).ok_or("--only requires a comma-separated list")?;
                 for part in val.split(',').map(str::trim).filter(|s| !s.is_empty()) {
@@ -219,11 +311,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
 
-    let only_set: Option<HashSet<String>> = if only.is_empty() {
-        None
-    } else {
-        Some(only.into_iter().collect())
-    };
+    let only_set = validate_only_filter(has_only_flag, &only, &sources)?;
 
     let mut git_prefixes: Vec<String> = sources["collections"]
         .as_object()
@@ -364,6 +452,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
     );
 
     if dry_run {
+        println!(
+            "  [dry-run] Note: remote HEAD updates detected; upstream license-file verification and policy-binding checks run only without --dry-run."
+        );
         if let Some(c) = candidate_kubai {
             println!(
                 "  [dry-run] {}: {} -> {}",
@@ -386,6 +477,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
 
+    if !candidate_git.is_empty() || candidate_kubai.is_some() {
+        check_clean_paths(&["crates", "collections"], &root)?;
+    }
+
+    let policy_path = root.join("collections/policy.json");
+    let source_snapshots_dir = snapshots_dir(&root);
     let tmp_root = std::env::temp_dir().join(format!("nsh-icons-update-{}", std::process::id()));
     let _ = fs::remove_dir_all(&tmp_root);
     fs::create_dir_all(&tmp_root).map_err(|e| format!("mkdir tmp: {e}"))?;
@@ -396,11 +493,63 @@ pub fn run(args: &[String]) -> Result<(), String> {
             let prefix = candidate.prefix.clone();
             let saved_sources = fs::read_to_string(&sources_path).map_err(|e| e.to_string())?;
             let saved_lock = fs::read_to_string(&lock_path).map_err(|e| e.to_string())?;
+            let saved_policy = fs::read_to_string(&policy_path).map_err(|e| e.to_string())?;
+            let snap_path = source_snapshots_dir.join(format!("{prefix}.json.gz"));
+            let saved_snapshot = fs::read(&snap_path).ok();
             let attempt: Result<(), String> = (|| {
-                let mut next_sources: Value =
+                let old_sources_json: Value =
                     serde_json::from_str(&saved_sources).map_err(|e| e.to_string())?;
+                let old_lock_json: Value =
+                    serde_json::from_str(&saved_lock).map_err(|e| e.to_string())?;
+                let mut next_policy: Value =
+                    serde_json::from_str(&saved_policy).map_err(|e| e.to_string())?;
+
+                let old_recipe = old_sources_json["collections"]
+                    .get(&prefix)
+                    .ok_or_else(|| format!("missing recipe for {prefix}"))?;
+                let old_recipe_sha = nsh_icons_collections_tool::deterministic_gzip::sha256_hex(
+                    serde_json::to_string(old_recipe)
+                        .map_err(|e| e.to_string())?
+                        .as_bytes(),
+                );
+                let approved_sha = next_policy["collections"]
+                    .get(&prefix)
+                    .and_then(|e| e.get("source_recipe_sha256"))
+                    .and_then(Value::as_str);
+                if approved_sha != Some(old_recipe_sha.as_str()) {
+                    return Err(format!(
+                        "{prefix}: pre-update policy source_recipe_sha256 mismatch; manual policy review required"
+                    ));
+                }
+
+                // Ensure the baseline snapshot at old_revision is available so we can verify
+                // upstream license files did not change before refreshing policy binding.
+                let (old_snapshot, _) = match nsh_icons_collections_tool::sources::read_snapshot(
+                    &source_snapshots_dir,
+                    &prefix,
+                    old_recipe,
+                    old_lock_json["collections"].get(&prefix),
+                ) {
+                    Ok(snap) => snap,
+                    Err(_) => {
+                        run_self_subcommand(&["collections", "fetch", "--only", &prefix], &root)?;
+                        let refreshed_lock: Value = serde_json::from_str(
+                            &fs::read_to_string(&lock_path).map_err(|e| e.to_string())?,
+                        )
+                        .map_err(|e| e.to_string())?;
+                        nsh_icons_collections_tool::sources::read_snapshot(
+                            &source_snapshots_dir,
+                            &prefix,
+                            old_recipe,
+                            refreshed_lock["collections"].get(&prefix),
+                        )?
+                    }
+                };
+
+                let mut next_sources = old_sources_json;
                 next_sources["collections"][&prefix]["source"]["revision"] =
                     Value::String(candidate.new_revision.clone());
+                let new_recipe = next_sources["collections"][&prefix].clone();
                 let mut out =
                     serde_json::to_string_pretty(&next_sources).map_err(|e| e.to_string())?;
                 out.push('\n');
@@ -420,14 +569,40 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 if cur_lock["collections"].get(&prefix).is_none() {
                     return Err(format!("lock entry missing for {prefix} after fetch"));
                 }
+
+                let (new_snapshot, _) = nsh_icons_collections_tool::sources::read_snapshot(
+                    &source_snapshots_dir,
+                    &prefix,
+                    &new_recipe,
+                    cur_lock["collections"].get(&prefix),
+                )?;
+                nsh_icons_collections_tool::license_file::verify_license_files_unchanged(
+                    &old_snapshot,
+                    &new_snapshot,
+                    &new_recipe,
+                )?;
+
+                // Refresh the policy binding for the updated revision only after verifying
+                // upstream license files did not change.
+                let new_recipe_sha = nsh_icons_collections_tool::deterministic_gzip::sha256_hex(
+                    serde_json::to_string(&new_recipe)
+                        .map_err(|e| e.to_string())?
+                        .as_bytes(),
+                );
+                next_policy["collections"][&prefix]["source_recipe_sha256"] =
+                    Value::String(new_recipe_sha);
+                let mut policy_out =
+                    serde_json::to_string_pretty(&next_policy).map_err(|e| e.to_string())?;
+                policy_out.push('\n');
+                fs::write(&policy_path, policy_out).map_err(|e| e.to_string())?;
+
                 let estimate_out = run_self_subcommand(
                     &["collections", "generate", "--only", &prefix, "--estimate"],
                     &root,
                 )?;
                 let estimated: Value =
                     serde_json::from_str(&estimate_out).map_err(|e| e.to_string())?;
-                candidate.new_icons = estimated["totals"]["icons"]
-                    .as_u64()
+                candidate.new_icons = extract_prefix_icon_count(&estimated, &prefix)
                     .or_else(|| cur_lock["collections"][&prefix]["icons"].as_u64());
                 candidate.new_version = candidate.old_version.clone();
 
@@ -444,8 +619,21 @@ pub fn run(args: &[String]) -> Result<(), String> {
                     let start = lines.len().saturating_sub(3);
                     let msg = lines[start..].join(" | ");
                     eprintln!("Skipping {prefix}: {msg}");
-                    let _ = fs::write(&sources_path, &saved_sources);
-                    let _ = fs::write(&lock_path, &saved_lock);
+                    fs::write(&sources_path, &saved_sources)
+                        .map_err(|e| format!("restore sources.json: {e}"))?;
+                    fs::write(&lock_path, &saved_lock)
+                        .map_err(|e| format!("restore sources.lock.json: {e}"))?;
+                    fs::write(&policy_path, &saved_policy)
+                        .map_err(|e| format!("restore policy.json: {e}"))?;
+                    match saved_snapshot {
+                        Some(bytes) => {
+                            fs::write(&snap_path, bytes)
+                                .map_err(|e| format!("restore {}: {e}", snap_path.display()))?;
+                        }
+                        None => {
+                            let _ = fs::remove_file(&snap_path);
+                        }
+                    }
                     report.skipped.push(SkippedItem {
                         prefix,
                         reason: msg,
@@ -459,8 +647,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 "Regenerating publisher packages ({} updated)...",
                 verified_publisher_prefixes.len()
             );
-            run_self_subcommand(&["collections", "fetch"], &root)?;
-            run_self_subcommand(&["collections", "generate"], &root)?;
+            let only_csv = verified_publisher_prefixes.join(",");
+            run_self_subcommand(&["collections", "fetch", "--only", &only_csv], &root)?;
+            run_self_subcommand(&["collections", "generate", "--only", &only_csv], &root)?;
             run_self_subcommand(&["website", "sync-icon-licenses"], &root)?;
         }
 
@@ -471,9 +660,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 &candidate.new_revision[..7.min(candidate.new_revision.len())]
             );
             let kubai_dir = tmp_root.join("kubai-icons");
+            let mut generation_started = false;
             let attempt: Result<(), String> = (|| {
                 shallow_checkout(KUBAI_REPO, &candidate.new_revision, &kubai_dir, &root)?;
+                verify_kubai_license_unchanged(
+                    &kubai_dir,
+                    &root.join("crates/nsh-icons-kubai/LICENSE-ICONS"),
+                )?;
                 let kubai_s = kubai_dir.to_string_lossy().into_owned();
+                generation_started = true;
                 run_self_subcommand(&["kubai", "generate", &kubai_s], &root)?;
                 let next_prov: Value = serde_json::from_str(
                     &fs::read_to_string(&kubai_prov_path).map_err(|e| e.to_string())?,
@@ -490,10 +685,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
                     let start = lines.len().saturating_sub(3);
                     let msg = lines[start..].join(" | ");
                     eprintln!("Skipping kubai: {msg}");
-                    restore_paths(
-                        &["crates/nsh-icons-kubai", "crates/nsh-icons-kubai-motion"],
-                        &root,
-                    );
+                    if generation_started {
+                        restore_paths(
+                            &["crates/nsh-icons-kubai", "crates/nsh-icons-kubai-motion"],
+                            &root,
+                        )?;
+                    }
                     report.skipped.push(SkippedItem {
                         prefix: "kubai".to_string(),
                         reason: msg,
@@ -551,5 +748,72 @@ mod tests {
         assert!(md.contains("2052 (+6)"));
         assert!(md.contains("Skipped (Requires Manual Review)"));
         assert!(md.contains("license hash mismatch"));
+    }
+
+    #[test]
+    fn snapshots_dir_points_to_snapshots_subdir_and_kubai_license_check_guards_changes() {
+        let root = repo_root();
+        let snap_dir = snapshots_dir(&root);
+        assert!(snap_dir.ends_with("tools/collections/.cache/snapshots"));
+
+        let tmp = tempfile::tempdir().unwrap();
+        let approved = tmp.path().join("approved-LICENSE-ICONS");
+        fs::write(&approved, "MIT License\nCopyright Kubai\n").unwrap();
+
+        let upstream = tmp.path().join("upstream");
+        fs::create_dir_all(upstream.join("licenses")).unwrap();
+        fs::write(upstream.join("licenses/LICENSE-ICONS"), "MIT License\r\nCopyright Kubai\r\n").unwrap();
+        assert!(verify_kubai_license_unchanged(&upstream, &approved).is_ok());
+
+        fs::write(upstream.join("licenses/LICENSE-ICONS"), "Proprietary License\n").unwrap();
+        assert!(verify_kubai_license_unchanged(&upstream, &approved).is_err());
+
+        fs::remove_file(upstream.join("licenses/LICENSE-ICONS")).unwrap();
+        assert!(verify_kubai_license_unchanged(&upstream, &approved).is_err());
+    }
+
+    #[test]
+    fn validate_only_filter_rejects_empty_and_unknown_prefixes() {
+        let sources = serde_json::json!({
+            "collections": {
+                "lucide": {},
+                "thesvg-color": {}
+            }
+        });
+        assert_eq!(validate_only_filter(false, &[], &sources).unwrap(), None);
+        assert!(validate_only_filter(true, &[], &sources).is_err());
+        assert!(
+            validate_only_filter(true, &["nonexistent".to_string()], &sources)
+                .unwrap_err()
+                .contains("nonexistent")
+        );
+        let valid = validate_only_filter(
+            true,
+            &["lucide".to_string(), "kubai".to_string()],
+            &sources,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(valid.contains("lucide"));
+        assert!(valid.contains("kubai"));
+    }
+
+    #[test]
+    fn extract_prefix_icon_count_sums_non_merged_packages_only() {
+        let estimated = serde_json::json!({
+            "totals": { "icons": 470_179 },
+            "packages": [
+                { "prefix": "lucide", "kind": "collection", "icons": 2046 },
+                { "prefix": "thesvg-color", "kind": "part", "icons": 1200 },
+                { "prefix": "thesvg-color", "kind": "part", "icons": 1300 },
+                { "prefix": "thesvg-color", "kind": "merged", "icons": 2500 }
+            ]
+        });
+        assert_eq!(extract_prefix_icon_count(&estimated, "lucide"), Some(2046));
+        assert_eq!(
+            extract_prefix_icon_count(&estimated, "thesvg-color"),
+            Some(2500)
+        );
+        assert_eq!(extract_prefix_icon_count(&estimated, "missing"), None);
     }
 }

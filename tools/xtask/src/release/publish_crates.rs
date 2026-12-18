@@ -70,6 +70,7 @@ pub struct WorkspaceCrate {
     pub dir: PathBuf,
     pub rel_dir: String,
     pub deps: Vec<String>,
+    pub exact_deps: Vec<String>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -413,6 +414,10 @@ pub fn load_workspace_crates(root_dir: &Path) -> Result<HashMap<String, Workspac
     let name_re = Regex::new(r#"(?m)^name\s*=\s*"([^"]+)""#).unwrap();
     let ver_re = Regex::new(r#"(?m)^version\s*=\s*"([^"]+)""#).unwrap();
     let dep_re = Regex::new(r#"(?m)^([a-z0-9_-]+)\s*=\s*\{[^}]*path\s*=\s*"\.\./([^"]+)""#).unwrap();
+    let exact_dep_re = Regex::new(
+        r#"(?m)^([a-z0-9_-]+)\s*=\s*\{[^}]*path\s*=\s*"\.\./[^"]+"[^}]*version\s*=\s*"=[^"]+""#,
+    )
+    .unwrap();
 
     for entry in fs::read_dir(&crates_dir).map_err(|e| format!("read crates/: {e}"))? {
         let entry = entry.map_err(|e| e.to_string())?;
@@ -436,6 +441,10 @@ pub fn load_workspace_crates(root_dir: &Path) -> Result<HashMap<String, Workspac
         for cap in dep_re.captures_iter(&text) {
             deps_set.insert(cap[1].to_string());
         }
+        let mut exact_deps_set = BTreeSet::new();
+        for cap in exact_dep_re.captures_iter(&text) {
+            exact_deps_set.insert(cap[1].to_string());
+        }
         let dir_name = entry.file_name().to_string_lossy().into_owned();
         map.insert(
             name.clone(),
@@ -445,6 +454,7 @@ pub fn load_workspace_crates(root_dir: &Path) -> Result<HashMap<String, Workspac
                 dir,
                 rel_dir: format!("crates/{dir_name}"),
                 deps: deps_set.into_iter().collect(),
+                exact_deps: exact_deps_set.into_iter().collect(),
             },
         );
     }
@@ -455,6 +465,17 @@ pub fn topo_sort_crates(
     crate_map: &HashMap<String, WorkspaceCrate>,
     selected_names: &[String],
 ) -> Result<Vec<WorkspaceCrate>, String> {
+    let unknown: Vec<&str> = selected_names
+        .iter()
+        .map(String::as_str)
+        .filter(|name| !crate_map.contains_key(*name))
+        .collect();
+    if !unknown.is_empty() {
+        return Err(format!(
+            "Unknown workspace crate(s): {}",
+            unknown.join(", ")
+        ));
+    }
     let mut needed = HashSet::new();
     fn visit_need(
         name: &str,
@@ -557,16 +578,17 @@ pub fn crates_from_summary(
 fn detect_changed_crates(
     crate_map: &HashMap<String, WorkspaceCrate>,
     since_ref: Option<&str>,
+    include_working_tree: bool,
     root_dir: &Path,
-) -> Vec<String> {
-    let range = match since_ref {
-        Some(r) => format!("{r}..HEAD"),
-        None => "HEAD~1..HEAD".to_string(),
+) -> Result<Vec<String>, String> {
+    let range = match (since_ref, include_working_tree) {
+        (Some(r), true) => r.to_string(),
+        (Some(r), false) => format!("{r}..HEAD"),
+        (None, true) => "HEAD~1".to_string(),
+        (None, false) => "HEAD~1..HEAD".to_string(),
     };
-    let Ok(stdout) = run_cmd_capture("git", &["diff", "--name-only", &range, "--", "crates/"], root_dir)
-    else {
-        return crate_map.keys().cloned().collect();
-    };
+    let stdout = run_cmd_capture("git", &["diff", "--name-only", &range, "--", "crates/"], root_dir)
+        .map_err(|e| format!("failed to compute changed crates for '{range}': {e}"))?;
     let by_rel_dir: HashMap<&str, &str> = crate_map
         .values()
         .map(|c| (c.rel_dir.as_str(), c.name.as_str()))
@@ -581,7 +603,7 @@ fn detect_changed_crates(
             }
         }
     }
-    changed.into_iter().collect()
+    Ok(changed.into_iter().collect())
 }
 
 fn is_published_on_crates_io(
@@ -822,7 +844,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             crates_from_summary(&crate_map, &summary)
         }
         "explicit" => explicit_crates,
-        _ => detect_changed_crates(&crate_map, changed_since.as_deref(), &root),
+        _ => detect_changed_crates(&crate_map, changed_since.as_deref(), dry_run, &root)?,
     };
 
     let plan = topo_sort_crates(&crate_map, &target_names)?;
@@ -1158,5 +1180,16 @@ mod tests {
             }
         }
         assert!(failures.is_empty(), "validation failures: {failures:?}");
+    }
+
+    #[test]
+    fn detect_changed_crates_errors_on_invalid_git_ref() {
+        let root = repo_root();
+        let crate_map = load_workspace_crates(&root).unwrap();
+        let err = detect_changed_crates(&crate_map, Some("nonexistent-review-ref-0000"), false, &root);
+        assert!(err.is_err(), "invalid git ref must error instead of expanding to all crates");
+
+        let unknown = topo_sort_crates(&crate_map, &["nsh-icons-lucidee".to_string()]);
+        assert!(unknown.is_err(), "unknown explicit crate must error instead of succeeding empty");
     }
 }

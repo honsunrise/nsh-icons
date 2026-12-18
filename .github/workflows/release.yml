@@ -52,6 +52,7 @@ jobs:
     outputs:
       version: ${{ steps.prepare.outputs.version }}
       tag: ${{ steps.prepare.outputs.tag }}
+      sha: ${{ steps.release_commit.outputs.sha }}
       pushed_main: ${{ steps.release_commit.outputs.pushed_main }}
     steps:
       - uses: actions/checkout@v7
@@ -77,6 +78,13 @@ jobs:
         id: prepare
         run: |
           prev_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          if [ -n "$prev_tag" ]; then
+            prev_sha=$(git rev-list -n 1 "$prev_tag")
+            head_sha=$(git rev-parse HEAD)
+            if [ "$prev_sha" = "$head_sha" ]; then
+              prev_tag=$(git describe --tags --abbrev=0 HEAD~1 2>/dev/null || echo "")
+            fi
+          fi
           echo "prev_tag=${prev_tag}" >> "$GITHUB_OUTPUT"
 
           input_ver="${{ inputs.version }}"
@@ -111,9 +119,25 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           tag="${{ steps.prepare.outputs.tag }}"
+          did_commit=false
           if [ -n "$(git status --porcelain)" ]; then
             git add -A
             git commit -m "chore(release): ${tag}"
+            did_commit=true
+          fi
+
+          head_sha=$(git rev-parse HEAD)
+          echo "sha=${head_sha}" >> "$GITHUB_OUTPUT"
+
+          if git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; then
+            tag_sha=$(git rev-list -n 1 "refs/tags/${tag}")
+            if [ "$tag_sha" != "$head_sha" ]; then
+              echo "::error::Existing tag ${tag} points to ${tag_sha}, not current HEAD ${head_sha}. Use a new version bump instead of 'current'."
+              exit 1
+            fi
+          fi
+
+          if [ "$did_commit" = "true" ]; then
             git push origin HEAD:main
             echo "pushed_main=true" >> "$GITHUB_OUTPUT"
           else
@@ -166,7 +190,7 @@ jobs:
     if: inputs.dry_run != true && needs.release.outputs.pushed_main != 'true'
     uses: ./.github/workflows/pages.yml
     with:
-      ref: ${{ needs.release.outputs.tag }}
+      ref: ${{ needs.release.outputs.sha }}
     permissions:
       contents: read
       pages: write

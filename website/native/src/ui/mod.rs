@@ -1,5 +1,6 @@
-//! Warm Light Gallery workbench: index rail, editorial collection masthead with
-//! live nshm install pill and theme switcher, virtual specimen grid, and inspector Sheet.
+//! Monochrome Studio icon workbench: slim 232px navigation rail, seamless 56px
+//! centered search header, spacious editorial masthead, borderless 9-column gallery,
+//! and 384px monochrome specimen inspector.
 
 mod chrome;
 mod chrome_icons;
@@ -11,11 +12,31 @@ mod sidebar;
 mod thumbnails;
 
 use crate::{
-    model,
+    i18n, model,
     state::{LicenseSheetMode, SiteState, docked_inspector, docked_inspector_width, wide},
     theme,
 };
+use chrome_icons::Lucide;
 use nsh_core::prelude::*;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum MastheadMode {
+    Standard,
+    Compact,
+    Narrow,
+}
+
+pub fn content_horizontal_pad(state: SiteState) -> f32 {
+    if wide() {
+        if state.inspect.get() && docked_inspector() {
+            24.0
+        } else {
+            32.0
+        }
+    } else {
+        16.0
+    }
+}
 
 pub fn workbench(state: SiteState) -> AnyElement {
     let navigation_open = signal(false);
@@ -94,12 +115,12 @@ pub fn workbench(state: SiteState) -> AnyElement {
         .child(when(wide, move || {
             view()
                 .test_id("set-sidebar")
-                .w(px(276.0))
+                .w(px(232.0))
                 .h_full()
                 .flex_shrink_0()
-                .p(px(20.0))
-                .border_r_1()
-                .border_color(theme::line())
+                .bg(theme::sidebar())
+                .border_e(px(1.0))
+                .border_e_color(theme::line())
                 .child(sidebar::panel(state, navigation_open, false))
         }))
         .child(
@@ -110,29 +131,25 @@ pub fn workbench(state: SiteState) -> AnyElement {
                 .min_h(px(0.0))
                 .h_full()
                 .flex_col()
-                .items_center()
-                .px(move || {
-                    px(if wide() {
-                        if state.inspect.get() && docked_inspector() {
-                            24.0
-                        } else {
-                            36.0
-                        }
-                    } else {
-                        18.0
-                    })
-                })
-                .pt(move || px(if wide() { 28.0 } else { 18.0 }))
+                .child(chrome::global_bar(state, navigation_open, global_search))
                 .child(
                     view()
-                        .w_full()
-                        .max_w(px(1320.0))
                         .flex_1()
                         .min_h(px(0.0))
+                        .w_full()
                         .flex_col()
-                        .child(masthead(state, navigation_open))
-                        .child(chrome::filters(state, global_search))
-                        .child(grid::grid(state)),
+                        .items_center()
+                        .px(move || px(content_horizontal_pad(state)))
+                        .child(
+                            view()
+                                .w_full()
+                                .max_w(px(1440.0))
+                                .flex_1()
+                                .min_h(px(0.0))
+                                .flex_col()
+                                .child(masthead(state))
+                                .child(grid::grid(state)),
+                        ),
                 ),
         )
         .child(when(
@@ -145,8 +162,8 @@ pub fn workbench(state: SiteState) -> AnyElement {
                     .flex_shrink_0()
                     .flex_col()
                     .bg(theme::sheet())
-                    .border_l_1()
-                    .border_color(theme::line())
+                    .border_s(px(1.0))
+                    .border_s_color(theme::line())
                     .child(detail::detail(state))
             },
         ))
@@ -188,121 +205,203 @@ pub fn workbench(state: SiteState) -> AnyElement {
         .into_element()
 }
 
-fn masthead(state: SiteState, navigation_open: Signal<bool>) -> AnyElement {
+fn masthead_metadata(state: SiteState, mode: MastheadMode) -> AnyElement {
+    dynamic(move || {
+        let _lang = i18n::active_locale();
+        let library = state
+            .loading
+            .get()
+            .unwrap_or_else(|| state.library.get());
+        let tier_label = library.license_tier().localized_label();
+        let license_hint = i18n::tr_args("masthead.license_hint", &[("tier", &tier_label)]);
+        let gap = if mode == MastheadMode::Standard {
+            14.0
+        } else {
+            10.0
+        };
+
+        let mut row = view()
+            .flex_row()
+            .items_center()
+            .gap(px(gap))
+            .min_w(px(0.0))
+            .child(match model::author_url(library) {
+                Some(url) => components::author_inline_link(model::author(library), url),
+                None => text(model::author(library))
+                    .font_family(theme::sans())
+                    .text_size(px(12.0))
+                    .line_height(px(18.0))
+                    .number_of_lines(1)
+                    .text_color(theme::secondary_ink())
+                    .into_element(),
+            })
+            .child(components::license_inline_button(
+                library.license_badge(),
+                license_hint,
+                move |_: &()| state.open_license(library),
+            ));
+
+        if !library.upstream_source().is_empty() {
+            let full_label = library.upstream_source_label();
+            let shown_label = i18n::tr("masthead.source_short");
+            row = row.child(components::source_inline_link(
+                shown_label,
+                full_label,
+                library.upstream_source(),
+            ));
+        }
+
+        if library.is_animated_set() {
+            let anim_text = if library.animated_count() >= library.count() {
+                i18n::tr("masthead.animated_all")
+            } else {
+                let count = model::count(library.animated_count());
+                i18n::tr_args("masthead.animated_count", &[("count", &count)])
+            };
+            row = row.child(
+                view()
+                    .flex_row()
+                    .items_center()
+                    .gap(px(4.0))
+                    .child(components::glyph(Lucide::Play, 11.0, theme::quiet))
+                    .child(
+                        text(anim_text)
+                            .font_family(theme::sans())
+                            .text_size(px(12.0))
+                            .line_height(px(18.0))
+                            .number_of_lines(1)
+                            .text_color(theme::secondary_ink()),
+                    ),
+            );
+        }
+
+        row.into_element()
+    })
+    .into_element()
+}
+
+fn masthead_title_row(state: SiteState, mode: MastheadMode) -> AnyElement {
+    let title_size = match mode {
+        MastheadMode::Standard => 30.0,
+        MastheadMode::Compact => 26.0,
+        MastheadMode::Narrow => 24.0,
+    };
     view()
         .w_full()
-        .flex_shrink_0()
-        .flex_col()
-        .gap(px(12.0))
-        .pb(px(22.0))
-        .child(
-            view()
-                .w_full()
-                .flex_row()
-                .flex_wrap()
-                .items_center()
-                .justify_between()
-                .gap(px(12.0))
-                .child(
-                    view()
-                        .flex_1()
-                        .min_w(px(200.0))
-                        .flex_row()
-                        .items_center()
-                        .gap(px(12.0))
-                        .child(when(
-                            move || !wide(),
-                            move || {
-                                components::action_with_icon(
-                                    "Icon sets",
-                                    chrome_icons::Lucide::Menu,
-                                )
-                                .accessibility_label("Open icon sets")
-                                .on_press(move |_: &()| navigation_open.set(true))
-                            },
-                        ))
-                        .child(dynamic(move || {
-                            let library = state
-                                .loading
-                                .get()
-                                .unwrap_or_else(|| state.library.get());
-                            view()
-                                .flex_1()
-                                .min_w(px(0.0))
-                                .tooltip(components::text_tooltip(
-                                    format!("{} — {}", library.name(), library.crate_name()),
-                                    Placement::Bottom,
-                                ))
-                                .child(
-                                    text(library.name())
-                                        .role(AccessibilityRole::Header)
-                                        .w_full()
-                                        .number_of_lines(1)
-                                        .font_family(theme::sans())
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_size(px(30.0))
-                                        .line_height(px(36.0))
-                                        .text_color(theme::ink()),
-                                )
-                                .into_element()
-                        })),
-                )
-                .child(
-                    view()
-                        .flex_row()
-                        .items_center()
-                        .gap(px(8.0))
-                        .child(components::install_pill(state))
-                        .child(components::theme_toggle()),
-                ),
-        )
+        .h(px(36.0))
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .gap(px(16.0))
         .child(dynamic(move || {
             let library = state
                 .loading
                 .get()
                 .unwrap_or_else(|| state.library.get());
             let version = library.version();
-            let mut row = view()
-                .w_full()
+            let mut identity = view()
+                .flex_1()
+                .min_w(px(0.0))
                 .flex_row()
-                .flex_wrap()
                 .items_center()
-                .gap(px(6.0))
-                .child(match model::author_url(library) {
-                    Some(url) => components::author_chip_link(model::author(library), url),
-                    None => components::meta_chip(
-                        format!("By {}", model::author(library)),
-                        false,
-                    ),
-                })
-                .child(components::license_chip_button(
-                    library.license_badge(),
-                    format!(
-                        "{} — Click to read full license & obligations",
-                        library.license_tier().label()
-                    ),
-                    move |_: &()| state.open_license(library),
-                ));
-            if !library.upstream_source().is_empty() {
-                row = row.child(components::source_chip_link(
-                    library.upstream_source_label(),
-                    library.upstream_source(),
-                ));
-            }
+                .gap(px(10.0))
+                .tooltip(components::text_tooltip(
+                    format!("{} — {}", library.name(), library.crate_name()),
+                    Placement::Bottom,
+                ))
+                .child(
+                    text(library.name())
+                        .role(AccessibilityRole::Header)
+                        .min_w(px(0.0))
+                        .number_of_lines(1)
+                        .font_family(theme::sans())
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_size(px(title_size))
+                        .line_height(px(36.0))
+                        .text_color(theme::ink()),
+                );
             if !version.is_empty() {
-                row = row.child(components::meta_chip(format!("v{version}"), false));
+                identity = identity.child(
+                    text(format!("v{version}"))
+                        .flex_shrink_0()
+                        .pt(px(6.0))
+                        .font_family(theme::mono())
+                        .text_size(px(12.0))
+                        .line_height(px(18.0))
+                        .text_color(theme::quiet()),
+                );
             }
-            if library.is_animated_set() {
-                row = row.child(components::meta_chip(
-                    format!("{} animated", model::count(library.animated_count())),
-                    true,
-                ));
+            identity.into_element()
+        }))
+        .child(components::install_pill(state, mode == MastheadMode::Narrow))
+        .into_element()
+}
+
+fn masthead(state: SiteState) -> AnyElement {
+    let measured_width = signal(1120.0_f32);
+    let mode = computed(move || {
+        let w = measured_width.get();
+        if w >= 780.0 {
+            MastheadMode::Standard
+        } else if w >= 560.0 {
+            MastheadMode::Compact
+        } else {
+            MastheadMode::Narrow
+        }
+    });
+    view()
+        .test_id("set-masthead")
+        .w_full()
+        .flex_shrink_0()
+        .on_layout(move |bounds: &Bounds<Points>| {
+            let w = bounds.size.width.0;
+            if w > 0.0 && (measured_width.get_untracked() - w).abs() > 1.0 {
+                measured_width.set(w);
             }
-            row.child(components::meta_chip(
-                format!("{} icons", model::count(library.count())),
-                false,
-            ))
-            .into_element()
+        })
+        .child(dynamic(move || {
+            let current_mode = mode.get();
+            match current_mode {
+                MastheadMode::Standard | MastheadMode::Compact => view()
+                    .w_full()
+                    .flex_col()
+                    .pt(px(12.0))
+                    .pb(px(16.0))
+                    .gap(px(6.0))
+                    .child(masthead_title_row(state, current_mode))
+                    .child(
+                        view()
+                            .w_full()
+                            .h(px(30.0))
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(12.0))
+                            .child(
+                                view()
+                                    .flex_1()
+                                    .min_w(px(0.0))
+                                    .child(masthead_metadata(state, current_mode)),
+                            )
+                            .child(chrome::set_controls(state)),
+                    )
+                    .into_element(),
+                MastheadMode::Narrow => view()
+                    .w_full()
+                    .flex_col()
+                    .pt(px(10.0))
+                    .pb(px(14.0))
+                    .gap(px(6.0))
+                    .child(masthead_title_row(state, MastheadMode::Narrow))
+                    .child(masthead_metadata(state, MastheadMode::Narrow))
+                    .child(
+                        view()
+                            .w_full()
+                            .pt(px(2.0))
+                            .child(chrome::set_controls_split(state)),
+                    )
+                    .into_element(),
+            }
         }))
         .into_element()
 }

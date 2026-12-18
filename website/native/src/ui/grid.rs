@@ -2,6 +2,7 @@
 use super::components as ui;
 use super::thumbnails::{Thumbnail, Thumbnails};
 use crate::{
+    i18n,
     model::{self, Item, Library},
     state::{ClearScope, SiteState},
     theme,
@@ -123,50 +124,81 @@ pub fn grid(state: SiteState) -> AnyElement {
             })
             .empty(empty_state(state, empty_seen)),
         )
-        .child(dynamic(move || match state.loading.get() {
-            Some(library) => loading_state(library).into_element(),
-            None => view().into_element(),
+        .child(dynamic(move || {
+            let _rev = state.store.index_rev.get();
+            match state.loading.get() {
+                Some(library) if crate::store::index_failed(library.0) => {
+                    load_error_state(state, library).into_element()
+                }
+                Some(library) => loading_state(library).into_element(),
+                None => view().into_element(),
+            }
         }))
         .into_element()
 }
 
+fn load_error_state(state: SiteState, library: Library) -> AnyElement {
+    view()
+        .test_id("load-error-state")
+        .absolute()
+        .inset_0()
+        .z_index(3)
+        .bg(theme::background())
+        .flex_col()
+        .items_center()
+        .justify_center()
+        .gap(px(12.0))
+        .px(px(24.0))
+        .child(
+            text(move || i18n::tr_args("grid.load_failed_title", &[("name", &library.name())]))
+                .font_family(theme::sans())
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_size(px(15.0))
+                .line_height(px(22.0))
+                .text_color(theme::ink()),
+        )
+        .child(
+            text(move || i18n::tr("grid.load_failed_subtitle"))
+                .font_family(theme::sans())
+                .text_size(px(13.0))
+                .line_height(px(18.0))
+                .text_color(theme::quiet()),
+        )
+        .child(
+            ui::small_action_reactive(|| i18n::tr("search.retry"))
+                .test_id("grid-retry-button")
+                .on_press(move |_: &()| state.store.retry_index(library.0)),
+        )
+        .into_element()
+}
+
 fn loading_state(library: Library) -> AnyElement {
-    let columns = if crate::state::wide() { 6 } else { 2 };
-    let mut rows = view().w_full().flex_col().gap(px(12.0));
-    for _ in 0..3 {
-        let mut row = view().w_full().flex_row().gap(px(12.0));
+    let columns = if crate::state::wide() { 8 } else { 3 };
+    let mut rows = view().w_full().flex_col().gap(px(8.0));
+    for _ in 0..4 {
+        let mut row = view().w_full().flex_row().gap(px(8.0));
         for _ in 0..columns {
             row = row.child(
                 view()
                     .flex_1()
-                    .h(px(144.0))
+                    .h(px(112.0))
                     .flex_col()
                     .items_center()
                     .justify_center()
-                    .gap(px(12.0))
-                    .rounded(px(ui::RADIUS_LG))
-                    .border_1()
-                    .border_color(theme::line())
-                    .bg(theme::sheet())
+                    .gap(px(10.0))
+                    .rounded(px(10.0))
                     .child(
                         view()
-                            .size(px(44.0))
+                            .size(px(40.0))
                             .rounded(px(ui::RADIUS_MD))
                             .bg(theme::raised()),
                     )
                     .child(
                         view()
-                            .w(px(68.0))
-                            .h(px(9.0))
+                            .w(px(56.0))
+                            .h(px(8.0))
                             .rounded(px(4.0))
                             .bg(theme::raised()),
-                    )
-                    .child(
-                        view()
-                            .w(px(44.0))
-                            .h(px(7.0))
-                            .rounded(px(4.0))
-                            .bg(theme::inset()),
                     ),
             );
         }
@@ -185,7 +217,7 @@ fn loading_state(library: Library) -> AnyElement {
                 .w_full()
                 .gap(px(4.0))
                 .child(
-                    text(format!("Loading {}…", library.name()))
+                    text(move || i18n::tr_args("grid.loading_title", &[("name", &library.name())]))
                         .font_family(theme::sans())
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_size(px(14.0))
@@ -193,7 +225,7 @@ fn loading_state(library: Library) -> AnyElement {
                         .text_color(theme::ink()),
                 )
                 .child(
-                    text("Fetching compact search index on demand.")
+                    text(move || i18n::tr("grid.loading_subtitle"))
                         .font_family(theme::sans())
                         .text_size(px(12.0))
                         .line_height(px(18.0))
@@ -201,7 +233,12 @@ fn loading_state(library: Library) -> AnyElement {
                 ),
         )
         .child(rows)
-        .label(format!("Loading {}.", library.name()))
+        .label(move || {
+            SharedString::from(i18n::tr_args(
+                "grid.loading_a11y",
+                &[("name", &library.name())],
+            ))
+        })
         .into_element()
 }
 
@@ -246,26 +283,24 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
             ui::catalog_tile(
                 move || item.get().map_or_else(String::new, Item::name),
                 move || {
-                    let Some(current) = item.get() else {
-                        return String::new();
-                    };
-                    let primary = current.category();
-                    let label = model::category_label(&primary);
-                    match state.category.get() {
-                        Some(selected) if selected != primary => format!(
-                            "{} · {}",
-                            model::category_label(&selected),
-                            label
-                        ),
-                        _ => label,
-                    }
-                },
-                move || {
-                    item.get()
-                        .is_some_and(|current| state.current() == Some(current))
+                    state.inspect.get()
+                        && item
+                            .get()
+                            .is_some_and(|current| state.current() == Some(current))
                 },
                 ui::catalog_image(state, source, animation_item, animation_active).into_element(),
             )
+            .tooltip(ui::text_tooltip_reactive(
+                move || match item.get() {
+                    Some(current) => format!(
+                        "{}  ·  {}",
+                        current.name(),
+                        model::category_label(&current.category())
+                    ),
+                    None => String::new(),
+                },
+                Placement::Bottom,
+            ))
             .disabled(move || item.get().is_none())
             .on_press(move |_: &()| {
                 if let Some(current) = item.get_untracked() {
@@ -274,10 +309,11 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
             })
             .accessibility_label(move || {
                 item.get().map(|current| {
-                    SharedString::from(format!(
-                        "{} icon, {}",
-                        current.library().name(),
-                        current.name()
+                    let lib = current.library().name();
+                    let name = current.name();
+                    SharedString::from(i18n::tr_args(
+                        "grid.icon_a11y",
+                        &[("library", &lib), ("name", &name)],
                     ))
                 })
             }),
@@ -300,11 +336,14 @@ fn empty_state(state: SiteState, empty_seen: Stored<bool>) -> AnyElement {
     let has_category = move || category().is_some();
     let title = move || {
         if has_query() {
-            format!("No icons match “{}”", query().trim())
+            let trimmed = query();
+            let needle = trimmed.trim();
+            i18n::tr_args("empty.no_query_match", &[("query", &needle)])
         } else if let Some(category) = category() {
-            format!("No icons in {}", model::category_label(&category))
+            let cat_label = model::category_label(&category);
+            i18n::tr_args("empty.no_category_match", &[("category", &cat_label)])
         } else {
-            "No icons in this set".to_owned()
+            i18n::tr("empty.no_icons_in_set")
         }
     };
     let best_other_set = computed(move || {
@@ -319,27 +358,36 @@ fn empty_state(state: SiteState, empty_seen: Stored<bool>) -> AnyElement {
     let description = move || {
         if has_query() {
             if let Some(other) = best_other_set.get() {
+                let current_name = state.library.get().name();
+                let other_name = other.library.name();
                 if let Some(n) = other.icon_matches.filter(|&n| n > 0) {
-                    return format!(
-                        "No matches in {}, but {} has {} matching icons.",
-                        state.library.get().name(),
-                        other.library.name(),
-                        model::count(n),
+                    let count = model::count(n);
+                    return i18n::tr_args(
+                        "empty.other_set_matches",
+                        &[
+                            ("current", &current_name),
+                            ("other", &other_name),
+                            ("count", &count),
+                        ],
                     );
                 }
-                return format!(
-                    "No icon named “{}” in {}, or open the {} set directly.",
-                    query().trim(),
-                    state.library.get().name(),
-                    other.library.name(),
+                let q = query();
+                let needle = q.trim();
+                return i18n::tr_args(
+                    "empty.other_set_open",
+                    &[
+                        ("query", &needle),
+                        ("current", &current_name),
+                        ("other", &other_name),
+                    ],
                 );
             }
         }
         match (has_query(), has_category()) {
-            (true, true) => "Try another word, or clear the category filter.".to_owned(),
-            (true, false) => "Try another word, or clear the search.".to_owned(),
-            (false, true) => "Choose another category or clear the filter.".to_owned(),
-            (false, false) => "This set has no icons to show.".to_owned(),
+            (true, true) => i18n::tr("empty.hint_query_category"),
+            (true, false) => i18n::tr("empty.hint_query"),
+            (false, true) => i18n::tr("empty.hint_category"),
+            (false, false) => i18n::tr("empty.hint_empty"),
         }
     };
     view()
@@ -398,17 +446,20 @@ fn empty_state(state: SiteState, empty_seen: Stored<bool>) -> AnyElement {
                         .justify_center()
                         .gap(px(8.0))
                         .child(dynamic(move || {
+                            let _lang = i18n::active_locale();
                             let Some(other) = best_other_set.get() else {
                                 return view().into_element();
                             };
-                            let action_label = if let Some(n) = other.icon_matches.filter(|&n| n > 0) {
-                                format!(
-                                    "View {} in {}",
-                                    model::count(n),
-                                    other.library.name()
+                            let other_name = other.library.name();
+                            let action_label = if let Some(n) = other.icon_matches.filter(|&n| n > 0)
+                            {
+                                let count = model::count(n);
+                                i18n::tr_args(
+                                    "empty.view_in_other",
+                                    &[("count", &count), ("other", &other_name)],
                                 )
                             } else {
-                                format!("Open {}", other.library.name())
+                                i18n::tr_args("empty.open_other", &[("other", &other_name)])
                             };
                             ui::primary_action(action_label, Lucide::ArrowUpRight)
                                 .on_press(move |_: &()| {
@@ -422,40 +473,47 @@ fn empty_state(state: SiteState, empty_seen: Stored<bool>) -> AnyElement {
                         }))
                         .child(when(has_query, move || {
                             if best_other_set.get().is_some() {
-                                ui::action("Clear search").on_press(move |_: &()| {
+                                ui::action_reactive(|| i18n::tr("empty.clear_search")).on_press(
+                                    move |_: &()| state.clear_filters_with_undo(ClearScope::Search),
+                                )
+                            } else {
+                                ui::primary_action_reactive(
+                                    || i18n::tr("empty.clear_search"),
+                                    Lucide::X,
+                                )
+                                .on_press(move |_: &()| {
                                     state.clear_filters_with_undo(ClearScope::Search)
                                 })
-                            } else {
-                                ui::primary_action("Clear search", Lucide::X).on_press(
-                                    move |_: &()| {
-                                        state.clear_filters_with_undo(ClearScope::Search)
-                                    },
-                                )
                             }
                         }))
                         .child(when(
                             move || has_query() && has_category(),
                             move || {
-                                ui::action("Clear category").on_press(move |_: &()| {
-                                    state.clear_filters_with_undo(ClearScope::Category)
-                                })
+                                ui::action_reactive(|| i18n::tr("empty.clear_category")).on_press(
+                                    move |_: &()| {
+                                        state.clear_filters_with_undo(ClearScope::Category)
+                                    },
+                                )
                             },
                         ))
                         .child(when(
                             move || !has_query() && has_category(),
                             move || {
-                                ui::primary_action("Clear category", Lucide::ListFilter)
-                                    .on_press(move |_: &()| {
-                                        state.clear_filters_with_undo(ClearScope::Category)
-                                    })
+                                ui::primary_action_reactive(
+                                    || i18n::tr("empty.clear_category"),
+                                    Lucide::ListFilter,
+                                )
+                                .on_press(move |_: &()| {
+                                    state.clear_filters_with_undo(ClearScope::Category)
+                                })
                             },
                         ))
                         .child(when(
                             move || !has_query() && !has_category(),
                             move || {
-                                ui::action("Clear filters").on_press(move |_: &()| {
-                                    state.clear_filters_with_undo(ClearScope::All)
-                                })
+                                ui::action_reactive(|| i18n::tr("empty.clear_filters")).on_press(
+                                    move |_: &()| state.clear_filters_with_undo(ClearScope::All),
+                                )
                             },
                         )),
                 ),

@@ -274,8 +274,10 @@ impl GlobalSearchIndex {
 #[derive(Default)]
 struct StoreInner {
     indexes: HashMap<u16, Arc<PackIndex>>,
+    index_failed: HashSet<u16>,
     chunks: LruChunks,
     licenses: HashMap<String, Arc<LicenseDocument>>,
+    license_failed: HashSet<String>,
     global_search: Option<Arc<GlobalSearchIndex>>,
     global_search_failed: bool,
     inflight: HashSet<String>,
@@ -323,6 +325,9 @@ impl StoreSignals {
         if let Some(idx) = cached_index(library_id) {
             return Some(idx);
         }
+        if index_failed(library_id) {
+            return None;
+        }
         let key = &MANIFEST[library_id as usize].key;
         let uri = format!("{ASSET_PREFIX}/{key}/index.pack");
         if !mark_inflight(&uri) {
@@ -331,28 +336,41 @@ impl StoreSignals {
         self.spawn_root(async move {
             let _guard = InflightGuard(uri.clone());
             let result = fetch(uri.as_str()).await;
-            if let Ok(resp) = result {
-                if resp.ok() {
-                    if let Ok(parsed) = parse_index_pack(library_id, &resp.body) {
-                        let first_chunk = parsed
-                            .opening_index
-                            .or_else(|| parsed.display_order.first().copied())
-                            .map(|i| parsed.records[i as usize].chunk_id);
-                        STORE
-                            .lock()
-                            .unwrap()
-                            .indexes
-                            .insert(library_id, Arc::new(parsed));
-                        self.index_rev.update(|v| *v += 1);
-                        // Prefetch the opening chunk right away for instant first paint.
-                        if let Some(cid) = first_chunk {
-                            let _ = self.get_or_fetch_chunk(library_id, cid);
-                        }
+            let loaded = result
+                .ok()
+                .filter(|resp| resp.ok())
+                .and_then(|resp| parse_index_pack(library_id, &resp.body).ok());
+            match loaded {
+                Some(parsed) => {
+                    let first_chunk = parsed
+                        .opening_index
+                        .or_else(|| parsed.display_order.first().copied())
+                        .map(|i| parsed.records[i as usize].chunk_id);
+                    {
+                        let mut guard = STORE.lock().unwrap();
+                        guard.indexes.insert(library_id, Arc::new(parsed));
+                        guard.index_failed.remove(&library_id);
                     }
+                    self.index_rev.update(|v| *v += 1);
+                    // Prefetch the opening chunk right away for instant first paint.
+                    if let Some(cid) = first_chunk {
+                        let _ = self.get_or_fetch_chunk(library_id, cid);
+                    }
+                }
+                None => {
+                    STORE.lock().unwrap().index_failed.insert(library_id);
+                    self.index_rev.update(|v| *v += 1);
                 }
             }
         });
         None
+    }
+
+    /// Clears a previous `index.pack` fetch error for `library_id` and retries downloading.
+    pub fn retry_index(self, library_id: u16) {
+        STORE.lock().unwrap().index_failed.remove(&library_id);
+        self.index_rev.update(|v| *v += 1);
+        let _ = self.get_or_fetch_index(library_id);
     }
 
     /// Returns cached bytes for `chunk-NNN.bin`, or triggers an async fetch.
@@ -477,6 +495,9 @@ impl StoreSignals {
         if let Some(doc) = STORE.lock().unwrap().licenses.get(license_key).cloned() {
             return Some(doc);
         }
+        if license_failed(license_key) {
+            return None;
+        }
         let key_owned = license_key.to_owned();
         let uri = format!("{ASSET_PREFIX}/licenses/{key_owned}.bin");
         if !mark_inflight(&uri) {
@@ -485,27 +506,44 @@ impl StoreSignals {
         self.spawn_root(async move {
             let _guard = InflightGuard(uri.clone());
             let result = fetch(uri.as_str()).await;
-            if let Ok(resp) = result {
-                if resp.ok() {
-                    if let Ok(raw) = inflate_bytes(&resp.body) {
-                        if let Ok(doc) = serde_json::from_slice::<LicenseDocument>(&raw) {
-                            STORE
-                                .lock()
-                                .unwrap()
-                                .licenses
-                                .insert(key_owned, Arc::new(doc));
-                            self.license_rev.update(|v| *v += 1);
-                        }
-                    }
+            let loaded = result
+                .ok()
+                .filter(|resp| resp.ok())
+                .and_then(|resp| inflate_bytes(&resp.body).ok())
+                .and_then(|raw| serde_json::from_slice::<LicenseDocument>(&raw).ok());
+            match loaded {
+                Some(doc) => {
+                    let mut guard = STORE.lock().unwrap();
+                    guard.licenses.insert(key_owned.clone(), Arc::new(doc));
+                    guard.license_failed.remove(&key_owned);
+                }
+                None => {
+                    STORE.lock().unwrap().license_failed.insert(key_owned);
                 }
             }
+            self.license_rev.update(|v| *v += 1);
         });
         None
+    }
+
+    /// Clears a previous license document fetch error and retries downloading.
+    pub fn retry_license(self, license_key: &str) {
+        STORE.lock().unwrap().license_failed.remove(license_key);
+        self.license_rev.update(|v| *v += 1);
+        let _ = self.get_or_fetch_license(license_key);
     }
 }
 
 pub fn cached_index(library_id: u16) -> Option<Arc<PackIndex>> {
     STORE.lock().unwrap().indexes.get(&library_id).cloned()
+}
+
+pub fn index_failed(library_id: u16) -> bool {
+    STORE.lock().unwrap().index_failed.contains(&library_id)
+}
+
+pub fn license_failed(license_key: &str) -> bool {
+    STORE.lock().unwrap().license_failed.contains(license_key)
 }
 
 pub fn cached_global_search() -> Option<Arc<GlobalSearchIndex>> {

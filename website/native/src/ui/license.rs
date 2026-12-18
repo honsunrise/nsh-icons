@@ -4,11 +4,12 @@
 
 use super::components::{self as ui, label};
 use crate::{
+    i18n,
     model::{self, Library, SetFilter},
     state::{LicenseSheetMode, SiteState},
     theme,
 };
-use nsh_core::prelude::*;
+use nsh_core::{element::layout_rtl, prelude::*};
 use super::chrome_icons::Lucide;
 
 /// Renders the compact 4-signal permission strip reused by both the Specimen
@@ -21,49 +22,50 @@ pub fn permission_strip(license: &str) -> AnyElement {
         .flex_wrap()
         .gap(px(6.0))
         .child(fact_badge(
-            if facts.commercial {
-                "Commercial OK"
+            i18n::tr(if facts.commercial {
+                "license.fact.commercial_ok"
             } else {
-                "Non-commercial"
-            },
+                "license.fact.non_commercial"
+            }),
             !facts.commercial,
         ))
         .child(fact_badge(
-            if facts.editable {
-                "Editable"
+            i18n::tr(if facts.editable {
+                "license.fact.editable"
             } else {
-                "No-Derivatives"
-            },
+                "license.fact.no_derivatives"
+            }),
             !facts.editable,
         ))
         .child(fact_badge(
-            if facts.copyleft {
-                "Copyleft / SA"
+            i18n::tr(if facts.copyleft {
+                "license.fact.copyleft"
             } else {
-                "No copyleft"
-            },
+                "license.fact.no_copyleft"
+            }),
             facts.copyleft,
         ))
         .child(fact_badge(
-            if facts.attribution {
-                "Attribution"
+            i18n::tr(if facts.attribution {
+                "license.fact.attribution"
             } else {
-                "Public domain"
-            },
+                "license.fact.public_domain"
+            }),
             false,
         ))
         .into_element()
 }
 
-fn fact_badge(title: &'static str, caution: bool) -> AnyElement {
+fn fact_badge(title: String, caution: bool) -> AnyElement {
     ui::meta_chip(title, caution)
 }
 
 pub fn sheet_content(state: SiteState) -> AnyElement {
+    let _lang = i18n::active_locale();
     let mode = state.license_sheet.get();
     let heading = match mode {
-        LicenseSheetMode::Library(_) => "License & attribution",
-        LicenseSheetMode::PolicyOverview => "License policy & tiers",
+        LicenseSheetMode::Library(_) => i18n::tr("license.title_library"),
+        LicenseSheetMode::PolicyOverview => i18n::tr("license.title_policy"),
         LicenseSheetMode::Closed => return view().into_element(),
     };
     view()
@@ -72,7 +74,7 @@ pub fn sheet_content(state: SiteState) -> AnyElement {
         .flex_col()
         .child(
             view()
-                .h(px(54.0))
+                .h(px(56.0))
                 .flex_shrink_0()
                 .px(px(ui::PANEL_PAD))
                 .flex_row()
@@ -82,7 +84,7 @@ pub fn sheet_content(state: SiteState) -> AnyElement {
                 .border_color(theme::line())
                 .child(label(heading))
                 .child(
-                    ui::icon_button(Lucide::X, "Close license reader")
+                    ui::icon_button_reactive(Lucide::X, || i18n::tr("license.close_a11y"))
                         .on_press(move |_: &()| state.close_license()),
                 ),
         )
@@ -128,17 +130,23 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                         .gap(px(6.0))
                         .child(match model::author_url(library) {
                             Some(url) => ui::author_chip_link(model::author(library), url),
-                            None => ui::meta_chip(format!("By {}", model::author(library)), false),
+                            None => ui::meta_chip(
+                                i18n::tr_args(
+                                    "masthead.by_author",
+                                    &[("author", &model::author(library))],
+                                ),
+                                false,
+                            ),
                         })
                         .child(ui::meta_chip(badge, false))
-                        .child(ui::meta_chip(tier.label(), true))
+                        .child(ui::meta_chip(tier.localized_label(), true))
                         .child(ui::meta_chip(library.crate_name(), false)),
                 ),
         )
         .child(
             view()
                 .gap(px(8.0))
-                .child(label("At a glance"))
+                .child(label(i18n::tr("license.at_a_glance")))
                 .child(permission_strip(expression)),
         );
 
@@ -148,10 +156,8 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                 .gap(px(6.0))
                 .p(px(12.0))
                 .rounded(px(ui::RADIUS_MD))
-                .border_1()
-                .border_color(theme::line())
-                .bg(theme::background())
-                .child(label("Combined SPDX expression"))
+                .bg(theme::raised())
+                .child(label(i18n::tr("license.spdx_combined")))
                 .child(
                     text(expression)
                         .w_full()
@@ -170,10 +176,8 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                 .gap(px(6.0))
                 .p(px(14.0))
                 .rounded(px(ui::RADIUS_MD))
-                .border_1()
-                .border_color(theme::line())
-                .bg(theme::background())
-                .child(label("Redistribution obligations"));
+                .bg(theme::raised())
+                .child(label(i18n::tr("license.obligations")));
             for item in &doc.obligations {
                 list = list.child(
                     text(format!("• {item}"))
@@ -199,7 +203,7 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                         .flex_row()
                         .items_center()
                         .justify_between()
-                        .child(label("Verbatim upstream license"))
+                        .child(label(i18n::tr("license.verbatim")))
                         .child(
                             text(format!("{}.txt", library.license_key()))
                                 .font_family(theme::mono())
@@ -213,8 +217,6 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                         .w_full()
                         .p(px(14.0))
                         .rounded(px(ui::RADIUS_MD))
-                        .border_1()
-                        .border_color(theme::line())
                         .bg(theme::raised())
                         .child(
                             text(shown_text)
@@ -227,7 +229,7 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                 )
                 .when(truncated, |v| {
                     v.child(
-                        text("Truncated for fast preview. Open the upstream license URL below for the full multi-author archive.")
+                        text(i18n::tr("license.truncated"))
                             .w_full()
                             .font_family(theme::sans())
                             .text_size(px(12.0))
@@ -236,6 +238,49 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                     )
                 }),
         );
+    } else if crate::store::license_failed(library.license_key()) {
+        let key = library.license_key().to_owned();
+        body = body.child(
+            view()
+                .test_id("license-error-state")
+                .w_full()
+                .p(px(14.0))
+                .rounded(px(ui::RADIUS_MD))
+                .bg(theme::raised())
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(12.0))
+                .child(
+                    text(i18n::tr("license.load_failed"))
+                        .flex_1()
+                        .font_family(theme::sans())
+                        .text_size(px(13.0))
+                        .line_height(px(18.0))
+                        .text_color(theme::ink()),
+                )
+                .child(
+                    ui::small_action_reactive(|| i18n::tr("search.retry"))
+                        .test_id("license-retry-button")
+                        .on_press(move |_: &()| state.store.retry_license(&key)),
+                ),
+        );
+    } else {
+        body = body.child(
+            view()
+                .w_full()
+                .p(px(14.0))
+                .rounded(px(ui::RADIUS_MD))
+                .bg(theme::raised())
+                .child(
+                    text(i18n::tr("license.loading"))
+                        .w_full()
+                        .font_family(theme::sans())
+                        .text_size(px(13.0))
+                        .line_height(px(18.0))
+                        .text_color(theme::quiet()),
+                ),
+        );
     }
 
     let mut links = view()
@@ -243,15 +288,15 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
         .gap(px(4.0))
         .pt(px(4.0))
         .child(ui::link_block(
-            "Open upstream license URL",
+            i18n::tr("license.open_url"),
             model::license(library),
         ))
         .child(ui::link_block(
-            "Original upstream repository",
+            i18n::tr("license.upstream_repo"),
             library.upstream_source(),
         ));
     if let Some(source) = model::source_url(library) {
-        links = links.child(ui::link_block("Bundled corresponding source", source));
+        links = links.child(ui::link_block(i18n::tr("license.bundled_source"), source));
     }
 
     body.child(links).into_element()
@@ -261,6 +306,12 @@ fn policy_body(state: SiteState) -> AnyElement {
     let counts = model::tier_counts();
     let mut cards = view().w_full().gap(px(10.0));
     for (tier, count) in counts {
+        let tier_label = tier.localized_label();
+        let a11y = i18n::tr_args(
+            "license.tier_filter_a11y",
+            &[("tier", &tier_label), ("count", &count)],
+        );
+        let sets_badge = i18n::tr_args("license.sets_count", &[("count", &count)]);
         cards = cards.child(
             nsh_base::button()
                 .w_full()
@@ -273,11 +324,7 @@ fn policy_body(state: SiteState) -> AnyElement {
                 .border_color(theme::line())
                 .bg(theme::background())
                 .hover(|s| s.bg(theme::raised()))
-                .accessibility_label(format!(
-                    "Filter sidebar to {} ({} sets)",
-                    tier.label(),
-                    count
-                ))
+                .accessibility_label(a11y)
                 .on_press(move |_: &()| {
                     state.set_filter_mode(SetFilter::Tier(tier));
                     state.close_license();
@@ -288,13 +335,19 @@ fn policy_body(state: SiteState) -> AnyElement {
                         .flex_row()
                         .items_center()
                         .justify_between()
-                        .child(label(tier.label()))
-                        .child(ui::meta_chip(format!("{count} sets"), true)),
+                        .child(label(tier_label))
+                        .child(ui::meta_chip(sets_badge, true)),
                 )
                 .child(
-                    text(tier.summary())
+                    text(tier.localized_summary())
                         .w_full()
-                        .text_left()
+                        .style_with(move |s| {
+                            if layout_rtl() {
+                                s.text_right()
+                            } else {
+                                s.text_left()
+                            }
+                        })
                         .font_family(theme::sans())
                         .text_size(px(12.0))
                         .line_height(px(18.0))
@@ -311,16 +364,14 @@ fn policy_body(state: SiteState) -> AnyElement {
         .child(
             view()
                 .gap(px(8.0))
-                .child(label("Wrapper code vs. icon artwork"))
+                .child(label(i18n::tr("license.wrapper_vs_artwork")))
                 .child(
-                    text(
-                        "All Rust/TSX wrapper code and site tooling are MIT licensed. Every icon set keeps its own upstream publisher license verbatim, and trademark rights for brand logos remain with their owners.",
-                    )
-                    .w_full()
-                    .font_family(theme::sans())
-                    .text_size(px(13.0))
-                    .line_height(px(20.0))
-                    .text_color(theme::quiet()),
+                    text(i18n::tr("license.wrapper_vs_artwork_body"))
+                        .w_full()
+                        .font_family(theme::sans())
+                        .text_size(px(13.0))
+                        .line_height(px(20.0))
+                        .text_color(theme::quiet()),
                 ),
         )
         .child(
@@ -331,9 +382,9 @@ fn policy_body(state: SiteState) -> AnyElement {
                         .flex_row()
                         .items_center()
                         .justify_between()
-                        .child(label("Filter by license tier"))
+                        .child(label(i18n::tr("license.filter_by_tier")))
                         .child(
-                            text("Click any tier to filter")
+                            text(i18n::tr("license.click_to_filter"))
                                 .font_family(theme::sans())
                                 .text_size(px(11.0))
                                 .text_color(theme::quiet()),
@@ -347,7 +398,7 @@ fn policy_body(state: SiteState) -> AnyElement {
                 .gap(px(4.0))
                 .pt(px(4.0))
                 .child(ui::link_block(
-                    "Read full licensing policy on GitHub",
+                    i18n::tr("license.read_policy_github"),
                     model::LICENSE_POLICY_URL,
                 )),
         )

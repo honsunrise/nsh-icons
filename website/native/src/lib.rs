@@ -4,6 +4,7 @@
 
 mod assets;
 mod clipboard;
+mod i18n;
 mod icon_licenses;
 mod model;
 mod search;
@@ -35,7 +36,7 @@ pub fn App() -> impl IntoElement {
     if os().is_desktop() && idiom() != nsh_core::platform::Idiom::Terminal {
         nsh_core::element::desktop::window()
             .id("main")
-            .title("nsh-icons")
+            .title("NSH Icons")
             .content(content)
             .into_element()
     } else {

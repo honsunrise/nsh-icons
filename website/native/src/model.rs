@@ -25,6 +25,9 @@ use nsh_icons_kubai::{
 /// The repository the site documents.
 pub const REPOSITORY: &str = "https://github.com/honsunrise/nsh-icons";
 
+/// Official Native Shell homepage linked from the sidebar credit.
+pub const NSH_WEBSITE: &str = "https://nsh.dev";
+
 /// The repository revision this artifact was built from, when CI supplies it.
 pub const REPOSITORY_COMMIT: &str = match option_env!("GITHUB_SHA") {
     Some(commit) => commit,
@@ -245,30 +248,30 @@ impl LicenseTier {
         Self::ALL.into_iter().find(|tier| tier.id() == id)
     }
 
-    pub const fn label(self) -> &'static str {
+    pub const fn label_key(self) -> &'static str {
         match self {
-            LicenseTier::Permissive => "Permissive",
-            LicenseTier::Attribution => "Attribution (CC-BY)",
-            LicenseTier::Copyleft => "Copyleft (GPL / SA)",
-            LicenseTier::Restricted => "Mixed / NC / ND",
+            LicenseTier::Permissive => "license.tier.permissive",
+            LicenseTier::Attribution => "license.tier.attribution",
+            LicenseTier::Copyleft => "license.tier.copyleft",
+            LicenseTier::Restricted => "license.tier.restricted",
         }
     }
 
-    pub const fn summary(self) -> &'static str {
+    pub const fn summary_key(self) -> &'static str {
         match self {
-            LicenseTier::Permissive => {
-                "MIT, ISC, Apache-2.0, BSD, CC0, Unlicense & OFL-1.1. Commercial-friendly with standard copyright notice retention."
-            }
-            LicenseTier::Attribution => {
-                "CC-BY collections. Commercial use and editing permitted when you credit the upstream author."
-            }
-            LicenseTier::Copyleft => {
-                "GPL, AGPL, LGPL, CC-BY-SA & MPL. Share-alike or corresponding-source obligations apply on redistribution."
-            }
-            LicenseTier::Restricted => {
-                "Non-commercial (NC), No-Derivatives (ND), or mixed per-icon brand sets (check each icon's individual license)."
-            }
+            LicenseTier::Permissive => "license.tier.permissive_summary",
+            LicenseTier::Attribution => "license.tier.attribution_summary",
+            LicenseTier::Copyleft => "license.tier.copyleft_summary",
+            LicenseTier::Restricted => "license.tier.restricted_summary",
         }
+    }
+
+    pub fn localized_label(self) -> String {
+        crate::i18n::tr(self.label_key())
+    }
+
+    pub fn localized_summary(self) -> String {
+        crate::i18n::tr(self.summary_key())
     }
 }
 
@@ -317,12 +320,16 @@ pub enum MotionFilter {
 impl MotionFilter {
     pub const ALL: [Self; 3] = [Self::All, Self::Animated, Self::Static];
 
-    pub const fn label(self) -> &'static str {
+    pub const fn label_key(self) -> &'static str {
         match self {
-            Self::All => "All",
-            Self::Animated => "Animated",
-            Self::Static => "Static",
+            Self::All => "motion.all",
+            Self::Animated => "motion.animated",
+            Self::Static => "motion.static",
         }
+    }
+
+    pub fn localized_label(self) -> String {
+        crate::i18n::tr(self.label_key())
     }
 
     pub const fn matches_flag(self, is_animated: bool) -> bool {
@@ -576,12 +583,14 @@ impl Item {
                     }
                     _ => svg,
                 };
-                if self.library.supports_stroke_width() && (style.stroke_width - 2.0).abs() > 0.01 {
-                    final_svg = final_svg.replacen(
-                        "stroke-width=\"2\"",
-                        &format!("stroke-width=\"{}\"", style.stroke_width),
-                        1,
-                    );
+                if self.library.supports_stroke_width()
+                    && (style.stroke_width - 2.0).abs() > 0.005
+                    && let Some(updated) = nsh_icons_core::with_stroke_width(
+                        &final_svg,
+                        normalize_stroke_width(style.stroke_width),
+                    )
+                {
+                    final_svg = updated;
                 }
                 Some((final_svg, allows_color))
             }
@@ -1008,20 +1017,22 @@ pub fn pascal_ident(name: &str) -> String {
 /// A preset color swatch in the inspector palette.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Accent {
+    #[cfg_attr(not(test), allow(dead_code))]
     pub name: &'static str,
+    pub name_key: &'static str,
     pub hex: &'static str,
     pub rgb: [u8; 3],
 }
 
 pub const ACCENTS: [Accent; 8] = [
-    Accent { name: "Blue", hex: "#2563eb", rgb: [0x25, 0x63, 0xeb] },
-    Accent { name: "Ink", hex: "#18181b", rgb: [0x18, 0x18, 0x1b] },
-    Accent { name: "Indigo", hex: "#4f46e5", rgb: [0x4f, 0x46, 0xe5] },
-    Accent { name: "Violet", hex: "#7c3aed", rgb: [0x7c, 0x3a, 0xed] },
-    Accent { name: "Emerald", hex: "#059669", rgb: [0x05, 0x96, 0x69] },
-    Accent { name: "Amber", hex: "#d97706", rgb: [0xd9, 0x77, 0x06] },
-    Accent { name: "Rose", hex: "#e11d48", rgb: [0xe1, 0x1d, 0x48] },
-    Accent { name: "Slate", hex: "#64748b", rgb: [0x64, 0x74, 0x8b] },
+    Accent { name: "Blue", name_key: "inspector.color.blue", hex: "#2563eb", rgb: [0x25, 0x63, 0xeb] },
+    Accent { name: "Ink", name_key: "inspector.color.ink", hex: "#18181b", rgb: [0x18, 0x18, 0x1b] },
+    Accent { name: "Indigo", name_key: "inspector.color.indigo", hex: "#4f46e5", rgb: [0x4f, 0x46, 0xe5] },
+    Accent { name: "Violet", name_key: "inspector.color.violet", hex: "#7c3aed", rgb: [0x7c, 0x3a, 0xed] },
+    Accent { name: "Emerald", name_key: "inspector.color.emerald", hex: "#059669", rgb: [0x05, 0x96, 0x69] },
+    Accent { name: "Amber", name_key: "inspector.color.amber", hex: "#d97706", rgb: [0xd9, 0x77, 0x06] },
+    Accent { name: "Rose", name_key: "inspector.color.rose", hex: "#e11d48", rgb: [0xe1, 0x1d, 0x48] },
+    Accent { name: "Slate", name_key: "inspector.color.slate", hex: "#64748b", rgb: [0x64, 0x74, 0x8b] },
 ];
 
 /// Arbitrary RGB ink color selected in the inspector (either a preset or custom color).
@@ -1054,6 +1065,14 @@ impl InkColor {
         ACCENTS.iter().copied().find(|accent| accent.rgb == self.rgb)
     }
 
+    pub fn localized_name(self) -> String {
+        match self.preset() {
+            Some(accent) => crate::i18n::tr(accent.name_key),
+            None => crate::i18n::tr("inspector.color_custom"),
+        }
+    }
+
+    #[cfg(test)]
     pub fn name(self) -> &'static str {
         self.preset().map_or("Custom", |accent| accent.name)
     }
@@ -1062,7 +1081,7 @@ impl InkColor {
     pub fn parse_hex(raw: &str) -> Option<Self> {
         let trimmed = raw.trim();
         let hex = trimmed.strip_prefix('#').unwrap_or(trimmed);
-        if !hex.is_ascii() {
+        if !hex.is_ascii() || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
             return None;
         }
         match hex.len() {
@@ -1147,11 +1166,11 @@ pub enum KubaiVariant {
 }
 
 impl KubaiVariant {
-    pub const fn label(self) -> &'static str {
-        match self {
-            KubaiVariant::Color => "Color",
-            KubaiVariant::Soft => "Soft",
-        }
+    pub fn localized_label(self) -> String {
+        crate::i18n::tr(match self {
+            KubaiVariant::Color => "inspector.variant.color",
+            KubaiVariant::Soft => "inspector.variant.soft",
+        })
     }
 
     pub const fn real(self) -> KubaiVariantReal {
@@ -1179,13 +1198,13 @@ impl KubaiLineVariant {
         KubaiLineVariant::SolidTint,
     ];
 
-    pub const fn label(self) -> &'static str {
-        match self {
-            KubaiLineVariant::Outline => "Outline",
-            KubaiLineVariant::LineDuo => "Duo",
-            KubaiLineVariant::Fill => "Fill",
-            KubaiLineVariant::SolidTint => "Tint",
-        }
+    pub fn localized_label(self) -> String {
+        crate::i18n::tr(match self {
+            KubaiLineVariant::Outline => "inspector.line_variant.outline",
+            KubaiLineVariant::LineDuo => "inspector.line_variant.duo",
+            KubaiLineVariant::Fill => "inspector.line_variant.fill",
+            KubaiLineVariant::SolidTint => "inspector.line_variant.tint",
+        })
     }
 
     pub const fn real(self) -> KubaiLineVariantReal {
@@ -1215,17 +1234,75 @@ impl SnippetKind {
         }
     }
 
-    pub const fn copy_label(self) -> &'static str {
-        match self {
-            SnippetKind::Tsx => "Copy TSX",
-            SnippetKind::Rust => "Copy Rust",
-        }
+    pub fn localized_copy_label(self) -> String {
+        crate::i18n::tr(match self {
+            SnippetKind::Tsx => "inspector.copy_tsx",
+            SnippetKind::Rust => "inspector.copy_rust",
+        })
     }
+}
+
+pub const SIZE_MIN: f32 = 12.0;
+pub const SIZE_MAX: f32 = 128.0;
+pub const SIZE_PRESETS: [f32; 5] = [16.0, 24.0, 32.0, 48.0, 64.0];
+
+pub const STROKE_MIN: f32 = 0.5;
+pub const STROKE_MAX: f32 = 3.5;
+pub const STROKE_PRESETS: [f32; 5] = [1.0, 1.5, 2.0, 2.5, 3.0];
+
+pub fn normalize_size(size: f32) -> f32 {
+    if !size.is_finite() {
+        return 32.0;
+    }
+    ((size.clamp(SIZE_MIN, SIZE_MAX) * 100.0).round()) / 100.0
+}
+
+pub fn normalize_stroke_width(width: f32) -> f32 {
+    if !width.is_finite() {
+        return 2.0;
+    }
+    ((width.clamp(STROKE_MIN, STROKE_MAX) * 100.0).round()) / 100.0
+}
+
+/// Formats a normalized value as a valid Rust `f32` literal (`1.0`, `24.5`, `1.73`).
+pub fn format_rust_f32(value: f32) -> String {
+    let hundredths = (value * 100.0).round() as i32;
+    if hundredths % 10 != 0 {
+        format!("{:.2}", hundredths as f32 / 100.0)
+    } else {
+        format!("{:.1}", hundredths as f32 / 100.0)
+    }
+}
+
+/// Formats a normalized value compactly for TSX/SVG attributes and size readouts (`32`, `24.5`, `1.73`).
+pub fn format_decimal_attr(value: f32) -> String {
+    let hundredths = (value * 100.0).round() as i32;
+    if hundredths % 100 == 0 {
+        format!("{}", hundredths / 100)
+    } else if hundredths % 10 == 0 {
+        format!("{:.1}", hundredths as f32 / 100.0)
+    } else {
+        format!("{:.2}", hundredths as f32 / 100.0)
+    }
+}
+
+pub fn format_size_display(size: f32) -> String {
+    format_decimal_attr(normalize_size(size))
+}
+
+/// Formats stroke width for UI readouts and Rust `f32` literals (`1.0`, `1.5`, `1.73`).
+pub fn format_stroke_display(width: f32) -> String {
+    format_rust_f32(normalize_stroke_width(width))
+}
+
+/// Formats stroke width compactly for SVG/TSX attributes (`1`, `1.5`, `1.73`).
+pub fn format_stroke_attr(width: f32) -> String {
+    format_decimal_attr(normalize_stroke_width(width))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Options {
-    pub size: u32,
+    pub size: f32,
     /// `None` uses the icon library's native default color ("Original").
     pub color: Option<InkColor>,
     pub stroke_width: f32,
@@ -1238,7 +1315,7 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Self {
         Self {
-            size: 32,
+            size: 32.0,
             color: None,
             stroke_width: 2.0,
             variant: KubaiVariant::Color,
@@ -1265,8 +1342,12 @@ pub fn filter(
     let Some(idx) = library.index() else {
         return Vec::new();
     };
-    let needle = search::normalize(query);
+    let raw_trimmed = query.trim();
+    let needle = search::normalize(raw_trimmed);
     let trimmed = needle.trim();
+    if !raw_trimmed.is_empty() && trimmed.is_empty() {
+        return Vec::new();
+    }
     idx.display_order
         .iter()
         .copied()
@@ -1463,7 +1544,9 @@ fn tsx_playback_attrs(playback: PlaybackOptions) -> String {
 /// Formats an `nshm` TSX or Rust usage snippet matching `item` and `options`.
 pub fn snippet(item: Item, options: Options, supports_color: bool, kind: SnippetKind) -> String {
     let explicit_color = if supports_color { options.color() } else { None };
-    let size = options.size;
+    let size = normalize_size(options.size);
+    let size_tsx = format_decimal_attr(size);
+    let size_rust = format_rust_f32(size);
     let name = item.name();
     let lib = item.library;
 
@@ -1484,7 +1567,7 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                      \n\
                      <KubaiIcon\n\
                      \x20 icon={{{ident}}}\n\
-                     \x20 size={{{size}}}\n\
+                     \x20 size={{{size_tsx}}}\n\
                      \x20 variant=\"{variant}\"{accent_line}{animated}\n\
                      />\n"
                 )
@@ -1500,15 +1583,18 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                      \n\
                      <KubaiDuotoneIcon\n\
                      \x20 icon={{{ident}}}\n\
-                     \x20 size={{{size}}}{accent_line}{animated}\n\
+                     \x20 size={{{size_tsx}}}{accent_line}{animated}\n\
                      />\n"
                 )
             }
             CollectionKind::KubaiLine => {
                 let ident = pascal_ident(&name);
                 let variant = options.line_variant.real().as_str();
-                let stroke = if (options.stroke_width - 2.0).abs() > 0.01 {
-                    format!("\n  strokeWidth={{{}}}", options.stroke_width)
+                let stroke = if (options.stroke_width - 2.0).abs() > 0.005 {
+                    format!(
+                        "\n  strokeWidth={{{}}}",
+                        format_stroke_attr(options.stroke_width)
+                    )
                 } else {
                     String::new()
                 };
@@ -1521,16 +1607,19 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                      \n\
                      <KubaiLineIcon\n\
                      \x20 icon={{{ident}}}\n\
-                     \x20 size={{{size}}}\n\
+                     \x20 size={{{size_tsx}}}\n\
                      \x20 variant=\"{variant}\"{stroke}{color_line}{animated}\n\
                      />\n"
                 )
             }
             CollectionKind::Publisher => {
                 let stroke_attr = if lib.supports_stroke_width()
-                    && (options.stroke_width - 2.0).abs() > 0.01
+                    && (options.stroke_width - 2.0).abs() > 0.005
                 {
-                    format!(" strokeWidth={{{}}}", options.stroke_width)
+                    format!(
+                        " strokeWidth={{{}}}",
+                        format_stroke_attr(options.stroke_width)
+                    )
                 } else {
                     String::new()
                 };
@@ -1546,7 +1635,7 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                     "import {{ Icon }} from \"nsh-icons-core\";\n\
                      import {{ icon }} from \"nsh-icons-{prefix}\";\n\
                      \n\
-                     <Icon icon={{icon({name:?})}} size={{{size}}}{stroke_attr}{color_attr}{animated_attr} />\n",
+                     <Icon icon={{icon({name:?})}} size={{{size_tsx}}}{stroke_attr}{color_attr}{animated_attr} />\n",
                     prefix = lib.key(),
                 )
             }
@@ -1585,7 +1674,7 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                          \x20   start_frame: {:.2},\n\
                          \x20   end_frame: {:.2},\n\
                          }};\n\
-                         let icon = hover_icon_with(glyph, {color_arg}, playback).size(px({size}.0));\n",
+                         let icon = hover_icon_with(glyph, {color_arg}, playback).size(px({size_rust}));\n",
                         p.speed,
                         p.start_frame,
                         p.end_frame,
@@ -1598,7 +1687,27 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                      use nsh_icons_core::{{hover_icon{rgb_import}}};\n\
                      use {import}::COLLECTION;\n\n\
                      let glyph = COLLECTION.icon({name:?}).unwrap();\n\
-                     let icon = hover_icon(glyph, {color_arg}).size(px({size}.0));\n",
+                     let icon = hover_icon(glyph, {color_arg}).size(px({size_rust}));\n",
+                    license = license_expression(item),
+                );
+            }
+            if lib.supports_stroke_width() && (options.stroke_width - 2.0).abs() > 0.005 {
+                let color_arg = match explicit_color {
+                    Some(c) => {
+                        let [r, g, b] = c.rgb;
+                        format!("Some(Rgb::new({r}, {g}, {b}))")
+                    }
+                    None => "None".to_owned(),
+                };
+                let rgb_import = if explicit_color.is_some() { ", Rgb" } else { "" };
+                let stroke_rust = format_stroke_display(options.stroke_width);
+                return format!(
+                    "// {name} · {license}\n\
+                     use nsh_core::prelude::*;\n\
+                     use nsh_icons_core::{{icon_with_stroke{rgb_import}}};\n\
+                     use {import}::COLLECTION;\n\n\
+                     let glyph = COLLECTION.icon({name:?}).unwrap();\n\
+                     let icon = icon_with_stroke(glyph, {color_arg}, {stroke_rust}).size(px({size_rust}));\n",
                     license = license_expression(item),
                 );
             }
@@ -1614,7 +1723,7 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                  use nsh_core::prelude::*;\n\
                  use {import}::{{COLLECTION, {factory}{color_import}}};\n\n\
                  let glyph = COLLECTION.icon({name:?}).unwrap();\n\
-                 let icon = {factory}(glyph{color_arg}).size(px({size}.0));\n",
+                 let icon = {factory}(glyph{color_arg}).size(px({size_rust}));\n",
                 license = license_expression(item),
             )
         }
@@ -1637,7 +1746,7 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                  \x20   variant: Variant::{variant:?},\n\
                  \x20   ..IconStyle::default()\n\
                  }};\n\
-                 let icon = {fn_name}(Icon::{glyph}, style).size(px({size}.0));\n"
+                 let icon = {fn_name}(Icon::{glyph}, style).size(px({size_rust}));\n"
             )
         }
         CollectionKind::KubaiDuotone => {
@@ -1654,14 +1763,14 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                          \x20   accent: Rgb::new({r}, {g}, {b}),\n\
                          \x20   ..IconStyle::default()\n\
                          }};\n\
-                         let icon = duotone::{fn_name}(Icon::{glyph}, style).size(px({size}.0));\n"
+                         let icon = duotone::{fn_name}(Icon::{glyph}, style).size(px({size_rust}));\n"
                     )
                 }
                 None => format!(
                     "use nsh_core::prelude::*;\n\
                      use nsh_icons_kubai::duotone::{{self, Icon, IconStyle}};\n\
                      \n\
-                     let icon = duotone::{fn_name}(Icon::{glyph}, IconStyle::default()).size(px({size}.0));\n"
+                     let icon = duotone::{fn_name}(Icon::{glyph}, IconStyle::default()).size(px({size_rust}));\n"
                 ),
             }
         }
@@ -1687,12 +1796,12 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                  {import_line}\n\
                  \n\
                  let style = IconStyle {{{color_line}\n\
-                 \x20   stroke_width: {:.1},\n\
+                 \x20   stroke_width: {},\n\
                  \x20   variant: Variant::{line_variant:?},\n\
                  \x20   ..IconStyle::default()\n\
                  }};\n\
-                 let icon = line::{fn_name}(Icon::{glyph}, style).size(px({size}.0));\n",
-                options.stroke_width
+                 let icon = line::{fn_name}(Icon::{glyph}, style).size(px({size_rust}));\n",
+                format_stroke_display(options.stroke_width)
             )
         }
     }
@@ -1789,6 +1898,14 @@ mod tests {
         assert!(
             hits.iter().any(|item| item.name() == "folder"),
             "expected Chinese query 文件夹 to match folder"
+        );
+        assert!(
+            filter(lucide, ".", None, MotionFilter::All).is_empty(),
+            "punctuation-only query must return 0 matches instead of all icons"
+        );
+        assert!(
+            filter(lucide, "   ", None, MotionFilter::All).len() > 1000,
+            "whitespace-only query must preserve normal browse list"
         );
     }
 
@@ -2001,6 +2118,9 @@ mod tests {
         assert_eq!(InkColor::parse_hex("#中文"), None);
         assert_eq!(InkColor::parse_hex("你好"), None);
         assert_eq!(InkColor::parse_hex("€aab"), None);
+        assert_eq!(InkColor::parse_hex("#+a00ff"), None);
+        assert_eq!(InkColor::parse_hex("#00+bff"), None);
+        assert_eq!(InkColor::parse_hex("#-a00ff"), None);
 
         let custom = InkColor::from_rgb([0xff, 0x55, 0x00]);
         assert_eq!(custom.name(), "Custom");
@@ -2747,5 +2867,73 @@ mod tests {
         for &lib in order {
             assert!(seen.insert(lib), "duplicate library in browse_order: {}", lib.key());
         }
+    }
+
+    #[test]
+    fn stepless_size_and_stroke_width_normalize_and_format_cleanly() {
+        assert_eq!(normalize_size(4.0), SIZE_MIN);
+        assert_eq!(normalize_size(24.5), 24.5);
+        assert_eq!(normalize_size(37.254), 37.25);
+        assert_eq!(normalize_size(999.0), SIZE_MAX);
+        assert_eq!(normalize_size(f32::NAN), 32.0);
+
+        assert_eq!(normalize_stroke_width(0.1), STROKE_MIN);
+        assert_eq!(normalize_stroke_width(1.73), 1.73);
+        assert_eq!(normalize_stroke_width(1.734), 1.73);
+        assert_eq!(normalize_stroke_width(9.0), STROKE_MAX);
+        assert_eq!(normalize_stroke_width(f32::NAN), 2.0);
+
+        assert_eq!(format_size_display(32.0), "32");
+        assert_eq!(format_size_display(24.5), "24.5");
+        assert_eq!(format_size_display(37.25), "37.25");
+        assert_eq!(format_stroke_display(1.0), "1.0");
+        assert_eq!(format_stroke_display(1.73), "1.73");
+        assert_eq!(format_stroke_display(2.2), "2.2");
+        assert_eq!(format_stroke_attr(1.0), "1");
+        assert_eq!(format_stroke_attr(1.73), "1.73");
+        assert_eq!(format_stroke_attr(2.2), "2.2");
+
+        let line_lib = Library::by_key("kubai-line").expect("kubai-line");
+        let _ = load_index_sync(line_lib.0);
+        let item = Item {
+            library: line_lib,
+            index: 0,
+        };
+        let opts = Options {
+            size: normalize_size(24.5),
+            stroke_width: normalize_stroke_width(1.73),
+            ..Options::default()
+        };
+        let tsx = snippet(item, opts, true, SnippetKind::Tsx);
+        let rust = snippet(item, opts, true, SnippetKind::Rust);
+        assert!(tsx.contains("size={24.5}"), "tsx: {tsx}");
+        assert!(tsx.contains("strokeWidth={1.73}"), "tsx: {tsx}");
+        assert!(rust.contains("stroke_width: 1.73,"), "rust: {rust}");
+        assert!(rust.contains(".size(px(24.5))"), "rust: {rust}");
+
+        let lucide = Library::by_key("lucide").expect("lucide");
+        let _ = load_index_sync(lucide.0);
+        let lucide_item = Item {
+            library: lucide,
+            index: 0,
+        };
+        let lucide_opts = Options {
+            size: normalize_size(37.25),
+            stroke_width: normalize_stroke_width(1.73),
+            color: Some(InkColor::from_rgb([0x25, 0x63, 0xeb])),
+            ..Options::default()
+        };
+        let lucide_tsx = snippet(lucide_item, lucide_opts, true, SnippetKind::Tsx);
+        let lucide_rust = snippet(lucide_item, lucide_opts, true, SnippetKind::Rust);
+        assert!(lucide_tsx.contains("size={37.25}"), "lucide tsx: {lucide_tsx}");
+        assert!(lucide_tsx.contains("strokeWidth={1.73}"), "lucide tsx: {lucide_tsx}");
+        assert!(
+            lucide_rust.contains("use nsh_icons_core::{icon_with_stroke, Rgb};"),
+            "lucide rust: {lucide_rust}"
+        );
+        assert!(
+            lucide_rust.contains("icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73).size(px(37.25))"),
+            "lucide rust: {lucide_rust}"
+        );
     }
 }

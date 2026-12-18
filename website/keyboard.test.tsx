@@ -61,6 +61,13 @@ test("Inspector shows Install above Code, playback controls, scrubber, and motio
   await app.waitFor("id:copy-install-snippet");
   await app.waitFor("Copy TSX");
   await app.press("label:Stroke width 2.5");
+  // Enter arbitrary decimal size and stroke width via the inline metric inputs
+  await app.clear("id:size-input");
+  await app.type("id:size-input", "24.5\n");
+  await app.clear("id:stroke-input");
+  await app.type("id:stroke-input", "1.73\n");
+  await app.waitFor("text:/size=\\{24\\.5\\}/");
+  await app.waitFor("text:/strokeWidth=\\{1\\.73\\}/");
   // Enter an arbitrary custom hex color and verify live readout, popover picker, and TSX/Rust snippets
   await app.type("id:custom-color-input", "#ff5500");
   await app.waitFor("text:Custom  #ff5500");
@@ -70,6 +77,9 @@ test("Inspector shows Install above Code, playback controls, scrubber, and motio
   await app.waitFor("id:custom-color-picker", { state: "gone" });
   await app.press("label:Show Rust snippet");
   await app.waitFor("Copy Rust");
+  await app.waitFor("text:/icon_with_stroke/");
+  await app.waitFor("text:/1\\.73/");
+  await app.waitFor("text:/px\\(24\\.5\\)/");
   await app.press("label:Show TSX snippet");
   await app.waitFor("Copy TSX");
   await app.press("id:inspector-license");
@@ -173,7 +183,7 @@ test("Editing the search dismisses the stale Undo toast", async () => {
   await app.waitFor("text:Search cleared", { state: "gone", timeout: 1000 });
 });
 
-test("Narrow viewport falls back to modal inspector sheet with prev/next stepping", async () => {
+test("Narrow viewport falls back to modal inspector sheet and mobile top bar stays usable", async () => {
   const app = await open(".", { platform: "macos", width: 640, height: 900 });
   await app.waitFor("label:Kubai icon, abacus");
   await app.press("label:Kubai icon, abacus");
@@ -184,4 +194,60 @@ test("Narrow viewport falls back to modal inspector sheet with prev/next steppin
   await app.waitFor("text:abacus");
   await app.press("label:Close icon details");
   await app.waitFor("id:detail", { state: "gone" });
+
+  const mobile = await open(".", { platform: "macos", width: 375, height: 812 });
+  await mobile.waitFor("id:global-bar");
+  await mobile.waitFor("id:open-icon-sets");
+  await mobile.waitFor("id:search-input");
+  await mobile.press("id:open-icon-sets");
+  await mobile.waitFor("text:Recommended");
+});
+
+test("Language selector switches UI copy reactively across locales and preserves inspector state", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("id:global-bar");
+  await app.waitFor("id:language-toggle");
+  await app.waitFor("id:footer-nsh-link");
+  await app.waitFor("id:footer-github-link");
+  await app.waitFor("text:NSH Icons");
+  await app.waitFor("text:Built with");
+
+  // Open inspector and select Blue preset color to verify language switches preserve
+  // the inspector without remounting and localize preset color names.
+  await app.press("label:Kubai icon, folder");
+  await app.waitFor("id:detail");
+  await app.press("label:Blue ink #2563eb");
+  await app.waitFor("text:Blue  #2563eb");
+
+  await app.press("id:language-toggle");
+  await app.waitFor("text:简体中文");
+  await app.press("text:简体中文");
+  await app.waitFor("id:detail");
+  await app.waitFor("text:蓝色  #2563eb");
+  await app.waitFor("text:推荐图标库");
+  await app.waitFor("text:基于");
+  await app.waitFor("text:许可协议");
+
+  await app.press("id:language-toggle");
+  await app.waitFor("text:繁體中文");
+  await app.press("text:繁體中文");
+  await app.waitFor("text:推薦圖示庫");
+
+  await app.press("id:language-toggle");
+  await app.waitFor("text:日本語");
+  await app.press("text:日本語");
+  await app.waitFor("text:おすすめ");
+  await app.waitFor("text:ライセンス");
+
+  await app.press("id:language-toggle");
+  await app.waitFor("text:العربية");
+  await app.press("text:العربية");
+  await app.waitFor("text:التراخيص");
+
+  await app.press("id:language-toggle");
+  await app.waitFor("text:English");
+  await app.press("text:English");
+  await app.waitFor("text:Recommended");
+  await app.waitFor("text:Built with");
+  await app.waitFor("text:Blue  #2563eb");
 });

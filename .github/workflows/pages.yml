@@ -145,6 +145,7 @@ jobs:
           test -s dist/nsh-icons/manifest.webmanifest
           test -s dist/nsh-icons/favicon.ico
           test -s dist/nsh-icons/apple-touch-icon.png
+          grep -q '<title>NSH Icons</title>' dist/nsh-icons/index.html
           grep -q 'href="./favicon.ico"' dist/nsh-icons/index.html
           ls dist/nsh-icons/assets/@nsh-icons-site/packs/lucide/index.*.pack >/dev/null
           find dist/nsh-icons -type f \( -name '*.br' -o -name '*.gz' \) -delete

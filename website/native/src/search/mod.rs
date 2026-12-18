@@ -73,22 +73,23 @@ struct ExpandedTerm {
     translated_keys: Vec<String>,
 }
 
+fn alias_matches_term(alias: &str, term: &str) -> bool {
+    if term.is_ascii() {
+        alias == term
+            || (term.len() >= 3 && alias.split_whitespace().any(|word| word.starts_with(term)))
+    } else {
+        alias.contains(term)
+    }
+}
+
 impl ExpandedQuery {
     pub fn parse(raw_query: &str) -> Self {
         let normalized = normalize(raw_query);
         let mut terms = Vec::new();
         for token in normalized.split_whitespace() {
             let mut translated = Vec::new();
-            let is_ascii = token.is_ascii();
             for (alias, keys) in &LEXICON.reverse {
-                let alias_matches = if is_ascii {
-                    alias == token
-                        || (token.len() >= 3
-                            && alias.split_whitespace().any(|word| word.starts_with(token)))
-                } else {
-                    alias.contains(token)
-                };
-                if alias_matches {
+                if alias_matches_term(alias, token) {
                     for key in keys {
                         if key != token && !translated.contains(key) {
                             translated.push(key.clone());
@@ -179,11 +180,18 @@ impl IndexBuilder {
 }
 
 /// Space-separated terms combine with AND, including mixed-language queries.
-/// Substring matching retains the catalog's existing partial-name behavior.
+/// Direct base-name matching retains partial-name substring behavior, while
+/// translated alias lines follow the same whole-word / 3+ char prefix contract
+/// as [`ExpandedQuery`] so local and global search stay consistent.
 pub fn matches(index: &str, normalized_query: &str) -> bool {
-    normalized_query
-        .split_whitespace()
-        .all(|term| index.contains(term))
+    let (base, aliases) = match index.split_once('\n') {
+        Some((base, aliases)) => (base, aliases),
+        None => (index, ""),
+    };
+    normalized_query.split_whitespace().all(|term| {
+        base.contains(term)
+            || (!aliases.is_empty() && aliases.lines().any(|alias| alias_matches_term(alias, term)))
+    })
 }
 
 /// Compatibility normalization covers full-width Latin and half-width kana.
@@ -209,7 +217,18 @@ pub fn normalize(text: &str) -> String {
         if ch.is_whitespace()
             || matches!(
                 ch,
-                '-' | '_' | '\u{2010}' | '\u{2011}' | '\u{2013}' | '\u{2014}' | '\u{2212}'
+                '-' | '_'
+                    | '.'
+                    | ','
+                    | ':'
+                    | '/'
+                    | '\\'
+                    | '|'
+                    | '\u{2010}'
+                    | '\u{2011}'
+                    | '\u{2013}'
+                    | '\u{2014}'
+                    | '\u{2212}'
             )
         {
             space = true;
@@ -317,5 +336,44 @@ mod tests {
         // Diacritic queries normalize cleanly to ASCII.
         let pinata = ExpandedQuery::parse("piñata");
         assert!(pinata.matches_name("pinata"));
+    }
+
+    #[test]
+    fn punctuation_folding_matches_global_search_pack_tokens() {
+        assert_eq!(normalize("socket.io"), "socket io");
+        assert_eq!(normalize("draw.io"), "draw io");
+        assert_eq!(normalize("foo:bar/baz"), "foo bar baz");
+
+        let socket_q = ExpandedQuery::parse("socket.io");
+        assert!(socket_q.matches_name("socket io"));
+        let local_idx = IndexBuilder::default().build("socket.io", "socket.io");
+        assert!(matches(&local_idx, &normalize("socket.io")));
+    }
+
+    #[test]
+    fn local_and_global_search_agree_on_ascii_alias_prefix_rules() {
+        let local_house = IndexBuilder::default().build("house", "house");
+        for (query, expected) in [
+            ("maison", true),
+            ("mai", true),
+            ("aison", false),
+            ("house", true),
+            ("ous", true),
+        ] {
+            let local_hit = matches(&local_house, &normalize(query));
+            let global_hit = ExpandedQuery::parse(query).matches_name("house");
+            assert_eq!(
+                local_hit, expected,
+                "local search mismatch for query `{query}`"
+            );
+            assert_eq!(
+                global_hit, expected,
+                "global search mismatch for query `{query}`"
+            );
+        }
+
+        let local_play = IndexBuilder::default().build("play", "play");
+        assert!(!matches(&local_play, &normalize("pi")));
+        assert!(!ExpandedQuery::parse("pi").matches_name("play"));
     }
 }

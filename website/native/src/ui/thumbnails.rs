@@ -15,6 +15,8 @@ use crate::{
 
 const MAX_THUMBNAILS: usize = 2048;
 const EVICT_BATCH: usize = 512;
+const EMPTY_SVG_URI: &str =
+    "data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2F%3E";
 
 #[derive(Clone, PartialEq)]
 pub struct Thumbnail {
@@ -28,7 +30,7 @@ pub struct Thumbnail {
 impl Thumbnail {
     pub fn pending() -> Self {
         Self {
-            source: ImageSrc::from(""),
+            source: ImageSrc::from(EMPTY_SVG_URI),
             fixed_paint: false,
             white_paint: false,
             supersample: false,

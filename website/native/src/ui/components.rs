@@ -5,37 +5,40 @@
 //! restrained terracotta signal, hairline borders and tactile micro-interactions.
 
 use super::thumbnails::Thumbnail;
-use crate::{clipboard::Outcome, model::Item, state::SiteState, theme};
-use nsh_base::{Anchor, toast, toast_stack, tooltip};
+use crate::{clipboard::Outcome, i18n, model::Item, state::SiteState, theme};
+use nsh_base::{Anchor, SelectItem, SelectValue, toast, toast_stack, tooltip};
 use nsh_core::{
-    element::{AdaptiveColor, BoxShadow, ImageSrc, StyleRefinement},
+    element::{AdaptiveColor, BoxShadow, ImageSrc, StyleRefinement, layout_rtl},
     prelude::*,
 };
 use nsh_icons_core::Glyph;
-use super::chrome_icons::Lucide;
+use super::chrome_icons::{Lucide, Remix};
 
-pub const HIT: f32 = 42.0;
-pub const PANEL_PAD: f32 = 24.0;
-pub const INSPECTOR_WIDTH: f32 = 520.0;
-pub const CATALOG_ICON_SIZE: f32 = 34.0;
-const CATALOG_ROW_HEIGHT: f32 = 144.0;
-const CATALOG_COLUMN_MAX: f32 = 186.0;
+pub const HIT: f32 = 38.0;
+pub const PANEL_PAD: f32 = 20.0;
+pub const INSPECTOR_WIDTH: f32 = 440.0;
+pub const CATALOG_ICON_SIZE: f32 = 40.0;
+const CATALOG_STAGE_SIZE: f32 = 48.0;
+const CATALOG_ANIM_OFFSET: f32 = (CATALOG_STAGE_SIZE - CATALOG_ICON_SIZE) / 2.0;
+const CATALOG_ROW_HEIGHT: f32 = 112.0;
+const CATALOG_COLUMN_TARGET: f32 = 120.0;
+const CATALOG_GAP: f32 = 8.0;
 
 pub const RADIUS_SM: f32 = 6.0;
-pub const RADIUS_MD: f32 = 10.0;
-pub const RADIUS_LG: f32 = 14.0;
+pub const RADIUS_MD: f32 = 8.0;
+pub const RADIUS_LG: f32 = 12.0;
 
 pub mod motion {
-    pub const PRESS_MS: f32 = 120.0;
-    pub const HOVER_MS: f32 = 120.0;
-    pub const ENTER_MS: f32 = 180.0;
-    pub const EMPTY_MS: f32 = 260.0;
+    pub const PRESS_MS: f32 = 80.0;
+    pub const HOVER_MS: f32 = 100.0;
+    pub const ENTER_MS: f32 = 160.0;
+    pub const EMPTY_MS: f32 = 200.0;
 }
 
 fn focus(style: StyleRefinement) -> StyleRefinement {
     style
         .outline(px(2.0))
-        .outline_color(theme::primary())
+        .outline_color(theme::focus_ring())
         .outline_offset(px(2.0))
 }
 
@@ -76,23 +79,31 @@ fn button_base(tone: Tone) -> nsh_base::ButtonElement {
     match tone {
         Tone::Primary => button
             .bg(theme::primary())
-            .hover(|s| s.opacity(0.92))
+            .hover(|s| s.bg(theme::primary_hover()))
             .active(|s| s.scale(press_scale())),
         Tone::Secondary => button
-            .bg(theme::sheet())
-            .border_1()
-            .border_color(theme::line())
-            .hover(|s| s.bg(theme::raised()))
-            .active(|s| s.opacity(0.82).scale(press_scale())),
+            .bg(theme::raised())
+            .hover(|s| s.bg(theme::inset()))
+            .active(|s| s.opacity(0.84).scale(press_scale())),
         Tone::Ghost => button
             .bg(transparent_black())
-            .hover(|s| s.bg(theme::raised()))
-            .active(|s| s.opacity(0.74).scale(press_scale())),
+            .hover(|s| s.bg(theme::inset()))
+            .active(|s| s.opacity(0.76).scale(press_scale())),
     }
 }
 
 pub fn label(value: impl Into<SharedString>) -> AnyElement {
     text(value.into())
+        .font_family(theme::sans())
+        .text_size(px(13.0))
+        .line_height(px(18.0))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(theme::ink())
+        .into_element()
+}
+
+pub fn label_reactive(value: impl Fn() -> String + 'static) -> AnyElement {
+    text(value)
         .font_family(theme::sans())
         .text_size(px(13.0))
         .line_height(px(18.0))
@@ -112,6 +123,16 @@ pub fn field_label(value: impl Into<SharedString>) -> AnyElement {
         .into_element()
 }
 
+pub fn field_label_reactive(value: impl Fn() -> String + 'static) -> AnyElement {
+    text(value)
+        .font_family(theme::sans())
+        .text_size(px(12.0))
+        .line_height(px(16.0))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(theme::quiet())
+        .into_element()
+}
+
 fn control_label(value: impl Into<SharedString>) -> AnyElement {
     text(value.into())
         .font_family(theme::sans())
@@ -123,14 +144,19 @@ fn control_label(value: impl Into<SharedString>) -> AnyElement {
         .into_element()
 }
 
-pub fn action(value: impl Into<SharedString>) -> nsh_base::ButtonElement {
-    button_base(Tone::Secondary).child(control_label(value))
+fn control_label_reactive(value: impl Fn() -> String + 'static) -> AnyElement {
+    text(value)
+        .font_family(theme::sans())
+        .text_size(px(13.0))
+        .line_height(px(18.0))
+        .font_weight(FontWeight::MEDIUM)
+        .number_of_lines(1)
+        .text_color(theme::ink())
+        .into_element()
 }
 
-pub fn action_with_icon(value: &'static str, icon: Glyph) -> nsh_base::ButtonElement {
-    button_base(Tone::Secondary)
-        .child(glyph(icon, 16.0, theme::ink))
-        .child(control_label(value))
+pub fn action_reactive(value: impl Fn() -> String + 'static) -> nsh_base::ButtonElement {
+    button_base(Tone::Secondary).child(control_label_reactive(value))
 }
 
 pub fn primary_action(value: impl Into<SharedString>, icon: Glyph) -> nsh_base::ButtonElement {
@@ -148,14 +174,14 @@ pub fn primary_action(value: impl Into<SharedString>, icon: Glyph) -> nsh_base::
         )
 }
 
-pub fn primary_action_reactive(
-    value: impl Fn() -> &'static str + 'static,
+pub fn primary_action_reactive<T: Into<SharedString> + 'static>(
+    value: impl Fn() -> T + 'static,
     icon: Glyph,
 ) -> nsh_base::ButtonElement {
     button_base(Tone::Primary)
         .child(glyph(icon, 16.0, theme::primary_ink))
         .child(
-            text(value)
+            text(move || value().into())
                 .font_family(theme::sans())
                 .text_size(px(14.0))
                 .line_height(px(18.0))
@@ -165,42 +191,128 @@ pub fn primary_action_reactive(
         )
 }
 
-pub fn icon_button(icon: Glyph, description: &'static str) -> nsh_base::ButtonElement {
+pub fn icon_button_reactive(
+    icon: Glyph,
+    description: impl Fn() -> String + 'static,
+) -> nsh_base::ButtonElement {
     button_base(Tone::Ghost)
         .w(px(HIT))
         .px(px(0.0))
-        .accessibility_label(description)
+        .accessibility_label(move || SharedString::from(description()))
         .child(glyph(icon, 18.0, theme::ink))
 }
 
-/// Tactile Light/Dark gallery theme switcher.
+/// Compact borderless 12-language dropdown selector for the 56px top bar.
+pub fn language_toggle() -> AnyElement {
+    let items: Vec<SelectItem> = i18n::SupportedLocale::ALL
+        .iter()
+        .map(|loc| SelectItem::new(loc.tag(), loc.native_name()))
+        .collect();
+    nsh_base::select()
+        .placement(Placement::Bottom)
+        .align(Align::End)
+        .offset(px(6.0))
+        .margin(px(12.0))
+        .cover(Some(false))
+        .backdrop_style(|s| s.bg(rgba(0x0000001c)))
+        .popup_style(|s| {
+            s.min_w(px(164.0))
+                .max_h(px(400.0))
+                .p(px(6.0))
+                .rounded(px(RADIUS_LG))
+                .border_1()
+                .border_color(theme::line())
+                .bg(theme::popover())
+                .shadow([BoxShadow {
+                    offset_y: Points(8.0),
+                    blur: Points(24.0),
+                    spread: Points(-6.0),
+                    color: rgba(0x0000001a).into(),
+                    ..BoxShadow::default()
+                }])
+        })
+        .item_style(|s| {
+            s.px(px(10.0))
+                .py(px(7.0))
+                .rounded(px(RADIUS_SM))
+                .font_family(theme::sans())
+                .text_size(px(13.0))
+                .text_color(theme::ink())
+        })
+        .item_class("focus:bg-muted selected:bg-secondary active:bg-secondary")
+        .items(items)
+        .value(move || SelectValue::from(i18n::active_locale().tag()))
+        .accessibility_label(move || Some(SharedString::from(i18n::tr("lang.switch_hint"))))
+        .on_change(move |value: &Option<SharedString>| {
+            if let Some(tag) = value.as_deref()
+                && let Some(loc) = i18n::SupportedLocale::from_tag(tag)
+            {
+                i18n::select_locale(loc);
+            }
+        })
+        .trigger(
+            view()
+                .test_id("language-toggle")
+                .h(px(32.0))
+                .px(px(8.0))
+                .flex_row()
+                .items_center()
+                .gap(px(4.0))
+                .rounded(px(RADIUS_MD))
+                .bg(transparent_black())
+                .cursor_pointer()
+                .hover(|s| s.bg(theme::inset()))
+                .active(pressed)
+                .focus(focus)
+                .tooltip(text_tooltip_reactive(
+                    || i18n::tr("lang.switch_hint"),
+                    Placement::Bottom,
+                ))
+                .child(glyph(Lucide::Languages, 15.0, theme::secondary_ink))
+                .child(
+                    text(move || i18n::active_locale().code())
+                        .font_family(theme::sans())
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_size(px(12.0))
+                        .line_height(px(16.0))
+                        .number_of_lines(1)
+                        .text_color(theme::secondary_ink()),
+                )
+                .child(glyph(Lucide::ChevronDown, 11.0, theme::quiet)),
+        )
+        .into_element()
+}
+
+/// Borderless Light/Dark theme switcher for the 56px top bar.
 pub fn theme_toggle() -> AnyElement {
     dynamic(move || {
         let is_dark = dark();
         let icon = if is_dark { Lucide::Sun } else { Lucide::Moon };
         let hint = if is_dark {
-            "Switch to warm light theme"
+            i18n::tr("theme.to_light")
         } else {
-            "Switch to dark studio theme"
+            i18n::tr("theme.to_dark")
         };
         view()
-            .tooltip(text_tooltip(hint, Placement::Bottom))
+            .tooltip(text_tooltip(hint.clone(), Placement::Bottom))
             .child(
-                button_base(Tone::Secondary)
+                button_base(Tone::Ghost)
                     .test_id("theme-toggle")
-                    .w(px(HIT))
+                    .w(px(32.0))
+                    .h(px(32.0))
                     .px(px(0.0))
+                    .rounded(px(RADIUS_MD))
                     .accessibility_label(hint)
                     .on_press(move |_: &()| theme::toggle_appearance())
-                    .child(glyph(icon, 17.0, theme::ink)),
+                    .child(glyph(icon, 16.0, theme::secondary_ink)),
             )
             .into_element()
     })
     .into_element()
 }
 
-/// Interactive `nsh add <crate>` pill in the collection masthead.
-pub fn install_pill(state: SiteState) -> AnyElement {
+/// Recessed borderless `nsh add <crate>` pill in the collection masthead.
+pub fn install_pill(state: SiteState, narrow: bool) -> AnyElement {
     dynamic(move || {
         let library = state.loading.get().unwrap_or_else(|| state.library.get());
         let cmd = library.install_command();
@@ -209,87 +321,180 @@ pub fn install_pill(state: SiteState) -> AnyElement {
         let copied = outcome == Some(Outcome::Copied);
         let icon = if copied { Lucide::Check } else { Lucide::Copy };
         let icon_color: fn() -> AdaptiveColor = if copied {
-            theme::primary
+            theme::success
         } else {
             theme::quiet
         };
         let hint = match outcome {
-            Some(Outcome::Copied) => "Install command copied",
-            Some(Outcome::Requested) => "Copy requested — paste to verify",
-            None => "Copy nsh add command",
+            Some(Outcome::Copied) => i18n::tr("install.copied_hint"),
+            Some(Outcome::Requested) => i18n::tr("install.requested_hint"),
+            None => i18n::tr("install.copy_hint"),
         };
         let label = match outcome {
-            Some(Outcome::Copied) => format!("Install command copied: {cmd}"),
-            Some(Outcome::Requested) => format!("Copy requested: {cmd}"),
-            None => format!("Copy install command: {cmd}"),
+            Some(Outcome::Copied) => i18n::tr_args("install.copied_a11y", &[("cmd", &cmd)]),
+            Some(Outcome::Requested) => i18n::tr_args("install.requested_a11y", &[("cmd", &cmd)]),
+            None => i18n::tr_args("install.copy_a11y", &[("cmd", &cmd)]),
         };
-        let pressed = cmd.clone();
+        let pressed_cmd = cmd.clone();
+        let btn = nsh_base::button()
+            .test_id("install-pill")
+            .h(px(34.0))
+            .max_w(px(if narrow { 180.0 } else { 360.0 }))
+            .px(px(12.0))
+            .flex_row()
+            .items_center()
+            .gap(px(8.0))
+            .rounded(px(RADIUS_MD))
+            .bg(theme::raised())
+            .hover(|s| s.bg(theme::inset()))
+            .active(|s| s.opacity(0.84).scale(press_scale()))
+            .focus(focus)
+            .transition()
+            .duration(feedback_duration())
+            .ease_out()
+            .accessibility_label(label)
+            .on_press(move |_: &()| state.copy_install(pressed_cmd.clone()));
+        let btn = if narrow {
+            btn.child(glyph(icon, 14.0, icon_color)).child(
+                text(i18n::tr("install.short_label"))
+                    .font_family(theme::sans())
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_size(px(12.0))
+                    .line_height(px(18.0))
+                    .number_of_lines(1)
+                    .text_color(theme::ink()),
+            )
+        } else {
+            btn.child(
+                text("$")
+                    .font_family(theme::mono())
+                    .text_size(px(12.0))
+                    .line_height(px(18.0))
+                    .text_color(theme::quiet()),
+            )
+            .child(
+                text(cmd)
+                    .min_w(px(0.0))
+                    .font_family(theme::mono())
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_size(px(12.0))
+                    .line_height(px(18.0))
+                    .number_of_lines(1)
+                    .text_color(theme::ink()),
+            )
+            .child(glyph(icon, 14.0, icon_color))
+        };
         view()
             .tooltip(text_tooltip(hint, Placement::Bottom))
-            .child(
-                button_base(Tone::Secondary)
-                    .test_id("install-pill")
-                    .px(px(12.0))
-                    .gap(px(8.0))
-                    .accessibility_label(label)
-                    .on_press(move |_: &()| state.copy_install(pressed.clone()))
-                    .child(
-                        text("$")
-                            .font_family(theme::mono())
-                            .text_size(px(12.0))
-                            .text_color(theme::primary()),
-                    )
-                    .child(
-                        text(cmd)
-                            .font_family(theme::mono())
-                            .text_size(px(12.0))
-                            .line_height(px(18.0))
-                            .number_of_lines(1)
-                            .text_color(theme::ink()),
-                    )
-                    .child(glyph(icon, 14.0, icon_color)),
-            )
+            .child(btn)
             .into_element()
     })
     .into_element()
 }
 
-/// Clickable license chip in the collection masthead that opens the in-app reader.
-pub fn license_chip_button(
+/// Clean inline license button in the collection masthead.
+pub fn license_inline_button(
     value: impl Into<SharedString>,
     hint: impl Into<SharedString>,
     on_press: impl Fn(&()) + 'static,
 ) -> AnyElement {
     let label_text: SharedString = value.into();
+    let a11y = i18n::tr_args("masthead.license_a11y", &[("license", &label_text)]);
     view()
         .tooltip(text_tooltip(hint, Placement::Bottom))
         .child(
             nsh_base::button()
                 .test_id("masthead-license")
-                .h(px(24.0))
-                .px(px(9.0))
+                .h(px(26.0))
+                .px(px(4.0))
                 .flex_row()
                 .items_center()
-                .gap(px(5.0))
                 .rounded(px(RADIUS_SM))
-                .border_1()
-                .border_color(theme::line())
-                .bg(theme::sheet())
-                .hover(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
+                .hover(|s| s.bg(theme::raised()))
                 .active(pressed)
                 .focus(focus)
-                .accessibility_label(format!("Inspect license: {label_text}"))
+                .accessibility_label(a11y)
                 .on_press(on_press)
-                .child(glyph(Lucide::Scale, 12.0, theme::accent_ink))
                 .child(
                     text(label_text)
                         .font_family(theme::sans())
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_size(px(11.0))
-                        .line_height(px(16.0))
+                        .text_size(px(12.0))
+                        .line_height(px(18.0))
                         .number_of_lines(1)
-                        .text_color(theme::ink()),
+                        .text_color(theme::secondary_ink()),
                 ),
+        )
+        .into_element()
+}
+
+/// Clean inline author link in the collection masthead (no "By" prefix clutter).
+pub fn author_inline_link(
+    author: impl Into<SharedString>,
+    href: impl Into<SharedString>,
+) -> AnyElement {
+    let author_text: SharedString = author.into();
+    let href_text: SharedString = href.into();
+    let a11y = i18n::tr_args("masthead.author_a11y", &[("author", &author_text)]);
+    nsh_base::link()
+        .test_id("masthead-author")
+        .href(Some(href_text))
+        .h(px(26.0))
+        .px(px(4.0))
+        .flex_row()
+        .items_center()
+        .gap(px(3.0))
+        .rounded(px(RADIUS_SM))
+        .hover(|s| s.bg(theme::raised()))
+        .active(pressed)
+        .focus(focus)
+        .accessibility_label(a11y)
+        .child(
+            text(author_text)
+                .font_family(theme::sans())
+                .font_weight(FontWeight::MEDIUM)
+                .text_size(px(12.0))
+                .line_height(px(18.0))
+                .number_of_lines(1)
+                .text_color(theme::secondary_ink()),
+        )
+        .child(glyph(Lucide::ArrowUpRight, 12.0, theme::quiet))
+        .into_element()
+}
+
+/// Clean inline upstream repository link in the collection masthead.
+pub fn source_inline_link(
+    label: impl Into<SharedString>,
+    tooltip_text: impl Into<SharedString>,
+    href: impl Into<SharedString>,
+) -> AnyElement {
+    let label_text: SharedString = label.into();
+    let href_text: SharedString = href.into();
+    let a11y = i18n::tr_args("masthead.source_a11y", &[("label", &label_text)]);
+    view()
+        .tooltip(text_tooltip(tooltip_text, Placement::Bottom))
+        .child(
+            nsh_base::link()
+                .test_id("masthead-source")
+                .href(Some(href_text))
+                .h(px(26.0))
+                .px(px(4.0))
+                .flex_row()
+                .items_center()
+                .gap(px(3.0))
+                .rounded(px(RADIUS_SM))
+                .hover(|s| s.bg(theme::raised()))
+                .active(pressed)
+                .focus(focus)
+                .accessibility_label(a11y)
+                .child(
+                    text(label_text)
+                        .font_family(theme::sans())
+                        .text_size(px(12.0))
+                        .line_height(px(18.0))
+                        .number_of_lines(1)
+                        .text_color(theme::secondary_ink()),
+                )
+                .child(glyph(Lucide::ArrowUpRight, 12.0, theme::quiet)),
         )
         .into_element()
 }
@@ -300,6 +505,8 @@ pub fn author_chip_link(
 ) -> AnyElement {
     let author_text: SharedString = author.into();
     let href_text: SharedString = href.into();
+    let a11y = i18n::tr_args("masthead.author_a11y", &[("author", &author_text)]);
+    let prefix = i18n::tr("masthead.by_prefix");
     nsh_base::link()
         .test_id("masthead-author")
         .href(Some(href_text))
@@ -315,9 +522,9 @@ pub fn author_chip_link(
         .hover(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
         .active(pressed)
         .focus(focus)
-        .accessibility_label(format!("Author homepage: {author_text}"))
+        .accessibility_label(a11y)
         .child(
-            text("By")
+            text(prefix)
                 .font_family(theme::sans())
                 .font_weight(FontWeight::MEDIUM)
                 .text_size(px(11.0))
@@ -337,53 +544,19 @@ pub fn author_chip_link(
         .into_element()
 }
 
-pub fn source_chip_link(
-    label: impl Into<SharedString>,
-    href: impl Into<SharedString>,
-) -> AnyElement {
-    let label_text: SharedString = label.into();
-    let href_text: SharedString = href.into();
-    nsh_base::link()
-        .test_id("masthead-source")
-        .href(Some(href_text))
-        .h(px(24.0))
-        .px(px(9.0))
-        .flex_row()
-        .items_center()
-        .gap(px(4.0))
-        .rounded(px(RADIUS_SM))
-        .border_1()
-        .border_color(theme::line())
-        .bg(theme::sheet())
-        .hover(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
-        .active(pressed)
-        .focus(focus)
-        .accessibility_label(format!("Open upstream repository: {label_text}"))
-        .child(
-            text(label_text)
-                .font_family(theme::mono())
-                .font_weight(FontWeight::MEDIUM)
-                .text_size(px(11.0))
-                .line_height(px(16.0))
-                .number_of_lines(1)
-                .text_color(theme::ink()),
-        )
-        .child(glyph(Lucide::ArrowUpRight, 11.0, theme::accent_ink))
-        .into_element()
-}
-
-/// Compact full-width select trigger used for the sidebar license-tier filter.
+/// Borderless inline select trigger for the sidebar license-tier filter.
 pub fn sidebar_select(
     trigger_id: &'static str,
+    active: impl Fn() -> bool + Copy + 'static,
     caption: impl Fn() -> String + 'static,
 ) -> nsh_base::SelectElement {
     nsh_base::select()
         .w_full()
         .placement(Placement::Bottom)
         .offset(px(6.0))
-        .backdrop_style(|s| s.bg(rgba(0x09090b33)))
+        .backdrop_style(|s| s.bg(rgba(0x00000024)))
         .popup_style(|s| {
-            s.min_w(px(236.0))
+            s.min_w(px(220.0))
                 .max_h(px(320.0))
                 .p(px(6.0))
                 .rounded(px(RADIUS_LG))
@@ -393,35 +566,39 @@ pub fn sidebar_select(
                 .shadow([BoxShadow {
                     offset_y: Points(8.0),
                     blur: Points(24.0),
-                    spread: Points(-8.0),
-                    color: rgba(0x09090b24).into(),
+                    spread: Points(-6.0),
+                    color: rgba(0x0000001a).into(),
                     ..BoxShadow::default()
                 }])
         })
-        .item_class("focus:bg-muted selected:bg-accent active:bg-secondary")
         .item_style(|s| {
-            s.px(px(12.0))
-                .py(px(9.0))
+            s.px(px(10.0))
+                .py(px(8.0))
                 .rounded(px(RADIUS_SM))
                 .font_family(theme::sans())
                 .text_size(px(13.0))
                 .text_color(theme::ink())
         })
+        .item_class("focus:bg-muted selected:bg-secondary active:bg-secondary")
         .trigger(
             view()
                 .test_id(trigger_id)
                 .w_full()
-                .h(px(36.0))
+                .h(px(32.0))
                 .flex_row()
                 .items_center()
                 .justify_between()
-                .px(px(11.0))
+                .px(px(8.0))
                 .gap(px(8.0))
-                .rounded(px(RADIUS_MD))
-                .border_1()
-                .border_color(theme::line())
-                .bg(theme::sheet())
-                .hover(|s| s.bg(theme::raised()))
+                .rounded(px(7.0))
+                .bg(move || {
+                    if active() {
+                        theme::accent_soft()
+                    } else {
+                        AdaptiveColor::TRANSPARENT
+                    }
+                })
+                .hover(|s| s.bg(theme::inset()))
                 .active(pressed)
                 .focus(focus)
                 .child(glyph(Lucide::Scale, 14.0, theme::quiet))
@@ -431,35 +608,131 @@ pub fn sidebar_select(
                         .min_w(px(0.0))
                         .number_of_lines(1)
                         .font_family(theme::sans())
-                        .text_size(px(12.0))
-                        .text_color(theme::ink()),
+                        .text_size(px(13.0))
+                        .text_color(move || {
+                            if active() {
+                                theme::ink()
+                            } else {
+                                theme::secondary_ink()
+                            }
+                        }),
                 )
-                .child(glyph(Lucide::ChevronDown, 14.0, theme::quiet)),
+                .child(glyph(Lucide::ChevronDown, 13.0, theme::quiet)),
         )
 }
 
-/// Sidebar footer text button matching `small_link` rhythm for in-app sheets.
-pub fn footer_action(value: impl Into<SharedString>) -> nsh_base::ButtonElement {
-    let label_text: SharedString = value.into();
+const FOOTER_CONTROL_HEIGHT: f32 = 32.0;
+const FOOTER_ICON_SIZE: f32 = 16.0;
+
+fn footer_credit_text(value: String) -> AnyElement {
+    text(value)
+        .font_family(theme::sans())
+        .font_weight(FontWeight::MEDIUM)
+        .text_size(px(11.0))
+        .line_height(px(16.0))
+        .number_of_lines(1)
+        .text_color(theme::secondary_ink())
+        .into_element()
+}
+
+/// Sidebar footer "Built with <NSH Logo>" badge link pointing to https://nsh.dev.
+pub fn footer_nsh_credit() -> AnyElement {
+    dynamic(move || {
+        let template = i18n::tr("footer.built_with_template");
+        let a11y = i18n::tr("footer.nsh_a11y");
+        let (before, after) = template
+            .split_once("%{logo}")
+            .map(|(b, a)| (b.trim().to_owned(), a.trim().to_owned()))
+            .unwrap_or_else(|| (template.clone(), String::new()));
+        let mut link = nsh_base::link()
+            .test_id("footer-nsh-link")
+            .href(Some(crate::model::NSH_WEBSITE.into()))
+            .min_w(px(90.0))
+            .h(px(FOOTER_CONTROL_HEIGHT))
+            .px(px(8.0))
+            .flex_row()
+            .items_center()
+            .justify_center()
+            .gap(px(5.0))
+            .rounded(px(RADIUS_MD))
+            .bg(theme::tile_selected())
+            .hover(|s| s.bg(theme::inset()))
+            .active(pressed)
+            .focus(focus)
+            .accessibility_label(a11y);
+        if !before.is_empty() {
+            link = link.child(footer_credit_text(before));
+        }
+        link = link.child(
+            svg(ImageSrc::svg_markup(super::chrome_icons::NSH_LOGO_SVG))
+                .size(px(15.0))
+                .flex_shrink_0()
+                .accessible(false),
+        );
+        if !after.is_empty() {
+            link = link.child(footer_credit_text(after));
+        }
+        view()
+            .flex_shrink_0()
+            .tooltip(text_tooltip("Native Shell — nsh.dev", Placement::Top))
+            .child(link)
+            .into_element()
+    })
+    .into_element()
+}
+
+/// Sidebar footer Licenses button (clean ghost text action aligned with GitHub icon).
+pub fn footer_license_action() -> nsh_base::ButtonElement {
     nsh_base::button()
-        .w_full()
-        .h(px(24.0))
+        .h(px(FOOTER_CONTROL_HEIGHT))
+        .px(px(8.0))
         .flex_row()
         .items_center()
-        .justify_start()
-        .gap(px(6.0))
-        .hit_slop(6.0)
-        .hover(|s| s.opacity(0.68))
-        .active(|s| s.opacity(0.42))
+        .justify_center()
+        .rounded(px(RADIUS_MD))
+        .bg(transparent_black())
+        .hover(|s| s.bg(theme::inset()))
+        .active(pressed)
         .focus(focus)
-        .accessibility_label(label_text.clone())
+        .accessibility_label(move || SharedString::from(i18n::tr("footer.licenses")))
         .child(
-            text(label_text)
+            text(move || i18n::tr("footer.licenses"))
                 .font_family(theme::sans())
+                .font_weight(FontWeight::MEDIUM)
                 .text_size(px(12.0))
-                .text_left()
-                .text_color(theme::quiet()),
+                .line_height(px(16.0))
+                .number_of_lines(1)
+                .text_color(theme::secondary_ink()),
         )
+}
+
+/// Sidebar footer GitHub icon link using `ri/github-fill` from the Recommended sets.
+pub fn footer_github_icon_link() -> AnyElement {
+    view()
+        .flex_shrink_0()
+        .tooltip(text_tooltip_reactive(
+            || i18n::tr("footer.github_a11y"),
+            Placement::Top,
+        ))
+        .child(
+            nsh_base::link()
+                .test_id("footer-github-link")
+                .href(Some(crate::model::REPOSITORY.into()))
+                .w(px(FOOTER_CONTROL_HEIGHT))
+                .h(px(FOOTER_CONTROL_HEIGHT))
+                .px(px(0.0))
+                .flex_row()
+                .items_center()
+                .justify_center()
+                .rounded(px(RADIUS_MD))
+                .bg(transparent_black())
+                .hover(|s| s.bg(theme::inset()))
+                .active(pressed)
+                .focus(focus)
+                .accessibility_label(move || SharedString::from(i18n::tr("footer.github_a11y")))
+                .child(glyph(Remix::GithubFill, FOOTER_ICON_SIZE, theme::secondary_ink)),
+        )
+        .into_element()
 }
 
 /// Quiet metadata chip for author, license or nshm capability.
@@ -498,13 +771,13 @@ pub fn meta_chip(value: impl Into<SharedString>, accented: bool) -> AnyElement {
         .into_element()
 }
 
-pub fn small_action(value: impl Into<SharedString>) -> nsh_base::ButtonElement {
+pub fn small_action_reactive(value: impl Fn() -> String + 'static) -> nsh_base::ButtonElement {
     button_base(Tone::Ghost)
         .h(px(28.0))
         .px(px(8.0))
         .rounded(px(RADIUS_SM))
         .child(
-            text(value.into())
+            text(value)
                 .font_family(theme::sans())
                 .text_size(px(13.0))
                 .line_height(px(18.0))
@@ -514,14 +787,17 @@ pub fn small_action(value: impl Into<SharedString>) -> nsh_base::ButtonElement {
         )
 }
 
-pub fn small_icon_button(icon: Glyph, description: &'static str) -> nsh_base::ButtonElement {
+pub fn small_icon_button_reactive(
+    icon: Glyph,
+    description: impl Fn() -> String + 'static,
+) -> nsh_base::ButtonElement {
     button_base(Tone::Ghost)
         .w(px(28.0))
         .h(px(28.0))
         .px(px(0.0))
         .rounded_full()
         .hit_slop(6.0)
-        .accessibility_label(description)
+        .accessibility_label(move || SharedString::from(description()))
         .child(glyph(icon, 15.0, theme::ink))
 }
 
@@ -580,7 +856,7 @@ fn tabs_base() -> nsh_base::TabsElement {
 pub fn set_navigation() -> nsh_base::ToolbarElement {
     nsh_base::toolbar()
         .axis(nsh_core::geometry::Axis::Vertical)
-        .accessibility_label("Icon sets")
+        .accessibility_label(move || SharedString::from(i18n::tr("nav.icon_sets")))
         .w_full()
         .flex_col()
         .gap(px(2.0))
@@ -591,31 +867,71 @@ pub fn segmented_tabs() -> nsh_base::TabsElement {
         .p(px(3.0))
         .rounded(px(RADIUS_MD))
         .bg(theme::raised())
-        .border_1()
-        .border_color(theme::line())
         .indicator_style(|s| {
             s.top(px(3.0))
                 .bottom(px(3.0))
-                .rounded(px(7.0))
-                .bg(theme::sheet())
-                .shadow([BoxShadow {
-                    offset_y: Points(1.0),
-                    blur: Points(3.0),
-                    spread: Points(0.0),
-                    color: rgba(0x09090b16).into(),
-                    ..BoxShadow::default()
-                }])
+                .rounded(px(RADIUS_SM))
+                .bg(theme::tab_indicator())
         })
+}
+
+/// Minimal underline text tabs used in the slim 232px sidebar (no pill track).
+pub fn underline_tabs() -> nsh_base::TabsElement {
+    nsh_base::tabs()
+        .w_full()
+        .flex_row()
+        .items_center()
+        .gap(px(14.0))
+        .border_b_1()
+        .border_color(theme::line())
+        .indicator_style(|s| s.bottom_0().h(px(2.0)).bg(theme::ink()))
+}
+
+pub fn underline_tab(
+    value: impl Fn() -> String + Copy + 'static,
+    selected: impl Fn() -> bool + Copy + 'static,
+) -> nsh_base::TabElement {
+    nsh_base::tab()
+        .selected(selected)
+        .h(px(32.0))
+        .px(px(2.0))
+        .flex_row()
+        .items_center()
+        .justify_center()
+        .hover(|s| s.opacity(0.85))
+        .focus(focus)
+        .accessibility_label(move || SharedString::from(value()))
+        .child(
+            text(value)
+                .font_family(theme::sans())
+                .text_size(px(13.0))
+                .line_height(px(18.0))
+                .style_with(move |s| {
+                    s.font_weight(if selected() {
+                        FontWeight::MEDIUM
+                    } else {
+                        FontWeight::NORMAL
+                    })
+                })
+                .number_of_lines(1)
+                .text_color(move || {
+                    if selected() {
+                        theme::ink()
+                    } else {
+                        theme::quiet()
+                    }
+                }),
+        )
 }
 
 fn tab_base() -> nsh_base::TabElement {
     nsh_base::tab()
-        .h(px(32.0))
+        .h(px(28.0))
         .flex_row()
         .items_center()
         .justify_center()
         .gap(px(6.0))
-        .rounded(px(7.0))
+        .rounded(px(RADIUS_SM))
         .font_family(theme::sans())
         .hover(|s| s.opacity(0.84))
         .active(pressed)
@@ -626,18 +942,27 @@ pub fn set_row(
     name: &'static str,
     detail: String,
     count: String,
-    accented_count: bool,
+    selected: impl Fn() -> bool + Copy + 'static,
 ) -> nsh_base::ButtonElement {
     nsh_base::button()
+        .selected(selected)
         .w_full()
-        .h(px(40.0))
+        .h(px(34.0))
         .px(px(10.0))
         .flex_row()
         .items_center()
         .gap(px(8.0))
-        .rounded(px(RADIUS_MD))
+        .rounded(px(7.0))
         .selected_style(|s| s.bg(theme::accent_soft()))
-        .hover(|s| s.bg(theme::raised()))
+        .hover(move |s| {
+            s.bg(move || {
+                if selected() {
+                    theme::accent_soft()
+                } else {
+                    theme::inset()
+                }
+            })
+        })
         .active(pressed)
         .focus(focus)
         .child(
@@ -646,50 +971,69 @@ pub fn set_row(
                 .min_w(px(0.0))
                 .tooltip(text_tooltip(
                     format!("{name} ({detail}) — {count}"),
-                    Placement::Right,
+                    if layout_rtl() {
+                        Placement::Left
+                    } else {
+                        Placement::Right
+                    },
                 ))
                 .child(
                     text(name)
                         .w_full()
                         .number_of_lines(1)
                         .font_family(theme::sans())
-                        .font_weight(FontWeight::MEDIUM)
+                        .style_with(move |s| {
+                            s.font_weight(if selected() {
+                                FontWeight::MEDIUM
+                            } else {
+                                FontWeight::NORMAL
+                            })
+                        })
                         .text_size(px(13.0))
                         .line_height(px(18.0))
-                        .text_color(theme::ink()),
+                        .text_color(move || {
+                            if selected() {
+                                theme::ink()
+                            } else {
+                                theme::secondary_ink()
+                            }
+                        }),
                 ),
         )
         .child(
             text(count)
-                .font_family(theme::mono())
-                .font_weight(if accented_count {
-                    FontWeight::SEMIBOLD
-                } else {
-                    FontWeight::NORMAL
-                })
+                .font_family(theme::sans())
+                .font_weight(FontWeight::NORMAL)
                 .tabular_nums()
                 .text_size(px(11.0))
-                .text_color(if accented_count {
-                    theme::accent_ink()
-                } else {
-                    theme::quiet()
+                .text_color(move || {
+                    if selected() {
+                        theme::secondary_ink()
+                    } else {
+                        theme::quiet()
+                    }
                 }),
         )
 }
 
 pub fn set_sheet() -> nsh_base::SheetElement {
     nsh_base::sheet()
-        .side(Placement::Left)
+        .side(move || {
+            if layout_rtl() {
+                Placement::Right
+            } else {
+                Placement::Left
+            }
+        })
         .popup_style(|s| {
             s.w_full()
-                .max_w(px(312.0))
+                .max_w(px(272.0))
                 .h_full()
-                .bg(theme::background())
-                .p(px(20.0))
-                .border_r_1()
-                .border_color(theme::line())
+                .bg(theme::sidebar())
+                .border_e(px(1.0))
+                .border_e_color(theme::line())
         })
-        .backdrop_style(|s| s.bg(rgba(0x09090b66)))
+        .backdrop_style(|s| s.bg(rgba(0x00000055)))
 }
 
 pub fn compact_segmented_tabs() -> nsh_base::TabsElement {
@@ -698,22 +1042,13 @@ pub fn compact_segmented_tabs() -> nsh_base::TabsElement {
         .items_center()
         .gap(px(2.0))
         .p(px(2.0))
-        .rounded(px(8.0))
+        .rounded(px(RADIUS_MD))
         .bg(theme::raised())
-        .border_1()
-        .border_color(theme::line())
         .indicator_style(|s| {
             s.top(px(2.0))
                 .bottom(px(2.0))
-                .rounded(px(6.0))
-                .bg(theme::sheet())
-                .shadow([BoxShadow {
-                    offset_y: Points(1.0),
-                    blur: Points(2.0),
-                    spread: Points(0.0),
-                    color: rgba(0x09090b16).into(),
-                    ..BoxShadow::default()
-                }])
+                .rounded(px(RADIUS_SM))
+                .bg(theme::tab_indicator())
         })
 }
 
@@ -725,12 +1060,38 @@ pub fn compact_option_tab(value: impl Into<SharedString>) -> nsh_base::TabElemen
         .flex_row()
         .items_center()
         .justify_center()
-        .rounded(px(6.0))
+        .rounded(px(RADIUS_SM))
         .font_family(theme::sans())
         .hover(|s| s.opacity(0.84))
         .active(pressed)
         .focus(focus)
         .accessibility_label(value.clone())
+        .child(
+            text(value)
+                .font_family(theme::sans())
+                .text_size(px(12.0))
+                .line_height(px(16.0))
+                .font_weight(FontWeight::MEDIUM)
+                .number_of_lines(1)
+                .text_color(theme::ink()),
+        )
+}
+
+pub fn compact_option_tab_reactive(
+    value: impl Fn() -> String + Copy + 'static,
+) -> nsh_base::TabElement {
+    nsh_base::tab()
+        .h(px(24.0))
+        .px(px(10.0))
+        .flex_row()
+        .items_center()
+        .justify_center()
+        .rounded(px(RADIUS_SM))
+        .font_family(theme::sans())
+        .hover(|s| s.opacity(0.84))
+        .active(pressed)
+        .focus(focus)
+        .accessibility_label(move || SharedString::from(value()))
         .child(
             text(value)
                 .font_family(theme::sans())
@@ -761,17 +1122,13 @@ pub fn original_color_option(
     nsh_base::radio()
         .test_id("color-original")
         .checked(checked)
-        .checked_style(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
-        .accessibility_label("Original library default color")
-        .w(px(36.0))
-        .h(px(36.0))
+        .accessibility_label(move || SharedString::from(i18n::tr("inspector.color_original_a11y")))
+        .w(px(32.0))
+        .h(px(32.0))
         .flex_shrink_0()
-        .relative()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(transparent_black())
+        .rounded_full()
         .hover(|s| s.bg(theme::raised()))
         .transition()
         .duration(feedback_duration())
@@ -782,22 +1139,40 @@ pub fn original_color_option(
                 choose();
             }
         })
-        .tooltip(text_tooltip("Original (library default)", Placement::Top))
+        .tooltip(text_tooltip_reactive(
+            || i18n::tr("inspector.color_original_tooltip"),
+            Placement::Top,
+        ))
         .child(
-            svg(move || {
-                ImageSrc::svg_markup(if dark() {
-                    ORIGINAL_SWATCH_DARK
-                } else {
-                    ORIGINAL_SWATCH_LIGHT
+            view()
+                .size(px(26.0))
+                .rounded_full()
+                .border_2()
+                .border_color(move || {
+                    if checked() {
+                        theme::ink()
+                    } else {
+                        AdaptiveColor::TRANSPARENT
+                    }
                 })
-            })
-            .size(px(20.0))
-            .accessible(false),
+                .items_center()
+                .justify_center()
+                .child(
+                    svg(move || {
+                        ImageSrc::svg_markup(if dark() {
+                            ORIGINAL_SWATCH_DARK
+                        } else {
+                            ORIGINAL_SWATCH_LIGHT
+                        })
+                    })
+                    .size(px(18.0))
+                    .accessible(false),
+                ),
         )
 }
 
 pub fn color_option(
-    name: &'static str,
+    name_key: &'static str,
     hex: &'static str,
     channels: [u8; 3],
     checked: impl Fn() -> bool + Copy + 'static,
@@ -807,17 +1182,19 @@ pub fn color_option(
     let packed = (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b);
     nsh_base::radio()
         .checked(checked)
-        .checked_style(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
-        .accessibility_label(format!("{name} ink {hex}"))
-        .w(px(36.0))
-        .h(px(36.0))
+        .accessibility_label(move || {
+            let name = i18n::tr(name_key);
+            SharedString::from(i18n::tr_args(
+                "inspector.color_swatch_a11y",
+                &[("name", &name), ("hex", &hex)],
+            ))
+        })
+        .w(px(32.0))
+        .h(px(32.0))
         .flex_shrink_0()
-        .relative()
         .items_center()
         .justify_center()
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(transparent_black())
+        .rounded_full()
         .hover(|s| s.bg(theme::raised()))
         .transition()
         .duration(feedback_duration())
@@ -830,32 +1207,33 @@ pub fn color_option(
         })
         .child(
             view()
-                .size(px(20.0))
+                .size(px(26.0))
                 .rounded_full()
-                .border_1()
+                .border_2()
                 .border_color(move || {
-                    if dark() {
-                        rgba(0xffffff38)
+                    if checked() {
+                        theme::ink()
                     } else {
-                        rgba(0x09090b22)
+                        AdaptiveColor::TRANSPARENT
                     }
                 })
-                .bg(rgb(packed)),
-        )
-        .child(when(checked, move || {
-            view()
-                .absolute()
-                .right(px(2.0))
-                .bottom(px(2.0))
-                .size(px(14.0))
-                .rounded_full()
-                .border_1()
-                .border_color(theme::line())
-                .bg(theme::sheet())
                 .items_center()
                 .justify_center()
-                .child(glyph(Lucide::Check, 9.0, theme::ink))
-        }))
+                .child(
+                    view()
+                        .size(px(18.0))
+                        .rounded_full()
+                        .border_1()
+                        .border_color(move || {
+                            if dark() {
+                                rgba(0xffffff33)
+                            } else {
+                                rgba(0x0000001e)
+                            }
+                        })
+                        .bg(rgb(packed)),
+                ),
+        )
 }
 
 pub fn catalog_flow<R: IntoElement>(
@@ -863,12 +1241,16 @@ pub fn catalog_flow<R: IntoElement>(
     render: impl Fn(Position) -> R + 'static,
 ) -> nsh_core::element::List {
     let width = signal(0.0_f32);
-    let columns = computed(move || ((width.get() / CATALOG_COLUMN_MAX).ceil() as u32).clamp(2, 8));
+    let columns = computed(move || {
+        let available = width.get();
+        let pitch = CATALOG_COLUMN_TARGET + CATALOG_GAP;
+        (((available + CATALOG_GAP) / pitch).round() as u32).max(2)
+    });
     list(count, render)
         .columns(columns)
         .estimated_item_size(px(CATALOG_ROW_HEIGHT))
-        .row_gap(px(12.0))
-        .column_gap(px(12.0))
+        .row_gap(px(CATALOG_GAP))
+        .column_gap(px(CATALOG_GAP))
         .content_padding_bottom(px(32.0))
         .w_full()
         .flex_1()
@@ -878,10 +1260,9 @@ pub fn catalog_flow<R: IntoElement>(
         })
 }
 
-/// Single-layer archival specimen mat (no nested box-inside-box clutter).
+/// Borderless high-density gallery specimen tile (no resting box or repetitive category clutter).
 pub fn catalog_tile(
     name: impl Fn() -> String + 'static,
-    category: impl Fn() -> String + 'static,
     selected: impl Fn() -> bool + Copy + 'static,
     specimen: AnyElement,
 ) -> nsh_base::ButtonElement {
@@ -892,69 +1273,66 @@ pub fn catalog_tile(
         .flex_col()
         .items_center()
         .justify_center()
-        .gap(px(14.0))
-        .px(px(14.0))
-        .py(px(16.0))
-        .rounded(px(RADIUS_LG))
+        .gap(px(10.0))
+        .px(px(8.0))
+        .py(px(12.0))
+        .rounded(px(10.0))
         .border_1()
-        .border_color(theme::line())
-        .bg(theme::sheet())
+        .border_color(transparent_black())
+        .bg(transparent_black())
         .selected_style(|s| {
-            s.bg(theme::accent_soft())
-                .border_color(theme::primary())
+            s.bg(theme::tile_selected())
+                .border_color(theme::selection_line())
         })
         .hover(move |s| {
             s.bg(move || {
                 if selected() {
-                    theme::accent_soft()
+                    theme::tile_selected()
                 } else {
-                    theme::raised()
+                    theme::tile_hover()
                 }
             })
         })
         .focus(|s| {
             s.outline(px(2.0))
-                .outline_color(theme::primary())
+                .outline_color(theme::focus_ring())
                 .outline_offset(px(-2.0))
         })
-        .active(|s| s.opacity(0.86))
+        .active(|s| s.bg(theme::tile_pressed()))
         .disabled_style(|s| s.opacity(0.4))
         .transition()
         .duration(feedback_duration())
         .ease_out()
         .child(
             view()
-                .size(px(52.0))
+                .size(px(CATALOG_STAGE_SIZE))
                 .flex_shrink_0()
                 .items_center()
                 .justify_center()
                 .child(specimen),
         )
         .child(
-            view()
+            text(name)
                 .w_full()
-                .gap(px(2.0))
-                .child(
-                    text(name)
-                        .w_full()
-                        .text_center()
-                        .number_of_lines(1)
-                        .font_family(theme::sans())
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_size(px(12.0))
-                        .line_height(px(16.0))
-                        .text_color(theme::ink()),
-                )
-                .child(
-                    text(category)
-                        .w_full()
-                        .text_center()
-                        .number_of_lines(1)
-                        .font_family(theme::sans())
-                        .text_size(px(11.0))
-                        .line_height(px(15.0))
-                        .text_color(theme::quiet()),
-                ),
+                .text_center()
+                .number_of_lines(1)
+                .font_family(theme::sans())
+                .style_with(move |s| {
+                    s.font_weight(if selected() {
+                        FontWeight::MEDIUM
+                    } else {
+                        FontWeight::NORMAL
+                    })
+                })
+                .text_size(px(12.0))
+                .line_height(px(16.0))
+                .text_color(move || {
+                    if selected() {
+                        theme::ink()
+                    } else {
+                        theme::secondary_ink()
+                    }
+                }),
         )
 }
 
@@ -979,31 +1357,61 @@ pub fn catalog_image(
         .relative()
         .accessible(false)
         .child({
-            let thumb_svg = svg(move || source.with(|thumbnail| thumbnail.source.clone()))
-                .absolute()
-                .accessible(false);
             #[cfg(target_arch = "wasm32")]
-            let thumb_svg = thumb_svg.test_id(nsh_icons_core::animation::WEB_AA_SVG_TEST_ID);
-            thumb_svg.style_with(move |s| {
-                let (ready, ss) = source.with(|t| (t.ready, t.supersample));
-                let animating = hover_ready.get();
-                let s = s.opacity(if ready && !animating { 1.0 } else { 0.0 });
-                #[cfg(target_arch = "wasm32")]
-                {
-                    let factor = if ss { 4.0_f32 } else { 2.0_f32 };
-                    let off = 0.5 - factor * 0.5;
-                    return s
-                        .top(relative(off))
-                        .left(relative(off))
-                        .size(relative(factor))
-                        .scale(1.0 / factor);
-                }
-                #[cfg(not(target_arch = "wasm32"))]
-                {
-                    let _ = ss;
-                    s.top(px(0.0)).left(px(0.0)).size(relative(1.0)).scale(1.0)
-                }
-            })
+            {
+                svg(move || source.with(|thumbnail| thumbnail.source.clone()))
+                    .test_id(nsh_icons_core::animation::WEB_AA_SVG_TEST_ID)
+                    .absolute()
+                    .accessible(false)
+                    .style_with(move |s| {
+                        let (ready, ss) = source.with(|t| (t.ready, t.supersample));
+                        let animating = hover_ready.get();
+                        let factor = if ss { 4.0_f32 } else { 2.0_f32 };
+                        let off = 0.5 - factor * 0.5;
+                        s.opacity(if ready && !animating { 1.0 } else { 0.0 })
+                            .top(relative(off))
+                            .left(relative(off))
+                            .size(relative(factor))
+                            .scale(1.0 / factor)
+                    })
+                    .into_element()
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                let needs_raster = computed(move || source.with(|t| t.supersample));
+                dynamic(move || {
+                    if needs_raster.get() {
+                        image(move || source.with(|thumbnail| thumbnail.source.clone()))
+                            .object_fit(nsh_core::ResizeMode::Contain)
+                            .fade_duration(0.0)
+                            .absolute()
+                            .top(px(0.0))
+                            .left(px(0.0))
+                            .size(relative(1.0))
+                            .accessible(false)
+                            .style_with(move |s| {
+                                let ready = source.with(|t| t.ready);
+                                let animating = hover_ready.get();
+                                s.opacity(if ready && !animating { 1.0 } else { 0.0 })
+                            })
+                            .into_element()
+                    } else {
+                        svg(move || source.with(|thumbnail| thumbnail.source.clone()))
+                            .absolute()
+                            .top(px(0.0))
+                            .left(px(0.0))
+                            .size(relative(1.0))
+                            .accessible(false)
+                            .style_with(move |s| {
+                                let ready = source.with(|t| t.ready);
+                                let animating = hover_ready.get();
+                                s.opacity(if ready && !animating { 1.0 } else { 0.0 })
+                            })
+                            .into_element()
+                    }
+                })
+                .into_element()
+            }
         });
     let placeholder = view()
         .size(px(28.0))
@@ -1052,8 +1460,8 @@ pub fn catalog_image(
                 .test_id("catalog-animation")
                 .size(px(CATALOG_ICON_SIZE))
                 .absolute()
-                .top(px(7.0))
-                .left(px(7.0))
+                .top(px(CATALOG_ANIM_OFFSET))
+                .left(px(CATALOG_ANIM_OFFSET))
                 .into_element()
         }))
 }
@@ -1063,32 +1471,9 @@ pub fn search_field(
     change: impl Fn(String) + Copy + 'static,
     input: ElementRef,
 ) -> AnyElement {
-    search_input(
-        value,
-        change,
-        "search-input",
-        "Search icons or sets in 12 languages…",
-        "Search icons and icon sets in 12 languages",
-        "search-clear",
-        "Clear search",
-        Some(input),
-        Some("/"),
-    )
-}
-
-fn search_input(
-    value: Signal<String>,
-    change: impl Fn(String) + Copy + 'static,
-    id: &'static str,
-    placeholder: &'static str,
-    description: &'static str,
-    clear_id: &'static str,
-    clear_label: &'static str,
-    input_ref: Option<ElementRef>,
-    shortcut: Option<&'static str>,
-) -> AnyElement {
     let field = nsh_base::input()
-        .test_id(id)
+        .test_id("search-input")
+        .element_ref(&input)
         .flex_1()
         .min_w(px(0.0))
         .h_full()
@@ -1096,49 +1481,44 @@ fn search_input(
         .text_size(px(14.0))
         .text_color(theme::ink())
         .value(move || value.get())
-        .placeholder(placeholder)
+        .placeholder(move || i18n::tr("search.placeholder"))
         .placeholder_color(move || color(theme::quiet()))
         .caret_color(move || color(theme::primary()))
         .return_key_type(ReturnKeyType::Search)
-        .label(description)
+        .label(move || SharedString::from(i18n::tr("search.a11y")))
         .on_change(move |text: &str| change(text.to_owned()));
-    let field = match input_ref {
-        Some(input) => field.element_ref(&input),
-        None => field,
-    };
     view()
         .w_full()
-        .h(px(44.0))
+        .h(px(38.0))
         .flex_row()
         .items_center()
         .px(px(14.0))
-        .gap(px(10.0))
-        .rounded(px(RADIUS_MD))
-        .border_1()
-        .border_color(theme::line())
-        .bg(theme::sheet())
+        .gap(px(9.0))
+        .rounded(px(RADIUS_LG))
+        .bg(theme::raised())
+        .hover(|s| s.bg(theme::inset()))
         .focus_within(|s| {
-            s.outline(px(2.0))
-                .outline_color(theme::primary())
-                .outline_offset(px(0.0))
+            s.bg(theme::sheet())
+                .outline(px(2.0))
+                .outline_color(theme::focus_ring())
+                .outline_offset(px(-1.0))
         })
         .child(glyph(Lucide::Search, 16.0, theme::quiet))
         .child(field)
         .child(when(
-            move || shortcut.is_some() && value.with(|text| text.is_empty()),
+            move || value.with(|text| text.is_empty()) && window().width.0 >= 520.0,
             move || {
                 view()
                     .flex_shrink_0()
-                    .h(px(22.0))
-                    .px(px(6.0))
-                    .rounded(px(RADIUS_SM))
+                    .size(px(20.0))
+                    .rounded(px(5.0))
                     .border_1()
                     .border_color(theme::line())
-                    .bg(theme::raised())
+                    .bg(theme::sheet())
                     .items_center()
                     .justify_center()
                     .child(
-                        text(shortcut.unwrap_or_default())
+                        text("/")
                             .font_family(theme::mono())
                             .text_size(px(11.0))
                             .text_color(theme::quiet()),
@@ -1148,15 +1528,15 @@ fn search_input(
         .child(when(
             move || !value.with(|text| text.is_empty()),
             move || {
-                small_icon_button(Lucide::X, clear_label)
-                    .test_id(clear_id)
+                small_icon_button_reactive(Lucide::X, || i18n::tr("search.clear"))
+                    .test_id("search-clear")
                     .on_press(move |_: &()| change(String::new()))
             },
         ))
         .into_element()
 }
 
-pub fn select_empty_state(message: &'static str) -> View {
+pub fn select_empty_state(message: impl Fn() -> String + 'static) -> View {
     view()
         .w_full()
         .py(px(16.0))
@@ -1174,15 +1554,15 @@ pub fn select_empty_state(message: &'static str) -> View {
 
 pub fn select(
     trigger_id: &'static str,
+    active: impl Fn() -> bool + Copy + 'static,
     caption: impl Fn() -> String + 'static,
 ) -> nsh_base::SelectElement {
     nsh_base::select()
-        .w(px(176.0))
         .placement(Placement::Bottom)
         .offset(px(6.0))
-        .backdrop_style(|s| s.bg(rgba(0x09090b33)))
+        .backdrop_style(|s| s.bg(rgba(0x00000024)))
         .popup_style(|s| {
-            s.min_w(px(252.0))
+            s.min_w(px(236.0))
                 .max_h(px(360.0))
                 .p(px(6.0))
                 .rounded(px(RADIUS_LG))
@@ -1192,15 +1572,14 @@ pub fn select(
                 .shadow([BoxShadow {
                     offset_y: Points(8.0),
                     blur: Points(24.0),
-                    spread: Points(-8.0),
-                    color: rgba(0x09090b24).into(),
+                    spread: Points(-6.0),
+                    color: rgba(0x0000001a).into(),
                     ..BoxShadow::default()
                 }])
         })
-        .search_class("focus:border-primary focus:bg-background")
         .search_style(|s| {
             s.w_full()
-                .h(px(34.0))
+                .h(px(32.0))
                 .px(px(10.0))
                 .mb(px(6.0))
                 .rounded(px(RADIUS_SM))
@@ -1211,59 +1590,72 @@ pub fn select(
                 .text_size(px(13.0))
                 .text_color(theme::ink())
                 .placeholder_color(theme::quiet())
-                .caret_color(theme::primary())
+                .caret_color(theme::ink())
         })
-        .empty(select_empty_state("No matches"))
-        .item_class("focus:bg-muted selected:bg-accent active:bg-secondary")
+        .empty(select_empty_state(|| i18n::tr("category.no_matches")))
         .item_style(|s| {
-            s.px(px(12.0))
-                .py(px(9.0))
+            s.px(px(10.0))
+                .py(px(8.0))
                 .rounded(px(RADIUS_SM))
                 .font_family(theme::sans())
                 .text_size(px(13.0))
                 .text_color(theme::ink())
         })
+        .item_class("focus:bg-muted selected:bg-secondary active:bg-secondary")
         .trigger(
             view()
                 .test_id(trigger_id)
-                .w(px(176.0))
-                .h(px(44.0))
+                .h(px(30.0))
+                .px(px(9.0))
                 .flex_row()
                 .items_center()
-                .justify_between()
-                .px(px(12.0))
-                .gap(px(8.0))
-                .rounded(px(RADIUS_MD))
-                .border_1()
-                .border_color(theme::line())
-                .bg(theme::sheet())
+                .gap(px(6.0))
+                .rounded(px(7.0))
+                .bg(move || {
+                    if active() {
+                        theme::accent_soft()
+                    } else {
+                        AdaptiveColor::TRANSPARENT
+                    }
+                })
                 .hover(|s| s.bg(theme::raised()))
                 .active(pressed)
                 .focus(focus)
                 .child(
                     text(caption)
-                        .flex_1()
-                        .min_w(px(0.0))
                         .number_of_lines(1)
                         .font_family(theme::sans())
+                        .font_weight(FontWeight::MEDIUM)
                         .text_size(px(13.0))
-                        .text_color(theme::ink()),
+                        .text_color(move || {
+                            if active() {
+                                theme::ink()
+                            } else {
+                                theme::secondary_ink()
+                            }
+                        }),
                 )
-                .child(glyph(Lucide::ChevronDown, 15.0, theme::quiet)),
+                .child(glyph(Lucide::ChevronDown, 14.0, theme::quiet)),
         )
 }
 
 pub fn inspector() -> nsh_base::SheetElement {
     nsh_base::sheet()
-        .side(Placement::Right)
+        .side(move || {
+            if layout_rtl() {
+                Placement::Left
+            } else {
+                Placement::Right
+            }
+        })
         .popup_style(|s| {
             s.w_full()
                 .max_w(px(INSPECTOR_WIDTH))
                 .h_full()
                 .flex_col()
                 .bg(theme::sheet())
-                .border_l_1()
-                .border_color(theme::line())
+                .border_s(px(1.0))
+                .border_s_color(theme::line())
         })
         .backdrop_style(|s| s.bg(rgba(0x09090b55)))
 }
@@ -1300,11 +1692,16 @@ pub fn toast_layer(state: SiteState) -> AnyElement {
                     |(id, _, _)| *id,
                     move |item, _| {
                         let (id, data, status) = item.get();
+                        let message_key = data.message;
                         toast()
                             .transition_status(status)
-                            .accessibility_label(Some(
-                                format!("{}. Undo is available.", data.message).into(),
-                            ))
+                            .accessibility_label(move || {
+                                let msg = i18n::tr(message_key);
+                                Some(SharedString::from(i18n::tr_args(
+                                    "toast.undo_a11y",
+                                    &[("message", &msg)],
+                                )))
+                            })
                             .on_dismiss_request(move || state.toast.dismiss(id))
                             .starting_class(Some("opacity-0 translate-y-2".into()))
                             .ending_class(Some("opacity-0 translate-y-1".into()))
@@ -1340,7 +1737,7 @@ pub fn toast_layer(state: SiteState) -> AnyElement {
                                     .child(glyph(Lucide::Check, 13.0, theme::accent_ink)),
                             )
                             .child(
-                                text(data.message)
+                                text(move || i18n::tr(message_key))
                                     .flex_1()
                                     .min_w(px(0.0))
                                     .number_of_lines(1)
@@ -1350,42 +1747,19 @@ pub fn toast_layer(state: SiteState) -> AnyElement {
                                     .text_color(theme::ink()),
                             )
                             .child(
-                                small_action("Undo")
+                                small_action_reactive(|| i18n::tr("toast.undo"))
                                     .on_press(move |_: &()| state.undo_filters(id, &data)),
                             )
                             .child(
-                                small_icon_button(Lucide::X, "Dismiss filters cleared message")
-                                    .on_press(move |_: &()| state.toast.dismiss(id)),
+                                small_icon_button_reactive(Lucide::X, || {
+                                    i18n::tr("toast.dismiss_a11y")
+                                })
+                                .on_press(move |_: &()| state.toast.dismiss(id)),
                             )
                     },
                 )),
         )
         .into_element()
-}
-
-pub fn small_link(
-    value: impl Into<SharedString>,
-    href: impl Into<SharedString>,
-) -> nsh_base::LinkElement {
-    nsh_base::link()
-        .href(Some(href.into()))
-        .w_full()
-        .h(px(24.0))
-        .items_center()
-        .justify_start()
-        .hit_slop(6.0)
-        .hover(|s| s.opacity(0.68))
-        .active(|s| s.opacity(0.42))
-        .focus(focus)
-        .child(
-            view().w_full().items_start().child(
-                text(value.into())
-                    .font_family(theme::sans())
-                    .text_size(px(12.0))
-                    .text_left()
-                    .text_color(theme::quiet()),
-            ),
-        )
 }
 
 pub fn inline_external_link(

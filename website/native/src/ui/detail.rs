@@ -1,8 +1,9 @@
 //! Specimen inspector sheet: 1:1 archival light-table preview, style controls,
 //! TSX / Rust / Install nshm snippets, and license provenance.
 
-use super::components::{self as ui, label};
+use super::components::{self as ui, label_reactive};
 use crate::{
+    i18n,
     model::{
         self, InkColor, Item, KubaiLineVariant, KubaiVariant, Options, PreviewStyle, SnippetKind,
     },
@@ -14,7 +15,7 @@ use nsh_base::{
     ColorChannel, ColorFormat, ColorPickerEvent, ColorSpace, SliderValue,
 };
 use nsh_core::{
-    element::BoxShadow,
+    element::{BoxShadow, layout_rtl},
     prelude::*,
 };
 use nsh_icons_core::animation::{AnimationSpec, RepeatMode};
@@ -72,15 +73,13 @@ pub fn detail(state: SiteState) -> AnyElement {
         .flex_col()
         .child(
             view()
-                .h(px(54.0))
+                .h(px(56.0))
                 .flex_shrink_0()
                 .px(px(ui::PANEL_PAD))
                 .flex_row()
                 .items_center()
                 .justify_between()
                 .gap(px(10.0))
-                .border_b_1()
-                .border_color(theme::line())
                 .child(
                     view()
                         .flex_1()
@@ -88,7 +87,7 @@ pub fn detail(state: SiteState) -> AnyElement {
                         .flex_row()
                         .items_center()
                         .gap(px(8.0))
-                        .child(label("Specimen inspector"))
+                        .child(label_reactive(|| i18n::tr("inspector.title")))
                         .child(when(
                             move || position.get().is_some(),
                             move || {
@@ -119,40 +118,48 @@ pub fn detail(state: SiteState) -> AnyElement {
                         .gap(px(4.0))
                         .child(
                             view()
-                                .tooltip(ui::text_tooltip("Previous icon (←)", Placement::Bottom))
+                                .tooltip(ui::text_tooltip_reactive(
+                                    || i18n::tr("inspector.prev_tooltip"),
+                                    Placement::Bottom,
+                                ))
                                 .child(
-                                    ui::small_icon_button(Lucide::ChevronLeft, "Previous icon")
-                                        .test_id("inspector-prev")
-                                        .rounded(px(ui::RADIUS_SM))
-                                        .disabled(move || !has_prev.get())
-                                        .on_press(move |_: &()| state.step_selection(-1)),
+                                    ui::small_icon_button_reactive(Lucide::ChevronLeft, || {
+                                        i18n::tr("inspector.prev_a11y")
+                                    })
+                                    .test_id("inspector-prev")
+                                    .rounded(px(ui::RADIUS_SM))
+                                    .disabled(move || !has_prev.get())
+                                    .on_press(move |_: &()| state.step_selection(-1)),
                                 ),
                         )
                         .child(
                             view()
-                                .tooltip(ui::text_tooltip("Next icon (→)", Placement::Bottom))
+                                .tooltip(ui::text_tooltip_reactive(
+                                    || i18n::tr("inspector.next_tooltip"),
+                                    Placement::Bottom,
+                                ))
                                 .child(
-                                    ui::small_icon_button(Lucide::ChevronRight, "Next icon")
-                                        .test_id("inspector-next")
-                                        .rounded(px(ui::RADIUS_SM))
-                                        .disabled(move || !has_next.get())
-                                        .on_press(move |_: &()| state.step_selection(1)),
+                                    ui::small_icon_button_reactive(Lucide::ChevronRight, || {
+                                        i18n::tr("inspector.next_a11y")
+                                    })
+                                    .test_id("inspector-next")
+                                    .rounded(px(ui::RADIUS_SM))
+                                    .disabled(move || !has_next.get())
+                                    .on_press(move |_: &()| state.step_selection(1)),
                                 ),
                         )
                         .child(
                             view()
-                                .w(px(1.0))
-                                .h(px(16.0))
-                                .mx(px(4.0))
-                                .bg(theme::line()),
-                        )
-                        .child(
-                            view()
-                                .tooltip(ui::text_tooltip("Close (Esc)", Placement::Bottom))
+                                .tooltip(ui::text_tooltip_reactive(
+                                    || i18n::tr("inspector.close_tooltip"),
+                                    Placement::Bottom,
+                                ))
                                 .child(
-                                    ui::small_icon_button(Lucide::X, "Close icon details")
-                                        .rounded(px(ui::RADIUS_SM))
-                                        .on_press(move |_: &()| state.browse()),
+                                    ui::small_icon_button_reactive(Lucide::X, || {
+                                        i18n::tr("inspector.close_a11y")
+                                    })
+                                    .rounded(px(ui::RADIUS_SM))
+                                    .on_press(move |_: &()| state.browse()),
                                 ),
                         ),
                 ),
@@ -175,7 +182,7 @@ pub fn detail(state: SiteState) -> AnyElement {
         .child(
             view()
                 .px(px(ui::PANEL_PAD))
-                .py(px(16.0))
+                .py(px(14.0))
                 .flex_shrink_0()
                 .border_t_1()
                 .border_color(theme::line())
@@ -191,26 +198,31 @@ pub fn detail(state: SiteState) -> AnyElement {
                     move || {
                         text(
                             move || match state.copy_result.get().map(|(_, outcome)| outcome) {
-                                Some(crate::clipboard::Outcome::Copied) => "Copied to clipboard.",
-                                _ => "Copy requested. If paste fails, select the code above.",
+                                Some(crate::clipboard::Outcome::Copied) => {
+                                    i18n::tr("inspector.copied")
+                                }
+                                _ => i18n::tr("inspector.copy_requested"),
                             },
                         )
                         .test_id("copy-feedback")
                         .font_family(theme::sans())
+                        .font_weight(FontWeight::MEDIUM)
                         .text_size(px(12.0))
                         .line_height(px(18.0))
-                        .text_color(theme::accent_ink())
+                        .text_color(theme::success())
                         .pb(px(10.0))
                     },
                 ))
                 .child(
                     ui::primary_action_reactive(
-                        move || state.snippet_kind.get().copy_label(),
+                        move || state.snippet_kind.get().localized_copy_label(),
                         Lucide::Copy,
                     )
                     .on_press(move |_: &()| state.copy_snippet())
                     .w_full()
-                    .accessibility_label("Copy active code snippet"),
+                    .accessibility_label(move || {
+                        SharedString::from(i18n::tr("inspector.copy_active_a11y"))
+                    }),
                 ),
         )
         .into_element()
@@ -232,7 +244,7 @@ fn content(state: SiteState, item: Item) -> AnyElement {
         }
     });
     let frame_count = computed(move || anim_spec.get().map_or(36, |s| s.frame_count));
-    let mut params = view().w_full().gap(px(14.0)).child(size_control(state));
+    let mut params = view().w_full().gap(px(12.0)).child(size_control(state));
     if item.library.supports_stroke_width() {
         params = params.child(stroke_control(state));
     }
@@ -257,8 +269,9 @@ fn content(state: SiteState, item: Item) -> AnyElement {
     view()
         .w_full()
         .px(px(ui::PANEL_PAD))
-        .py(px(20.0))
-        .gap(px(18.0))
+        .pt(px(8.0))
+        .pb(px(20.0))
+        .gap(px(16.0))
         .child(identity_header(item))
         .child(light_table(
             state,
@@ -280,16 +293,16 @@ fn identity_header(item: Item) -> AnyElement {
     let library = item.library();
     view()
         .w_full()
-        .gap(px(6.0))
+        .gap(px(4.0))
         .child(
             text(item.name())
                 .test_id("detail-name")
                 .w_full()
                 .number_of_lines(2)
-                .font_family(theme::mono())
+                .font_family(theme::sans())
                 .font_weight(FontWeight::SEMIBOLD)
-                .text_size(px(20.0))
-                .line_height(px(26.0))
+                .text_size(px(22.0))
+                .line_height(px(28.0))
                 .text_color(theme::ink()),
         )
         .child(
@@ -297,25 +310,43 @@ fn identity_header(item: Item) -> AnyElement {
                 .w_full()
                 .flex_row()
                 .items_center()
-                .justify_between()
                 .gap(px(10.0))
                 .child(
-                    text(format!(
-                        "{} · {}",
-                        library.name(),
-                        model::category_label(&item.category())
-                    ))
-                    .flex_1()
-                    .min_w(px(0.0))
-                    .number_of_lines(1)
-                    .font_family(theme::sans())
-                    .text_size(px(12.0))
-                    .line_height(px(16.0))
-                    .text_color(theme::quiet()),
+                    text(library.name())
+                        .number_of_lines(1)
+                        .font_family(theme::sans())
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_size(px(12.0))
+                        .line_height(px(18.0))
+                        .text_color(theme::secondary_ink()),
                 )
-                .child(ui::meta_chip(library.crate_name(), true)),
+                .child(
+                    text(model::category_label(&item.category()))
+                        .flex_1()
+                        .min_w(px(0.0))
+                        .number_of_lines(1)
+                        .font_family(theme::sans())
+                        .text_size(px(12.0))
+                        .line_height(px(18.0))
+                        .text_color(theme::quiet()),
+                ),
         )
         .into_element()
+}
+
+fn preview_render_size(size: f32) -> (f32, f32) {
+    let clamped = model::normalize_size(size);
+    let rendered = (clamped * 2.5).min(128.0);
+    let zoom = rendered / clamped;
+    (rendered, zoom)
+}
+
+fn format_zoom_badge(zoom: f32) -> String {
+    if (zoom - zoom.round()).abs() < 0.05 {
+        format!("{}×", zoom.round() as u32)
+    } else {
+        format!("{zoom:.1}×")
+    }
 }
 
 fn light_table(
@@ -347,17 +378,18 @@ fn light_table(
         .test_id("preview")
         .relative()
         .w_full()
-        .h(px(128.0))
+        .h(px(176.0))
         .bg(move || {
-            if stage_dark.get() {
-                theme::dark_stage()
+            let is_dark_stage = stage_dark.get();
+            if is_dark_stage == dark() {
+                color(theme::stage_bg())
+            } else if is_dark_stage {
+                theme::dark_stage().into()
             } else {
-                theme::paper_stage()
+                theme::paper_stage().into()
             }
         })
         .rounded(px(ui::RADIUS_LG))
-        .border_1()
-        .border_color(theme::line())
         .items_center()
         .justify_center()
         .child(when(
@@ -380,11 +412,38 @@ fn light_table(
                 .pointer_events(nsh_core::PointerEvents::None)
                 .child(
                     text(move || {
-                        let size = state.size.get();
+                        let (_, zoom) = preview_render_size(state.size.get());
+                        format_zoom_badge(zoom)
+                    })
+                        .font_family(theme::mono())
+                        .tabular_nums()
+                        .text_size(px(11.0))
+                        .line_height(px(14.0))
+                        .text_color(move || {
+                            if stage_dark.get() {
+                                rgba(0xa1a1aab8)
+                            } else {
+                                rgba(0x71717ab8)
+                            }
+                        }),
+                ),
+        )
+        .child(
+            view()
+                .absolute()
+                .bottom(px(10.0))
+                .left(px(12.0))
+                .pointer_events(nsh_core::PointerEvents::None)
+                .child(
+                    text(move || {
+                        let size = model::format_size_display(state.size.get());
                         if item.library.supports_stroke_width() {
-                            format!("{size} × {size} · {:.1}px", state.stroke_width.get())
+                            format!(
+                                "{size} × {size}  {}px",
+                                model::format_stroke_display(state.stroke_width.get())
+                            )
                         } else {
-                            format!("{size} × {size} · 1:1")
+                            format!("{size} × {size}")
                         }
                     })
                     .font_family(theme::mono())
@@ -393,9 +452,9 @@ fn light_table(
                     .line_height(px(14.0))
                     .text_color(move || {
                         if stage_dark.get() {
-                            rgba(0xa1a1aacc)
+                            rgba(0xa1a1aab8)
                         } else {
-                            rgba(0x52525bcc)
+                            rgba(0x71717ab8)
                         }
                     }),
                 ),
@@ -403,7 +462,8 @@ fn light_table(
         .child(
             view()
                 .style_with(move |s| {
-                    let sz = px(state.size.get() as f32);
+                    let (rendered, _) = preview_render_size(state.size.get());
+                    let sz = px(rendered);
                     s.w(sz).h(sz)
                 })
                 .items_center()
@@ -414,7 +474,7 @@ fn light_table(
                     let motion = state.motion.get();
                     let is_dark_stage = stage_dark.get();
                     let options = Options {
-                        size: 32,
+                        size: 32.0,
                         color: state.ink_color.get(),
                         stroke_width: state.stroke_width.get(),
                         variant: state.variant.get(),
@@ -440,7 +500,7 @@ fn light_table(
                     }
                     match item.render_static(state.store, style) {
                         Some((markup, _)) => {
-                            let icon = svg(nsh_icons_core::svg_image_src(&markup)).accessible(false);
+                            let src = nsh_icons_core::svg_image_src(&markup);
                             #[cfg(target_arch = "wasm32")]
                             {
                                 let factor = if nsh_icons_core::needs_raster_supersample(&markup) {
@@ -454,7 +514,9 @@ fn light_table(
                                     .relative()
                                     .accessible(false)
                                     .child(
-                                        icon.test_id(nsh_icons_core::animation::WEB_AA_SVG_TEST_ID)
+                                        svg(src)
+                                            .accessible(false)
+                                            .test_id(nsh_icons_core::animation::WEB_AA_SVG_TEST_ID)
                                             .absolute()
                                             .top(relative(off))
                                             .left(relative(off))
@@ -464,7 +526,18 @@ fn light_table(
                                     .into_element();
                             }
                             #[cfg(not(target_arch = "wasm32"))]
-                            icon.size_full().into_element()
+                            {
+                                if nsh_icons_core::needs_raster_supersample(&markup) {
+                                    image(src)
+                                        .size_full()
+                                        .object_fit(nsh_core::ResizeMode::Contain)
+                                        .fade_duration(0.0)
+                                        .accessible(false)
+                                        .into_element()
+                                } else {
+                                    svg(src).size_full().accessible(false).into_element()
+                                }
+                            }
                         }
                         None => view()
                             .size_full()
@@ -504,40 +577,38 @@ fn timeline_scrubber_bar(
     });
     let action_label = move || {
         if state.playing.get() {
-            "Pause animation"
+            i18n::tr("inspector.anim_pause")
         } else if !effective_loops.get() || at_end.get() {
-            "Replay animation"
+            i18n::tr("inspector.anim_replay")
         } else {
-            "Play animation"
+            i18n::tr("inspector.anim_play")
         }
     };
 
     view()
         .test_id("preview-timeline")
         .w_full()
-        .h(px(36.0))
-        .px(px(8.0))
+        .h(px(32.0))
+        .px(px(2.0))
         .flex_row()
         .items_center()
-        .gap(px(8.0))
-        .rounded(px(ui::RADIUS_MD))
-        .border_1()
-        .border_color(theme::line())
-        .bg(theme::raised())
+        .gap(px(12.0))
         .child(
             nsh_base::button()
                 .test_id("preview-replay")
-                .size(px(26.0))
+                .size(px(28.0))
                 .flex_shrink_0()
                 .rounded(px(ui::RADIUS_SM))
-                .bg(theme::sheet())
-                .border_1()
-                .border_color(theme::line())
+                .bg(transparent_black())
                 .items_center()
                 .justify_center()
-                .hover(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
-                .active(|s| s.opacity(0.8))
-                .focus_visible(|s| s.border_color(theme::primary()))
+                .hover(|s| s.bg(theme::inset()))
+                .active(|s| s.opacity(0.76))
+                .focus_visible(|s| {
+                    s.outline(px(2.0))
+                        .outline_color(theme::focus_ring())
+                        .outline_offset(px(2.0))
+                })
                 .tooltip(ui::text_tooltip_reactive(action_label, Placement::Top))
                 .accessibility_label(move || SharedString::from(action_label()))
                 .on_press(move |_: &()| state.toggle_playback())
@@ -549,7 +620,7 @@ fn timeline_scrubber_bar(
                     } else {
                         Lucide::Play
                     };
-                    ui::glyph(glyph, 13.0, theme::ink).into_element()
+                    ui::glyph(glyph, 14.0, theme::ink).into_element()
                 })),
         )
         .child(
@@ -566,15 +637,17 @@ fn timeline_scrubber_bar(
                         state.current_frame.get().min(max_idx) as f64,
                     ))
                 })
-                .accessibility_label("Animation frame progress")
+                .accessibility_label(move || {
+                    SharedString::from(i18n::tr("inspector.anim_progress_a11y"))
+                })
                 .track_style(|s| s.h(px(22.0)).justify_center())
-                .indicator_style(|s| s.h(px(4.0)).rounded_full().bg(theme::line()))
-                .range_style(|s| s.rounded_full().bg(theme::primary()))
+                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                .range_style(|s| s.rounded_full().bg(theme::ink()))
                 .thumb_style(|s| {
-                    s.size(px(14.0))
+                    s.size(px(12.0))
                         .rounded_full()
                         .border_2()
-                        .border_color(theme::primary())
+                        .border_color(theme::ink())
                         .bg(theme::sheet())
                 })
                 .on_change(move |val: &SliderValue| {
@@ -619,7 +692,7 @@ fn install_section(state: SiteState) -> AnyElement {
                 .items_center()
                 .justify_between()
                 .gap(px(8.0))
-                .child(ui::field_label("Install"))
+                .child(ui::field_label_reactive(|| i18n::tr("inspector.install")))
                 .child(
                     nsh_base::button()
                         .test_id("copy-install-snippet")
@@ -629,27 +702,33 @@ fn install_section(state: SiteState) -> AnyElement {
                         .items_center()
                         .gap(px(5.0))
                         .rounded(px(ui::RADIUS_SM))
-                        .border_1()
-                        .border_color(theme::line())
-                        .bg(theme::sheet())
-                        .hover(|s| s.bg(theme::raised()))
+                        .bg(theme::raised())
+                        .hover(|s| s.bg(theme::inset()))
                         .active(|s| s.opacity(0.82))
-                        .accessibility_label("Copy install commands")
+                        .accessibility_label(move || {
+                            SharedString::from(i18n::tr("inspector.copy_install_a11y"))
+                        })
                         .on_press(move |_: &()| state.copy_install_snippet())
                         .child(dynamic(move || {
                             if copied.get() {
-                                ui::glyph(Lucide::Check, 12.0, theme::primary).into_element()
+                                ui::glyph(Lucide::Check, 12.0, theme::success).into_element()
                             } else {
                                 ui::glyph(Lucide::Copy, 12.0, theme::quiet).into_element()
                             }
                         }))
                         .child(
-                            text(move || if copied.get() { "Copied" } else { "Copy" })
-                                .font_family(theme::sans())
-                                .font_weight(FontWeight::MEDIUM)
-                                .text_size(px(11.0))
-                                .line_height(px(15.0))
-                                .text_color(theme::ink()),
+                            text(move || {
+                                if copied.get() {
+                                    i18n::tr("inspector.copied_short")
+                                } else {
+                                    i18n::tr("inspector.copy")
+                                }
+                            })
+                            .font_family(theme::sans())
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_size(px(11.0))
+                            .line_height(px(15.0))
+                            .text_color(theme::ink()),
                         ),
                 ),
         )
@@ -661,8 +740,6 @@ fn install_section(state: SiteState) -> AnyElement {
                 .px(px(14.0))
                 .py(px(10.0))
                 .rounded(px(ui::RADIUS_MD))
-                .border_1()
-                .border_color(theme::line())
                 .bg(theme::raised())
                 .child(
                     text(move || state.install_snippet.get())
@@ -682,7 +759,12 @@ fn code_section(state: SiteState) -> AnyElement {
             ui::compact_option_tab(kind.label())
                 .selected(move || state.snippet_kind.get() == kind)
                 .on_press(move |_: &()| state.set_snippet_kind(kind))
-                .accessibility_label(format!("Show {} snippet", kind.label())),
+                .accessibility_label(move || {
+                    SharedString::from(i18n::tr_args(
+                        "inspector.show_snippet_a11y",
+                        &[("kind", &kind.label())],
+                    ))
+                }),
         );
     }
     view()
@@ -695,7 +777,7 @@ fn code_section(state: SiteState) -> AnyElement {
                 .items_center()
                 .justify_between()
                 .gap(px(8.0))
-                .child(ui::field_label("Code"))
+                .child(ui::field_label_reactive(|| i18n::tr("inspector.code")))
                 .child(tabs),
         )
         .child(
@@ -706,8 +788,6 @@ fn code_section(state: SiteState) -> AnyElement {
                 .px(px(14.0))
                 .py(px(12.0))
                 .rounded(px(ui::RADIUS_MD))
-                .border_1()
-                .border_color(theme::line())
                 .bg(theme::raised())
                 .child(
                     text(move || state.snippet.get())
@@ -721,14 +801,22 @@ fn code_section(state: SiteState) -> AnyElement {
 }
 
 fn license_info(state: SiteState, item: Item) -> AnyElement {
+    dynamic(move || {
+        let _lang = i18n::active_locale();
+        license_info_inner(state, item)
+    })
+    .into_element()
+}
+
+fn license_info_inner(state: SiteState, item: Item) -> AnyElement {
     let license = model::license_expression(item);
     let badge = model::short_license_str(license);
     let library = item.library();
     let facts = model::license_facts(license);
 
     let license_button = view()
-        .tooltip(ui::text_tooltip(
-            "Read verbatim license & obligations",
+        .tooltip(ui::text_tooltip_reactive(
+            || i18n::tr("inspector.license_tooltip"),
             Placement::Top,
         ))
         .child(
@@ -740,19 +828,19 @@ fn license_info(state: SiteState, item: Item) -> AnyElement {
                 .items_center()
                 .gap(px(5.0))
                 .rounded(px(ui::RADIUS_SM))
-                .border_1()
-                .border_color(theme::line())
-                .bg(theme::sheet())
-                .hover(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
+                .bg(theme::raised())
+                .hover(|s| s.bg(theme::inset()))
                 .active(|s| s.opacity(0.8))
                 .focus(|s| {
                     s.outline(px(2.0))
-                        .outline_color(theme::primary())
+                        .outline_color(theme::focus_ring())
                         .outline_offset(px(2.0))
                 })
-                .accessibility_label("View full license text and obligations")
+                .accessibility_label(move || {
+                    SharedString::from(i18n::tr("inspector.license_a11y"))
+                })
                 .on_press(move |_: &()| state.open_license(library))
-                .child(ui::glyph(Lucide::Scale, 12.0, theme::accent_ink))
+                .child(ui::glyph(Lucide::Scale, 12.0, theme::quiet))
                 .child(
                     text(badge.to_owned())
                         .font_family(theme::mono())
@@ -773,17 +861,20 @@ fn license_info(state: SiteState, item: Item) -> AnyElement {
         .gap(px(16.0))
         .pt(px(4.0))
         .child(ui::inline_external_link(
-            "License URL",
+            i18n::tr("inspector.link_license"),
             model::license(library),
         ));
     if !library.upstream_source().is_empty() {
         links = links.child(ui::inline_external_link(
-            "Upstream source",
+            i18n::tr("inspector.link_upstream"),
             library.upstream_source(),
         ));
     }
     if let Some(source) = model::source_url(library) {
-        links = links.child(ui::inline_external_link("Corresponding source", source));
+        links = links.child(ui::inline_external_link(
+            i18n::tr("inspector.link_corresponding"),
+            source,
+        ));
     }
 
     view()
@@ -799,7 +890,7 @@ fn license_info(state: SiteState, item: Item) -> AnyElement {
                 .items_center()
                 .justify_between()
                 .gap(px(8.0))
-                .child(ui::field_label("Provenance & license"))
+                .child(ui::field_label(i18n::tr("inspector.provenance")))
                 .child(license_button),
         )
         .child(
@@ -807,7 +898,7 @@ fn license_info(state: SiteState, item: Item) -> AnyElement {
                 .w_full()
                 .gap(px(7.0))
                 .child(provenance_row(
-                    "Author",
+                    i18n::tr("inspector.author"),
                     text(model::author(library))
                         .w_full()
                         .font_family(theme::sans())
@@ -817,10 +908,13 @@ fn license_info(state: SiteState, item: Item) -> AnyElement {
                         .text_color(theme::ink())
                         .into_element(),
                 ))
-                .child(provenance_row("Rights", rights_summary(facts)))
                 .child(provenance_row(
-                    "Scope",
-                    text("Wrapper MIT · Artwork keeps upstream license")
+                    i18n::tr("inspector.rights"),
+                    rights_summary(facts),
+                ))
+                .child(provenance_row(
+                    i18n::tr("inspector.scope"),
+                    text(i18n::tr("inspector.scope_value"))
                         .w_full()
                         .font_family(theme::sans())
                         .text_size(px(12.0))
@@ -833,7 +927,7 @@ fn license_info(state: SiteState, item: Item) -> AnyElement {
         .into_element()
 }
 
-fn provenance_row(key: &'static str, value: AnyElement) -> AnyElement {
+fn provenance_row(key: String, value: AnyElement) -> AnyElement {
     view()
         .w_full()
         .flex_row()
@@ -853,37 +947,37 @@ fn provenance_row(key: &'static str, value: AnyElement) -> AnyElement {
 }
 
 fn rights_summary(facts: model::LicenseFacts) -> AnyElement {
-    let entries: [(&'static str, bool); 4] = [
+    let entries: [(String, bool); 4] = [
         (
-            if facts.commercial {
-                "Commercial"
+            i18n::tr(if facts.commercial {
+                "license.fact.commercial"
             } else {
-                "Non-commercial"
-            },
+                "license.fact.non_commercial"
+            }),
             !facts.commercial,
         ),
         (
-            if facts.editable {
-                "Editable"
+            i18n::tr(if facts.editable {
+                "license.fact.editable"
             } else {
-                "No-Derivatives"
-            },
+                "license.fact.no_derivatives"
+            }),
             !facts.editable,
         ),
         (
-            if facts.copyleft {
-                "Copyleft / SA"
+            i18n::tr(if facts.copyleft {
+                "license.fact.copyleft"
             } else {
-                "No copyleft"
-            },
+                "license.fact.no_copyleft"
+            }),
             facts.copyleft,
         ),
         (
-            if facts.attribution {
-                "Attribution"
+            i18n::tr(if facts.attribution {
+                "license.fact.attribution"
             } else {
-                "Public domain"
-            },
+                "license.fact.public_domain"
+            }),
             false,
         ),
     ];
@@ -893,17 +987,8 @@ fn rights_summary(facts: model::LicenseFacts) -> AnyElement {
         .flex_row()
         .flex_wrap()
         .items_center()
-        .gap(px(5.0));
-    for (index, (title, caution)) in entries.into_iter().enumerate() {
-        if index > 0 {
-            row = row.child(
-                text("·")
-                    .font_family(theme::sans())
-                    .text_size(px(12.0))
-                    .line_height(px(17.0))
-                    .text_color(theme::quiet()),
-            );
-        }
+        .gap(px(10.0));
+    for (title, caution) in entries {
         row = row.child(
             text(title)
                 .font_family(theme::sans())
@@ -915,46 +1000,232 @@ fn rights_summary(facts: model::LicenseFacts) -> AnyElement {
                 .text_size(px(12.0))
                 .line_height(px(17.0))
                 .text_color(if caution {
-                    theme::accent_ink()
-                } else {
                     theme::ink()
+                } else {
+                    theme::secondary_ink()
                 }),
         );
     }
     row.into_element()
 }
 
+fn parse_decimal(raw: &str) -> Option<f32> {
+    let trimmed = raw.trim().replace(',', ".");
+    let parsed = trimmed.parse::<f32>().ok()?;
+    parsed.is_finite().then_some(parsed)
+}
+
+fn decimal_metric_input(
+    container_id: &'static str,
+    input_id: &'static str,
+    draft: Signal<Option<String>>,
+    formatted_value: impl Fn() -> String + Copy + 'static,
+    in_range: impl Fn(f32) -> bool + Copy + 'static,
+    commit: impl Fn(f32) + Copy + 'static,
+    a11y_key: &'static str,
+) -> AnyElement {
+    view()
+        .test_id(container_id)
+        .w(px(74.0))
+        .h(px(24.0))
+        .px(px(7.0))
+        .flex_row()
+        .items_center()
+        .gap(px(3.0))
+        .rounded(px(ui::RADIUS_SM))
+        .bg(theme::raised())
+        .focus_within(|s| {
+            s.bg(theme::sheet())
+                .outline(px(2.0))
+                .outline_color(theme::focus_ring())
+                .outline_offset(px(0.0))
+        })
+        .child(
+            nsh_base::input()
+                .test_id(input_id)
+                .flex_1()
+                .min_w(px(0.0))
+                .h_full()
+                .font_family(theme::mono())
+                .tabular_nums()
+                .text_size(px(11.0))
+                .text_color(theme::ink())
+                .value(move || draft.get().unwrap_or_else(formatted_value))
+                .caret_color(move || color(theme::ink()))
+                .label(move || SharedString::from(i18n::tr(a11y_key)))
+                .on_change(move |raw: &str| {
+                    draft.set(Some(raw.to_owned()));
+                    if let Some(v) = parse_decimal(raw)
+                        && in_range(v)
+                    {
+                        commit(v);
+                    }
+                })
+                .on_submit(move |raw: &str| {
+                    if let Some(v) = parse_decimal(raw) {
+                        commit(v);
+                    }
+                    draft.set(None);
+                })
+                .on_blur(move || {
+                    if let Some(raw) = draft.get_untracked()
+                        && let Some(v) = parse_decimal(&raw)
+                    {
+                        commit(v);
+                    }
+                    draft.set(None);
+                }),
+        )
+        .child(
+            text("px")
+                .flex_shrink_0()
+                .font_family(theme::mono())
+                .text_size(px(10.0))
+                .line_height(px(14.0))
+                .text_color(theme::quiet()),
+        )
+        .into_element()
+}
+
 fn size_control(state: SiteState) -> AnyElement {
+    let draft = signal(None::<String>);
     let mut tabs = ui::segmented_tabs();
-    for size in [16, 24, 32, 48, 64] {
+    for size in model::SIZE_PRESETS {
+        let title = model::format_size_display(size);
+        let a11y_title = title.clone();
         tabs = tabs.child(
-            ui::option_tab(size.to_string())
-                .selected(move || state.size.get() == size)
-                .on_press(move |_: &()| state.set_size(size))
-                .accessibility_label(format!("Preview at {size} points")),
+            ui::option_tab(title)
+                .selected(move || (state.size.get() - size).abs() < 0.005)
+                .on_press(move |_: &()| {
+                    draft.set(None);
+                    state.set_size(size);
+                })
+                .accessibility_label(move || {
+                    SharedString::from(i18n::tr_args(
+                        "inspector.size_a11y",
+                        &[("size", &a11y_title)],
+                    ))
+                }),
         );
     }
     view()
         .gap(px(6.0))
-        .child(ui::field_label("Size"))
+        .child(
+            view()
+                .w_full()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(8.0))
+                .child(ui::field_label_reactive(|| i18n::tr("inspector.size")))
+                .child(decimal_metric_input(
+                    "size-readout",
+                    "size-input",
+                    draft,
+                    move || model::format_size_display(state.size.get()),
+                    |v| (model::SIZE_MIN..=model::SIZE_MAX).contains(&v),
+                    move |v| state.set_size(v),
+                    "inspector.size",
+                )),
+        )
         .child(tabs)
+        .child(
+            nsh_base::slider()
+                .test_id("size-slider")
+                .w_full()
+                .min(model::SIZE_MIN as f64)
+                .max(model::SIZE_MAX as f64)
+                .step(0.0)
+                .value(move || Some(SliderValue::Single(state.size.get() as f64)))
+                .accessibility_label(move || SharedString::from(i18n::tr("inspector.size")))
+                .track_style(|s| s.h(px(20.0)).justify_center())
+                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                .range_style(|s| s.rounded_full().bg(theme::ink()))
+                .thumb_style(|s| {
+                    s.size(px(12.0))
+                        .rounded_full()
+                        .border_2()
+                        .border_color(theme::ink())
+                        .bg(theme::sheet())
+                })
+                .on_change(move |val: &SliderValue| {
+                    draft.set(None);
+                    state.set_size(val.start() as f32);
+                }),
+        )
         .into_element()
 }
 
 fn stroke_control(state: SiteState) -> AnyElement {
+    let draft = signal(None::<String>);
     let mut tabs = ui::segmented_tabs();
-    for (width, title) in [(1.5_f32, "1.5"), (2.0, "2.0"), (2.5, "2.5")] {
+    for width in model::STROKE_PRESETS {
+        let title = model::format_stroke_display(width);
+        let a11y_title = title.clone();
         tabs = tabs.child(
             ui::option_tab(title)
-                .selected(move || (state.stroke_width.get() - width).abs() < 0.01)
-                .on_press(move |_: &()| state.set_stroke_width(width))
-                .accessibility_label(format!("Stroke width {title}")),
+                .selected(move || (state.stroke_width.get() - width).abs() < 0.005)
+                .on_press(move |_: &()| {
+                    draft.set(None);
+                    state.set_stroke_width(width);
+                })
+                .accessibility_label(move || {
+                    SharedString::from(i18n::tr_args(
+                        "inspector.stroke_a11y",
+                        &[("width", &a11y_title)],
+                    ))
+                }),
         );
     }
     view()
         .gap(px(6.0))
-        .child(ui::field_label("Stroke weight"))
+        .child(
+            view()
+                .w_full()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(8.0))
+                .child(ui::field_label_reactive(|| {
+                    i18n::tr("inspector.stroke_weight")
+                }))
+                .child(decimal_metric_input(
+                    "stroke-readout",
+                    "stroke-input",
+                    draft,
+                    move || model::format_stroke_display(state.stroke_width.get()),
+                    |v| (model::STROKE_MIN..=model::STROKE_MAX).contains(&v),
+                    move |v| state.set_stroke_width(v),
+                    "inspector.stroke_weight",
+                )),
+        )
         .child(tabs)
+        .child(
+            nsh_base::slider()
+                .test_id("stroke-slider")
+                .w_full()
+                .min(model::STROKE_MIN as f64)
+                .max(model::STROKE_MAX as f64)
+                .step(0.0)
+                .value(move || Some(SliderValue::Single(state.stroke_width.get() as f64)))
+                .accessibility_label(move || {
+                    SharedString::from(i18n::tr("inspector.stroke_weight"))
+                })
+                .track_style(|s| s.h(px(20.0)).justify_center())
+                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                .range_style(|s| s.rounded_full().bg(theme::ink()))
+                .thumb_style(|s| {
+                    s.size(px(12.0))
+                        .rounded_full()
+                        .border_2()
+                        .border_color(theme::ink())
+                        .bg(theme::sheet())
+                })
+                .on_change(move |val: &SliderValue| {
+                    draft.set(None);
+                    state.set_stroke_width(val.start() as f32);
+                }),
+        )
         .into_element()
 }
 
@@ -975,7 +1246,7 @@ fn color_control(state: SiteState) -> AnyElement {
         |group, accent| {
             let preset = InkColor::from_rgb(accent.rgb);
             group.child(ui::color_option(
-                accent.name,
+                accent.name_key,
                 accent.hex,
                 accent.rgb,
                 move || state.ink_color.get() == Some(preset),
@@ -988,11 +1259,14 @@ fn color_control(state: SiteState) -> AnyElement {
     );
 
     let picker_trigger = view()
-        .tooltip(ui::text_tooltip("Open color picker", Placement::Top))
+        .tooltip(ui::text_tooltip_reactive(
+            || i18n::tr("inspector.color_picker_tooltip"),
+            Placement::Top,
+        ))
         .child(
             view()
                 .test_id("custom-color-trigger")
-                .h(px(36.0))
+                .h(px(34.0))
                 .px(px(10.0))
                 .flex_row()
                 .items_center()
@@ -1001,22 +1275,22 @@ fn color_control(state: SiteState) -> AnyElement {
                 .border_1()
                 .border_color(move || {
                     if state.ink_color.get().is_some_and(|c| c.preset().is_none()) {
-                        theme::primary()
+                        theme::selection_line()
                     } else {
-                        theme::line()
+                        theme::raised()
                     }
                 })
                 .bg(move || {
                     if state.ink_color.get().is_some_and(|c| c.preset().is_none()) {
                         theme::accent_soft()
                     } else {
-                        theme::sheet()
+                        theme::raised()
                     }
                 })
                 .cursor_pointer()
-                .hover(|s| s.bg(theme::raised()))
+                .hover(|s| s.bg(theme::inset()))
                 .active(|s| s.opacity(0.84))
-                .label("Open custom color picker")
+                .label(move || SharedString::from(i18n::tr("inspector.color_picker_a11y")))
                 .child(
                     view()
                         .size(px(16.0))
@@ -1038,7 +1312,7 @@ fn color_control(state: SiteState) -> AnyElement {
                 )
                 .child(ui::glyph(Lucide::Palette, 14.0, theme::quiet))
                 .child(
-                    text("Pick")
+                    text(move || i18n::tr("inspector.color_pick"))
                         .font_family(theme::sans())
                         .font_weight(FontWeight::MEDIUM)
                         .text_size(px(12.0))
@@ -1048,7 +1322,13 @@ fn color_control(state: SiteState) -> AnyElement {
         );
 
     let picker_popover = nsh_base::popover()
-        .placement(Placement::Left)
+        .placement(move || {
+            if layout_rtl() {
+                Placement::Right
+            } else {
+                Placement::Left
+            }
+        })
         .align(Align::Center)
         .offset(px(10.0))
         .margin(px(12.0))
@@ -1088,7 +1368,9 @@ fn color_control(state: SiteState) -> AnyElement {
                             nsh_base::color_area()
                                 .w_full()
                                 .h(px(152.0))
-                                .accessibility_label("Saturation and brightness")
+                                .accessibility_label(move || {
+                                    SharedString::from(i18n::tr("inspector.color_sat_bright_a11y"))
+                                })
                                 .panel_style(|s| {
                                     s.rounded(px(ui::RADIUS_MD))
                                         .border_1()
@@ -1115,7 +1397,9 @@ fn color_control(state: SiteState) -> AnyElement {
                                 .channel(ColorChannel::Hue)
                                 .w_full()
                                 .h(px(20.0))
-                                .accessibility_label("Hue")
+                                .accessibility_label(move || {
+                                    SharedString::from(i18n::tr("inspector.color_hue_a11y"))
+                                })
                                 .track_style(|s| s.h(px(12.0)).rounded_full())
                                 .thumb_style(|s| {
                                     s.size(px(18.0))
@@ -1156,8 +1440,16 @@ fn color_control(state: SiteState) -> AnyElement {
                                     nsh_base::color_field()
                                         .test_id("popover-color-field")
                                         .format(ColorFormat::Hex)
-                                        .placeholder("#2563eb or rgb()")
-                                        .accessibility_label("Color value")
+                                        .placeholder(move || {
+                                            Some(SharedString::from(i18n::tr(
+                                                "inspector.color_value_placeholder",
+                                            )))
+                                        })
+                                        .accessibility_label(move || {
+                                            SharedString::from(i18n::tr(
+                                                "inspector.color_value_a11y",
+                                            ))
+                                        })
                                         .flex_1()
                                         .min_w(px(0.0))
                                         .h(px(32.0))
@@ -1177,18 +1469,17 @@ fn color_control(state: SiteState) -> AnyElement {
     let hex_input = view()
         .flex_1()
         .min_w(px(0.0))
-        .h(px(36.0))
+        .h(px(34.0))
         .px(px(10.0))
         .flex_row()
         .items_center()
         .gap(px(6.0))
         .rounded(px(ui::RADIUS_MD))
-        .border_1()
-        .border_color(theme::line())
-        .bg(theme::sheet())
+        .bg(theme::raised())
         .focus_within(|s| {
-            s.outline(px(2.0))
-                .outline_color(theme::primary())
+            s.bg(theme::sheet())
+                .outline(px(2.0))
+                .outline_color(theme::focus_ring())
                 .outline_offset(px(0.0))
         })
         .child(
@@ -1212,10 +1503,10 @@ fn color_control(state: SiteState) -> AnyElement {
                         state.ink_color.get().map_or_else(String::new, InkColor::hex)
                     })
                 })
-                .placeholder("Original")
+                .placeholder(move || i18n::tr("inspector.color_original"))
                 .placeholder_color(move || color(theme::quiet()))
-                .caret_color(move || color(theme::primary()))
-                .label("Custom hex color")
+                .caret_color(move || color(theme::ink()))
+                .label(move || SharedString::from(i18n::tr("inspector.color_hex_a11y")))
                 .on_change(move |raw: &str| {
                     if raw.trim().is_empty() {
                         draft.set(Some(String::new()));
@@ -1261,11 +1552,11 @@ fn color_control(state: SiteState) -> AnyElement {
                 .flex_row()
                 .items_center()
                 .justify_between()
-                .child(ui::field_label("Ink color"))
+                .child(ui::field_label_reactive(|| i18n::tr("inspector.ink_color")))
                 .child(
                     text(move || match state.ink_color.get() {
-                        Some(c) => format!("{}  {}", c.name(), c.hex()),
-                        None => "Original  default".to_owned(),
+                        Some(c) => format!("{}  {}", c.localized_name(), c.hex()),
+                        None => i18n::tr("inspector.color_original_readout"),
                     })
                     .test_id("active-color-readout")
                     .font_family(theme::mono())
@@ -1288,33 +1579,43 @@ fn color_control(state: SiteState) -> AnyElement {
 }
 
 fn variant_control(state: SiteState) -> AnyElement {
-    let mut tabs = ui::segmented_tabs();
+    let mut tabs = ui::compact_segmented_tabs();
     for variant in [KubaiVariant::Color, KubaiVariant::Soft] {
         tabs = tabs.child(
-            ui::option_tab(variant.label())
+            ui::compact_option_tab_reactive(move || variant.localized_label())
                 .selected(move || state.variant.get() == variant)
                 .on_press(move |_: &()| state.set_variant(variant)),
         );
     }
     view()
-        .gap(px(6.0))
-        .child(ui::field_label("Palette style"))
+        .w_full()
+        .min_h(px(34.0))
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .gap(px(10.0))
+        .child(ui::field_label_reactive(|| i18n::tr("inspector.palette_style")))
         .child(tabs)
         .into_element()
 }
 
 fn line_variant_control(state: SiteState) -> AnyElement {
-    let mut tabs = ui::segmented_tabs();
+    let mut tabs = ui::compact_segmented_tabs();
     for variant in KubaiLineVariant::ALL {
         tabs = tabs.child(
-            ui::option_tab(variant.label())
+            ui::compact_option_tab_reactive(move || variant.localized_label())
                 .selected(move || state.line_variant.get() == variant)
                 .on_press(move |_: &()| state.set_line_variant(variant)),
         );
     }
     view()
-        .gap(px(6.0))
-        .child(ui::field_label("Line style"))
+        .w_full()
+        .min_h(px(34.0))
+        .flex_row()
+        .items_center()
+        .justify_between()
+        .gap(px(10.0))
+        .child(ui::field_label_reactive(|| i18n::tr("inspector.line_style")))
         .child(tabs)
         .into_element()
 }
@@ -1325,10 +1626,13 @@ fn motion_control(
     frame_count: Memo<usize>,
     exports_playback: bool,
 ) -> AnyElement {
-    let mut behavior_tabs = ui::segmented_tabs();
-    for (on, name) in [(false, "Static"), (true, "Animation")] {
+    let mut behavior_tabs = ui::compact_segmented_tabs();
+    for (on, key) in [
+        (false, "inspector.behavior_static"),
+        (true, "inspector.behavior_animation"),
+    ] {
         behavior_tabs = behavior_tabs.child(
-            ui::option_tab(name)
+            ui::compact_option_tab_reactive(move || i18n::tr(key))
                 .selected(move || state.motion.get() == on)
                 .on_press(move |_: &()| state.set_motion(on)),
         );
@@ -1346,32 +1650,41 @@ fn motion_control(
 
     view()
         .w_full()
-        .gap(px(12.0))
+        .gap(px(10.0))
         .child(
             view()
-                .gap(px(6.0))
-                .child(ui::field_label("Behavior"))
+                .w_full()
+                .min_h(px(34.0))
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(10.0))
+                .child(ui::field_label_reactive(|| i18n::tr("inspector.behavior")))
                 .child(behavior_tabs),
         )
         .child(when(
             move || state.motion.get(),
             move || {
-                let repeat_tabs = ui::segmented_tabs()
+                let repeat_tabs = ui::compact_segmented_tabs()
                     .test_id("repeat-mode-control")
                     .child(
-                        ui::option_tab("Trigger")
+                        ui::compact_option_tab_reactive(|| i18n::tr("inspector.repeat_trigger"))
                             .selected(move || !effective_loops.get())
                             .on_press(move |_: &()| state.set_repeat_mode(RepeatMode::Once))
-                            .accessibility_label("Trigger playback once"),
+                            .accessibility_label(move || {
+                                SharedString::from(i18n::tr("inspector.repeat_trigger_a11y"))
+                            }),
                     )
                     .child(
-                        ui::option_tab("Loop")
+                        ui::compact_option_tab_reactive(|| i18n::tr("inspector.repeat_loop"))
                             .selected(move || effective_loops.get())
                             .on_press(move |_: &()| state.set_repeat_mode(RepeatMode::Loop))
-                            .accessibility_label("Loop playback continuously"),
+                            .accessibility_label(move || {
+                                SharedString::from(i18n::tr("inspector.repeat_loop_a11y"))
+                            }),
                     );
 
-                let mut speed_tabs = ui::segmented_tabs().test_id("speed-control");
+                let mut speed_tabs = ui::compact_segmented_tabs().test_id("speed-control");
                 for (rate, label) in [
                     (0.5_f32, "0.5×"),
                     (1.0_f32, "1×"),
@@ -1379,10 +1692,15 @@ fn motion_control(
                     (2.0_f32, "2×"),
                 ] {
                     speed_tabs = speed_tabs.child(
-                        ui::option_tab(label)
+                        ui::compact_option_tab(label)
                             .selected(move || (state.speed.get() - rate).abs() < 0.05)
                             .on_press(move |_: &()| state.set_speed(rate))
-                            .accessibility_label(format!("Playback speed {label}")),
+                            .accessibility_label(move || {
+                                SharedString::from(i18n::tr_args(
+                                    "inspector.speed_a11y",
+                                    &[("rate", &label)],
+                                ))
+                            }),
                     );
                 }
 
@@ -1396,7 +1714,7 @@ fn motion_control(
                             .items_center()
                             .justify_between()
                             .gap(px(8.0))
-                            .child(ui::field_label("Frame range"))
+                            .child(ui::field_label_reactive(|| i18n::tr("inspector.frame_range")))
                             .child(
                                 view()
                                     .flex_row()
@@ -1418,7 +1736,7 @@ fn motion_control(
                                     .child(when(
                                         move || range_clipped.get(),
                                         move || {
-                                            ui::small_action("Reset")
+                                            ui::small_action_reactive(|| i18n::tr("nav.reset"))
                                                 .test_id("frame-range-reset")
                                                 .on_press(move |_: &()| {
                                                     state.set_frame_range(0.0, 1.0, None)
@@ -1439,16 +1757,22 @@ fn motion_control(
                                 let (lo, hi) = state.playback_options().frame_bounds(count);
                                 Some(SliderValue::Range(lo as f64, hi as f64))
                             })
-                            .start_accessibility_label("Animation start frame")
-                            .accessibility_label("Animation end frame")
+                            .start_accessibility_label(move || {
+                                SharedString::from(i18n::tr("inspector.start_frame_a11y"))
+                            })
+                            .accessibility_label(move || {
+                                SharedString::from(i18n::tr("inspector.end_frame_a11y"))
+                            })
                             .track_style(|s| s.h(px(22.0)).justify_center())
-                            .indicator_style(|s| s.h(px(4.0)).rounded_full().bg(theme::line()))
-                            .range_style(|s| s.rounded_full().bg(theme::primary()))
+                            .indicator_style(|s| {
+                                s.h(px(3.0)).rounded_full().bg(theme::line_strong())
+                            })
+                            .range_style(|s| s.rounded_full().bg(theme::ink()))
                             .thumb_style(|s| {
-                                s.size(px(14.0))
+                                s.size(px(12.0))
                                     .rounded_full()
                                     .border_2()
-                                    .border_color(theme::primary())
+                                    .border_color(theme::ink())
                                     .bg(theme::sheet())
                             })
                             .on_change(move |val: &SliderValue| {
@@ -1477,22 +1801,28 @@ fn motion_control(
 
                 view()
                     .w_full()
-                    .gap(px(12.0))
+                    .gap(px(10.0))
                     .child(
                         view()
-                            .gap(px(6.0))
+                            .w_full()
+                            .min_h(px(34.0))
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(10.0))
                             .child(
                                 view()
-                                    .flex_row()
-                                    .items_center()
-                                    .justify_between()
-                                    .gap(px(8.0))
-                                    .child(ui::field_label("Playback"))
+                                    .flex_col()
+                                    .gap(px(1.0))
+                                    .child(ui::field_label_reactive(|| {
+                                        i18n::tr("inspector.playback")
+                                    }))
                                     .when(!exports_playback, |v| {
                                         v.child(
-                                            text("Preview only")
+                                            text(move || i18n::tr("inspector.preview_only"))
                                                 .font_family(theme::sans())
-                                                .text_size(px(11.0))
+                                                .text_size(px(10.0))
+                                                .line_height(px(13.0))
                                                 .text_color(theme::quiet()),
                                         )
                                     }),
@@ -1501,8 +1831,13 @@ fn motion_control(
                     )
                     .child(
                         view()
-                            .gap(px(6.0))
-                            .child(ui::field_label("Speed"))
+                            .w_full()
+                            .min_h(px(34.0))
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(10.0))
+                            .child(ui::field_label_reactive(|| i18n::tr("inspector.speed")))
                             .child(speed_tabs),
                     )
                     .child(frame_range_control)

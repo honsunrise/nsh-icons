@@ -1,7 +1,9 @@
-//! Gallery index rail: unified icon set catalog and live per-set hit counts
-//! driven by the single global search box.
+//! Slim 232px Monochrome Studio navigation rail: 56px borderless brand header,
+//! underline motion tabs, borderless license filter, 34px set rows, and 48px icon footer.
+use super::chrome_icons::Lucide;
 use super::components as ui;
 use crate::{
+    i18n,
     model::{self, Library, MotionFilter, SetFilter},
     state::{SetMatch, SiteState},
     store::CollectionKind,
@@ -9,19 +11,18 @@ use crate::{
 };
 use nsh_base::{SelectItem, SelectValue};
 use nsh_core::prelude::*;
-use super::chrome_icons::Lucide;
 use std::time::Duration;
 
-fn group_heading(title: &'static str) -> AnyElement {
+fn group_heading(title: impl Into<SharedString>) -> AnyElement {
     view()
         .w_full()
         .px(px(10.0))
-        .pt(px(14.0))
-        .pb(px(6.0))
+        .pt(px(16.0))
+        .pb(px(5.0))
         .child(
-            text(title)
+            text(title.into())
                 .font_family(theme::sans())
-                .font_weight(FontWeight::SEMIBOLD)
+                .font_weight(FontWeight::MEDIUM)
                 .text_size(px(11.0))
                 .line_height(px(15.0))
                 .text_color(theme::quiet()),
@@ -31,12 +32,12 @@ fn group_heading(title: &'static str) -> AnyElement {
 
 fn library_detail(library: Library) -> String {
     match library.kind() {
-        CollectionKind::KubaiLayered => "nsh-icons-kubai · layered".to_owned(),
+        CollectionKind::KubaiLayered => i18n::tr("nav.detail_layered"),
         CollectionKind::KubaiDuotone => "nsh-icons-kubai/duotone".to_owned(),
         CollectionKind::KubaiLine => "nsh-icons-kubai/line".to_owned(),
         CollectionKind::Publisher => {
             if library.is_animated_set() {
-                format!("{} · animated", library.crate_name())
+                i18n::tr_args("nav.detail_animated", &[("crate", &library.crate_name())])
             } else {
                 library.crate_name().to_owned()
             }
@@ -95,8 +96,8 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                 .position(|library| *library == selected)
         };
         if let Some(index) = index {
-            let center = (viewport.get_untracked() * 0.5 - 24.0).max(0.0);
-            let target = (index as f32 * 42.0 - center).max(0.0);
+            let center = (viewport.get_untracked() * 0.5 - 18.0).max(0.0);
+            let target = (index as f32 * 36.0 - center).max(0.0);
             set_timeout(Duration::from_millis(16), move || {
                 list.scroll_to(point(px(0.0), px(target)), false);
             });
@@ -105,14 +106,17 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
     view()
         .test_id("icon-set-navigation")
         .role(AccessibilityRole::Navigation)
-        .label("Icon sets")
+        .label(move || SharedString::from(i18n::tr("nav.icon_sets")))
         .w_full()
         .h_full()
         .min_h(px(0.0))
         .flex_col()
-        .gap(px(14.0))
         .child(
             view()
+                .w_full()
+                .h(px(56.0))
+                .flex_shrink_0()
+                .px(px(16.0))
                 .flex_row()
                 .items_center()
                 .justify_between()
@@ -121,96 +125,112 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                     view()
                         .flex_row()
                         .items_center()
-                        .gap(px(10.0))
+                        .gap(px(9.0))
+                        .tooltip(ui::text_tooltip_reactive(
+                            move || {
+                                let sets = model::count(model::total_set_count());
+                                let icons = model::count(model::total_icon_count());
+                                i18n::tr_args(
+                                    "nav.catalog_summary",
+                                    &[("sets", &sets), ("icons", &icons)],
+                                )
+                            },
+                            Placement::Bottom,
+                        ))
                         .child(
                             image(crate::assets::BRAND_LOGO)
-                                .size(px(36.0))
+                                .size(px(26.0))
                                 .flex_shrink_0(),
                         )
                         .child(
-                            view()
-                                .gap(px(1.0))
-                                .child(
-                                    text("nsh-icons")
-                                        .font_family(theme::sans())
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .text_size(px(15.0))
-                                        .line_height(px(19.0))
-                                        .text_color(theme::ink()),
-                                )
-                                .child(
-                                    text(format!(
-                                        "{} sets, {} icons",
-                                        model::count(model::total_set_count()),
-                                        model::count(model::total_icon_count())
-                                    ))
-                                    .font_family(theme::mono())
-                                    .tabular_nums()
-                                    .text_size(px(11.0))
-                                    .line_height(px(15.0))
-                                    .text_color(theme::quiet()),
-                                ),
+                            text("NSH Icons")
+                                .font_family(theme::sans())
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_size(px(15.0))
+                                .line_height(px(20.0))
+                                .text_color(theme::ink()),
                         ),
                 )
                 .when(compact, |v| {
                     v.child(
-                        ui::icon_button(Lucide::X, "Close icon sets")
+                        ui::icon_button_reactive(Lucide::X, || i18n::tr("nav.close_icon_sets"))
                             .on_press(move |_: &()| open.set(false)),
                     )
                 }),
         )
-        .child(motion_filter_tabs(state))
-        .child(license_filter(state))
         .child(
             view()
-                .flex_row()
-                .items_center()
-                .justify_between()
-                .px(px(2.0))
+                .w_full()
+                .flex_shrink_0()
+                .px(px(14.0))
+                .pt(px(2.0))
+                .pb(px(4.0))
+                .gap(px(8.0))
+                .child(motion_filter_tabs(state))
+                .child(license_filter(state))
                 .child(
-                    text(move || {
-                        if has_query.get() {
-                            if state.global_search_failed.get() {
-                                "Global index unavailable".to_owned()
-                            } else if state.global_search_loading.get() {
-                                "Searching all sets…".to_owned()
-                            } else {
-                                format!("{} matching sets", visible_count.get())
-                            }
-                        } else {
-                            match state.motion_filter.get() {
-                                MotionFilter::All => format!("{} sets shown", visible_count.get()),
-                                MotionFilter::Animated => {
-                                    format!("{} sets with animated icons", visible_count.get())
+                    view()
+                        .h(px(24.0))
+                        .flex_row()
+                        .items_center()
+                        .justify_between()
+                        .px(px(4.0))
+                        .child(
+                            text(move || {
+                                let count = visible_count.get();
+                                if has_query.get() {
+                                    if state.global_search_failed.get() {
+                                        i18n::tr("nav.status.global_unavailable")
+                                    } else if state.global_search_loading.get() {
+                                        i18n::tr("nav.status.searching")
+                                    } else {
+                                        i18n::tr_args(
+                                            "nav.status.matching_sets",
+                                            &[("count", &count)],
+                                        )
+                                    }
+                                } else {
+                                    match state.motion_filter.get() {
+                                        MotionFilter::All => i18n::tr_args(
+                                            "nav.status.sets_shown",
+                                            &[("count", &count)],
+                                        ),
+                                        MotionFilter::Animated => i18n::tr_args(
+                                            "nav.status.animated_sets",
+                                            &[("count", &count)],
+                                        ),
+                                        MotionFilter::Static => i18n::tr_args(
+                                            "nav.status.static_sets",
+                                            &[("count", &count)],
+                                        ),
+                                    }
                                 }
-                                MotionFilter::Static => {
-                                    format!("{} sets with static icons", visible_count.get())
-                                }
-                            }
-                        }
-                    })
-                    .test_id("sidebar-set-count")
-                    .font_family(theme::sans())
-                    .tabular_nums()
-                    .text_size(px(12.0))
-                    .text_color(theme::quiet()),
-                )
-                .child(when(
-                    move || {
-                        has_query.get()
-                            || state.set_filter.get() != SetFilter::All
-                            || state.motion_filter.get() != MotionFilter::All
-                    },
-                    move || {
-                        ui::small_action("Reset").on_press(move |_: &()| {
-                            if has_query.get_untracked() {
-                                state.set_query(String::new());
-                            }
-                            state.set_filter_mode(SetFilter::All);
-                            state.set_motion_filter(MotionFilter::All);
-                        })
-                    },
-                )),
+                            })
+                            .test_id("sidebar-set-count")
+                            .font_family(theme::sans())
+                            .tabular_nums()
+                            .text_size(px(11.0))
+                            .text_color(theme::quiet()),
+                        )
+                        .child(when(
+                            move || {
+                                has_query.get()
+                                    || state.set_filter.get() != SetFilter::All
+                                    || state.motion_filter.get() != MotionFilter::All
+                            },
+                            move || {
+                                ui::small_action_reactive(|| i18n::tr("nav.reset")).on_press(
+                                    move |_: &()| {
+                                        if has_query.get_untracked() {
+                                            state.set_query(String::new());
+                                        }
+                                        state.set_filter_mode(SetFilter::All);
+                                        state.set_motion_filter(MotionFilter::All);
+                                    },
+                                )
+                            },
+                        )),
+                ),
         )
         .child(
             view()
@@ -218,6 +238,7 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                 .flex_1()
                 .min_h(px(0.0))
                 .w_full()
+                .px(px(10.0))
                 .child(
                     scroll()
                         .test_id("icon-set-list")
@@ -234,6 +255,7 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                             viewport.set(event.size.height.0);
                         })
                         .child(dynamic(move || {
+                            let _lang = i18n::active_locale();
                             if has_query.get() {
                                 let matches = state.search_set_matches.get();
                                 if matches.is_empty() {
@@ -256,10 +278,10 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                             .top_0()
                             .left_0()
                             .right_0()
-                            .h(px(28.0))
+                            .h(px(14.0))
                             .pointer_events(PointerEvents::None)
                             .bg_linear_to_b()
-                            .gradient_from(theme::background())
+                            .gradient_from(theme::sidebar())
                             .gradient_to(transparent_black())
                     },
                 ))
@@ -271,37 +293,53 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                             .bottom_0()
                             .left_0()
                             .right_0()
-                            .h(px(36.0))
+                            .h(px(14.0))
                             .pointer_events(PointerEvents::None)
                             .bg_linear_to_b()
                             .gradient_from(transparent_black())
-                            .gradient_to(theme::background())
+                            .gradient_to(theme::sidebar())
                     },
                 )),
         )
         .child(
             view()
+                .test_id("sidebar-footer")
+                .relative()
                 .w_full()
+                .h(px(48.0))
                 .flex_shrink_0()
-                .gap(px(2.0))
-                .pt(px(10.0))
-                .border_t_1()
-                .border_color(theme::line())
-                .child(ui::small_link("GitHub repository", model::REPOSITORY))
+                .px(px(10.0))
+                .bg(theme::sidebar())
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(6.0))
                 .child(
-                    ui::footer_action("License policy & tiers")
-                        .test_id("open-license-policy")
-                        .on_press(move |_: &()| {
-                            open.set(false);
-                            state.open_license_policy();
-                        }),
+                    view()
+                        .absolute()
+                        .top_0()
+                        .left(px(14.0))
+                        .right(px(14.0))
+                        .h(px(1.0))
+                        .bg(theme::line())
+                        .pointer_events(PointerEvents::None),
                 )
+                .child(ui::footer_nsh_credit())
                 .child(
-                    text("Built with Native Shell · Offline catalog")
-                        .font_family(theme::sans())
-                        .text_size(px(11.0))
-                        .line_height(px(22.0))
-                        .text_color(theme::quiet()),
+                    view()
+                        .flex_shrink_0()
+                        .flex_row()
+                        .items_center()
+                        .gap(px(4.0))
+                        .child(
+                            ui::footer_license_action()
+                                .test_id("open-license-policy")
+                                .on_press(move |_: &()| {
+                                    open.set(false);
+                                    state.open_license_policy();
+                                }),
+                        )
+                        .child(ui::footer_github_icon_link()),
                 ),
         )
         .into_element()
@@ -316,7 +354,7 @@ fn browse_set_list(
     let mut navigation = ui::set_navigation();
     let has_recommended = libraries.iter().any(|library| library.is_recommended());
     if has_recommended {
-        navigation = navigation.child(group_heading("Recommended"));
+        navigation = navigation.child(group_heading(i18n::tr("nav.group.recommended")));
     }
     let mut rest_started = false;
     let motion_filter = state.motion_filter.get();
@@ -324,25 +362,26 @@ fn browse_set_list(
         if !library.is_recommended() && !rest_started {
             rest_started = true;
             let heading = if has_recommended {
-                "More sets"
+                i18n::tr("nav.group.more_sets")
             } else {
-                "All sets"
+                i18n::tr("nav.group.all_sets")
             };
             navigation = navigation.child(group_heading(heading));
         }
         let detail = library_detail(library);
         let shown_count = motion_filter.library_count(library);
+        let a11y = i18n::tr_args(
+            "nav.select_set",
+            &[("name", &library.name()), ("detail", &detail)],
+        );
         navigation = navigation.child(
             ui::set_row(
                 library.name(),
-                detail.clone(),
+                detail,
                 model::count(shown_count),
-                motion_filter == MotionFilter::Animated,
+                move || state.library.get() == library || state.loading.get() == Some(library),
             )
-            .selected(move || {
-                state.library.get() == library || state.loading.get() == Some(library)
-            })
-            .accessibility_label(format!("Select icon set {} ({detail})", library.name()))
+            .accessibility_label(a11y)
             .on_press(move |_: &()| {
                 state.set_library(library);
                 open.set(false);
@@ -351,6 +390,7 @@ fn browse_set_list(
     }
     view()
         .w_full()
+        .pb(px(10.0))
         .on_layout(move |bounds: &Bounds<Points>| {
             content_height.set(bounds.size.height.0);
         })
@@ -364,41 +404,48 @@ fn search_set_list(
     matches: Vec<SetMatch>,
     content_height: Signal<f32>,
 ) -> AnyElement {
-    let mut navigation = ui::set_navigation().child(group_heading("Matching sets"));
+    let mut navigation =
+        ui::set_navigation().child(group_heading(i18n::tr("nav.group.matching_sets")));
     for entry in matches {
         let library = entry.library;
         let detail = library_detail(library);
-        let (badge, label, has_hits) = match entry.icon_matches {
+        let (badge, label) = match entry.icon_matches {
             Some(n) if n > 0 => (
                 model::count(n),
-                format!("Select icon set {} ({n} matching icons)", library.name()),
-                true,
+                i18n::tr_args(
+                    "nav.select_set_matches",
+                    &[("name", &library.name()), ("count", &n)],
+                ),
             ),
             Some(_) => (
-                "Set".to_owned(),
-                format!("Open icon set {} ({detail})", library.name()),
-                false,
+                i18n::tr("nav.set_badge"),
+                i18n::tr_args(
+                    "nav.open_set",
+                    &[("name", &library.name()), ("detail", &detail)],
+                ),
             ),
             None => (
                 "…".to_owned(),
-                format!("Open icon set {} ({detail})", library.name()),
-                false,
+                i18n::tr_args(
+                    "nav.open_set",
+                    &[("name", &library.name()), ("detail", &detail)],
+                ),
             ),
         };
         navigation = navigation.child(
-            ui::set_row(library.name(), detail, badge, has_hits)
-                .selected(move || {
-                    state.library.get() == library || state.loading.get() == Some(library)
-                })
-                .accessibility_label(label)
-                .on_press(move |_: &()| {
-                    state.set_library_from_search(library, entry.icon_matches, entry.name_matched);
-                    open.set(false);
-                }),
+            ui::set_row(library.name(), detail, badge, move || {
+                state.library.get() == library || state.loading.get() == Some(library)
+            })
+            .accessibility_label(label)
+            .on_press(move |_: &()| {
+                state.set_library_from_search(library, entry.icon_matches, entry.name_matched);
+                open.set(false);
+            }),
         );
     }
     view()
         .w_full()
+        .pb(px(10.0))
         .on_layout(move |bounds: &Bounds<Points>| {
             content_height.set(bounds.size.height.0);
         })
@@ -418,9 +465,9 @@ fn empty_set_results(state: SiteState) -> AnyElement {
             text(move || {
                 let needle = state.query.with(|q| q.trim().to_owned());
                 if needle.is_empty() {
-                    "No sets match this filter".to_owned()
+                    i18n::tr("nav.empty_filter")
                 } else {
-                    format!("No sets match “{needle}”")
+                    i18n::tr_args("nav.empty_query", &[("query", &needle)])
                 }
             })
             .w_full()
@@ -431,47 +478,62 @@ fn empty_set_results(state: SiteState) -> AnyElement {
             .line_height(px(18.0))
             .text_color(theme::quiet()),
         )
-        .child(ui::small_action("Clear filters").on_press(move |_: &()| {
-            state.set_query(String::new());
-            state.set_filter_mode(SetFilter::All);
-            state.set_motion_filter(MotionFilter::All);
-        }))
+        .child(
+            ui::small_action_reactive(|| i18n::tr("nav.clear_filters")).on_press(move |_: &()| {
+                state.set_query(String::new());
+                state.set_filter_mode(SetFilter::All);
+                state.set_motion_filter(MotionFilter::All);
+            }),
+        )
         .into_element()
 }
 
 fn motion_filter_tabs(state: SiteState) -> AnyElement {
-    let mut tabs = ui::segmented_tabs().test_id("motion-filter");
+    let mut tabs = ui::underline_tabs().test_id("motion-filter");
     for mode in MotionFilter::ALL {
         tabs = tabs.child(
-            ui::option_tab(mode.label())
-                .selected(move || state.motion_filter.get() == mode)
-                .on_press(move |_: &()| state.set_motion_filter(mode))
-                .accessibility_label(format!("Filter icons: {}", mode.label())),
+            ui::underline_tab(
+                move || mode.localized_label(),
+                move || state.motion_filter.get() == mode,
+            )
+            .on_press(move |_: &()| state.set_motion_filter(mode))
+            .accessibility_label(move || {
+                let label = mode.localized_label();
+                SharedString::from(i18n::tr_args(
+                    "nav.filter_motion_a11y",
+                    &[("label", &label)],
+                ))
+            }),
         );
     }
     tabs.into_element()
 }
 
 fn license_filter(state: SiteState) -> AnyElement {
-    ui::sidebar_select("license-tier-select", move || match state.set_filter.get() {
-        SetFilter::All => "All licenses".to_owned(),
-        SetFilter::Tier(tier) => tier.label().to_owned(),
-    })
+    ui::sidebar_select(
+        "license-tier-select",
+        move || state.set_filter.get() != SetFilter::All,
+        move || match state.set_filter.get() {
+            SetFilter::All => i18n::tr("nav.all_licenses"),
+            SetFilter::Tier(tier) => tier.localized_label(),
+        },
+    )
     .items(move || {
+        let total = model::total_set_count();
         let mut items = vec![SelectItem::new(
             "all",
-            format!("All licenses ({})", model::total_set_count()),
+            i18n::tr_args("nav.all_licenses_count", &[("count", &total)]),
         )];
         for (tier, count) in model::tier_counts() {
             items.push(SelectItem::new(
                 tier.id(),
-                format!("{} · {}", tier.label(), count),
+                format!("{} · {}", tier.localized_label(), count),
             ));
         }
         items
     })
     .value(move || SelectValue::from(state.set_filter.get().id()))
-    .accessibility_label("Filter icon sets by license tier")
+    .accessibility_label(move || Some(SharedString::from(i18n::tr("nav.filter_license_a11y"))))
     .on_change(move |value: &Option<SharedString>| {
         let mode = value.as_deref().map(SetFilter::from_id).unwrap_or_default();
         state.set_filter_mode(mode);

@@ -40,9 +40,9 @@ pub fn docked_inspector() -> bool {
 
 pub fn docked_inspector_width() -> f32 {
     if window().width.0 >= WIDE_INSPECTOR {
-        420.0
+        384.0
     } else {
-        388.0
+        360.0
     }
 }
 
@@ -232,7 +232,7 @@ pub struct SiteState {
     /// Active in-app license reader sheet state.
     pub license_sheet: Signal<LicenseSheetMode>,
     pub detail_revealed: Stored<bool>,
-    pub size: Signal<u32>,
+    pub size: Signal<f32>,
     pub ink_color: Signal<Option<InkColor>>,
     pub stroke_width: Signal<f32>,
     pub snippet_kind: Signal<SnippetKind>,
@@ -343,7 +343,11 @@ impl SiteState {
         let global_search_loading = computed(move || {
             let _grev = store.global_search_rev.get();
             let q = query.get();
-            if q.trim().is_empty() || crate::store::global_search_failed() {
+            let raw = q.trim();
+            if raw.is_empty()
+                || crate::search::normalize(raw).is_empty()
+                || crate::store::global_search_failed()
+            {
                 return false;
             }
             store.get_or_fetch_global_search().is_none()
@@ -357,9 +361,12 @@ impl SiteState {
             if trimmed.is_empty() {
                 return Vec::new();
             }
+            let norm_query = crate::search::normalize(trimmed);
+            if norm_query.is_empty() {
+                return Vec::new();
+            }
             let filter_mode = set_filter.get();
             let mf = motion_filter.get();
-            let norm_query = crate::search::normalize(trimmed);
             let expanded = crate::search::ExpandedQuery::parse(trimmed);
             let global_counts = store
                 .get_or_fetch_global_search()
@@ -568,7 +575,12 @@ impl SiteState {
     }
 
     pub fn open_license(self, library: Library) {
-        let _ = self.store.get_or_fetch_license(library.license_key());
+        let key = library.license_key();
+        if crate::store::license_failed(key) {
+            self.store.retry_license(key);
+        } else {
+            let _ = self.store.get_or_fetch_license(key);
+        }
         self.license_sheet.set(LicenseSheetMode::Library(library));
     }
 
@@ -638,7 +650,12 @@ impl SiteState {
             return;
         }
         self.invalidate_install_copy();
-        let ready = self.store.get_or_fetch_index(next.0).is_some();
+        let ready = if crate::store::index_failed(next.0) {
+            self.store.retry_index(next.0);
+            false
+        } else {
+            self.store.get_or_fetch_index(next.0).is_some()
+        };
         batch(|| {
             self.library.set(next);
             self.loading.set(if ready { None } else { Some(next) });
@@ -656,7 +673,10 @@ impl SiteState {
             self.inspect.set(false);
         });
         if !ready {
-            announce_for_accessibility(format!("Loading {}.", next.name()));
+            announce_for_accessibility(crate::i18n::tr_args(
+                "grid.loading_a11y",
+                &[("name", &next.name())],
+            ));
         }
     }
 
@@ -710,9 +730,9 @@ impl SiteState {
         }
         let revision = self.filter_revision.get_untracked();
         let message = match scope {
-            ClearScope::Search => "Search cleared",
-            ClearScope::Category => "Category cleared",
-            ClearScope::All => "Filters cleared",
+            ClearScope::Search => "toast.search_cleared",
+            ClearScope::Category => "toast.category_cleared",
+            ClearScope::All => "toast.filters_cleared",
         };
         self.toast.push(ClearedFilters {
             query,
@@ -734,8 +754,8 @@ impl SiteState {
         self.pending_scroll.set(Some(data.scroll));
     }
 
-    pub fn set_size(self, size: u32) {
-        self.size.set(size);
+    pub fn set_size(self, size: f32) {
+        self.size.set(crate::model::normalize_size(size));
     }
 
     pub fn set_ink_color(self, color: Option<InkColor>) {
@@ -743,7 +763,8 @@ impl SiteState {
     }
 
     pub fn set_stroke_width(self, width: f32) {
-        self.stroke_width.set(width);
+        self.stroke_width
+            .set(crate::model::normalize_stroke_width(width));
     }
 
     pub fn set_snippet_kind(self, kind: SnippetKind) {

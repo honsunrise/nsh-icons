@@ -1,12 +1,12 @@
 # nsh-icons-kubai
 
-Wraps [Kubai Icons](https://github.com/kubai087/kubai-icons) (`0.24.2`) as a Rust & TSX (`nshm`) icon library for [Native Shell (nsh.dev)](https://nsh.dev/). Contains **5,424 icons** across all three animated upstream styles:
+Wraps [Kubai Icons](https://github.com/kubai087/kubai-icons) (`0.28.2`) as a Rust & TSX (`nshm`) icon library for [Native Shell (nsh.dev)](https://nsh.dev/). Contains **5,430 icons** across all three animated upstream styles:
 
-- **Layered** (`nsh_icons_kubai::*`, `nsh-icons-kubai`): **3,160 icons** (995 base icons plus 2,165 badge / off variants) with `Color` / `Soft` palettes and 61-pose sampled vector animation.
+- **Layered** (`nsh_icons_kubai::*`, `nsh-icons-kubai`): **3,166 icons** (1,001 base icons plus 2,165 badge / off variants) with `Color` / `Soft` palettes and 61-pose sampled vector animation.
 - **Two-tone solid (Duotone)** (`nsh_icons_kubai::duotone`, `nsh-icons-kubai/duotone`): **814 icons** on a 16×16 grid rendered natively in Rust with overshoot hover animations.
 - **Line** (`nsh_icons_kubai::line`, `nsh-icons-kubai/line`): **1,450 icons** on a 24×24 grid with 3 optical stroke snapshots (`1.5`, `2`, `2.5`), 4 variants (`Outline`, `LineDuo`, `Fill`, `SolidTint`), and native spring, keyframe, scan, and looping animations.
 
-This crate belongs to the [nsh-icons](https://github.com/honsunrise/nsh-icons) repository; `nsh-icons-lucide` in the same repository provides Lucide icons. No React, WebView, runtime JavaScript, network downloads, or manual asset registration are required. This crate is not an npm package and has not been published to crates.io.
+This crate belongs to the [nsh-icons](https://github.com/honsunrise/nsh-icons) repository; `nsh-icons-lucide` in the same repository provides Lucide icons. No React, WebView, runtime JavaScript, network downloads, or manual asset registration are required.
 
 ## Integration
 
@@ -20,7 +20,7 @@ In TSX apps, every Kubai style works with both the unified `nsh-icons-core` `<Ic
 
 ```toml
 [dependencies]
-nsh-icons-kubai = "0.1.0"
+nsh-icons-kubai = "0.1.1"
 nsh-core = "0.10.0"
 ```
 
@@ -114,10 +114,11 @@ The entire enabled catalog is embedded at compile time, with no promise of trimm
 
 | Usage | Dependency configuration |
 | --- | --- |
-| Static + animation + NSH (default) | `nsh-icons-kubai = "0.1.0"` |
-| NSH static icons only | `default-features = false, features = ["nsh"]` |
-| Static SVG export only, no NSH dependency | `default-features = false` |
-| Consume the animation frames yourself, no NSH dependency | `default-features = false, features = ["animation"]` |
+| Static + animation + NSH (default) | `nsh-icons-kubai = "0.1.1"` |
+| NSH static icons only (embedded catalog, no motion frames) | `default-features = false, features = ["data", "nsh"]` |
+| Static SVG export only, no NSH dependency | `default-features = false, features = ["data"]` |
+| Consume the animation frames yourself, no NSH dependency | `default-features = false, features = ["data", "animation"]` |
+| Renderer helpers only, no embedded data (for external packs, e.g. catalog website) | `default-features = false, features = ["nsh"]` |
 
 `example-macos` is for the native example only and additionally enables the macOS host; normal applications should not enable it.
 
@@ -133,7 +134,7 @@ cargo run -p nsh-icons-kubai --features example-macos --example gallery
 cargo run -p nsh-icons-kubai --features example-macos --example gallery -- --animate --light
 
 # No NSH host: export static SVGs + 61 poses.
-cargo run -p nsh-icons-kubai --no-default-features --features animation --example export -- folder target/export
+cargo run -p nsh-icons-kubai --no-default-features --features data,animation --example export -- folder target/export
 ```
 
 Icon SVGs carry their own `viewBox` and an intrinsic size of 96×96; the display size is determined by the NSH element style. The library's adapter uses cross-platform NSH APIs; the window launcher this crate provides supports macOS only, and other platforms must use the application's own NSH host. A TUI is not suitable for displaying these vector icons.
@@ -144,7 +145,7 @@ Consuming this crate requires only Rust; the generated assets and catalog are co
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons.git /tmp/kubai-icons
-git -C /tmp/kubai-icons checkout a4e5b68f086d701db8d6beea54a7eb86991b4786
+git -C /tmp/kubai-icons checkout bf69105c8856fa7157192b088a6c6410e08fb282
 cargo xtask kubai generate /tmp/kubai-icons
 cargo test -p nsh-icons-kubai --all-features
 ```
@@ -162,7 +163,7 @@ The script verifies fixed SHA-256 hashes; sources, versions, and font fingerprin
 ## Licensing
 
 - Wrapper code: [MIT](LICENSE).
-- Kubai icons and the derived palette algorithm: [upstream MIT](LICENSE-ICONS), source version `0.24.2` / commit `a4e5b68f086d701db8d6beea54a7eb86991b4786`.
+- Kubai icons and the derived palette algorithm: [upstream MIT](LICENSE-ICONS), source version `0.28.2` / commit `bf69105c8856fa7157192b088a6c6410e08fb282`.
 - Glyph paths: [JetBrains Mono OFL-1.1](LICENSE-JETBRAINS-MONO), [Noto OFL-1.1](LICENSE-NOTO).
 
 Keep the copyright and license files above. This project is not an official Kubai or Native Shell distribution and does not include a license for their websites or brand marks.

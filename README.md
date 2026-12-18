@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/hero-light.svg" />
-    <img alt="nsh-icons — 267 open icon sets and 475,603 SVGs (11,102 animated) for Native Shell Rust and TSX apps" src="docs/hero-light.svg" width="100%" />
+    <img alt="nsh-icons — 267 open icon sets and 475,609 SVGs (11,108 animated) for Native Shell Rust and TSX apps" src="docs/hero-light.svg" width="100%" />
   </picture>
 </p>
 
@@ -15,7 +15,7 @@
 
 ---
 
-**nsh-icons** is an offline, native icon library ecosystem for [Native Shell (NSH)](https://nsh.dev/) (`>=0.10`), shipping **267 audited open icon sets** (**475,603 icons**, including **11,102 animated icons across 13 sets**) as standalone Rust crates and `nshm` modules, paired with a lazy-loaded NSH WebAssembly catalog.
+**nsh-icons** is an offline, native icon library ecosystem for [Native Shell (NSH)](https://nsh.dev/) (`>=0.10`), shipping **267 audited open icon sets** (**475,609 icons**, including **11,108 animated icons across 13 sets**) as standalone Rust crates and `nshm` modules, paired with a lazy-loaded NSH WebAssembly catalog.
 
 - **Zero runtime dependencies** — Original upstream SVGs are embedded at compile time; no network fetches, asset registration, or JS icon bundles.
 - **Unified API across all 267 sets** — Every icon set supports the same `nsh-icons-core` `<Icon icon={icon("...")} />` interface in TSX and `COLLECTION.icon("...")` lookup across all 264 standard SVG collections.
@@ -30,7 +30,7 @@ Install only the icon set crates your application needs.
 | Package | Icons | API & Capabilities |
 | --- | ---: | --- |
 | `nsh-icons-<prefix>` (264 sets, including `nsh-icons-lucide`, `nsh-icons-tabler`, `nsh-icons-line-md`, `nsh-icons-lucide-animated`, ...) | 470,179 | **Unified SVG collections** — on-demand zlib catalog (`COLLECTION.icon("name")` in Rust, `icon("name")` + `<Icon />` in TSX), including animated sets (`line-md`, `lucide-animated`, `heroicons-animated`, `animateicons`, `meteocons`, `svg-spinners`, `svg-loaders`, `struq`, `eos-icons`) |
-| [`nsh-icons-kubai`](crates/nsh-icons-kubai/README.md) | 5,424 | **Multi-style animated library (`0.24.2`)** — supports both unified `icon("name")` + `<Icon />` and dedicated multi-variant components across three styles: **Layered** (3,160, `Color`/`Soft`), **Duotone** (814), and **Line** (1,450, optical strokes & 4 variants) |
+| [`nsh-icons-kubai`](crates/nsh-icons-kubai/README.md) | 5,430 | **Multi-style animated library (`0.28.2`)** — supports both unified `icon("name")` + `<Icon />` and dedicated multi-variant components across three styles: **Layered** (3,166, `Color`/`Soft`), **Duotone** (814), and **Line** (1,450, optical strokes & 4 variants) |
 | `nsh-icons-core` | — | Shared SVG decoding, `Glyph`, `icon_set!`, SMIL/CSS animation sampler, double-buffered playback (`hover_icon`, `animated_icon`), and TSX `<Icon animated />` runtime |
 
 ## Quick Start
@@ -71,9 +71,9 @@ Runnable standalone project: [`examples/tsx-app`](examples/tsx-app/README.md).
 ```toml
 [dependencies]
 nsh-core = "0.10.0"
-nsh-icons-core = "0.1.0"
+nsh-icons-core = "0.1.1"
 nsh-icons-lucide = "0.1.0"
-nsh-icons-kubai = "0.1.0"
+nsh-icons-kubai = "0.1.1"
 nsh-icons-tabler = "0.1.0"
 ```
 
@@ -121,9 +121,9 @@ let home = nsh_icons_tabler::COLLECTION.icon("home").unwrap().svg();
 
 The [`website/`](website/) app is an NSH Rust/WebAssembly catalog showcasing all 267 sets with:
 
-- **12-language offline search** (Chinese Simplified/Traditional, English, Japanese, Korean, French, German, Spanish, Portuguese, Russian, Arabic, Hindi)
+- **12-language UI & offline search** (Chinese Simplified/Traditional, English, Japanese, Korean, French, German, Spanish, Portuguese, Russian, Arabic with RTL layout, Hindi)
 - **License tier filtering** (`Permissive`, `Attribution`, `Copyleft`, `Mixed / NC / ND`) and an **in-app License & Attribution Reader**
-- **Specimen Inspector** with 1:1 light-table preview, size/stroke/ink controls, timeline scrubbing and animation playback, and copy-ready TSX, Rust, and CLI install snippets
+- **Specimen Inspector** with optical zoom preview (up to `2.5×`, capped at `128px`), stepless decimal size & stroke-width controls, ink customization, timeline scrubbing and animation playback, and copy-ready TSX, Rust, and CLI install snippets
 - **Light & Dark Studio** themes
 
 ### Run locally

@@ -4,7 +4,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use flate2::Compression;
 use flate2::write::GzEncoder;
@@ -645,6 +645,68 @@ fn wait_for_deps_indexed(
     }
 }
 
+fn days_from_civil(year: i64, month: u32, day: u32) -> i64 {
+    let y = if month <= 2 { year - 1 } else { year };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = (y - era * 400) as u64;
+    let m = month as u64;
+    let d = day as u64;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe as i64 - 719_468
+}
+
+fn parse_retry_after_secs(output: &str, now_unix: i64) -> Option<u64> {
+    let re = Regex::new(
+        r"(?i)try again after\s+[A-Za-z]{3},\s+(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s+(?:GMT|UTC)",
+    )
+    .unwrap();
+    let caps = re.captures(output)?;
+    let day: u32 = caps[1].parse().ok()?;
+    let month: u32 = match caps[2].to_ascii_lowercase().as_str() {
+        "jan" => 1,
+        "feb" => 2,
+        "mar" => 3,
+        "apr" => 4,
+        "may" => 5,
+        "jun" => 6,
+        "jul" => 7,
+        "aug" => 8,
+        "sep" => 9,
+        "oct" => 10,
+        "nov" => 11,
+        "dec" => 12,
+        _ => return None,
+    };
+    let year: i64 = caps[3].parse().ok()?;
+    let hour: i64 = caps[4].parse().ok()?;
+    let min: i64 = caps[5].parse().ok()?;
+    let sec: i64 = caps[6].parse().ok()?;
+    if day == 0 || day > 31 || hour > 23 || min > 59 || sec > 60 {
+        return None;
+    }
+    let target = days_from_civil(year, month, day) * 86_400 + hour * 3_600 + min * 60 + sec;
+    let delta = target - now_unix;
+    if delta <= 0 {
+        return Some(15);
+    }
+    Some(delta as u64)
+}
+
+fn rate_limit_wait_duration(output: &str, now_unix: i64) -> Duration {
+    let secs = parse_retry_after_secs(output, now_unix)
+        .map(|s| s.clamp(15, 900) + 10)
+        .unwrap_or(615);
+    Duration::from_secs(secs)
+}
+
+fn now_unix_secs() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
 pub fn run(args: &[String]) -> Result<(), String> {
     let mut mode = "changed";
     let mut changed_since: Option<String> = None;
@@ -655,6 +717,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let mut all_sizes = false;
     let mut max_publishes: usize = 30;
     let mut index_delay_ms: u64 = 8000;
+    let mut wait_on_rate_limit = false;
+    let mut max_runtime_mins: Option<u64> = None;
     let mut report_file: Option<PathBuf> = None;
 
     let mut i = 0;
@@ -663,16 +727,18 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--help" | "-h" => {
                 println!(
                     "Usage: cargo xtask release publish-crates [options]\n\
-  --changed-since REF   Publish crates modified since git REF\n\
-  --from-summary PATH   Publish crates for updated prefixes in JSON report\n\
-  --all                 Publish all unpublished workspace crates\n\
-  --crates NAME,...     Publish only the named crates (and workspace deps)\n\
-  --max-publishes N     Maximum crates to publish in one run (default: 30)\n\
-  --index-delay-ms MS   Delay after publishing a crate before its dependents (default: 8000)\n\
-  --dry-run             Check crates.io status & run cargo package --list\n\
-  --preflight           Validate crates.io metadata, nsh.json inclusion, and 10 MiB limits\n\
-  --all-sizes           With --preflight, measure compressed .crate size for every crate\n\
-  --report-file PATH    Write JSON publish report"
+  --changed-since REF     Publish crates modified since git REF\n\
+  --from-summary PATH     Publish crates for updated prefixes in JSON report\n\
+  --all                   Publish all unpublished workspace crates\n\
+  --crates NAME,...       Publish only the named crates (and workspace deps)\n\
+  --max-publishes N       Maximum crates to publish in one run (default: 30)\n\
+  --index-delay-ms MS     Delay after publishing a crate before its dependents (default: 8000)\n\
+  --wait-on-rate-limit    Sleep and retry when crates.io returns 429 within --max-runtime-mins\n\
+  --max-runtime-mins N    Runtime budget in minutes for --wait-on-rate-limit (default: 280)\n\
+  --dry-run               Check crates.io status & run cargo package --list\n\
+  --preflight             Validate crates.io metadata, nsh.json inclusion, and 10 MiB limits\n\
+  --all-sizes             With --preflight, measure compressed .crate size for every crate\n\
+  --report-file PATH      Write JSON publish report"
                 );
                 return Ok(());
             }
@@ -700,6 +766,17 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--dry-run" => dry_run = true,
             "--preflight" => preflight = true,
             "--all-sizes" => all_sizes = true,
+            "--wait-on-rate-limit" => wait_on_rate_limit = true,
+            "--max-runtime-mins" => {
+                i += 1;
+                let mins = args
+                    .get(i)
+                    .ok_or("--max-runtime-mins needs value")?
+                    .parse::<u64>()
+                    .map_err(|e| format!("invalid --max-runtime-mins: {e}"))?
+                    .max(1);
+                max_runtime_mins = Some(mins);
+            }
             "--max-publishes" => {
                 i += 1;
                 max_publishes = args
@@ -795,9 +872,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
 
+    let max_runtime = Duration::from_secs(max_runtime_mins.unwrap_or(280) * 60);
+    let run_start = Instant::now();
     println!(
-        "Publish plan: {} crates (mode={mode}, dryRun={dry_run}, cap={max_publishes}).",
-        plan.len()
+        "Publish plan: {} crates (mode={mode}, dryRun={dry_run}, cap={max_publishes}, waitOnRateLimit={wait_on_rate_limit}, maxRuntimeMins={}).",
+        plan.len(),
+        max_runtime.as_secs() / 60
     );
 
     let mut published: Vec<String> = Vec::new();
@@ -816,7 +896,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let index_agent = new_index_agent();
     for krate in &plan {
         let label = format!("{}@{}", krate.name, krate.version);
-        if hit_rate_limit || published_this_run >= max_publishes {
+        let budget_exhausted = wait_on_rate_limit
+            && !dry_run
+            && run_start.elapsed() + Duration::from_secs(60) >= max_runtime;
+        if hit_rate_limit || published_this_run >= max_publishes || budget_exhausted {
             deferred.push(label);
             continue;
         }
@@ -847,22 +930,28 @@ pub fn run(args: &[String]) -> Result<(), String> {
         } else {
             vec!["publish", "-p", &krate.name, "--locked"]
         };
-        println!(
-            "{}cargo {}",
-            if dry_run { "[dry-run] " } else { "" },
-            cargo_args.join(" ")
-        );
-        let output = Command::new("cargo")
-            .args(&cargo_args)
-            .current_dir(&root)
-            .output()
-            .map_err(|e| format!("spawn cargo: {e}"))?;
 
-        if output.status.success() {
-            published.push(label);
-            newly_published.insert(krate.name.clone());
-            published_this_run += 1;
-        } else {
+        let mut attempts = 0u8;
+        loop {
+            attempts += 1;
+            println!(
+                "{}cargo {}",
+                if dry_run { "[dry-run] " } else { "" },
+                cargo_args.join(" ")
+            );
+            let output = Command::new("cargo")
+                .args(&cargo_args)
+                .current_dir(&root)
+                .output()
+                .map_err(|e| format!("spawn cargo: {e}"))?;
+
+            if output.status.success() {
+                published.push(label);
+                newly_published.insert(krate.name.clone());
+                published_this_run += 1;
+                break;
+            }
+
             let combined = format!(
                 "{}\n{}",
                 String::from_utf8_lossy(&output.stdout),
@@ -870,17 +959,31 @@ pub fn run(args: &[String]) -> Result<(), String> {
             );
             if already_re.is_match(&combined) {
                 already_published.push(label);
-            } else if rate_re.is_match(&combined) {
+                break;
+            }
+            if rate_re.is_match(&combined) {
+                if wait_on_rate_limit && !dry_run && attempts < 3 {
+                    let wait = rate_limit_wait_duration(&combined, now_unix_secs());
+                    if run_start.elapsed() + wait + Duration::from_secs(60) <= max_runtime {
+                        println!(
+                            "Rate-limited on {label}; waiting {}s before retry ({attempts}/2)...",
+                            wait.as_secs()
+                        );
+                        thread::sleep(wait);
+                        continue;
+                    }
+                }
                 eprintln!("Rate-limited on {label}; deferring remaining crates to next run.");
                 rate_limited.push(label);
                 hit_rate_limit = true;
-            } else {
-                let lines: Vec<&str> = combined.trim().lines().collect();
-                let start = lines.len().saturating_sub(6);
-                let snippet = lines[start..].join(" | ");
-                eprintln!("Failed publishing {label}: {snippet}");
-                failed.push(json!({ "crate": label, "error": snippet }));
+                break;
             }
+            let lines: Vec<&str> = combined.trim().lines().collect();
+            let start = lines.len().saturating_sub(6);
+            let snippet = lines[start..].join(" | ");
+            eprintln!("Failed publishing {label}: {snippet}");
+            failed.push(json!({ "crate": label, "error": snippet }));
+            break;
         }
     }
 
@@ -977,6 +1080,21 @@ mod tests {
         assert_eq!(
             sparse_index_url("nsh-icons-core"),
             "https://index.crates.io/ns/h-/nsh-icons-core"
+        );
+    }
+
+    #[test]
+    fn parses_crates_io_retry_after_timestamp_and_fallback() {
+        // 2026-12-18 04:00:00 GMT == 1797566400
+        let now = days_from_civil(2026, 12, 18) * 86_400 + 4 * 3_600;
+        let msg = "error: the remote server responded with an error (status 429 Too Many Requests): \
+                   You have published too many new crates in a short period of time. \
+                   Please try again after Fri, 18 Dec 2026 04:08:30 GMT or email help@crates.io";
+        assert_eq!(parse_retry_after_secs(msg, now), Some(510));
+        assert_eq!(rate_limit_wait_duration(msg, now), Duration::from_secs(520));
+        assert_eq!(
+            rate_limit_wait_duration("status 429 Too Many Requests", now),
+            Duration::from_secs(615)
         );
     }
 

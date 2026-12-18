@@ -2,9 +2,11 @@ name: Publish Crates
 
 on:
   schedule:
-    # Every 30 minutes to match crates.io's new-crate rate limit (burst 5, 1 per 10m).
-    # Exits in seconds once all workspace crates are published at the current version.
-    - cron: "5,35 * * * *"
+    # Every 3 hours; each run stays alive up to 280 minutes waiting on crates.io 429
+    # retry windows (1 new crate / 10m = ~33 crates per run = 144/day) and hands off
+    # cleanly via concurrency queuing even if GitHub throttles cron triggers.
+    # Exits in ~5s once all workspace crates are published at the current version.
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       crates:
@@ -15,7 +17,12 @@ on:
       max_publishes:
         description: "Max crates to publish in this run"
         required: false
-        default: "5"
+        default: "40"
+        type: string
+      max_runtime_mins:
+        description: "Max runtime budget in minutes while waiting on crates.io rate limits"
+        required: false
+        default: "280"
         type: string
       dry_run:
         description: "Check crates.io status and cargo package list without publishing"
@@ -38,7 +45,7 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v7
 
@@ -141,9 +148,11 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
-          args=(release publish-crates --max-publishes "${{ inputs.max_publishes || '5' }}" --report-file /tmp/publish-report.json)
+          args=(release publish-crates --max-publishes "${{ inputs.max_publishes || '40' }}" --report-file /tmp/publish-report.json)
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             args+=(--dry-run)
+          else
+            args+=(--wait-on-rate-limit --max-runtime-mins "${{ inputs.max_runtime_mins || '280' }}")
           fi
           explicit="${{ inputs.crates }}"
           if [ -n "$explicit" ]; then

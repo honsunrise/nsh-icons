@@ -1,7 +1,13 @@
+use std::sync::OnceLock;
+
 use regex::Regex;
 
 pub fn normalize_filters(markup: &str) -> Result<String, String> {
-    let re = Regex::new(r"(?s)(<filter\b[^>]*>)(.*?)(</filter>)").unwrap();
+    if !markup.contains("<filter") {
+        return Ok(markup.to_string());
+    }
+    static RE: OnceLock<Regex> = OnceLock::new();
+    let re = RE.get_or_init(|| Regex::new(r"(?s)(<filter\b[^>]*>)(.*?)(</filter>)").unwrap());
     let mut out = String::with_capacity(markup.len());
     let mut last = 0;
     for cap in re.captures_iter(markup) {

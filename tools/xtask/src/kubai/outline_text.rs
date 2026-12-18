@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use regex::Regex;
 use serde_json::Value;
@@ -117,7 +118,8 @@ pub fn load_glyphs(path: &Path) -> Result<HashMap<char, GlyphOutline>, String> {
 }
 
 fn parse_attributes(source: &str) -> Result<Vec<(String, String)>, String> {
-    let re = Regex::new(r#"(?:^|\s+)([:\w-]+)\s*=\s*"([^"]*)""#).unwrap();
+    static ATTR_RE: OnceLock<Regex> = OnceLock::new();
+    let re = ATTR_RE.get_or_init(|| Regex::new(r#"(?:^|\s+)([:\w-]+)\s*=\s*"([^"]*)""#).unwrap());
     let mut attrs = Vec::new();
     let mut seen = HashSet::new();
     let mut last = 0;
@@ -147,7 +149,9 @@ fn parse_attributes(source: &str) -> Result<Vec<(String, String)>, String> {
 }
 
 fn number_attribute(attrs: &[(String, String)], name: &str) -> Result<f64, String> {
-    let num_re = Regex::new(r"(?i)^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$").unwrap();
+    static NUM_RE: OnceLock<Regex> = OnceLock::new();
+    let num_re =
+        NUM_RE.get_or_init(|| Regex::new(r"(?i)^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$").unwrap());
     let (_, value) = attrs
         .iter()
         .find(|(k, _)| k == name)
@@ -275,40 +279,57 @@ fn convert_text(
 }
 
 pub fn outline_text(markup: &str, glyphs: &HashMap<char, GlyphOutline>) -> Result<String, String> {
-    let text_re = Regex::new(r#"<text\b((?:\s+[:\w-]+\s*=\s*"[^"]*")*)\s*>([^<]*)</text>"#).unwrap();
-    let mut output = String::with_capacity(markup.len());
-    let mut last = 0;
-    for cap in text_re.captures_iter(markup) {
-        let m = cap.get(0).unwrap();
-        output.push_str(&markup[last..m.start()]);
-        output.push_str(&convert_text(&cap[1], &cap[2], glyphs)?);
-        last = m.end();
-    }
-    output.push_str(&markup[last..]);
+    static TEXT_RE: OnceLock<Regex> = OnceLock::new();
+    static UNSUPPORTED: OnceLock<[(&'static str, Regex); 9]> = OnceLock::new();
+    static HREF_RE: OnceLock<Regex> = OnceLock::new();
 
-    let unsupported = [
-        ("<text>", Regex::new(r"(?i)<text\b").unwrap()),
-        ("<tspan>", Regex::new(r"(?i)<tspan\b").unwrap()),
-        ("<textPath>", Regex::new(r"(?i)<textPath\b").unwrap()),
-        ("<image>", Regex::new(r"(?i)<image\b").unwrap()),
-        ("<foreignObject>", Regex::new(r"(?i)<foreignObject\b").unwrap()),
-        ("<use>", Regex::new(r"(?i)<use\b").unwrap()),
-        ("<script>", Regex::new(r"(?i)<script\b").unwrap()),
-        ("<style>", Regex::new(r"(?i)<style\b").unwrap()),
-        (
-            "animation element",
-            Regex::new(r"(?i)<(?:animate|animateMotion|animateTransform|set|discard)\b").unwrap(),
-        ),
-    ];
-    for (label, re) in &unsupported {
+    let output = if markup.contains("<text") {
+        let text_re = TEXT_RE.get_or_init(|| {
+            Regex::new(r#"<text\b((?:\s+[:\w-]+\s*=\s*"[^"]*")*)\s*>([^<]*)</text>"#).unwrap()
+        });
+        let mut out = String::with_capacity(markup.len());
+        let mut last = 0;
+        for cap in text_re.captures_iter(markup) {
+            let m = cap.get(0).unwrap();
+            out.push_str(&markup[last..m.start()]);
+            out.push_str(&convert_text(&cap[1], &cap[2], glyphs)?);
+            last = m.end();
+        }
+        out.push_str(&markup[last..]);
+        out
+    } else {
+        markup.to_string()
+    };
+
+    let unsupported = UNSUPPORTED.get_or_init(|| {
+        [
+            ("<text>", Regex::new(r"(?i)<text\b").unwrap()),
+            ("<tspan>", Regex::new(r"(?i)<tspan\b").unwrap()),
+            ("<textPath>", Regex::new(r"(?i)<textPath\b").unwrap()),
+            ("<image>", Regex::new(r"(?i)<image\b").unwrap()),
+            ("<foreignObject>", Regex::new(r"(?i)<foreignObject\b").unwrap()),
+            ("<use>", Regex::new(r"(?i)<use\b").unwrap()),
+            ("<script>", Regex::new(r"(?i)<script\b").unwrap()),
+            ("<style>", Regex::new(r"(?i)<style\b").unwrap()),
+            (
+                "animation element",
+                Regex::new(r"(?i)<(?:animate|animateMotion|animateTransform|set|discard)\b").unwrap(),
+            ),
+        ]
+    });
+    for (label, re) in unsupported {
         if re.is_match(&output) {
             return Err(format!("unsupported SVG after text normalization: {label}"));
         }
     }
-    let href_re = Regex::new(r#"(?i)\b(?:xlink:)?href\s*=\s*"([^"]*)""#).unwrap();
-    for cap in href_re.captures_iter(&output) {
-        if !cap[1].starts_with('#') {
-            return Err("unsupported SVG after text normalization: external href".to_string());
+    if output.contains("href") || output.contains("HREF") {
+        let href_re = HREF_RE.get_or_init(|| {
+            Regex::new(r#"(?i)\b(?:xlink:)?href\s*=\s*"([^"]*)""#).unwrap()
+        });
+        for cap in href_re.captures_iter(&output) {
+            if !cap[1].starts_with('#') {
+                return Err("unsupported SVG after text normalization: external href".to_string());
+            }
         }
     }
     Ok(output)

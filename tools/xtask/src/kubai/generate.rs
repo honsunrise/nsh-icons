@@ -5,6 +5,8 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::OnceLock;
+use std::thread;
 
 use boa_engine::builtins::promise::PromiseState;
 use boa_engine::module::SimpleModuleLoader;
@@ -98,7 +100,9 @@ fn unique_tags(tags: &[String], where_ctx: &str, allow_empty: bool) -> Result<Ve
 }
 
 fn assert_markup(markup: &str, where_ctx: &str) -> Result<(), String> {
-    let unsafe_re = Regex::new(r"NaN|undefined|Infinity|\[object|__K__").unwrap();
+    static UNSAFE_RE: OnceLock<Regex> = OnceLock::new();
+    let unsafe_re =
+        UNSAFE_RE.get_or_init(|| Regex::new(r"NaN|undefined|Infinity|\[object|__K__").unwrap());
     if unsafe_re.is_match(markup) {
         return Err(format!(
             "{where_ctx}: rendered markup contains NaN, undefined, Infinity or a leftover placeholder"
@@ -706,12 +710,12 @@ fn generate_simple_catalog_rust(
     lines.join("\n")
 }
 
-/// Evaluates upstream Kubai ESM modules in-process using `boa_engine` and returns
-/// rendered SVG strings and metadata for every Layered icon + badge metadata.
-fn eval_kubai_layered_with_boa(
+fn eval_kubai_chunk_with_boa(
     upstream: &Path,
-    category_ids: &HashSet<String>,
-) -> Result<(Vec<LayeredMeta>, HashMap<String, (Option<String>, Vec<String>)>), String> {
+    badge_files_json: &str,
+    base_files: &[String],
+    worker_id: usize,
+) -> Result<Value, String> {
     let loader = Rc::new(
         SimpleModuleLoader::new(upstream)
             .map_err(|e| format!("boa SimpleModuleLoader init failed: {e}"))?,
@@ -721,13 +725,9 @@ fn eval_kubai_layered_with_boa(
         .build()
         .map_err(|e| format!("boa Context init failed: {e}"))?;
 
-    let badge_files = sorted_files_with_ext(&upstream.join("badges"), ".js")?;
-    let base_files = sorted_files_with_ext(&upstream.join("icons"), ".js")?;
-    let badge_files_json = serde_json::to_string(&badge_files).unwrap();
-    let base_files_json = serde_json::to_string(&base_files).unwrap();
+    let base_files_json = serde_json::to_string(base_files).unwrap();
+    let include_badges = if worker_id == 0 { "true" } else { "false" };
 
-    // Build an in-memory ES harness module that imports upstream core/badges/icons,
-    // samples all frames cleanly in Boa, and exposes `__result` on globalThis.
     let harness = format!(
         r#"
 import {{ withBadge, withSlash }} from "./packages/core/src/compose.js";
@@ -761,7 +761,9 @@ for (const file of badgeFiles) {{
   const def = mod.default;
   if (!def || def.name !== name) throw new Error(`badges/${{file}}: invalid default export`);
   badges.set(name, {{ ...def, file: `badges/${{file}}` }});
-  badgeInfo[name] = {{ tone: typeof def.tone === 'string' ? def.tone : null, tags: def.tags || [] }};
+  if ({include_badges}) {{
+    badgeInfo[name] = {{ tone: typeof def.tone === 'string' ? def.tone : null, tags: def.tags || [] }};
+  }}
 }}
 
 const entries = [];
@@ -840,7 +842,7 @@ globalThis.__kubaiResult = JSON.stringify({{ entries, badgeInfo }});
 "#
     );
 
-    let harness_path = upstream.join("__nsh_xtask_kubai_harness.mjs");
+    let harness_path = upstream.join(format!("__nsh_xtask_kubai_harness_{worker_id}.mjs"));
     let source = Source::from_reader(harness.as_bytes(), Some(&harness_path));
     let module = Module::parse(source, None, &mut ctx)
         .map_err(|e| format!("boa parse harness failed: {e}"))?;
@@ -868,36 +870,75 @@ globalThis.__kubaiResult = JSON.stringify({{ entries, badgeInfo }});
         .ok_or("boa harness did not populate __kubaiResult string")?
         .to_std_string_escaped();
 
-    // Suppress unused import warning on JsArray / JsValue if needed
     let _ = (JsArray::new(&mut ctx), JsValue::undefined());
+    serde_json::from_str(&json_str).map_err(|e| e.to_string())
+}
 
-    let parsed: Value = serde_json::from_str(&json_str).map_err(|e| e.to_string())?;
-    let icon_name_re = Regex::new(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$").unwrap();
+/// Evaluates upstream Kubai ESM modules in-process using parallel `boa_engine` workers and
+/// returns rendered SVG strings and metadata for every Layered icon + badge metadata.
+fn eval_kubai_layered_with_boa(
+    upstream: &Path,
+    category_ids: &HashSet<String>,
+) -> Result<(Vec<LayeredMeta>, HashMap<String, (Option<String>, Vec<String>)>), String> {
+    let badge_files = sorted_files_with_ext(&upstream.join("badges"), ".js")?;
+    let base_files = sorted_files_with_ext(&upstream.join("icons"), ".js")?;
+    let badge_files_json = serde_json::to_string(&badge_files).unwrap();
+
+    let workers = thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4)
+        .clamp(1, 8)
+        .min(base_files.len().max(1));
+    let chunk_size = base_files.len().div_ceil(workers).max(1);
+    let chunks: Vec<&[String]> = base_files.chunks(chunk_size).collect();
+
+    let chunk_results: Vec<Result<Value, String>> = thread::scope(|s| {
+        let handles: Vec<_> = chunks
+            .into_iter()
+            .enumerate()
+            .map(|(w, chunk)| {
+                let badge_ref = badge_files_json.as_str();
+                s.spawn(move || eval_kubai_chunk_with_boa(upstream, badge_ref, chunk, w))
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|h| h.join().map_err(|_| "boa worker thread panicked".to_string())?)
+            .collect()
+    });
 
     let mut badge_info: HashMap<String, (Option<String>, Vec<String>)> = HashMap::new();
-    if let Some(obj) = parsed["badgeInfo"].as_object() {
-        for (k, v) in obj {
-            let tone = v.get("tone").and_then(Value::as_str).map(String::from);
-            let tags = v
-                .get("tags")
-                .and_then(Value::as_array)
-                .map(|arr| {
-                    arr.iter()
-                        .filter_map(Value::as_str)
-                        .map(String::from)
-                        .collect()
-                })
-                .unwrap_or_default();
-            badge_info.insert(k.clone(), (tone, tags));
+    let mut raw_entries: Vec<Value> = Vec::new();
+    for res in chunk_results {
+        let parsed = res?;
+        if badge_info.is_empty()
+            && let Some(obj) = parsed["badgeInfo"].as_object()
+        {
+            for (k, v) in obj {
+                let tone = v.get("tone").and_then(Value::as_str).map(String::from);
+                let tags = v
+                    .get("tags")
+                    .and_then(Value::as_array)
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(Value::as_str)
+                            .map(String::from)
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                badge_info.insert(k.clone(), (tone, tags));
+            }
         }
+        let arr = parsed["entries"]
+            .as_array()
+            .ok_or("boa harness missing entries array")?;
+        raw_entries.extend(arr.iter().cloned());
     }
 
+    let icon_name_re = Regex::new(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$").unwrap();
     let mut seen = HashSet::new();
-    let mut entries = Vec::new();
-    for item in parsed["entries"]
-        .as_array()
-        .ok_or("boa harness missing entries array")?
-    {
+    let mut entries = Vec::with_capacity(raw_entries.len());
+    for item in &raw_entries {
         let name = item["name"].as_str().unwrap_or("").to_string();
         if !icon_name_re.is_match(&name) {
             return Err(format!("invalid icon name {name:?}"));
@@ -1039,45 +1080,75 @@ pub fn run(args: &[String]) -> Result<(), String> {
         );
     }
 
+    let enc_workers = thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4)
+        .clamp(1, 8)
+        .min(entries.len().max(1));
+    let enc_chunk_size = entries.len().div_ceil(enc_workers).max(1);
+    let encoded_chunks: Vec<Result<Vec<(Vec<u8>, Vec<u8>)>, String>> = thread::scope(|s| {
+        let handles: Vec<_> = entries
+            .chunks(enc_chunk_size)
+            .map(|chunk| {
+                let glyphs_ref = &glyphs;
+                s.spawn(move || {
+                    let mut out = Vec::with_capacity(chunk.len());
+                    for entry in chunk {
+                        assert_markup(&entry.rest, &format!("{} rest", entry.name))?;
+                        let rest = outline_and_normalize(
+                            &entry.rest,
+                            glyphs_ref,
+                            &format!("{} rest", entry.name),
+                        )?;
+                        assert_markup(&rest, &format!("{} rest", entry.name))?;
+
+                        let mut frames = Vec::with_capacity(entry.frames.len());
+                        for (i, raw_frame) in entry.frames.iter().enumerate() {
+                            let ctx = format!("{} frame {i}", entry.name);
+                            assert_markup(raw_frame, &ctx)?;
+                            let f = outline_and_normalize(raw_frame, glyphs_ref, &ctx)?;
+                            assert_markup(&f, &ctx)?;
+                            frames.push(f);
+                        }
+
+                        let payload = match &entry.return_frames {
+                            Some(ret_raw) => {
+                                let mut ret = Vec::with_capacity(ret_raw.len());
+                                for (i, raw_frame) in ret_raw.iter().enumerate() {
+                                    let ctx = format!("{} return {i}", entry.name);
+                                    assert_markup(raw_frame, &ctx)?;
+                                    let f = outline_and_normalize(raw_frame, glyphs_ref, &ctx)?;
+                                    assert_markup(&f, &ctx)?;
+                                    ret.push(f);
+                                }
+                                MotionPayload::Phased { f: frames, r: ret }
+                            }
+                            None => MotionPayload::Linear(frames),
+                        };
+
+                        let encoded = encode_motion_payload(&payload)?;
+                        let decoded = decode_motion_payload(&encoded)?;
+                        if decoded != payload {
+                            return Err(format!("{}: KM01 lossless round-trip mismatch", entry.name));
+                        }
+                        out.push((rest.into_bytes(), encoded));
+                    }
+                    Ok(out)
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|h| h.join().map_err(|_| "encode worker thread panicked".to_string())?)
+            .collect()
+    });
     let mut rest_records: Vec<Vec<u8>> = Vec::with_capacity(entries.len());
     let mut motion_records: Vec<Vec<u8>> = Vec::with_capacity(entries.len());
-
-    for entry in &entries {
-        assert_markup(&entry.rest, &format!("{} rest", entry.name))?;
-        let rest = outline_and_normalize(&entry.rest, &glyphs, &format!("{} rest", entry.name))?;
-        assert_markup(&rest, &format!("{} rest", entry.name))?;
-
-        let mut frames = Vec::with_capacity(entry.frames.len());
-        for (i, raw_frame) in entry.frames.iter().enumerate() {
-            let ctx = format!("{} frame {i}", entry.name);
-            assert_markup(raw_frame, &ctx)?;
-            let f = outline_and_normalize(raw_frame, &glyphs, &ctx)?;
-            assert_markup(&f, &ctx)?;
-            frames.push(f);
+    for chunk_res in encoded_chunks {
+        for (rest_bytes, motion_bytes) in chunk_res? {
+            rest_records.push(rest_bytes);
+            motion_records.push(motion_bytes);
         }
-
-        let payload = match &entry.return_frames {
-            Some(ret_raw) => {
-                let mut ret = Vec::with_capacity(ret_raw.len());
-                for (i, raw_frame) in ret_raw.iter().enumerate() {
-                    let ctx = format!("{} return {i}", entry.name);
-                    assert_markup(raw_frame, &ctx)?;
-                    let f = outline_and_normalize(raw_frame, &glyphs, &ctx)?;
-                    assert_markup(&f, &ctx)?;
-                    ret.push(f);
-                }
-                MotionPayload::Phased { f: frames, r: ret }
-            }
-            None => MotionPayload::Linear(frames),
-        };
-
-        let encoded = encode_motion_payload(&payload)?;
-        let decoded = decode_motion_payload(&encoded)?;
-        if decoded != payload {
-            return Err(format!("{}: KM01 lossless round-trip mismatch", entry.name));
-        }
-        rest_records.push(rest.into_bytes());
-        motion_records.push(encoded);
     }
 
     let rest_pack = pack_block_archive(&rest_records, DEFAULT_BLOCK_SIZE)?;

@@ -65,10 +65,14 @@ impl Library {
             .map(|i| Self(i as u16))
     }
 
-    /// Default opening collection shown on first launch (`lucide`, falling back to index 0).
+    /// Default opening collection shown on first launch (first Recommended set, falling back to index 0).
     pub fn default_library() -> Self {
-        static DEFAULT: LazyLock<Library> =
-            LazyLock::new(|| Library::by_key("lucide").unwrap_or(Library(0)));
+        static DEFAULT: LazyLock<Library> = LazyLock::new(|| {
+            RECOMMENDED_KEYS
+                .first()
+                .and_then(|key| Library::by_key(key))
+                .unwrap_or(Library(0))
+        });
         *DEFAULT
     }
 
@@ -1779,7 +1783,7 @@ mod tests {
 
     #[test]
     fn search_multilingual_works_on_lazy_loaded_lucide_index() {
-        let lucide = Library::default_library();
+        let lucide = Library::by_key("lucide").expect("lucide");
         let _ = load_index_sync(lucide.0);
         let hits = filter(lucide, "文件夹", None, MotionFilter::All);
         assert!(
@@ -2027,7 +2031,7 @@ mod tests {
         ));
         assert!(!preview_stage_is_dark(Some(custom), true, false));
 
-        let lucide = Library::default_library();
+        let lucide = Library::by_key("lucide").expect("lucide");
         let _ = load_index_sync(lucide.0);
         let item = lucide.opening_icon().expect("lucide opening icon");
         let default_tsx = snippet(item, Options::default(), true, SnippetKind::Tsx);
@@ -2098,7 +2102,7 @@ mod tests {
             matching_sets >= 100,
             "expected >= 100 sets matching 'arrow', got {matching_sets}"
         );
-        let lucide = Library::default_library();
+        let lucide = Library::by_key("lucide").expect("lucide");
         assert!(arrow_counts[lucide.0 as usize] > 20);
         assert!(arrow_counts[kubai.0 as usize] > 10);
 
@@ -2719,6 +2723,25 @@ mod tests {
                 "recommended slot {i} mismatch"
             );
             assert!(order[i].is_recommended());
+        }
+        assert_eq!(Library::default_library().key(), RECOMMENDED_KEYS[0]);
+
+        let kubai_prov: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../crates/nsh-icons-kubai/data/provenance.json"),
+            )
+            .expect("read kubai provenance"),
+        )
+        .expect("parse kubai provenance");
+        let expected_ver = kubai_prov["version"].as_str().expect("kubai version");
+        for key in ["kubai", "kubai-duotone", "kubai-line"] {
+            let lib = Library::by_key(key).expect(key);
+            assert_eq!(
+                lib.version(),
+                expected_ver,
+                "{key} manifest version must match kubai provenance.json"
+            );
         }
         let mut seen = std::collections::HashSet::new();
         for &lib in order {

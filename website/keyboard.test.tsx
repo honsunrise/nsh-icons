@@ -2,7 +2,7 @@ import { open, test } from "nsh/test";
 
 test("Sidebar arrows move focus and Enter switches the icon set", async () => {
   const app = await open(".", { platform: "macos", width: 1440, height: 900 });
-  await app.waitFor("label:Lucide icon, folder");
+  await app.waitFor("label:Kubai icon, folder");
   await app.keyboard.press("tab"); // Motion filter tabs (All / Animated / Static)
   await app.keyboard.press("tab"); // License tier filter
   await app.keyboard.press("tab"); // First navigation row (Kubai in Recommended)
@@ -16,7 +16,7 @@ test("Sidebar arrows move focus and Enter switches the icon set", async () => {
 
 test("Single global search finds icons across sets and lets users switch sets", async () => {
   const app = await open(".", { platform: "macos", width: 1440, height: 900 });
-  await app.waitFor("label:Lucide icon, folder");
+  await app.waitFor("label:Kubai icon, folder");
   // Global search box is the only search input (no redundant sidebar set-search input)
   await app.waitFor("id:set-search-input", { state: "gone" });
   await app.type("id:search-input", "folder");
@@ -33,7 +33,7 @@ test("Single global search finds icons across sets and lets users switch sets", 
 
 test("Inspector shows Install above Code, playback controls, scrubber, and motion filtering", async () => {
   const app = await open(".", { platform: "macos", width: 1440, height: 900 });
-  await app.waitFor("label:Lucide icon, folder");
+  await app.waitFor("label:Kubai icon, folder");
   await app.press("label:Switch to dark studio theme");
   await app.waitFor("label:Switch to warm light theme");
   await app.press("label:Switch to warm light theme");
@@ -52,6 +52,8 @@ test("Inspector shows Install above Code, playback controls, scrubber, and motio
   await app.press("label:Close license reader");
   await app.waitFor("id:license-reader", { state: "gone" });
 
+  await app.press("label:Select icon set Lucide (nsh-icons-lucide)");
+  await app.waitFor("label:Lucide icon, folder");
   await app.press("label:Lucide icon, folder");
   await app.waitFor("id:detail");
   // Standalone Install section is visible directly above Code without switching tabs
@@ -160,7 +162,7 @@ test("Editing the search dismisses the stale Undo toast", async () => {
     height: 900,
     clock: {},
   });
-  await app.waitFor("label:Lucide icon, folder");
+  await app.waitFor("label:Kubai icon, folder");
   await app.type("id:search-input", "qwertyuiopasdfgh");
   await app.waitFor("id:empty-state");
   await app.clock!.runFor(300);
@@ -173,13 +175,13 @@ test("Editing the search dismisses the stale Undo toast", async () => {
 
 test("Narrow viewport falls back to modal inspector sheet with prev/next stepping", async () => {
   const app = await open(".", { platform: "macos", width: 640, height: 900 });
-  await app.waitFor("label:Lucide icon, a-arrow-down");
-  await app.press("label:Lucide icon, a-arrow-down");
+  await app.waitFor("label:Kubai icon, abacus");
+  await app.press("label:Kubai icon, abacus");
   await app.waitFor("id:detail");
   await app.press("id:inspector-next");
-  await app.waitFor("text:a-arrow-up");
+  await app.waitFor("text:accessibility");
   await app.press("id:inspector-prev");
-  await app.waitFor("text:a-arrow-down");
+  await app.waitFor("text:abacus");
   await app.press("label:Close icon details");
   await app.waitFor("id:detail", { state: "gone" });
 });

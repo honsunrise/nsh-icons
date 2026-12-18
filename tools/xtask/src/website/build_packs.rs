@@ -531,6 +531,17 @@ pub fn run(_args: &[String]) -> Result<(), String> {
     let mut total_files = 0usize;
     let mut total_pack_bytes = 0usize;
 
+    let kubai_prov: Value = serde_json::from_str(
+        &fs::read_to_string(root.join("crates/nsh-icons-kubai/data/provenance.json"))
+            .map_err(|e| format!("read kubai provenance.json: {e}"))?,
+    )
+    .map_err(|e| format!("parse kubai provenance.json: {e}"))?;
+    let kubai_version = kubai_prov["version"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or("crates/nsh-icons-kubai/data/provenance.json missing version")?
+        .to_string();
+
     // 1. Kubai Layered
     {
         let meta = parse_kubai_meta(&root.join("crates/nsh-icons-kubai/src/catalog.rs"), false)?;
@@ -588,7 +599,7 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                 .to_string(),
             author: "kubai087".to_string(),
             source: "https://github.com/kubai087/kubai-icons".to_string(),
-            version: "0.24.2".to_string(),
+            version: kubai_version.clone(),
             palette: true,
             category: "UI".to_string(),
             tags: vec![
@@ -657,7 +668,7 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                 .to_string(),
             author: "kubai087".to_string(),
             source: "https://github.com/kubai087/kubai-icons".to_string(),
-            version: "0.24.2".to_string(),
+            version: kubai_version.clone(),
             palette: true,
             category: "UI".to_string(),
             tags: vec![
@@ -724,7 +735,7 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                 .to_string(),
             author: "kubai087".to_string(),
             source: "https://github.com/kubai087/kubai-icons".to_string(),
-            version: "0.24.2".to_string(),
+            version: kubai_version,
             palette: false,
             category: "UI".to_string(),
             tags: vec![

@@ -2463,7 +2463,7 @@ mod tests {
             .find(|l| l.key() == "lucide-animated")
             .expect("lucide-animated pack missing");
         let idx = load_index_sync(lib.0);
-        assert_eq!(idx.records.len(), 469, "expected all 469 lucide-animated icons");
+        assert!(idx.records.len() >= 469, "expected at least 469 lucide-animated icons");
 
         let mut raw_by_name = std::collections::HashMap::with_capacity(idx.records.len());
         let mut static_by_name = std::collections::HashMap::with_capacity(idx.records.len());

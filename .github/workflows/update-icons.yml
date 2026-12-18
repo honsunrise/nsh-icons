@@ -2,8 +2,8 @@ name: Update Icons & Release
 
 on:
   schedule:
-    # Weekly every Monday at 02:00 UTC
-    - cron: "0 2 * * 1"
+    # Daily at 02:00 UTC
+    - cron: "0 2 * * *"
   workflow_dispatch:
     inputs:
       only:
@@ -55,7 +55,6 @@ jobs:
     outputs:
       has_changes: ${{ steps.update.outputs.has_changes }}
       released: ${{ steps.release.outputs.released }}
-      version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.release.outputs.tag }}
       pushed_main: ${{ steps.release.outputs.pushed_main }}
     steps:
@@ -113,13 +112,26 @@ jobs:
             cat /tmp/release-notes.md
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Bump workspace version
+      - name: Bump updated crate versions independently
         id: version
         if: steps.update.outputs.has_changes == 'true' && inputs.dry_run != true && inputs.bump != 'none'
         run: |
-          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release bump-version --bump "${{ inputs.bump || 'patch' }}"
-          version=$(cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release version)
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release bump-version \
+            --from-summary /tmp/update-summary.json \
+            --bump "${{ inputs.bump || 'patch' }}" \
+            --report-file /tmp/bumped-crates.json
+          bumped_count=$(jq '.bumped | length' /tmp/bumped-crates.json)
+          echo "bumped_count=${bumped_count}" >> "$GITHUB_OUTPUT"
+          if [ "$bumped_count" -gt 0 ]; then
+            {
+              echo ""
+              echo "### Bumped Crates"
+              echo ""
+              echo "| Crate | Previous | Updated |"
+              echo "| --- | --- | --- |"
+              jq -r '.bumped[] | "| `\(.name)` | `\(.oldVersion)` | `\(.newVersion)` |"' /tmp/bumped-crates.json
+            } >> /tmp/release-notes.md
+          fi
 
       - name: Verify collections, licenses, Rust workspace, examples, and UI tests
         if: steps.update.outputs.has_changes == 'true' && inputs.dry_run != true
@@ -144,11 +156,27 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          version="${{ steps.version.outputs.version }}"
-          if [ -n "$version" ]; then
-            commit_msg="chore(release): update icons and release v${version}"
+          bumped_count="${{ steps.version.outputs.bumped_count || '0' }}"
+          updated_count=$(jq '.updated | length' /tmp/update-summary.json)
+          today=$(date -u +%Y-%m-%d)
+
+          if [ "$bumped_count" -gt 0 ]; then
+            if [ "$updated_count" -eq 1 ]; then
+              prefix=$(jq -r '.updated[0].prefix' /tmp/update-summary.json)
+              crate_name=$( [ "$prefix" = "kubai" ] && echo "nsh-icons-kubai" || echo "nsh-icons-${prefix}" )
+              crate_ver=$(jq -r --arg n "$crate_name" '.bumped[] | select(.name == $n) | .newVersion' /tmp/bumped-crates.json | head -n 1)
+              commit_msg="chore(icons): update ${prefix} (${crate_name}@${crate_ver})"
+              base_tag="${crate_name}-v${crate_ver}"
+              release_title="${crate_name} v${crate_ver}"
+            else
+              commit_msg="chore(icons): update ${updated_count} icon collections (${today})"
+              base_tag="icons-${today}"
+              release_title="Icon updates (${today})"
+            fi
           else
             commit_msg="chore(icons): update upstream icon collections"
+            base_tag=""
+            release_title=""
           fi
 
           git add -A
@@ -156,12 +184,17 @@ jobs:
           git push origin HEAD:main
           echo "pushed_main=true" >> "$GITHUB_OUTPUT"
 
-          if [ -n "$version" ]; then
-            tag="v${version}"
+          if [ -n "$base_tag" ]; then
+            tag="$base_tag"
+            suffix=2
+            while git rev-parse -q --verify "refs/tags/${tag}" >/dev/null; do
+              tag="${base_tag}-${suffix}"
+              suffix=$((suffix + 1))
+            done
             git tag -a "$tag" -m "Release ${tag}"
             git push origin "$tag"
             gh release create "$tag" \
-              --title "$tag" \
+              --title "$release_title" \
               --notes-file /tmp/release-notes.md
             echo "released=true" >> "$GITHUB_OUTPUT"
             echo "tag=${tag}" >> "$GITHUB_OUTPUT"
@@ -175,8 +208,14 @@ jobs:
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: |
+          bumped_crates=$(jq -r '[.bumped[].name] | join(",")' /tmp/bumped-crates.json)
+          if [ -n "$bumped_crates" ]; then
+            pub_args=(--crates "$bumped_crates")
+          else
+            pub_args=(--from-summary /tmp/update-summary.json)
+          fi
           cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release publish-crates \
-            --from-summary /tmp/update-summary.json \
+            "${pub_args[@]}" \
             --max-publishes "${{ inputs.max_publishes || '30' }}" \
             --report-file /tmp/publish-report.json
           {

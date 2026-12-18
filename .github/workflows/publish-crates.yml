@@ -113,7 +113,9 @@ jobs:
           total = len(crates)
           published = sum(statuses)
           pending = total - published
-          print(f"Workspace v{ws_version}: published={published}/{total}, pending={pending}")
+          versions = sorted({v for _, v in crates})
+          ver_label = ", ".join(versions[:5]) + ("..." if len(versions) > 5 else "")
+          print(f"Workspace crates ({ver_label}): published={published}/{total}, pending={pending}")
 
           gh_out = pathlib.Path(os.environ["GITHUB_OUTPUT"])
           with gh_out.open("a") as f:
@@ -125,7 +127,7 @@ jobs:
           if pending == 0:
               summary = pathlib.Path(os.environ["GITHUB_STEP_SUMMARY"])
               with summary.open("a") as f:
-                  f.write(f"## crates.io Publish Status (`v{ws_version}`)\n\n")
+                  f.write(f"## crates.io Publish Status ({ver_label})\n\n")
                   f.write(f"All **{total}/{total}** workspace crates are already published on crates.io.\n")
           PY
 

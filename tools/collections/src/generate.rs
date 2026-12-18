@@ -113,14 +113,81 @@ fn nshm_module_source(package_name: &str) -> String {
     )
 }
 
-fn nshm_manifest_source(package_name: &str) -> String {
+fn read_package_version(project_root: &Path, package_name: &str) -> String {
+    let manifest_path = project_root
+        .join("crates")
+        .join(package_name)
+        .join("Cargo.toml");
+    let Ok(text) = fs::read_to_string(manifest_path) else {
+        return PACKAGE_VERSION.to_string();
+    };
+    let re = Regex::new(r#"(?ms)^\[package\].*?^version\s*=\s*"([^"]+)""#).unwrap();
+    re.captures(&text)
+        .map(|c| c[1].to_string())
+        .unwrap_or_else(|| PACKAGE_VERSION.to_string())
+}
+
+fn semver_tuple(ver: &str) -> Option<(u64, u64, u64)> {
+    let re = Regex::new(r"^(\d+)\.(\d+)\.(\d+)$").unwrap();
+    let caps = re.captures(ver)?;
+    Some((
+        caps[1].parse().ok()?,
+        caps[2].parse().ok()?,
+        caps[3].parse().ok()?,
+    ))
+}
+
+fn semver_caret_compatible(req_ver: &str, actual_ver: &str) -> bool {
+    let (Some((rmaj, rmin, rpat)), Some((amaj, amin, apat))) =
+        (semver_tuple(req_ver), semver_tuple(actual_ver))
+    else {
+        return req_ver == actual_ver;
+    };
+    if rmaj > 0 {
+        amaj == rmaj && (amin, apat) >= (rmin, rpat)
+    } else if rmin > 0 {
+        amaj == 0 && amin == rmin && apat >= rpat
+    } else {
+        amaj == 0 && amin == 0 && apat == rpat
+    }
+}
+
+fn caret_req_for(version: &str) -> String {
+    if let Some((maj, min, _)) = semver_tuple(version) {
+        if maj == 0 {
+            format!("^0.{min}")
+        } else {
+            format!("^{maj}.{min}")
+        }
+    } else {
+        "^0.1".to_string()
+    }
+}
+
+fn read_catalog_dep_versions(project_root: &Path) -> HashMap<String, String> {
+    let mut map = HashMap::new();
+    let manifest_path = project_root.join("crates/nsh-icons-catalog/Cargo.toml");
+    let Ok(text) = fs::read_to_string(manifest_path) else {
+        return map;
+    };
+    let re = Regex::new(
+        r#"(?m)^(nsh-icons-[a-z0-9-]+)\s*=\s*\{[^}]*version\s*=\s*"([^"]+)"[^}]*\}"#,
+    )
+    .unwrap();
+    for cap in re.captures_iter(&text) {
+        map.insert(cap[1].to_string(), cap[2].to_string());
+    }
+    map
+}
+
+fn nshm_manifest_source(package_name: &str, core_req: &str) -> String {
     let val = json!({
         "nsh": ">=0.10",
         "exports": {
             package_name: "tsx/index.ts",
         },
         "dependencies": {
-            "nsh-icons-core": "^0.1",
+            "nsh-icons-core": core_req,
         },
     });
     let mut out = serde_json::to_string_pretty(&val).unwrap();
@@ -638,10 +705,11 @@ fn emit_gpl_source_bundle(
             .map(|n| n.to_string())
             .collect::<Vec<_>>()
             .join(" ");
+        let part_pkg_ver = read_package_version(project_root, &parts[0]);
         reproduce_lines.push(format!("  for part in {part_nums}; do"));
         reproduce_lines.push(format!("    name=\"{pkg_name}-part${{part}}\""));
         reproduce_lines.push(format!(
-            "    curl -fsSL \"https://crates.io/api/v1/crates/${{name}}/{PACKAGE_VERSION}/download\" -o \"../{pkg_name}-parts/${{name}}.crate\""
+            "    curl -fsSL \"https://crates.io/api/v1/crates/${{name}}/{part_pkg_ver}/download\" -o \"../{pkg_name}-parts/${{name}}.crate\""
         ));
         reproduce_lines.push(format!(
             "    tar -xzf \"../{pkg_name}-parts/${{name}}.crate\" -C \"../{pkg_name}-parts\""
@@ -775,10 +843,13 @@ pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, 
     } else {
         "nsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }\n\n[dev-dependencies]\nnsh-core = { version = \"0.10.0\", features = [\"svg\"] }\n"
     };
+    let pkg_ver = read_package_version(project_root, package_name);
+    let core_ver = read_package_version(project_root, "nsh-icons-core");
+    let core_req = caret_req_for(&core_ver);
     let manifest = format!(
         "[package]\n\
 name = {}\n\
-version = \"{PACKAGE_VERSION}\"\n\
+version = \"{pkg_ver}\"\n\
 edition = \"2024\"\n\
 description = {}\n\
 {}\n\
@@ -787,7 +858,7 @@ keywords = [\"nsh\", \"nshm\", \"icons\", \"svg\", \"native\"]\n\
 categories = [\"gui\", \"graphics\"]\n\
 {features}\n\
 [dependencies]\n\
-nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{PACKAGE_VERSION}\", default-features = false }}\n\
+nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_ver}\", default-features = false }}\n\
 {nsh_dep}\n",
         toml_string(package_name),
         toml_string(&format!(
@@ -802,7 +873,7 @@ nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{PACKAGE_VERSION}\
     if part.is_none() {
         writes.insert(
             format!("{directory}/nsh.json"),
-            nshm_manifest_source(package_name).into_bytes(),
+            nshm_manifest_source(package_name, &core_req).into_bytes(),
         );
         writes.insert(
             format!("{directory}/tsx/index.ts"),
@@ -932,11 +1003,15 @@ pub static COLLECTION: Collection = Collection::merged(META, PARTS);\n\
         nshm_module_source(package_name),
     );
 
+    let pkg_ver = read_package_version(project_root, package_name);
+    let core_ver = read_package_version(project_root, "nsh-icons-core");
+    let core_req = caret_req_for(&core_ver);
     let dependencies = part_names
         .iter()
         .map(|name| {
+            let part_ver = read_package_version(project_root, name);
             format!(
-                "{name} = {{ path = \"../{name}\", version = \"{PACKAGE_VERSION}\", default-features = false }}"
+                "{name} = {{ path = \"../{name}\", version = \"{part_ver}\", default-features = false }}"
             )
         })
         .collect::<Vec<_>>()
@@ -944,7 +1019,7 @@ pub static COLLECTION: Collection = Collection::merged(META, PARTS);\n\
     let manifest = format!(
         "[package]\n\
 name = {}\n\
-version = \"{PACKAGE_VERSION}\"\n\
+version = \"{pkg_ver}\"\n\
 edition = \"2024\"\n\
 description = {}\n\
 {}\n\
@@ -955,7 +1030,7 @@ categories = [\"gui\", \"graphics\"]\n\n\
 default = [\"nsh\"]\n\
 nsh = [\"dep:nsh-core\", \"nsh-icons-core/nsh\"]\n\n\
 [dependencies]\n\
-nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{PACKAGE_VERSION}\", default-features = false }}\n\
+nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_ver}\", default-features = false }}\n\
 nsh-core = {{ version = \"0.10.0\", features = [\"svg\"], optional = true }}\n\
 {dependencies}\n\n\
 [dev-dependencies]\n\
@@ -972,7 +1047,7 @@ nsh-core = {{ version = \"0.10.0\", features = [\"svg\"] }}\n",
     writes.insert(format!("{directory}/Cargo.toml"), manifest.into_bytes());
     writes.insert(
         format!("{directory}/nsh.json"),
-        nshm_manifest_source(package_name).into_bytes(),
+        nshm_manifest_source(package_name, &core_req).into_bytes(),
     );
     writes.insert(
         format!("{directory}/tsx/index.ts"),
@@ -1033,7 +1108,15 @@ nsh-core = {{ version = \"0.10.0\", features = [\"svg\"] }}\n",
     )
 }
 
-fn emit_umbrella(writes: &mut BTreeMap<String, Vec<u8>>, prefixes: &[String], revision: &str) {
+fn emit_umbrella(
+    writes: &mut BTreeMap<String, Vec<u8>>,
+    project_root: &Path,
+    prefixes: &[String],
+    revision: &str,
+) {
+    let catalog_ver = read_package_version(project_root, "nsh-icons-catalog");
+    let core_ver = read_package_version(project_root, "nsh-icons-core");
+    let existing_deps = read_catalog_dep_versions(project_root);
     let mut nsh_forwards = vec!["\"nsh-icons-core/nsh\"".to_string()];
     for p in prefixes {
         nsh_forwards.push(rust_string(&format!("{}/nsh", collection_crate_name(p))
@@ -1056,8 +1139,14 @@ fn emit_umbrella(writes: &mut BTreeMap<String, Vec<u8>>, prefixes: &[String], re
         .iter()
         .map(|p| {
             let cname = collection_crate_name(p);
+            let actual_ver = read_package_version(project_root, &cname);
+            let dep_ver = existing_deps
+                .get(&cname)
+                .filter(|existing| semver_caret_compatible(existing, &actual_ver))
+                .cloned()
+                .unwrap_or(actual_ver);
             format!(
-                "{cname} = {{ path = \"../{cname}\", version = \"{PACKAGE_VERSION}\", optional = true, default-features = false }}"
+                "{cname} = {{ path = \"../{cname}\", version = \"{dep_ver}\", optional = true, default-features = false }}"
             )
         })
         .collect::<Vec<_>>()
@@ -1066,7 +1155,7 @@ fn emit_umbrella(writes: &mut BTreeMap<String, Vec<u8>>, prefixes: &[String], re
     let manifest = format!(
         "[package]\n\
 name = \"nsh-icons-catalog\"\n\
-version = \"{PACKAGE_VERSION}\"\n\
+version = \"{catalog_ver}\"\n\
 edition = \"2024\"\n\
 description = \"Catalog of license-approved publisher icon collections for Native Shell, offline and feature-gated\"\n\
 license = {}\n\
@@ -1077,7 +1166,7 @@ build = \"build.rs\"\n\n\
 [features]\n\
 {}\n\n\
 [dependencies]\n\
-nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{PACKAGE_VERSION}\", default-features = false }}\n\
+nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_ver}\", default-features = false }}\n\
 {dependencies}\n",
         toml_string(WRAPPER_LICENSE),
         features.join("\n"),
@@ -1783,7 +1872,7 @@ Package all approved collections from hash-locked, directly acquired publisher s
     });
 
     let lock_hash = sha256_hex(&lock_bytes);
-    emit_umbrella(&mut writes, &prefixes, &lock_hash);
+    emit_umbrella(&mut writes, &project, &prefixes, &lock_hash);
     let manifest_doc = json!({
         "generator": GENERATOR,
         "sourceLockSha256": lock_hash,

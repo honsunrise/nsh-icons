@@ -4,7 +4,7 @@ Publisher version: 16.37.0
 Reproduction metadata: source/manifest.json.gz (SHA-256 59a6046a19ebd68e8c475af241a54df88bf3234309f3574b356e44b6fee953b6)
 
 Generator archive and pinned dependency lock:
-- source/tools-collections.tar.gz (SHA-256 125ace8411ce1562b0277cd8b6a51ee5a165db65444514e18528a18bdcac39b7)
+- source/tools-collections.tar.gz (SHA-256 11fbee684305d80bd2227da7712684bf9359811a8e9725fbd58a8f9293f0aa17)
 - source/LICENSE-MIT.txt (generator tooling license)
 
 Archive contents (SHA-256):
@@ -27,7 +27,7 @@ Archive contents (SHA-256):
 - tools/collections/src/css_pose.rs (SHA-256 2b7a4ff7ecab3f39288a8d7241a9017278bd3538f2fb911a4d6521d06ea85697)
 - tools/collections/src/deterministic_gzip.rs (SHA-256 1bf0a24f541f279a26b21759bfd0194f0ac4e816c984726a0818ee3832e5d807)
 - tools/collections/src/fetch.rs (SHA-256 8a0a62abbadc0d490ae6bd3b41c1696969d1f2b2a4089cf2842435f3b55148a4)
-- tools/collections/src/generate.rs (SHA-256 3ae13cf1766ac7e8c70195bc1d2a62acfc296135e68a0e440de1281b2bda371a)
+- tools/collections/src/generate.rs (SHA-256 4c8407fb3d6e091b793fdecc8e3ce38111d2194c7dab3e962af35698e3377221)
 - tools/collections/src/generator.rs (SHA-256 172896ac628ed8c445947ae3ba957ec45b4d4d70ed5fd389fa897b93f6de9ea8)
 - tools/collections/src/lib.rs (SHA-256 532cc29140533a0104ac12f65deb6a9af77483663fc814951f9a3e3d415c0d3d)
 - tools/collections/src/license_file.rs (SHA-256 e2622466cefc82ee33ee5b04eab835207edb02754c39188fefe4ad072edc5951)

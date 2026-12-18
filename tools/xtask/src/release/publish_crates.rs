@@ -622,6 +622,7 @@ fn is_published_on_crates_io(
 
 fn wait_for_deps_indexed(
     agent: &ureq::Agent,
+    crate_map: &HashMap<String, WorkspaceCrate>,
     krate: &WorkspaceCrate,
     newly_published: &HashSet<String>,
     timeout: Duration,
@@ -636,8 +637,12 @@ fn wait_for_deps_indexed(
     }
     let deadline = Instant::now() + timeout;
     for dep in pending {
+        let dep_ver = crate_map
+            .get(dep)
+            .map(|c| c.version.as_str())
+            .unwrap_or(krate.version.as_str());
         while Instant::now() < deadline {
-            if is_published_on_crates_io(agent, dep, &krate.version).unwrap_or(false) {
+            if is_published_on_crates_io(agent, dep, dep_ver).unwrap_or(false) {
                 break;
             }
             thread::sleep(Duration::from_secs(3));
@@ -919,7 +924,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 "Waiting for crates.io index to publish dependencies of {}...",
                 krate.name
             );
-            wait_for_deps_indexed(&index_agent, krate, &newly_published, Duration::from_secs(60));
+            wait_for_deps_indexed(
+                &index_agent,
+                &crate_map,
+                krate,
+                &newly_published,
+                Duration::from_secs(60),
+            );
             if index_delay_ms > 0 {
                 thread::sleep(Duration::from_millis(index_delay_ms));
             }

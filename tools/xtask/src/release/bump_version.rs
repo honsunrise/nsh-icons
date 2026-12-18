@@ -1,13 +1,173 @@
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use regex::Regex;
-use serde_json::Value;
+use serde::Serialize;
+use serde_json::{Value, json};
 
-use crate::util::{repo_root, run_cmd_inherit};
+use crate::release::publish_crates::{WorkspaceCrate, crates_from_summary, load_workspace_crates};
+use crate::util::{repo_root, run_cmd_inherit, write_file_creating_parents};
 use nsh_icons_collections_tool::generate::{
     GENERATOR_ARCHIVE_REL, build_generator_archive, replace_reproduce_generator_section,
 };
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BumpedCrate {
+    pub name: String,
+    pub old_version: String,
+    pub new_version: String,
+}
+
+fn semver_tuple(ver: &str) -> Option<(u64, u64, u64)> {
+    let re = Regex::new(r"^(\d+)\.(\d+)\.(\d+)$").unwrap();
+    let caps = re.captures(ver)?;
+    Some((
+        caps[1].parse().ok()?,
+        caps[2].parse().ok()?,
+        caps[3].parse().ok()?,
+    ))
+}
+
+fn semver_caret_compatible(req_ver: &str, actual_ver: &str) -> bool {
+    let (Some((rmaj, rmin, rpat)), Some((amaj, amin, apat))) =
+        (semver_tuple(req_ver), semver_tuple(actual_ver))
+    else {
+        return req_ver == actual_ver;
+    };
+    if rmaj > 0 {
+        amaj == rmaj && (amin, apat) >= (rmin, rpat)
+    } else if rmin > 0 {
+        amaj == 0 && amin == rmin && apat >= rpat
+    } else {
+        amaj == 0 && amin == 0 && apat == rpat
+    }
+}
+
+pub fn expand_per_crate_targets(
+    crate_map: &HashMap<String, WorkspaceCrate>,
+    requested: &[String],
+) -> Result<Vec<String>, String> {
+    let mut selected = BTreeSet::new();
+    let explicit_core = requested.iter().any(|n| n == "nsh-icons-core");
+    let mut stack: Vec<String> = Vec::new();
+    for name in requested {
+        if !crate_map.contains_key(name) {
+            return Err(format!("Unknown workspace crate: {name}"));
+        }
+        if selected.insert(name.clone()) {
+            stack.push(name.clone());
+        }
+    }
+    while let Some(cur) = stack.pop() {
+        for dep in &crate_map[&cur].deps {
+            if dep == "nsh-icons-core" && !explicit_core {
+                continue;
+            }
+            if selected.insert(dep.clone()) {
+                stack.push(dep.clone());
+            }
+        }
+    }
+    Ok(selected.into_iter().collect())
+}
+
+fn update_cargo_manifest_selective(
+    file_path: &Path,
+    new_pkg_version: Option<&str>,
+    bumped_deps: &BTreeMap<String, String>,
+) -> Result<bool, String> {
+    let before = fs::read_to_string(file_path)
+        .map_err(|e| format!("read {}: {e}", file_path.display()))?;
+    let step1 = if let Some(ver) = new_pkg_version {
+        let pkg_ver_re = Regex::new(r#"(?ms)(^\[package\].*?^version\s*=\s*)"[^"]+""#).unwrap();
+        pkg_ver_re
+            .replace(&before, format!("${{1}}\"{ver}\""))
+            .into_owned()
+    } else {
+        before.clone()
+    };
+    let dep_re = Regex::new(
+        r#"(?m)^((nsh-icons-[a-z0-9-]+)\s*=\s*\{[^}]*path\s*=\s*"[^"]+"[^}]*version\s*=\s*)"([^"]+)""#,
+    )
+    .unwrap();
+    let after = dep_re
+        .replace_all(&step1, |caps: &regex::Captures<'_>| {
+            let prefix = &caps[1];
+            let dep_name = &caps[2];
+            let old_ver = &caps[3];
+            if let Some(new_ver) = bumped_deps.get(dep_name) {
+                format!("{prefix}\"{new_ver}\"")
+            } else {
+                format!("{prefix}\"{old_ver}\"")
+            }
+        })
+        .into_owned();
+    if after != before {
+        fs::write(file_path, &after)
+            .map_err(|e| format!("write {}: {e}", file_path.display()))?;
+        return Ok(true);
+    }
+    Ok(false)
+}
+
+fn update_catalog_for_incompatible_bumps(
+    catalog_manifest: &Path,
+    bumped_versions: &BTreeMap<String, String>,
+) -> Result<bool, String> {
+    let before = fs::read_to_string(catalog_manifest)
+        .map_err(|e| format!("read {}: {e}", catalog_manifest.display()))?;
+    let dep_re = Regex::new(
+        r#"(?m)^((nsh-icons-[a-z0-9-]+)\s*=\s*\{[^}]*path\s*=\s*"[^"]+"[^}]*version\s*=\s*)"([^"]+)""#,
+    )
+    .unwrap();
+    let after = dep_re
+        .replace_all(&before, |caps: &regex::Captures<'_>| {
+            let prefix = &caps[1];
+            let dep_name = &caps[2];
+            let req_ver = &caps[3];
+            if let Some(new_ver) = bumped_versions.get(dep_name)
+                && !semver_caret_compatible(req_ver, new_ver)
+            {
+                return format!("{prefix}\"{new_ver}\"");
+            }
+            format!("{prefix}\"{req_ver}\"")
+        })
+        .into_owned();
+    if after != before {
+        fs::write(catalog_manifest, &after)
+            .map_err(|e| format!("write {}: {e}", catalog_manifest.display()))?;
+        return Ok(true);
+    }
+    Ok(false)
+}
+
+fn refresh_lockfiles(root: &Path) -> Result<(), String> {
+    println!("Refreshing Cargo.lock files...");
+    run_cmd_inherit("cargo", &["update", "--workspace"], root)?;
+    run_cmd_inherit(
+        "cargo",
+        &[
+            "update",
+            "--manifest-path",
+            "website/native/Cargo.toml",
+            "--workspace",
+        ],
+        root,
+    )?;
+    run_cmd_inherit(
+        "cargo",
+        &[
+            "update",
+            "--manifest-path",
+            "examples/rust-app/native/Cargo.toml",
+            "--workspace",
+        ],
+        root,
+    )?;
+    Ok(())
+}
 
 pub fn compute_next_version(
     current: &str,
@@ -160,12 +320,23 @@ fn update_sync_nshm_source(text: &str, old_version: &str, new_version: &str, cor
 pub fn run(args: &[String]) -> Result<(), String> {
     let mut bump = "patch".to_string();
     let mut explicit: Option<String> = None;
+    let mut explicit_crates: Vec<String> = Vec::new();
+    let mut from_summary: Option<PathBuf> = None;
+    let mut report_file: Option<PathBuf> = None;
     let mut skip_lock = false;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--help" | "-h" => {
-                println!("Usage: cargo xtask release bump-version [--bump patch|minor|major | --version X.Y.Z] [--skip-lock]");
+                println!(
+                    "Usage: cargo xtask release bump-version [options]\n\
+  --bump patch|minor|major   SemVer bump level (default: patch)\n\
+  --version X.Y.Z            Explicit target version\n\
+  --crates NAME,...          Bump only the named crates (and their private family deps)\n\
+  --from-summary PATH        Bump only crates updated in an update-icons JSON report\n\
+  --report-file PATH         Write JSON report of bumped crates\n\
+  --skip-lock                Skip refreshing Cargo.lock files"
+                );
                 return Ok(());
             }
             "--bump" => {
@@ -183,6 +354,25 @@ pub fn run(args: &[String]) -> Result<(), String> {
                         .clone(),
                 );
             }
+            "--crates" => {
+                i += 1;
+                let val = args.get(i).ok_or("--crates requires a value")?;
+                for part in val.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+                    explicit_crates.push(part.to_string());
+                }
+            }
+            "--from-summary" => {
+                i += 1;
+                from_summary = Some(PathBuf::from(
+                    args.get(i).ok_or("--from-summary requires a value")?,
+                ));
+            }
+            "--report-file" => {
+                i += 1;
+                report_file = Some(PathBuf::from(
+                    args.get(i).ok_or("--report-file requires a value")?,
+                ));
+            }
             "--skip-lock" => skip_lock = true,
             other => return Err(format!("Unknown argument: {other}")),
         }
@@ -190,6 +380,112 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
 
     let root = repo_root();
+    if !explicit_crates.is_empty() || from_summary.is_some() {
+        let crate_map = load_workspace_crates(&root)?;
+        let mut requested = explicit_crates;
+        if let Some(path) = &from_summary {
+            let raw = fs::read_to_string(path)
+                .map_err(|e| format!("read {}: {e}", path.display()))?;
+            let summary: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            requested.extend(crates_from_summary(&crate_map, &summary));
+        }
+        if requested.is_empty() {
+            println!("No target crates to bump.");
+            if let Some(rf) = &report_file {
+                let mut out = serde_json::to_string_pretty(&json!({ "bumped": [] })).unwrap();
+                out.push('\n');
+                write_file_creating_parents(rf, out.as_bytes())?;
+            }
+            return Ok(());
+        }
+        let targets = expand_per_crate_targets(&crate_map, &requested)?;
+        let mut bumped_versions: BTreeMap<String, String> = BTreeMap::new();
+        let mut bumped_list: Vec<BumpedCrate> = Vec::new();
+        for name in &targets {
+            let old_ver = crate_map[name].version.clone();
+            let new_ver = compute_next_version(&old_ver, Some(&bump), explicit.as_deref())?;
+            bumped_versions.insert(name.clone(), new_ver.clone());
+            bumped_list.push(BumpedCrate {
+                name: name.clone(),
+                old_version: old_ver,
+                new_version: new_ver,
+            });
+        }
+
+        let download_ver_re = Regex::new(r"(/crates/\$\{name\}/)[^/]+(/download)").unwrap();
+        for item in &bumped_list {
+            let dir = &crate_map[&item.name].dir;
+            update_cargo_manifest_selective(
+                &dir.join("Cargo.toml"),
+                Some(&item.new_version),
+                &bumped_versions,
+            )?;
+            let reproduce_path = dir.join("source/REPRODUCE.txt");
+            if reproduce_path.exists() {
+                let reproduce = fs::read_to_string(&reproduce_path)
+                    .map_err(|e| format!("read {}: {e}", reproduce_path.display()))?;
+                let updated = download_ver_re
+                    .replace_all(&reproduce, format!("${{1}}{}${{2}}", item.new_version))
+                    .into_owned();
+                if updated != reproduce {
+                    fs::write(&reproduce_path, updated)
+                        .map_err(|e| format!("write {}: {e}", reproduce_path.display()))?;
+                }
+            }
+            println!(
+                "Bumped {}: {} -> {}",
+                item.name, item.old_version, item.new_version
+            );
+        }
+
+        // If any bumped crate broke SemVer compatibility with nsh-icons-catalog's pinned
+        // requirement (e.g. minor/major bump on 0.x), update catalog too.
+        if !bumped_versions.contains_key("nsh-icons-catalog")
+            && let Some(catalog) = crate_map.get("nsh-icons-catalog")
+            && update_catalog_for_incompatible_bumps(
+                &catalog.dir.join("Cargo.toml"),
+                &bumped_versions,
+            )?
+        {
+            let next_cat =
+                compute_next_version(&catalog.version, Some(&bump), explicit.as_deref())?;
+            update_cargo_manifest_selective(
+                &catalog.dir.join("Cargo.toml"),
+                Some(&next_cat),
+                &BTreeMap::new(),
+            )?;
+            println!(
+                "Bumped nsh-icons-catalog (SemVer dep update): {} -> {}",
+                catalog.version, next_cat
+            );
+            bumped_list.push(BumpedCrate {
+                name: "nsh-icons-catalog".to_string(),
+                old_version: catalog.version.clone(),
+                new_version: next_cat,
+            });
+        }
+
+        // If nsh-icons-core itself was bumped across a SemVer boundary, update nsh.json core reqs.
+        if let Some(new_core) = bumped_versions.get("nsh-icons-core") {
+            let core_req = caret_core_requirement(new_core)?;
+            for krate in crate_map.values() {
+                update_nsh_json_version(&krate.dir.join("nsh.json"), &krate.version, &core_req)?;
+            }
+        }
+
+        if let Some(rf) = &report_file {
+            let mut out =
+                serde_json::to_string_pretty(&json!({ "bumped": bumped_list })).unwrap();
+            out.push('\n');
+            write_file_creating_parents(rf, out.as_bytes())?;
+        }
+
+        if !skip_lock {
+            refresh_lockfiles(&root)?;
+        }
+        return Ok(());
+    }
+
     let root_cargo_path = root.join("Cargo.toml");
     let old_version = read_current_version(&root_cargo_path)?;
     let new_version = compute_next_version(&old_version, Some(&bump), explicit.as_deref())?;
@@ -296,28 +592,17 @@ pub fn run(args: &[String]) -> Result<(), String> {
     );
 
     if !skip_lock {
-        println!("Refreshing Cargo.lock files...");
-        run_cmd_inherit("cargo", &["update", "--workspace"], &root)?;
-        run_cmd_inherit(
-            "cargo",
-            &[
-                "update",
-                "--manifest-path",
-                "website/native/Cargo.toml",
-                "--workspace",
-            ],
-            &root,
-        )?;
-        run_cmd_inherit(
-            "cargo",
-            &[
-                "update",
-                "--manifest-path",
-                "examples/rust-app/native/Cargo.toml",
-                "--workspace",
-            ],
-            &root,
-        )?;
+        refresh_lockfiles(&root)?;
+    }
+
+    if let Some(rf) = &report_file {
+        let mut out = serde_json::to_string_pretty(&json!({
+            "workspaceVersion": new_version,
+            "bumped": []
+        }))
+        .unwrap();
+        out.push('\n');
+        write_file_creating_parents(rf, out.as_bytes())?;
     }
 
     println!("Version bumped cleanly to {new_version}");
@@ -336,6 +621,26 @@ mod tests {
         assert_eq!(compute_next_version("0.1.0", None, Some("v0.3.0")).unwrap(), "0.3.0");
         assert_eq!(caret_core_requirement("0.1.4").unwrap(), "^0.1");
         assert_eq!(caret_core_requirement("1.2.0").unwrap(), "^1.2");
+    }
+
+    #[test]
+    fn expand_per_crate_targets_includes_family_deps_without_core() {
+        let root = repo_root();
+        let crate_map = load_workspace_crates(&root).unwrap();
+
+        let kubai =
+            expand_per_crate_targets(&crate_map, &["nsh-icons-kubai".to_string()]).unwrap();
+        assert_eq!(kubai, vec!["nsh-icons-kubai", "nsh-icons-kubai-motion"]);
+
+        let lucide =
+            expand_per_crate_targets(&crate_map, &["nsh-icons-lucide".to_string()]).unwrap();
+        assert_eq!(lucide, vec!["nsh-icons-lucide"]);
+
+        let sharded =
+            expand_per_crate_targets(&crate_map, &["nsh-icons-thesvg-color".to_string()]).unwrap();
+        assert!(sharded.contains(&"nsh-icons-thesvg-color".to_string()));
+        assert!(sharded.contains(&"nsh-icons-thesvg-color-part1".to_string()));
+        assert!(!sharded.contains(&"nsh-icons-core".to_string()));
     }
 
     #[test]

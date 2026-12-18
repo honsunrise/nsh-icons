@@ -1,6 +1,6 @@
 //! Line icon catalog generated from Kubai Icons.
 //!
-//! Source: https://github.com/kubai087/kubai-icons at a4e5b68f086d701db8d6beea54a7eb86991b4786 (version 0.24.2).
+//! Source: https://github.com/kubai087/kubai-icons at bf69105c8856fa7157192b088a6c6410e08fb282 (version 0.28.2).
 //! Only icons/, badges/, icons-duotone/, icons-line/ and packages/ are MIT licensed; see LICENSE-ICONS.
 //! Regenerate from the repository root with `cargo xtask kubai generate <upstream checkout>`; do not edit by hand.
 
@@ -5842,7 +5842,7 @@ const META: &[IconMeta] = &[
         name: "combination-lock",
         label: "密码锁",
         category: "security",
-        tags: &["combination padlock", "dial lock", "padlock", "code", "pin", "locker", "转盘锁", "挂锁"],
+        tags: &["combination padlock", "code lock", "padlock", "code", "pin", "locker", "密码挂锁", "挂锁"],
         tone: None,
         loops: false,
     },

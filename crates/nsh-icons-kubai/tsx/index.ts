@@ -12,7 +12,7 @@ export const meta = {
   name: "Kubai",
   author: "kubai087",
   license: "MIT AND OFL-1.1",
-  count: 3160,
+  count: 3166,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */
@@ -607,11 +607,17 @@ export const ChocolateBarHeart = "chocolate-bar-heart" as const;
 export const ChocolateBarPlus = "chocolate-bar-plus" as const;
 export const Circle = "circle" as const;
 export const CircleAlert = "circle-alert" as const;
+export const CircleChat = "circle-chat" as const;
 export const CircleCheck = "circle-check" as const;
 export const CircleDot = "circle-dot" as const;
 export const CircleHelp = "circle-help" as const;
+export const CircleMail = "circle-mail" as const;
+export const CircleMic = "circle-mic" as const;
 export const CircleMinus = "circle-minus" as const;
+export const CirclePhone = "circle-phone" as const;
 export const CirclePlus = "circle-plus" as const;
+export const CircleSend = "circle-send" as const;
+export const CircleVideo = "circle-video" as const;
 export const CircleX = "circle-x" as const;
 export const Clapperboard = "clapperboard" as const;
 export const ClapperboardCheck = "clapperboard-check" as const;

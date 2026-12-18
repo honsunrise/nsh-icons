@@ -1,6 +1,6 @@
 //! Icon catalog generated from Kubai Icons.
 //!
-//! Source: https://github.com/kubai087/kubai-icons at a4e5b68f086d701db8d6beea54a7eb86991b4786 (version 0.24.2).
+//! Source: https://github.com/kubai087/kubai-icons at bf69105c8856fa7157192b088a6c6410e08fb282 (version 0.28.2).
 //! Only icons/, badges/, icons-duotone/, icons-line/ and packages/ are MIT licensed; see LICENSE-ICONS.
 //! Regenerate from the repository root with `cargo xtask kubai generate <upstream checkout>`; do not edit by hand.
 
@@ -597,11 +597,17 @@ pub enum Icon {
     ChocolateBarPlus,
     Circle,
     CircleAlert,
+    CircleChat,
     CircleCheck,
     CircleDot,
     CircleHelp,
+    CircleMail,
+    CircleMic,
     CircleMinus,
+    CirclePhone,
     CirclePlus,
+    CircleSend,
+    CircleVideo,
     CircleX,
     Clapperboard,
     ClapperboardCheck,
@@ -3761,11 +3767,17 @@ pub static ALL_ICONS: &[Icon] = &[
     Icon::ChocolateBarPlus,
     Icon::Circle,
     Icon::CircleAlert,
+    Icon::CircleChat,
     Icon::CircleCheck,
     Icon::CircleDot,
     Icon::CircleHelp,
+    Icon::CircleMail,
+    Icon::CircleMic,
     Icon::CircleMinus,
+    Icon::CirclePhone,
     Icon::CirclePlus,
+    Icon::CircleSend,
+    Icon::CircleVideo,
     Icon::CircleX,
     Icon::Clapperboard,
     Icon::ClapperboardCheck,
@@ -10455,6 +10467,13 @@ const META: &[IconMeta] = &[
         tone: None,
     },
     IconMeta {
+        name: "circle-chat",
+        label: "圆形聊天",
+        category: "communication",
+        tags: &["chat", "message", "conversation", "speech bubble", "button", "聊天"],
+        tone: None,
+    },
+    IconMeta {
         name: "circle-check",
         label: "完成",
         category: "interface",
@@ -10476,6 +10495,20 @@ const META: &[IconMeta] = &[
         tone: None,
     },
     IconMeta {
+        name: "circle-mail",
+        label: "圆形邮件",
+        category: "communication",
+        tags: &["mail", "email", "envelope", "inbox", "button", "邮件"],
+        tone: None,
+    },
+    IconMeta {
+        name: "circle-mic",
+        label: "圆形语音",
+        category: "communication",
+        tags: &["microphone", "voice", "voice message", "record", "button", "语音"],
+        tone: None,
+    },
+    IconMeta {
         name: "circle-minus",
         label: "移除",
         category: "interface",
@@ -10483,10 +10516,31 @@ const META: &[IconMeta] = &[
         tone: None,
     },
     IconMeta {
+        name: "circle-phone",
+        label: "圆形电话",
+        category: "communication",
+        tags: &["phone", "call", "handset", "ring", "button", "电话"],
+        tone: None,
+    },
+    IconMeta {
         name: "circle-plus",
         label: "添加",
         category: "interface",
         tags: &["add", "new", "create", "plus", "新建"],
+        tone: None,
+    },
+    IconMeta {
+        name: "circle-send",
+        label: "圆形发送",
+        category: "communication",
+        tags: &["send", "paper plane", "submit", "message", "button", "发送"],
+        tone: None,
+    },
+    IconMeta {
+        name: "circle-video",
+        label: "圆形视频",
+        category: "communication",
+        tags: &["video", "video call", "camera", "record", "button", "视频"],
         tone: None,
     },
     IconMeta {
@@ -11186,21 +11240,21 @@ const META: &[IconMeta] = &[
         name: "combination-lock",
         label: "密码锁",
         category: "security",
-        tags: &["combination padlock", "dial lock", "padlock", "code", "pin", "locker", "转盘锁", "挂锁"],
+        tags: &["combination padlock", "code lock", "padlock", "code", "pin", "locker", "密码挂锁", "挂锁"],
         tone: None,
     },
     IconMeta {
         name: "combination-lock-check",
         label: "密码锁·完成",
         category: "security",
-        tags: &["combination padlock", "dial lock", "padlock", "code", "pin", "locker", "转盘锁", "挂锁", "done", "complete", "check", "success", "verified", "ok"],
+        tags: &["combination padlock", "code lock", "padlock", "code", "pin", "locker", "密码挂锁", "挂锁", "done", "complete", "check", "success", "verified", "ok"],
         tone: Some("#16A34A"),
     },
     IconMeta {
         name: "combination-lock-x",
         label: "密码锁·关闭",
         category: "security",
-        tags: &["combination padlock", "dial lock", "padlock", "code", "pin", "locker", "转盘锁", "挂锁", "close", "cancel", "remove", "error", "x", "delete"],
+        tags: &["combination padlock", "code lock", "padlock", "code", "pin", "locker", "密码挂锁", "挂锁", "close", "cancel", "remove", "error", "x", "delete"],
         tone: Some("#DC2626"),
     },
     IconMeta {

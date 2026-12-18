@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-kubai"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Kubai icons for Native Shell (nshm): typed catalog, SVG colors, TSX <KubaiIcon /> and native sampled animation"
 repository = "https://github.com/honsunrise/nsh-icons"
@@ -37,7 +37,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 nsh-core = { version = "0.10.0", features = ["svg"], optional = true }
 nsh-icons-core = { path = "../nsh-icons-core", version = "0.1.0", default-features = false }
-nsh-icons-kubai-motion = { path = "../nsh-icons-kubai-motion", version = "0.1.0", optional = true }
+nsh-icons-kubai-motion = { path = "../nsh-icons-kubai-motion", version = "0.1.1", optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 nsh-platform-macos = { version = "0.10.0", optional = true, default-features = false }

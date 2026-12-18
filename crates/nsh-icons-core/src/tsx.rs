@@ -84,10 +84,12 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
         let label = props.label.get();
 
         if let Some(found) = registry::resolve_icon(&src) {
+            let no_derivatives = found.is_no_derivatives();
+            let effective_color = if no_derivatives { None } else { explicit_color };
             if props.animated.get() && found.is_animated() {
                 let mut raw = found.svg();
                 let mut still = found.static_svg();
-                if explicit_color.is_none() {
+                if !no_derivatives && effective_color.is_none() {
                     if let Some(norm) = svg_util::normalize_monochrome(&raw) {
                         raw = norm;
                     }
@@ -95,7 +97,9 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
                         still = norm;
                     }
                 }
-                if let Some(width) = stroke_width {
+                if !no_derivatives
+                    && let Some(width) = stroke_width
+                {
                     if let Some(updated) = glyph::with_stroke_width(&raw, width) {
                         raw = updated;
                     }
@@ -113,26 +117,31 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
                     end_frame: props.end_frame.get().unwrap_or(1.0),
                 };
                 let animated = if playback.is_default() {
-                    crate::animation::hover_svg(raw, still, explicit_color)
+                    crate::animation::hover_svg(raw, still, effective_color)
                 } else {
-                    crate::animation::hover_svg_with(raw, still, explicit_color, playback)
+                    crate::animation::hover_svg_with(raw, still, effective_color, playback)
                 }
                 .size(px(size))
                 .flex_shrink_0();
                 return crate::animation::apply_view_accessibility(animated, label).into_element();
             }
 
-            let mut markup = match explicit_color {
+            let mut markup = match effective_color {
                 Some(rgb) => found.static_svg_with(rgb),
                 None => {
                     let raw = found.static_svg();
-                    svg_util::normalize_monochrome(&raw).unwrap_or(raw)
+                    if no_derivatives {
+                        raw
+                    } else {
+                        svg_util::normalize_monochrome(&raw).unwrap_or(raw)
+                    }
                 }
             };
-            if let Some(width) = stroke_width {
-                if let Some(updated) = glyph::with_stroke_width(&markup, width) {
-                    markup = updated;
-                }
+            if !no_derivatives
+                && let Some(width) = stroke_width
+                && let Some(updated) = glyph::with_stroke_width(&markup, width)
+            {
+                markup = updated;
             }
             return render_static_markup(&markup, size, label);
         }

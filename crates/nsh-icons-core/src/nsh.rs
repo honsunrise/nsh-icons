@@ -30,7 +30,11 @@ pub fn svg_image_src(markup: &str) -> ImageSrc {
 /// uniformly; multi-color and chromatic icons keep their authored palette.
 pub fn icon(icon: Icon) -> Svg {
     let raw = icon.static_svg();
-    let markup = crate::svg::normalize_monochrome(&raw).unwrap_or(raw);
+    let markup = if icon.is_no_derivatives() {
+        raw
+    } else {
+        crate::svg::normalize_monochrome(&raw).unwrap_or(raw)
+    };
     svg(svg_image_src(&markup))
         .flex_shrink_0()
         .accessibility_elements_hidden(true)
@@ -46,6 +50,33 @@ pub fn icon_with(icon: Icon, color: Rgb) -> Svg {
         .accessibility_elements_hidden(true)
 }
 
+/// A decorative collection icon with an explicit `stroke-width` and optional explicit colour.
+///
+/// When `color` is `None`, single-ink monochrome icons inherit the surrounding text colour;
+/// when `stroke_width` is positive and finite, every `stroke-width` attribute in the static
+/// SVG is updated to match.
+pub fn icon_with_stroke(icon: Icon, color: Option<Rgb>, stroke_width: f32) -> Svg {
+    let mut markup = match color {
+        Some(rgb) => icon.static_svg_with(rgb),
+        None => {
+            let raw = icon.static_svg();
+            if icon.is_no_derivatives() {
+                raw
+            } else {
+                crate::svg::normalize_monochrome(&raw).unwrap_or(raw)
+            }
+        }
+    };
+    if !icon.is_no_derivatives()
+        && let Some(updated) = crate::glyph::with_stroke_width(&markup, stroke_width)
+    {
+        markup = updated;
+    }
+    svg(svg_image_src(&markup))
+        .flex_shrink_0()
+        .accessibility_elements_hidden(true)
+}
+
 /// Renders a collection icon's static pose at `size` points, automatically using
 /// NSH's `image` (`resvg`) path when the SVG contains `<filter>` or `<mask>` and
 /// pure vector `svg` otherwise.
@@ -54,7 +85,11 @@ pub fn render_icon(icon: Icon, color: Option<Rgb>, size: f32) -> AnyElement {
         Some(rgb) => icon.static_svg_with(rgb),
         None => {
             let raw = icon.static_svg();
-            crate::svg::normalize_monochrome(&raw).unwrap_or(raw)
+            if icon.is_no_derivatives() {
+                raw
+            } else {
+                crate::svg::normalize_monochrome(&raw).unwrap_or(raw)
+            }
         }
     };
     let src = svg_image_src(&markup);
@@ -165,5 +200,68 @@ mod tests {
             src, raw,
             "IntoReactive<ImageSrc> for Icon must preserve authored intrinsic size instead of upscaling to 256"
         );
+    }
+
+    #[test]
+    fn with_stroke_width_updates_decimal_stroke_for_collection_markup() {
+        let markup = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 12h20"/></svg>"#;
+        let updated = crate::with_stroke_width(markup, 1.73).expect("stroke replaced");
+        assert!(updated.contains("stroke-width=\"1.73\""), "updated: {updated}");
+    }
+
+    #[test]
+    fn no_derivatives_icons_refuse_recolor_and_normalization() {
+        let markup = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 12h20"/></svg>"#;
+        let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        std::io::Write::write_all(&mut enc, markup.as_bytes()).unwrap();
+        let payload: &'static [u8] = Box::leak(enc.finish().unwrap().into_boxed_slice());
+        let names: &'static [u8] = b"cc0iconjpeg";
+        let mut idx = Vec::with_capacity(48);
+        for (off, len) in [(0u32, 7u16), (7u32, 4u16)] {
+            idx.extend_from_slice(&off.to_le_bytes());
+            idx.extend_from_slice(&len.to_le_bytes());
+            idx.extend_from_slice(&0u16.to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+            idx.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+        }
+        let index: &'static [u8] = Box::leak(idx.into_boxed_slice());
+        let col: &'static Collection = Box::leak(Box::new(
+            Collection::new(
+                CollectionMeta {
+                    prefix: "simple-icons",
+                    name: "Simple Icons",
+                    author: "Simple Icons",
+                    license: "CC0-1.0 AND CC-BY-ND-4.0",
+                    license_url: "",
+                    source: "",
+                    license_file: "",
+                    palette: false,
+                    category: "",
+                    tags: &[],
+                    version: "",
+                },
+                &[&[]],
+                index,
+                names,
+                payload,
+            )
+            .with_no_derivatives(&["jpeg"]),
+        ));
+
+        let cc0 = col.icon("cc0icon").expect("cc0 icon");
+        let jpeg = col.icon("jpeg").expect("nd icon");
+        assert!(!cc0.is_no_derivatives());
+        assert!(cc0.supports_color());
+        assert!(cc0.static_svg_with(Rgb::new(0x25, 0x63, 0xeb)).contains("#2563eb"));
+
+        assert!(jpeg.is_no_derivatives());
+        assert!(!jpeg.supports_color());
+        assert_eq!(jpeg.svg_with(Rgb::new(0x25, 0x63, 0xeb)), markup);
+        assert_eq!(jpeg.static_svg_with(Rgb::new(0x25, 0x63, 0xeb)), markup);
+        let (rendered, supports) = jpeg.static_svg_for(Some(Rgb::new(0x25, 0x63, 0xeb)));
+        assert!(!supports);
+        assert_eq!(rendered, markup);
     }
 }

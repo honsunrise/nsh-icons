@@ -1698,6 +1698,11 @@ pub fn hover_svg_with(
     )
 }
 
+#[cfg(feature = "nsh")]
+fn effective_icon_color(icon: Icon, color: Option<Rgb>) -> Option<Rgb> {
+    if icon.is_no_derivatives() { None } else { color }
+}
+
 /// Animates a collection [`Icon`] natively with custom [`PlaybackOptions`].
 #[cfg(feature = "nsh")]
 pub fn animated_icon_with(
@@ -1706,13 +1711,24 @@ pub fn animated_icon_with(
     playback: PlaybackOptions,
     active: impl IntoReactive<bool>,
 ) -> View {
-    animated_svg_with(icon.svg(), icon.static_svg(), color, playback, active)
+    animated_svg_with(
+        icon.svg(),
+        icon.static_svg(),
+        effective_icon_color(icon, color),
+        playback,
+        active,
+    )
 }
 
 /// Self-triggered hover/focus/press animation for a collection [`Icon`] with [`PlaybackOptions`].
 #[cfg(feature = "nsh")]
 pub fn hover_icon_with(icon: Icon, color: Option<Rgb>, playback: PlaybackOptions) -> View {
-    hover_svg_with(icon.svg(), icon.static_svg(), color, playback)
+    hover_svg_with(
+        icon.svg(),
+        icon.static_svg(),
+        effective_icon_color(icon, color),
+        playback,
+    )
 }
 
 /// Self-triggered hover, keyboard focus, and press animation for any frame sequence.
@@ -1899,13 +1915,18 @@ pub fn animated_icon(
     color: Option<Rgb>,
     active: impl IntoReactive<bool>,
 ) -> View {
-    animated_svg(icon.svg(), icon.static_svg(), color, active)
+    animated_svg(
+        icon.svg(),
+        icon.static_svg(),
+        effective_icon_color(icon, color),
+        active,
+    )
 }
 
 /// Self-triggered hover/focus/press animation for a collection [`Icon`].
 #[cfg(feature = "nsh")]
 pub fn hover_icon(icon: Icon, color: Option<Rgb>) -> View {
-    hover_svg(icon.svg(), icon.static_svg(), color)
+    hover_svg(icon.svg(), icon.static_svg(), effective_icon_color(icon, color))
 }
 
 #[cfg(test)]
@@ -1985,5 +2006,51 @@ mod tests {
         assert_eq!(reverse_frame_index(0.5, 0.5, max_idx), Some(12));
         assert_eq!(reverse_frame_index(0.5, 0.9, max_idx), Some(2));
         assert_eq!(reverse_frame_index(0.5, 1.0, max_idx), None);
+    }
+
+    #[cfg(feature = "nsh")]
+    #[test]
+    fn animation_icon_color_masks_nd_icons_and_keeps_normal_icons() {
+        let markup = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 12h20"/></svg>"#;
+        let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        std::io::Write::write_all(&mut enc, markup.as_bytes()).unwrap();
+        let payload: &'static [u8] = Box::leak(enc.finish().unwrap().into_boxed_slice());
+        let names: &'static [u8] = b"cc0iconjpeg";
+        let mut idx = Vec::with_capacity(48);
+        for (off, len) in [(0u32, 7u16), (7u32, 4u16)] {
+            idx.extend_from_slice(&off.to_le_bytes());
+            idx.extend_from_slice(&len.to_le_bytes());
+            idx.extend_from_slice(&0u16.to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+            idx.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+        }
+        let index: &'static [u8] = Box::leak(idx.into_boxed_slice());
+        let col: &'static crate::Collection = Box::leak(Box::new(
+            crate::Collection::new(
+                crate::CollectionMeta {
+                    prefix: "simple-icons",
+                    name: "Simple Icons",
+                    author: "Simple Icons",
+                    license: "CC0-1.0 AND CC-BY-ND-4.0",
+                    license_url: "",
+                    source: "",
+                    license_file: "",
+                    palette: false,
+                    category: "",
+                    tags: &[],
+                    version: "",
+                },
+                &[&[]],
+                index,
+                names,
+                payload,
+            )
+            .with_no_derivatives(&["jpeg"]),
+        ));
+        let red = Some(Rgb::new(255, 0, 0));
+        assert_eq!(effective_icon_color(col.icon("cc0icon").unwrap(), red), red);
+        assert_eq!(effective_icon_color(col.icon("jpeg").unwrap(), red), None);
     }
 }

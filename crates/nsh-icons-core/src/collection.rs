@@ -42,6 +42,7 @@ enum CollectionData {
         index: &'static [u8],
         names: &'static [u8],
         payload: &'static [u8],
+        no_derivatives: &'static [&'static str],
     },
     Merged {
         parts: &'static [&'static Collection],
@@ -109,8 +110,19 @@ impl Collection {
                 index,
                 names,
                 payload,
+                no_derivatives: &[],
             },
         }
+    }
+
+    /// Marks sorted catalog icon names in this leaf collection whose upstream
+    /// license forbids derivative works (for example `CC-BY-ND-*`), disabling
+    /// automatic monochrome normalization, recoloring, and stroke rewriting.
+    pub const fn with_no_derivatives(mut self, names: &'static [&'static str]) -> Self {
+        if let CollectionData::Leaf { no_derivatives, .. } = &mut self.data {
+            *no_derivatives = names;
+        }
+        self
     }
 
     /// Builds a collection whose icons live in several data packages.
@@ -205,6 +217,7 @@ impl Collection {
                 index,
                 names,
                 payload,
+                ..
             } => (*index, *names, *payload, *category_sets),
             CollectionData::Merged { .. } => {
                 panic!("a merged collection has no leaf records")
@@ -256,6 +269,37 @@ impl Collection {
     pub(crate) fn is_animated(&self, index: usize) -> bool {
         self.record(index).static_len != 0
     }
+
+    pub(crate) fn is_no_derivatives(&self, index: usize) -> bool {
+        if let CollectionData::Leaf { no_derivatives, .. } = &self.data
+            && !no_derivatives.is_empty()
+        {
+            let name = self.name(index);
+            return no_derivatives.binary_search(&name).is_ok();
+        }
+        license_is_strictly_nd(self.license)
+    }
+}
+
+fn license_is_strictly_nd(license: &str) -> bool {
+    let mut saw_id = false;
+    for raw in license.split(|c: char| c.is_ascii_whitespace() || matches!(c, '(' | ')')) {
+        if raw.is_empty()
+            || raw.eq_ignore_ascii_case("AND")
+            || raw.eq_ignore_ascii_case("OR")
+            || raw.eq_ignore_ascii_case("WITH")
+        {
+            continue;
+        }
+        saw_id = true;
+        let is_nd = raw
+            .split('-')
+            .any(|part| part.eq_ignore_ascii_case("ND"));
+        if !is_nd {
+            return false;
+        }
+    }
+    saw_id
 }
 
 #[derive(Clone, Copy)]

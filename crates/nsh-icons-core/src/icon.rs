@@ -54,9 +54,14 @@ impl Icon {
     ///
     /// Replaces `currentColor` when present, or adapts single-ink monochrome
     /// artwork (implicit black or hardcoded monochrome ink) while preserving
-    /// intrinsic multi-color palettes, gradients, and dimensions.
+    /// intrinsic multi-color palettes, gradients, dimensions, and assets under
+    /// no-derivatives (`*-ND-*`) licenses.
     pub fn svg_with(self, color: Rgb) -> String {
-        recolor_adaptive(&self.svg(), color)
+        let raw = self.svg();
+        if self.is_no_derivatives() {
+            return raw;
+        }
+        recolor_adaptive(&raw, color)
     }
 
     /// A static SVG for renderers that do not run SVG animation.
@@ -76,9 +81,14 @@ impl Icon {
     }
 
     /// [`Icon::static_svg`] recolored with `color` when the icon uses
-    /// `currentColor` or single-ink monochrome artwork.
+    /// `currentColor` or single-ink monochrome artwork and its license permits
+    /// derivatives.
     pub fn static_svg_with(self, color: Rgb) -> String {
-        recolor_adaptive(&self.static_svg(), color)
+        let raw = self.static_svg();
+        if self.is_no_derivatives() {
+            return raw;
+        }
+        recolor_adaptive(&raw, color)
     }
 
     /// The static SVG and whether it accepts color tinting (via `currentColor`
@@ -91,6 +101,9 @@ impl Icon {
     /// decompresses the same record twice.
     pub fn static_svg_for(self, color: Option<Rgb>) -> (String, bool) {
         let markup = self.static_svg();
+        if self.is_no_derivatives() {
+            return (markup, false);
+        }
         let supports_color = crate::svg::supports_color_adaptive(&markup);
         let markup = match (supports_color, color) {
             (true, Some(color)) => crate::svg::recolor_adaptive(&markup, color),
@@ -106,7 +119,16 @@ impl Icon {
     /// unchanged. This decodes the static SVG, so cache the result for a
     /// selected icon.
     pub fn supports_color(self) -> bool {
+        if self.is_no_derivatives() {
+            return false;
+        }
         crate::svg::supports_color_adaptive(&self.static_svg())
+    }
+
+    /// Whether this icon is covered by a no-derivatives (`*-ND-*`) license
+    /// that forbids recoloring, monochrome normalization, and stroke edits.
+    pub fn is_no_derivatives(self) -> bool {
+        self.collection.is_no_derivatives(self.index as usize)
     }
 
     /// Whether the upstream SVG contains SMIL or CSS animations.
@@ -124,6 +146,7 @@ impl Icon {
 
     /// Samples `frame_count` standalone static SVG frames across the icon's animation cycle.
     pub fn sample_frames(self, frame_count: usize, color: Option<Rgb>) -> Vec<String> {
+        let color = if self.is_no_derivatives() { None } else { color };
         if !self.is_animated() {
             let markup = match color {
                 Some(rgb) => self.static_svg_with(rgb),

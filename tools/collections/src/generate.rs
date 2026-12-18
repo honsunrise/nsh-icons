@@ -164,6 +164,161 @@ fn caret_req_for(version: &str) -> String {
     }
 }
 
+fn read_core_dep_version(
+    project_root: &Path,
+    package_name: &str,
+    core_ver: &str,
+    min_core_ver: Option<&str>,
+) -> String {
+    let manifest_path = project_root
+        .join("crates")
+        .join(package_name)
+        .join("Cargo.toml");
+    let existing = fs::read_to_string(manifest_path).ok().and_then(|text| {
+        let re = Regex::new(
+            r#"(?m)^nsh-icons-core\s*=\s*\{[^}]*version\s*=\s*"([^"]+)"[^}]*\}"#,
+        )
+        .unwrap();
+        re.captures(&text).map(|c| c[1].to_string())
+    });
+    if let Some(existing) = existing
+        && semver_caret_compatible(&existing, core_ver)
+        && min_core_ver.is_none_or(|min| semver_tuple(&existing) >= semver_tuple(min))
+    {
+        return existing;
+    }
+    core_ver.to_string()
+}
+
+fn license_has_nd_token(license: &str) -> bool {
+    license
+        .split(|c: char| c.is_ascii_whitespace() || matches!(c, '(' | ')'))
+        .filter(|tok| !tok.is_empty())
+        .any(|tok| tok.split('-').any(|seg| seg.eq_ignore_ascii_case("ND")))
+}
+
+fn simple_icons_nd_slug(title: &str) -> String {
+    use unicode_normalization::UnicodeNormalization as _;
+    let stripped: String = title
+        .nfd()
+        .filter(|&c| !('\u{0300}'..='\u{036f}').contains(&c))
+        .collect();
+    let lower = stripped
+        .to_lowercase()
+        .replace('+', "plus")
+        .replace('.', "dot")
+        .replace('&', "and");
+    lower
+        .chars()
+        .filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        .collect()
+}
+
+/// Extracts sorted catalog icon names in `records` whose per-icon upstream license
+/// includes a No-Derivatives (`*-ND-*`) restriction.
+pub fn extract_no_derivatives_names(
+    prefix: &str,
+    snapshot: &Value,
+    records: &[CollectionRecord],
+) -> Vec<String> {
+    let Some(inputs) = snapshot.get("inputs").and_then(Value::as_object) else {
+        return Vec::new();
+    };
+    let mut nd_slugs: HashSet<String> = HashSet::new();
+    match prefix {
+        "simple-icons" => {
+            let Some(raw_b64) = inputs.get("data/simple-icons.json").and_then(Value::as_str) else {
+                return Vec::new();
+            };
+            let Ok(bytes) = BASE64.decode(raw_b64) else {
+                return Vec::new();
+            };
+            let Ok(Value::Array(items)) = serde_json::from_slice::<Value>(&bytes) else {
+                return Vec::new();
+            };
+            for item in items {
+                let raw_lic = item.get("license");
+                let has_nd = match raw_lic {
+                    Some(Value::String(s)) => license_has_nd_token(s),
+                    Some(Value::Object(m)) => m
+                        .get("type")
+                        .and_then(Value::as_str)
+                        .is_some_and(license_has_nd_token),
+                    Some(Value::Array(arr)) => arr.iter().any(|v| match v {
+                        Value::String(s) => license_has_nd_token(s),
+                        Value::Object(m) => m
+                            .get("type")
+                            .and_then(Value::as_str)
+                            .is_some_and(license_has_nd_token),
+                        _ => false,
+                    }),
+                    _ => false,
+                };
+                if has_nd {
+                    let slug = item
+                        .get("slug")
+                        .and_then(Value::as_str)
+                        .map(String::from)
+                        .unwrap_or_else(|| {
+                            simple_icons_nd_slug(
+                                item.get("title").and_then(Value::as_str).unwrap_or(""),
+                            )
+                        });
+                    if !slug.is_empty() {
+                        nd_slugs.insert(slug);
+                    }
+                }
+            }
+        }
+        "thesvg" | "thesvg-color" => {
+            let Some(raw_b64) = inputs.get("src/data/icons.json").and_then(Value::as_str) else {
+                return Vec::new();
+            };
+            let Ok(bytes) = BASE64.decode(raw_b64) else {
+                return Vec::new();
+            };
+            let Ok(Value::Array(items)) = serde_json::from_slice::<Value>(&bytes) else {
+                return Vec::new();
+            };
+            for item in items {
+                if item
+                    .get("license")
+                    .and_then(Value::as_str)
+                    .is_some_and(license_has_nd_token)
+                    && let Some(slug) = item.get("slug").and_then(Value::as_str)
+                    && !slug.is_empty()
+                {
+                    nd_slugs.insert(slug.to_string());
+                }
+            }
+        }
+        _ => return Vec::new(),
+    }
+    if nd_slugs.is_empty() {
+        return Vec::new();
+    }
+    let mut matched: Vec<String> = records
+        .iter()
+        .filter(|rec| nd_slugs.contains(&rec.name))
+        .map(|rec| rec.name.clone())
+        .collect();
+    matched.sort();
+    matched.dedup();
+    matched
+}
+
+fn no_derivatives_decl_source(names: &[String]) -> String {
+    if names.is_empty() {
+        return String::new();
+    }
+    let items = names
+        .iter()
+        .map(|n| format!("    {},", rust_string(n)))
+        .collect::<Vec<_>>()
+        .join("\n");
+    format!("const NO_DERIVATIVES: &[&str] = &[\n{items}\n];\n\n")
+}
+
 fn read_catalog_dep_versions(project_root: &Path) -> HashMap<String, String> {
     let mut map = HashMap::new();
     let manifest_path = project_root.join("crates/nsh-icons-catalog/Cargo.toml");
@@ -812,6 +967,14 @@ do not edit by hand.",
         nshm_module_source(package_name)
     };
 
+    let nd_names = extract_no_derivatives_names(prefix, snapshot, records);
+    let nd_decl = no_derivatives_decl_source(&nd_names);
+    let nd_suffix = if nd_names.is_empty() {
+        ""
+    } else {
+        "\n    .with_no_derivatives(NO_DERIVATIVES)"
+    };
+
     let source = format!(
         "//! {doc_comment}\n\
 #![deny(missing_docs)]\n\n{}\n\n\
@@ -819,9 +982,10 @@ const INDEX: &[u8] = include_bytes!(\"../data/index.bin\");\n\
 const NAMES: &[u8] = include_bytes!(\"../data/names.bin\");\n\
 const PAYLOAD: &[u8] = include_bytes!(\"../data/payload.bin\");\n\n\
 {}\n\n\
+{nd_decl}\
 const META: CollectionMeta = {};\n\n\
 /// The `{prefix}` collection ({} icons{part_doc}).\n\
-pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);\n\
+pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD){nd_suffix};\n\
 {nshm_mod}",
         data_crate_imports_source(part.is_some()),
         category_sets_source(&packed.category_sets),
@@ -845,7 +1009,9 @@ pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, 
     };
     let pkg_ver = read_package_version(project_root, package_name);
     let core_ver = read_package_version(project_root, "nsh-icons-core");
-    let core_req = caret_req_for(&core_ver);
+    let min_core_ver = if nd_names.is_empty() { None } else { Some("0.1.1") };
+    let core_dep_ver = read_core_dep_version(project_root, package_name, &core_ver, min_core_ver);
+    let core_req = caret_req_for(&core_dep_ver);
     let manifest = format!(
         "[package]\n\
 name = {}\n\
@@ -858,7 +1024,7 @@ keywords = [\"nsh\", \"nshm\", \"icons\", \"svg\", \"native\"]\n\
 categories = [\"gui\", \"graphics\"]\n\
 {features}\n\
 [dependencies]\n\
-nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_ver}\", default-features = false }}\n\
+nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_dep_ver}\", default-features = false }}\n\
 {nsh_dep}\n",
         toml_string(package_name),
         toml_string(&format!(
@@ -1005,7 +1171,8 @@ pub static COLLECTION: Collection = Collection::merged(META, PARTS);\n\
 
     let pkg_ver = read_package_version(project_root, package_name);
     let core_ver = read_package_version(project_root, "nsh-icons-core");
-    let core_req = caret_req_for(&core_ver);
+    let core_dep_ver = read_core_dep_version(project_root, package_name, &core_ver, None);
+    let core_req = caret_req_for(&core_dep_ver);
     let dependencies = part_names
         .iter()
         .map(|name| {
@@ -1030,7 +1197,7 @@ categories = [\"gui\", \"graphics\"]\n\n\
 default = [\"nsh\"]\n\
 nsh = [\"dep:nsh-core\", \"nsh-icons-core/nsh\"]\n\n\
 [dependencies]\n\
-nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_ver}\", default-features = false }}\n\
+nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_dep_ver}\", default-features = false }}\n\
 nsh-core = {{ version = \"0.10.0\", features = [\"svg\"], optional = true }}\n\
 {dependencies}\n\n\
 [dev-dependencies]\n\
@@ -1116,6 +1283,7 @@ fn emit_umbrella(
 ) {
     let catalog_ver = read_package_version(project_root, "nsh-icons-catalog");
     let core_ver = read_package_version(project_root, "nsh-icons-core");
+    let core_dep_ver = read_core_dep_version(project_root, "nsh-icons-catalog", &core_ver, None);
     let existing_deps = read_catalog_dep_versions(project_root);
     let mut nsh_forwards = vec!["\"nsh-icons-core/nsh\"".to_string()];
     for p in prefixes {
@@ -1166,7 +1334,7 @@ build = \"build.rs\"\n\n\
 [features]\n\
 {}\n\n\
 [dependencies]\n\
-nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_ver}\", default-features = false }}\n\
+nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_dep_ver}\", default-features = false }}\n\
 {dependencies}\n",
         toml_string(WRAPPER_LICENSE),
         features.join("\n"),
@@ -1926,4 +2094,67 @@ Package all approved collections from hash-locked, directly acquired publisher s
         packages.len()
     );
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn core_dep_version_preserves_compatible_pin_and_upgrades_incompatible() {
+        let dir = std::env::temp_dir().join(format!(
+            "nsh-gen-core-dep-test-{}",
+            std::process::id()
+        ));
+        let pkg_dir = dir.join("crates/nsh-icons-demo");
+        fs::create_dir_all(&pkg_dir).unwrap();
+        fs::write(
+            pkg_dir.join("Cargo.toml"),
+            "[package]\nname = \"nsh-icons-demo\"\nversion = \"0.1.0\"\n\n[dependencies]\nnsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.1.0\", default-features = false }\n",
+        )
+        .unwrap();
+
+        assert_eq!(
+            read_core_dep_version(&dir, "nsh-icons-demo", "0.1.1", None),
+            "0.1.0"
+        );
+        assert_eq!(
+            read_core_dep_version(&dir, "nsh-icons-demo", "0.1.1", Some("0.1.1")),
+            "0.1.1"
+        );
+        assert_eq!(
+            read_core_dep_version(&dir, "nsh-icons-demo", "0.2.0", None),
+            "0.2.0"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn extract_no_derivatives_identifies_nd_slugs_sorted() {
+        let si_json = json!([
+            { "title": "JPEG", "license": { "type": "CC-BY-ND-4.0" } },
+            { "title": "Rust", "license": { "type": "CC0-1.0" } },
+            { "title": "Slint", "slug": "slint", "license": "CC-BY-ND-4.0" }
+        ]);
+        let snapshot = json!({
+            "inputs": {
+                "data/simple-icons.json": BASE64.encode(serde_json::to_vec(&si_json).unwrap())
+            }
+        });
+        let records: Vec<CollectionRecord> = ["jpeg", "rust", "slint"]
+            .into_iter()
+            .map(|name| CollectionRecord {
+                name: name.into(),
+                category_set: 0,
+                raw: vec![],
+                static_pose: None,
+                raw_bytes: 0,
+                static_bytes: 0,
+            })
+            .collect();
+        assert_eq!(
+            extract_no_derivatives_names("simple-icons", &snapshot, &records),
+            vec!["jpeg".to_string(), "slint".to_string()]
+        );
+    }
 }

@@ -297,6 +297,7 @@ impl CssAnimCascade {
 struct CssStyleInfo {
     keyframes: HashMap<String, Vec<CssKeyframe>>,
     rules: Vec<CssRule>,
+    static_css_props: std::collections::HashSet<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -749,7 +750,7 @@ fn write_element(
     }
 
     if tag == "style" {
-        let cleaned = strip_animation_css(node.text().unwrap_or(""));
+        let cleaned = strip_animation_css(node.text().unwrap_or(""), css, time);
         if !cleaned.trim().is_empty() {
             out.push_str("<style>");
             out.push_str(&cleaned);
@@ -847,13 +848,16 @@ fn write_element(
         }
     }
 
+    let has_animated_transform = replaced_transform.is_some() || !transform_extra.is_empty();
     let final_transform = compose_transforms(transform_base.take(), replaced_transform, &transform_extra);
     // SVG root `<svg>` does not reliably apply `transform` across renderers;
     // wrap root children in a `<g transform="...">` instead.
     let root_wrapper_transform = if is_root {
         final_transform
     } else {
-        if let Some(t) = final_transform {
+        if has_animated_transform
+            && let Some(t) = final_transform
+        {
             attr_overrides.insert(transform_attr_name.to_owned(), t);
         }
         None
@@ -875,7 +879,23 @@ fn write_element(
         }
     }
 
+    let transform_overridden = has_animated_transform;
+    let css_inline_overrides: Vec<(&str, &str)> = if !css.static_css_props.is_empty() {
+        let mut list: Vec<(&str, &str)> = attr_overrides
+            .iter()
+            .filter(|(k, _)| {
+                is_css_presentation_prop(k) && css.static_css_props.contains(&k.to_ascii_lowercase())
+            })
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
+        list.sort_by_key(|(k, _)| *k);
+        list
+    } else {
+        Vec::new()
+    };
+
     let mut written_attrs: Vec<&str> = Vec::new();
+    let mut wrote_style_attr = false;
     for attr in node.attributes() {
         let name = attr.name();
         let qualified = match attr.namespace() {
@@ -883,10 +903,24 @@ fn write_element(
             _ => name.to_owned(),
         };
         if qualified == "style" {
-            let cleaned = strip_inline_animation_style(attr.value());
+            let mut cleaned =
+                strip_inline_animation_style(attr.value(), &attr_overrides, transform_overridden);
+            for &(prop, val) in &css_inline_overrides {
+                if !cleaned.is_empty() {
+                    cleaned.push(';');
+                }
+                cleaned.push_str(prop);
+                cleaned.push(':');
+                cleaned.push_str(val);
+            }
             if !cleaned.is_empty() {
                 push_attr(out, "style", &cleaned);
             }
+            wrote_style_attr = true;
+            written_attrs.push(name);
+            continue;
+        }
+        if is_root && root_wrapper_transform.is_some() && qualified == transform_attr_name {
             written_attrs.push(name);
             continue;
         }
@@ -897,6 +931,15 @@ fn write_element(
         }
         push_attr(out, &qualified, attr.value());
         written_attrs.push(name);
+    }
+
+    if !wrote_style_attr && !css_inline_overrides.is_empty() {
+        let style_str = css_inline_overrides
+            .iter()
+            .map(|(k, v)| format!("{k}:{v}"))
+            .collect::<Vec<_>>()
+            .join(";");
+        push_attr(out, "style", &style_str);
     }
 
     // Ensure xmlns:xlink is emitted if needed on root.
@@ -1361,9 +1404,19 @@ fn interpolate_smil_value(track: &SmilTrack, t: f32, base_attr: Option<&str>) ->
 
     let times: Vec<f32> = if track.key_times.len() == n {
         track.key_times.clone()
+    } else if track.calc_mode == CalcMode::Discrete {
+        (0..n).map(|i| i as f32 / n as f32).collect()
     } else {
         (0..n).map(|i| i as f32 / (n - 1) as f32).collect()
     };
+
+    if track.calc_mode == CalcMode::Discrete {
+        let mut seg = 0;
+        while seg + 1 < n && t + 1e-6 >= times[seg + 1] {
+            seg += 1;
+        }
+        return get_val(seg).to_owned();
+    }
 
     if t <= times[0] {
         return get_val(0).to_owned();
@@ -1938,6 +1991,14 @@ fn parse_stylesheet(doc: &Document<'_>) -> CssStyleInfo {
                 break;
             };
             let body = &clean[block_start..block_end];
+            for decl in body.split(';') {
+                if let Some((prop, _)) = decl.split_once(':') {
+                    let p = prop.trim().to_ascii_lowercase();
+                    if is_css_presentation_prop(&p) {
+                        info.static_css_props.insert(p);
+                    }
+                }
+            }
             if let Some(rule) = parse_css_rule(sel_str, body) {
                 info.rules.push(rule);
             }
@@ -4204,7 +4265,41 @@ fn strip_css_comments(input: &str) -> String {
     out
 }
 
-fn strip_animation_css(input: &str) -> String {
+fn is_css_presentation_prop(prop: &str) -> bool {
+    matches!(
+        prop.to_ascii_lowercase().as_str(),
+        "opacity"
+            | "fill"
+            | "stroke"
+            | "fill-opacity"
+            | "stroke-opacity"
+            | "stroke-dashoffset"
+            | "stroke-dasharray"
+            | "stroke-width"
+            | "stroke-linecap"
+            | "stroke-linejoin"
+            | "visibility"
+            | "display"
+            | "stop-color"
+            | "stop-opacity"
+            | "color"
+    )
+}
+
+fn css_binding_active_at(anim: &CssAnimBinding, time: f32) -> bool {
+    let timing = Timing {
+        begins: vec![anim.delay],
+        dur: anim.dur,
+        indefinite: anim.indefinite,
+        repeat_count: anim.repeat_count,
+        fill_forwards: anim.fill_forwards,
+        fill_backwards: anim.fill_backwards,
+        cycle_period: None,
+    };
+    timing.local_progress_directed(time, anim.direction).is_some()
+}
+
+fn strip_animation_css(input: &str, css: &CssStyleInfo, time: f32) -> String {
     let clean = strip_css_comments(input);
     let mut rules: Vec<(&str, Vec<&str>)> = Vec::new();
     let mut pos = 0;
@@ -4234,7 +4329,71 @@ fn strip_animation_css(input: &str) -> String {
             .collect();
         rules.push((header, raw_decls));
     }
-    let sheet_has_static_transform = rules.iter().any(|(_, decls)| {
+
+    let keyframe_animates_transform = |name: &str| {
+        css.keyframes.get(name).is_some_and(|frames| {
+            frames
+                .iter()
+                .any(|kf| kf.props.keys().any(|k| k.eq_ignore_ascii_case("transform")))
+        })
+    };
+    // Cascade animation declarations per selector so split longhand rules and
+    // inactive delay/post-end windows are evaluated accurately at `time`.
+    let mut cascades_by_sel: HashMap<&str, CssAnimCascade> = HashMap::new();
+    for rule in &css.rules {
+        for sel in &rule.selectors {
+            cascades_by_sel
+                .entry(sel.as_str())
+                .or_default()
+                .apply(&rule.decl);
+        }
+    }
+    let transform_animated_selectors: std::collections::HashSet<&str> = cascades_by_sel
+        .into_iter()
+        .filter_map(|(sel, cascade)| {
+            let (bindings, _, _) = cascade.materialize();
+            let active_transform = bindings.iter().any(|b| {
+                keyframe_animates_transform(&b.name) && css_binding_active_at(b, time)
+            });
+            active_transform.then_some(sel)
+        })
+        .collect();
+
+    let mut filtered_rules: Vec<(String, Vec<&str>, bool)> = Vec::with_capacity(rules.len());
+    for (header, raw_decls) in rules {
+        let mut animated_sels: Vec<&str> = Vec::new();
+        let mut static_sels: Vec<&str> = Vec::new();
+        for sel in header.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+            if transform_animated_selectors.contains(sel) {
+                animated_sels.push(sel);
+            } else {
+                static_sels.push(sel);
+            }
+        }
+        if animated_sels.is_empty() {
+            filtered_rules.push((header.to_owned(), raw_decls, false));
+            continue;
+        }
+        let stripped_decls: Vec<&str> = raw_decls
+            .iter()
+            .copied()
+            .filter(|d| {
+                let prop = d.split_once(':').map_or(*d, |(k, _)| k).trim();
+                !prop.eq_ignore_ascii_case("transform")
+                    && !prop.eq_ignore_ascii_case("-webkit-transform")
+            })
+            .collect();
+        if static_sels.is_empty() {
+            filtered_rules.push((header.to_owned(), stripped_decls, true));
+        } else {
+            filtered_rules.push((static_sels.join(", "), raw_decls, false));
+            if !stripped_decls.is_empty() {
+                filtered_rules.push((animated_sels.join(", "), stripped_decls, true));
+            }
+        }
+    }
+
+    let sheet_has_static_transform = filtered_rules.iter().any(|(_, decls, _)| {
         decls.iter().any(|d| {
             d.split_once(':').is_some_and(|(prop, _)| {
                 let p = prop.trim();
@@ -4243,10 +4402,11 @@ fn strip_animation_css(input: &str) -> String {
         })
     });
     let mut out = String::new();
-    for (header, raw_decls) in rules {
+    for (header, raw_decls, is_transform_animated) in filtered_rules {
+        let keep_origin = sheet_has_static_transform && !is_transform_animated;
         let kept: Vec<&str> = raw_decls
             .into_iter()
-            .filter(|d| keep_non_animation_decl(d, sheet_has_static_transform))
+            .filter(|d| keep_non_animation_decl(d, keep_origin))
             .collect();
         if !kept.is_empty() {
             let _ = write!(out, "{header}{{{}}}", kept.join(";"));
@@ -4255,11 +4415,22 @@ fn strip_animation_css(input: &str) -> String {
     out
 }
 
-fn strip_inline_animation_style(input: &str) -> String {
+fn strip_inline_animation_style(
+    input: &str,
+    attr_overrides: &HashMap<String, String>,
+    transform_overridden: bool,
+) -> String {
     let raw_decls: Vec<&str> = input
         .split(';')
         .map(str::trim)
         .filter(|d| !d.is_empty())
+        .filter(|d| {
+            let prop = d.split_once(':').map_or(*d, |(k, _)| k).trim().to_ascii_lowercase();
+            if transform_overridden && (prop == "transform" || prop == "-webkit-transform") {
+                return false;
+            }
+            !attr_overrides.keys().any(|k| k.eq_ignore_ascii_case(&prop))
+        })
         .collect();
     let has_static_transform = raw_decls.iter().any(|d| {
         d.split_once(':').is_some_and(|(prop, _)| {
@@ -4868,5 +5039,90 @@ mod tests {
             "12s loop must preserve full 12000ms period, got {}",
             r_spec.duration_ms()
         );
+    }
+
+    #[test]
+    fn css_static_inline_and_stylesheet_rules_do_not_override_sampled_animation() {
+        let inline_svg = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><style>@keyframes fade { from { opacity: 0; } to { opacity: 1; } }</style><circle cx="12" cy="12" r="6" style="opacity:0; fill:#111; animation: fade 1s linear both"/></svg>"#;
+        let mid = sample_svg_at(inline_svg, 0.5, None);
+        assert!(
+            mid.contains("opacity=\"0.5\""),
+            "expected sampled opacity=0.5, got: {mid}"
+        );
+        assert!(
+            !mid.contains("opacity:0"),
+            "static inline opacity:0 must be stripped when animated: {mid}"
+        );
+        assert!(
+            mid.contains("fill:#111"),
+            "non-animated inline declaration must be preserved: {mid}"
+        );
+
+        let sheet_svg = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><style>.pulse { opacity: 0; transform: rotate(0deg); animation: pulse 1s linear both; } @keyframes pulse { from { opacity: 0; transform: rotate(0deg); } to { opacity: 1; transform: rotate(90deg); } }</style><rect class="pulse" x="4" y="4" width="16" height="16"/></svg>"#;
+        let sheet_mid = sample_svg_at(sheet_svg, 0.5, None);
+        assert!(
+            sheet_mid.contains("style=\"opacity:0.5\""),
+            "sampled opacity must beat stylesheet rule via inline style: {sheet_mid}"
+        );
+        assert!(
+            !sheet_mid.contains("transform: rotate(0deg)"),
+            "animated transform must be stripped from stylesheet rule: {sheet_mid}"
+        );
+    }
+
+    #[test]
+    fn discrete_smil_uses_smil_default_key_times_and_left_closed_segments() {
+        let loop_discrete = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"><animate attributeName="opacity" values="0;0.5;1" calcMode="discrete" dur="3s" repeatCount="indefinite"/></rect></svg>"#;
+        let f0 = sample_svg_at(loop_discrete, 0.0, None);
+        let f1 = sample_svg_at(loop_discrete, 1.0, None);
+        let f2 = sample_svg_at(loop_discrete, 2.0, None);
+        let f29 = sample_svg_at(loop_discrete, 2.9, None);
+        assert!(f0.contains("opacity=\"0\""), "t=0.0s: {f0}");
+        assert!(f1.contains("opacity=\"0.5\""), "t=1.0s (1/3): {f1}");
+        assert!(f2.contains("opacity=\"1\""), "t=2.0s (2/3): {f2}");
+        assert!(f29.contains("opacity=\"1\""), "t=2.9s: {f29}");
+
+        let explicit_kt = r#"<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10"><animate attributeName="visibility" values="visible;hidden" keyTimes="0;0.5" calcMode="discrete" dur="2s" repeatCount="indefinite"/></rect></svg>"#;
+        assert!(sample_svg_at(explicit_kt, 0.99, None).contains("visibility=\"visible\""));
+        assert!(sample_svg_at(explicit_kt, 1.0, None).contains("visibility=\"hidden\""));
+    }
+
+    #[test]
+    fn shared_selector_and_static_inline_transform_are_preserved_when_not_transform_animated() {
+        let shared = r#"<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><style>.a, .b { transform: translateX(8px); fill: #222; } .a { animation: move 1s linear both; } @keyframes move { from { transform: translateX(0px); } to { transform: translateX(16px); } }</style><rect class="a" width="4" height="4"/><rect class="b" width="4" height="4"/></svg>"#;
+        let mid = sample_svg_at(shared, 0.5, None);
+        assert!(
+            mid.contains(".b{transform: translateX(8px);fill: #222}"),
+            "static sibling .b must keep its transform: {mid}"
+        );
+        assert!(
+            mid.contains(".a{fill: #222}"),
+            "animated .a must retain non-transform props while dropping static transform: {mid}"
+        );
+
+        let static_inline = r#"<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="translate(2 0)" style="transform:translateX(10px)"><rect width="4" height="4"><animate attributeName="opacity" values="0;1" dur="1s"/></rect></g></svg>"#;
+        let opacity_mid = sample_svg_at(static_inline, 0.5, None);
+        assert!(
+            opacity_mid.contains("style=\"transform:translateX(10px)\""),
+            "static inline CSS transform must not be stripped when no transform animation ran: {opacity_mid}"
+        );
+
+        // Inactive delay/post-end windows keep static CSS transform; active window replaces it.
+        let delayed = r#"<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><style>.a { transform: translateX(8px); animation: move 1s linear 1s; } @keyframes move { from { transform: translateX(0px); } to { transform: translateX(16px); } }</style><rect class="a" width="4" height="4"/></svg>"#;
+        assert!(sample_svg_at(delayed, 0.5, None).contains("transform: translateX(8px)"));
+        assert!(!sample_svg_at(delayed, 1.5, None).contains("transform: translateX(8px)"));
+        assert!(sample_svg_at(delayed, 2.5, None).contains("transform: translateX(8px)"));
+
+        // Split rule with transform-origin keeps origin on static sibling .b and drops it on animated .a.
+        let shared_origin = r#"<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><style>.a, .b { transform: rotate(15deg); transform-origin: 12px 12px; } .a { animation: spin 1s linear both; } @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(90deg); } }</style><rect class="a" width="4" height="4"/><rect class="b" width="4" height="4"/></svg>"#;
+        let origin_mid = sample_svg_at(shared_origin, 0.5, None);
+        assert!(origin_mid.contains(".b{transform: rotate(15deg);transform-origin: 12px 12px}"));
+        assert!(!origin_mid.contains(".a{transform-origin"));
+
+        // Root <svg transform="..."> wraps children in <g transform="..."> without duplicating transform on <svg>.
+        let root_t = r#"<svg viewBox="0 0 32 32" transform="translate(5 0)" xmlns="http://www.w3.org/2000/svg"><rect width="4" height="4"><animate attributeName="opacity" values="0;1" dur="1s"/></rect></svg>"#;
+        let root_mid = sample_svg_at(root_t, 0.5, None);
+        assert!(root_mid.contains("<g transform=\"translate(5 0)\">"));
+        assert!(!root_mid.starts_with("<svg viewBox=\"0 0 32 32\" transform="), "root transform must not duplicate: {root_mid}");
     }
 }

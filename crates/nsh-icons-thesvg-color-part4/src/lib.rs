@@ -16,6 +16,12 @@ const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
 
 const CATEGORY_SETS: &[&[&str]] = &[&[]];
 
+const NO_DERIVATIVES: &[&str] = &[
+    "pycqa",
+    "slint",
+    "tauri",
+];
+
 const META: CollectionMeta = CollectionMeta {
     prefix: "thesvg-color",
     name: "theSVG Color",
@@ -31,4 +37,5 @@ const META: CollectionMeta = CollectionMeta {
 };
 
 /// The `thesvg-color` collection (1356 icons, part 4 of 4).
-pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
+pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD)
+    .with_no_derivatives(NO_DERIVATIVES);

@@ -398,13 +398,13 @@ enum PaintCheck {
     Monochrome(MonochromeAnalysis),
 }
 
-fn parse_paint_rgb(raw: &str) -> Option<(u8, u8, u8)> {
+fn parse_paint_rgba(raw: &str) -> Option<(u8, u8, u8, u8)> {
     let s = raw.trim();
     if s.eq_ignore_ascii_case("black") {
-        return Some((0, 0, 0));
+        return Some((0, 0, 0, 255));
     }
     if s.eq_ignore_ascii_case("white") {
-        return Some((255, 255, 255));
+        return Some((255, 255, 255, 255));
     }
     if let Some(hex) = s.strip_prefix('#') {
         if !hex.is_ascii() || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -414,17 +414,13 @@ fn parse_paint_rgb(raw: &str) -> Option<(u8, u8, u8)> {
             3 | 4 => {
                 let b = hex.as_bytes();
                 let d = |c: u8| -> Option<u8> { Some((c as char).to_digit(16)? as u8 * 17) };
-                if hex.len() == 4 && d(b[3])? <= 5 {
-                    return None;
-                }
-                Some((d(b[0])?, d(b[1])?, d(b[2])?))
+                let a = if hex.len() == 4 { d(b[3])? } else { 255 };
+                Some((d(b[0])?, d(b[1])?, d(b[2])?, a))
             }
             6 | 8 => {
                 let p = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).ok();
-                if hex.len() == 8 && p(6)? <= 5 {
-                    return None;
-                }
-                Some((p(0)?, p(2)?, p(4)?))
+                let a = if hex.len() == 8 { p(6)? } else { 255 };
+                Some((p(0)?, p(2)?, p(4)?, a))
             }
             _ => None,
         };
@@ -434,18 +430,26 @@ fn parse_paint_rgb(raw: &str) -> Option<(u8, u8, u8)> {
         .filter(|c| !c.is_ascii_whitespace())
         .map(|c| c.to_ascii_lowercase())
         .collect();
+    let parse_chan = |p: &str| -> Option<u8> {
+        if let Some(pct) = p.strip_suffix('%') {
+            let v: f32 = pct.parse().ok()?;
+            if !v.is_finite() {
+                return None;
+            }
+            Some(((v.clamp(0.0, 100.0) / 100.0) * 255.0).round() as u8)
+        } else {
+            p.parse::<u8>().ok()
+        }
+    };
     if let Some(inner) = compact.strip_prefix("rgb(").and_then(|r| r.strip_suffix(')')) {
         let parts: Vec<&str> = inner.split(',').collect();
         if parts.len() == 3 {
-            let chan = |p: &str| -> Option<u8> {
-                if let Some(pct) = p.strip_suffix('%') {
-                    let v: f32 = pct.parse().ok()?;
-                    Some(((v.clamp(0.0, 100.0) / 100.0) * 255.0).round() as u8)
-                } else {
-                    p.parse::<u8>().ok()
-                }
-            };
-            return Some((chan(parts[0])?, chan(parts[1])?, chan(parts[2])?));
+            return Some((
+                parse_chan(parts[0])?,
+                parse_chan(parts[1])?,
+                parse_chan(parts[2])?,
+                255,
+            ));
         }
     }
     if let Some(inner) = compact
@@ -453,15 +457,37 @@ fn parse_paint_rgb(raw: &str) -> Option<(u8, u8, u8)> {
         .and_then(|r| r.strip_suffix(')'))
     {
         let parts: Vec<&str> = inner.split(',').collect();
-        if parts.len() == 4 && parts[3].parse::<f32>().is_ok_and(|a| a > 0.02) {
+        if parts.len() == 4 {
+            let alpha = if let Some(pct) = parts[3].strip_suffix('%') {
+                let v: f32 = pct.parse().ok()?;
+                if !v.is_finite() {
+                    return None;
+                }
+                ((v.clamp(0.0, 100.0) / 100.0) * 255.0).round() as u8
+            } else {
+                let v: f32 = parts[3].parse().ok()?;
+                if !v.is_finite() {
+                    return None;
+                }
+                (v.clamp(0.0, 1.0) * 255.0).round() as u8
+            };
             return Some((
-                parts[0].parse::<u8>().ok()?,
-                parts[1].parse::<u8>().ok()?,
-                parts[2].parse::<u8>().ok()?,
+                parse_chan(parts[0])?,
+                parse_chan(parts[1])?,
+                parse_chan(parts[2])?,
+                alpha,
             ));
         }
     }
     None
+}
+
+/// Parses an opaque paint color for lossless monochrome normalization.
+/// Translucent paints (`alpha < 255`) are rejected so rewriting to
+/// `currentColor` or 6-digit hex cannot strip alpha.
+fn parse_paint_rgb(raw: &str) -> Option<(u8, u8, u8)> {
+    let (r, g, b, a) = parse_paint_rgba(raw)?;
+    (a == 255).then_some((r, g, b))
 }
 
 fn is_monochrome_ink_rgb((r, g, b): (u8, u8, u8)) -> bool {
@@ -1608,5 +1634,24 @@ mod tests {
         let emoji = r#"<svg viewBox="0 0 256 256"><image href="data:image/png;base64,AA=="/></svg>"#;
         assert!(!supports_color_adaptive(emoji));
         assert_eq!(recolor_adaptive(emoji, white), emoji);
+
+        // 6. Translucent monochrome paints (#RGBA, #RRGGBBAA, rgba) are NOT stripped to opaque
+        for translucent in [
+            r##"<svg viewBox="0 0 24 24"><path fill="#0008" d="M0 0h24v24z"/></svg>"##,
+            r##"<svg viewBox="0 0 24 24"><path fill="#00000080" d="M0 0h24v24z"/></svg>"##,
+            r#"<svg viewBox="0 0 24 24"><path fill="rgba(0, 0, 0, 0.5)" d="M0 0h24v24z"/></svg>"#,
+        ] {
+            assert!(!supports_color_adaptive(translucent), "must reject {translucent}");
+            assert_eq!(normalize_monochrome(translucent), None);
+            assert_eq!(recolor_adaptive(translucent, white), translucent);
+        }
+
+        // Opaque alpha paints and explicit fill-opacity remain normalizable
+        let opaque_alpha = r##"<svg viewBox="0 0 24 24"><path fill="#000000ff" fill-opacity="0.5" d="M0 0h24v24z"/></svg>"##;
+        assert!(supports_color_adaptive(opaque_alpha));
+        assert_eq!(
+            recolor_adaptive(opaque_alpha, white),
+            r##"<svg viewBox="0 0 24 24"><path fill="#f1f5f9" fill-opacity="0.5" d="M0 0h24v24z"/></svg>"##
+        );
     }
 }

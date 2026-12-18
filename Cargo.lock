@@ -1643,7 +1643,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "flate2",
  "nsh-core",
@@ -3143,7 +3143,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-simple-icons"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3431,7 +3431,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-thesvg"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3439,7 +3439,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-thesvg-color"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3451,28 +3451,28 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-thesvg-color-part1"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-thesvg-color-part2"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-thesvg-color-part3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-thesvg-color-part4"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "nsh-icons-core",
 ]

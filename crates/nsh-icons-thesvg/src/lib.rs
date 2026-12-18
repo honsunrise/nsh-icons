@@ -42,6 +42,14 @@ const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
 
 const CATEGORY_SETS: &[&[&str]] = &[&[]];
 
+const NO_DERIVATIVES: &[&str] = &[
+    "gamebanana",
+    "jpeg",
+    "pycqa",
+    "slint",
+    "tauri",
+];
+
 const META: CollectionMeta = CollectionMeta {
     prefix: "thesvg",
     name: "theSVG",
@@ -57,7 +65,8 @@ const META: CollectionMeta = CollectionMeta {
 };
 
 /// The `thesvg` collection (3676 icons).
-pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
+pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD)
+    .with_no_derivatives(NO_DERIVATIVES);
 
 #[cfg(feature = "nsh")]
 #[nsh_core::prelude::native_module("nsh-icons-thesvg/native")]

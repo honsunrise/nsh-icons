@@ -41,7 +41,7 @@ pub mod tsx;
 pub use animation::{AnimationSpec, Easing, PlaybackMode, PlaybackOptions, RepeatMode};
 pub use collection::{Collection, CollectionMeta, Icons};
 pub use color::{ColorError, Rgb};
-pub use glyph::Glyph;
+pub use glyph::{Glyph, with_stroke_width};
 pub use icon::Icon;
 pub use svg::{
     ensure_view_box, is_white_only_svg, needs_raster_supersample, normalize_monochrome,
@@ -60,7 +60,10 @@ pub use animation::{
     scrub_frames, scrub_frames_with_raster, scrub_svg,
 };
 #[cfg(feature = "nsh")]
-pub use nsh::{DEFAULT_SIZE, icon, icon_with, labeled_icon, render_icon, svg_icon, svg_image_src};
+pub use nsh::{
+    DEFAULT_SIZE, icon, icon_with, icon_with_stroke, labeled_icon, render_icon, svg_icon,
+    svg_image_src,
+};
 
 /// Native module entry point for TSX apps importing `<Icon />` from `"nsh-icons-core"`.
 #[cfg(feature = "nsh")]

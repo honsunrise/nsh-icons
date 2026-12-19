@@ -663,12 +663,12 @@ pub fn footer_nsh_credit() -> AnyElement {
         if !before.is_empty() {
             link = link.child(footer_credit_text(before));
         }
-        link = link.child(
-            svg(ImageSrc::svg_markup(super::chrome_icons::NSH_LOGO_SVG))
-                .size(px(15.0))
-                .flex_shrink_0()
-                .accessible(false),
-        );
+        link = link.child(nsh_icons_core::render_svg_view(
+            ImageSrc::svg_markup(super::chrome_icons::NSH_LOGO_SVG),
+            false,
+            15.0,
+            None,
+        ));
         if !after.is_empty() {
             link = link.child(footer_credit_text(after));
         }
@@ -1157,17 +1157,18 @@ pub fn original_color_option(
                 })
                 .items_center()
                 .justify_center()
-                .child(
-                    svg(move || {
+                .child(nsh_icons_core::render_svg_view(
+                    move || {
                         ImageSrc::svg_markup(if dark() {
                             ORIGINAL_SWATCH_DARK
                         } else {
                             ORIGINAL_SWATCH_LIGHT
                         })
-                    })
-                    .size(px(18.0))
-                    .accessible(false),
-                ),
+                    },
+                    false,
+                    18.0,
+                    None,
+                )),
         )
 }
 
@@ -1359,20 +1360,20 @@ pub fn catalog_image(
         .child({
             #[cfg(target_arch = "wasm32")]
             {
+                let factor = nsh_icons_core::animation::WEB_AA_SUPERSAMPLE;
+                let off = 0.5 - factor * 0.5;
                 svg(move || source.with(|thumbnail| thumbnail.source.clone()))
                     .test_id(nsh_icons_core::animation::WEB_AA_SVG_TEST_ID)
                     .absolute()
+                    .top(relative(off))
+                    .left(relative(off))
+                    .size(relative(factor))
+                    .scale(1.0 / factor)
                     .accessible(false)
                     .style_with(move |s| {
-                        let (ready, ss) = source.with(|t| (t.ready, t.supersample));
+                        let ready = source.with(|t| t.ready);
                         let animating = hover_ready.get();
-                        let factor = if ss { 4.0_f32 } else { 2.0_f32 };
-                        let off = 0.5 - factor * 0.5;
                         s.opacity(if ready && !animating { 1.0 } else { 0.0 })
-                            .top(relative(off))
-                            .left(relative(off))
-                            .size(relative(factor))
-                            .scale(1.0 / factor)
                     })
                     .into_element()
             }
@@ -1813,7 +1814,7 @@ pub fn link_block(
         .child(glyph(Lucide::ArrowUpRight, 13.0, theme::primary))
 }
 
-/// Renders a tree-shaken Lucide UI glyph in the active theme colour.
+/// Renders a tree-shaken UI glyph in the active theme colour using unified Web AA.
 pub fn glyph(icon: Glyph, size: f32, paint: fn() -> AdaptiveColor) -> AnyElement {
     dynamic(move || {
         let _appearance = dark();
@@ -1826,10 +1827,7 @@ pub fn glyph(icon: Glyph, size: f32, paint: fn() -> AdaptiveColor) -> AnyElement
             byte(rgb.b)
         );
         let recolored = icon.data_uri().replace("currentColor", &hex);
-        svg(ImageSrc::from(recolored))
-            .size(px(size))
-            .flex_shrink_0()
-            .accessibility_elements_hidden(true)
+        nsh_icons_core::render_svg_view(ImageSrc::from(recolored), false, size, None)
     })
     .into_element()
 }

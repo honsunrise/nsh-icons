@@ -52,16 +52,6 @@ use nsh_icons_core::animation::{
     hover_frames_with_raster,
 };
 
-fn apply_image_accessibility(el: Image, label: Option<SharedString>) -> Image {
-    if let Some(text) = label {
-        el.accessible(true)
-            .role(AccessibilityRole::Image)
-            .label(text)
-    } else {
-        el.accessibility_elements_hidden(true)
-    }
-}
-
 #[cfg(feature = "animation")]
 fn layered_playback_frames(name: Icon, style: IconStyle) -> Vec<ImageSrc> {
     let motion_bytes = name.motion_data();
@@ -191,7 +181,8 @@ pub fn line_animated_icon(
     };
     let spec = AnimationSpec::new(mode, 61);
     let rest_svg = name.svg(style);
-    let raster = nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask();
+    let raster =
+        nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask_for_variant(style.variant);
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
     animated_frames_with_raster(
         initial,
@@ -221,7 +212,8 @@ pub fn line_hover_icon(name: line::Icon, style: line::IconStyle) -> View {
     };
     let spec = AnimationSpec::new(mode, 61);
     let rest_svg = name.svg(style);
-    let raster = nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask();
+    let raster =
+        nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask_for_variant(style.variant);
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
     hover_frames_with_raster(initial, raster, spec, move || {
         name.frames(style)
@@ -276,7 +268,9 @@ pub fn KubaiIcon(props: KubaiIconProps) -> impl IntoElement {
             return apply_view_accessibility(hover_icon(glyph, style).size(px(size)), label)
                 .into_element();
         }
-        apply_image_accessibility(icon_with(glyph, style).size(px(size)), label).into_element()
+        let markup = glyph.svg(style);
+        let raster = nsh_icons_core::needs_raster_supersample(&markup);
+        nsh_icons_core::render_svg_view(ImageSrc::from(crate::data_uri(&markup)), raster, size, label)
     })
 }
 
@@ -328,8 +322,9 @@ pub fn KubaiDuotoneIcon(props: KubaiDuotoneIconProps) -> impl IntoElement {
             )
             .into_element();
         }
-        apply_image_accessibility(duotone_icon_with(glyph, style).size(px(size)), label)
-            .into_element()
+        let markup = glyph.svg(style);
+        let raster = nsh_icons_core::needs_raster_supersample(&markup);
+        nsh_icons_core::render_svg_view(ImageSrc::from(crate::data_uri(&markup)), raster, size, label)
     })
 }
 
@@ -392,7 +387,8 @@ pub fn KubaiLineIcon(props: KubaiLineIconProps) -> impl IntoElement {
             return apply_view_accessibility(line_hover_icon(glyph, style).size(px(size)), label)
                 .into_element();
         }
-        apply_image_accessibility(line_icon_with(glyph, style).size(px(size)), label)
-            .into_element()
+        let markup = glyph.svg(style);
+        let raster = nsh_icons_core::needs_raster_supersample(&markup);
+        nsh_icons_core::render_svg_view(ImageSrc::from(crate::data_uri(&markup)), raster, size, label)
     })
 }

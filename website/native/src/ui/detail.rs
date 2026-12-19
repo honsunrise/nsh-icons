@@ -336,7 +336,7 @@ fn identity_header(item: Item) -> AnyElement {
 
 fn preview_render_size(size: f32) -> (f32, f32) {
     let clamped = model::normalize_size(size);
-    let rendered = (clamped * 2.5).min(128.0);
+    let rendered = (clamped * 2.5).min(128.0).round();
     let zoom = rendered / clamped;
     (rendered, zoom)
 }
@@ -503,11 +503,7 @@ fn light_table(
                             let src = nsh_icons_core::svg_image_src(&markup);
                             #[cfg(target_arch = "wasm32")]
                             {
-                                let factor = if nsh_icons_core::needs_raster_supersample(&markup) {
-                                    4.0_f32
-                                } else {
-                                    2.0_f32
-                                };
+                                let factor = nsh_icons_core::animation::WEB_AA_SUPERSAMPLE;
                                 let off = 0.5 - factor * 0.5;
                                 return view()
                                     .size_full()

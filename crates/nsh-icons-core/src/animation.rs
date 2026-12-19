@@ -294,17 +294,14 @@ fn reverse_frame_index(from_pos: f32, progress: f32, max_index: usize) -> Option
     Some(((pos * max_index as f32).round() as usize).min(max_index))
 }
 
-/// Supersampling multiplier applied on Web (`wasm32`) to `<img>`-backed SVGs
-/// containing `<mask>` or `<filter>` so WebKit allocates offscreen compositing buffers
-/// at 4× CSS size (sharp on 2×–3× Retina). Native targets draw pure vector `svg(...)` directly.
+/// Unified pure-vector 4× supersampling multiplier applied on Web (`wasm32`) to
+/// `<img>`-backed SVGs paired with GPU layer promotion
+/// (`[data-testid="nsh-aa-svg"] { will-change: transform }`) and a DPR-matched
+/// Nyquist prefilter (`[data-testid="nsh-aa-svg"] > img { filter: blur(1px / dpr) }`).
+/// Eliminates Chrome Skia Graphite 4× MSAA quantization and unprefiltered `scale(0.25)`
+/// decimation aliasing while keeping WebKit `<mask>`/`<filter>` offscreen buffers Retina-crisp.
 #[cfg(all(feature = "nsh", target_arch = "wasm32"))]
-const RASTER_SUPERSAMPLE: f32 = 4.0;
-
-/// Pure-vector 2× supersampling multiplier applied on Web (`wasm32`) to ordinary `<img>`-backed
-/// SVGs paired with GPU layer promotion (`[data-testid="nsh-aa-svg"] { will-change: transform }`)
-/// so Chrome Skia Graphite downsamples curved `<path>` edges smoothly instead of 4× MSAA.
-#[cfg(all(feature = "nsh", target_arch = "wasm32"))]
-const VECTOR_AA_SUPERSAMPLE: f32 = 2.0;
+pub const WEB_AA_SUPERSAMPLE: f32 = 4.0;
 
 /// Shared DOM `data-testid` hook used by Web stylesheets to promote supersampled SVG layers.
 #[cfg(all(feature = "nsh", target_arch = "wasm32"))]
@@ -314,7 +311,7 @@ pub const WEB_AA_SVG_TEST_ID: &str = "nsh-aa-svg";
 struct FrameBank {
     frames: Vec<ImageSrc>,
     bleed: f32,
-    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    #[allow(dead_code)]
     supersample: bool,
 }
 
@@ -322,11 +319,8 @@ struct FrameBank {
 fn static_svg_fallback_view(initial: ImageSrc, supersample: bool) -> View {
     #[cfg(target_arch = "wasm32")]
     {
-        let factor = if supersample {
-            RASTER_SUPERSAMPLE
-        } else {
-            VECTOR_AA_SUPERSAMPLE
-        };
+        let _ = supersample;
+        let factor = WEB_AA_SUPERSAMPLE;
         let off = 0.5 - factor * 0.5;
         let icon = svg(initial)
             .absolute()
@@ -518,7 +512,7 @@ fn double_buffered_native_image_view(
 #[cfg(all(feature = "nsh", target_arch = "wasm32"))]
 fn double_buffered_view(
     initial: ImageSrc,
-    initial_supersample: bool,
+    _initial_supersample: bool,
     frames: std::rc::Rc<std::cell::OnceCell<FrameBank>>,
     frame_index: Signal<Option<usize>>,
 ) -> View {
@@ -526,7 +520,6 @@ fn double_buffered_view(
 
     let sources = [signal(initial.clone()), signal(initial.clone())];
     let slot_bleed = [signal(0.0_f32), signal(0.0_f32)];
-    let slot_supersample = [signal(initial_supersample), signal(initial_supersample)];
     let front = signal(0_usize);
     let pending = signal(None::<usize>);
     let shown = Rc::new(Cell::new(None::<usize>));
@@ -541,8 +534,8 @@ fn double_buffered_view(
         if pending.get().is_some() || frame == shown_for_draw.get() {
             return;
         }
-        let (target_slot, source, target_bleed, target_supersample) = match frame {
-            None => (None, initial.clone(), 0.0_f32, initial_supersample),
+        let (target_slot, source, target_bleed) = match frame {
+            None => (None, initial.clone(), 0.0_f32),
             Some(index) => {
                 let Some(bank) = frames.get() else {
                     return;
@@ -554,7 +547,7 @@ fn double_buffered_view(
                 if shown_for_draw.get() == Some(clamped) {
                     return;
                 }
-                (Some(clamped), bank.frames[clamped].clone(), bank.bleed, bank.supersample)
+                (Some(clamped), bank.frames[clamped].clone(), bank.bleed)
             }
         };
         let cur_front = front.get();
@@ -562,15 +555,12 @@ fn double_buffered_view(
         if untracked(|| {
             sources[cur_front].get() == source
                 && (slot_bleed[cur_front].get() - target_bleed).abs() < 1e-4
-                && slot_supersample[cur_front].get() == target_supersample
         }) {
             shown_for_draw.set(target_slot);
             return;
         }
         let same = untracked(|| {
-            sources[back].get() == source
-                && (slot_bleed[back].get() - target_bleed).abs() < 1e-4
-                && slot_supersample[back].get() == target_supersample
+            sources[back].get() == source && (slot_bleed[back].get() - target_bleed).abs() < 1e-4
         });
         if same && ready_for_draw[back].get() {
             shown_for_draw.set(target_slot);
@@ -584,7 +574,6 @@ fn double_buffered_view(
         batch(|| {
             pending.set(Some(back));
             slot_bleed[back].set(target_bleed);
-            slot_supersample[back].set(target_supersample);
             sources[back].set(source);
         });
     });
@@ -603,13 +592,8 @@ fn double_buffered_view(
                 .fade_duration(0.0)
                 .style_with(move |s| {
                     let b = slot_bleed[slot].get();
-                    let ss = slot_supersample[slot].get();
                     let s = s.opacity(if front.get() == slot { 1.0 } else { 0.0 });
-                    let factor = if ss {
-                        RASTER_SUPERSAMPLE
-                    } else {
-                        VECTOR_AA_SUPERSAMPLE
-                    };
+                    let factor = WEB_AA_SUPERSAMPLE;
                     let box_rel = (1.0 + 2.0 * b) * factor;
                     let off_rel = 0.5 - box_rel * 0.5;
                     s.top(relative(off_rel))

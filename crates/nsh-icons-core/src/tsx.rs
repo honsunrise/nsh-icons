@@ -40,26 +40,12 @@ pub struct IconProps {
 
 fn render_static_markup(markup: &str, size: f32, label: Option<SharedString>) -> AnyElement {
     let src_img = crate::nsh::svg_image_src(markup);
-    if crate::svg::needs_raster_supersample(markup) {
-        return image(src_img)
-            .size(px(size))
-            .flex_shrink_0()
-            .object_fit(nsh_core::ResizeMode::Contain)
-            .fade_duration(0.0)
-            .accessible(label.is_some())
-            .accessibility_elements_hidden(label.is_none())
-            .role(AccessibilityRole::Image)
-            .label(label.unwrap_or_default())
-            .into_element();
-    }
-    svg(src_img)
-        .size(px(size))
-        .flex_shrink_0()
-        .accessible(label.is_some())
-        .accessibility_elements_hidden(label.is_none())
-        .role(AccessibilityRole::Image)
-        .label(label.unwrap_or_default())
-        .into_element()
+    crate::nsh::render_svg_view(
+        src_img,
+        crate::svg::needs_raster_supersample(markup),
+        size,
+        label,
+    )
 }
 
 /// Renders an NSH vector icon in TSX.
@@ -172,13 +158,6 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
         } else {
             ImageSrc::from(resolved)
         };
-        svg(image_src)
-            .size(px(size))
-            .flex_shrink_0()
-            .accessible(label.is_some())
-            .accessibility_elements_hidden(label.is_none())
-            .role(AccessibilityRole::Image)
-            .label(label.unwrap_or_default())
-            .into_element()
+        crate::nsh::render_svg_view(image_src, false, size, label)
     })
 }

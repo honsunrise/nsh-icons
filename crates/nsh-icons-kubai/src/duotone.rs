@@ -532,7 +532,13 @@ pub fn record_duration_ms(record_json: &str) -> f64 {
 /// Returns `true` when the raw duotone record JSON can emit an SVG `<mask>` in
 /// either its resting pose or its animated frames (including motion-only layers).
 pub fn record_uses_mask(record_json: &str) -> bool {
-    record_json.contains("\"gap\"") || record_json.contains("\"cut\"")
+    let Ok(record) = serde_json::from_str::<DuoRecord>(record_json) else {
+        return false;
+    };
+    record
+        .layers
+        .iter()
+        .any(|l| l.gap.is_some() || !l.cut.is_empty())
 }
 
 /// Renders a single JSON-encoded Duotone record as a static SVG document.

@@ -77,9 +77,70 @@ pub fn icon_with_stroke(icon: Icon, color: Option<Rgb>, stroke_width: f32) -> Sv
         .accessibility_elements_hidden(true)
 }
 
+/// Renders any SVG [`ImageSrc`] at `size` points using the unified cross-platform
+/// anti-aliasing and capability backend:
+/// - On Web (`wasm32`), wraps `svg(src)` in a 4× supersampled layer marked with
+///   [`crate::animation::WEB_AA_SVG_TEST_ID`] so DPR-matched Nyquist prefiltering
+///   yields analytic-grade vector edges across all browsers.
+/// - On native targets, routes SVGs that require `resvg` (`raster == true`, such as
+///   `<mask>`, `<filter>`, `<pattern>`, `<image>`, or `<text>`) through `image(src)`
+///   and draws pure vector SVGs directly via `svg(src)`.
+pub fn render_svg_view(
+    src: impl IntoReactive<ImageSrc>,
+    raster: bool,
+    size: f32,
+    label: Option<SharedString>,
+) -> AnyElement {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = raster;
+        let factor = crate::animation::WEB_AA_SUPERSAMPLE;
+        let off = 0.5 - factor * 0.5;
+        let container = view()
+            .size(px(size))
+            .flex_shrink_0()
+            .relative()
+            .child(
+                svg(src)
+                    .test_id(crate::animation::WEB_AA_SVG_TEST_ID)
+                    .absolute()
+                    .top(relative(off))
+                    .left(relative(off))
+                    .size(relative(factor))
+                    .scale(1.0 / factor)
+                    .accessible(false),
+            );
+        crate::animation::apply_view_accessibility(container, label).into_element()
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        if raster {
+            image(src)
+                .size(px(size))
+                .flex_shrink_0()
+                .object_fit(nsh_core::ResizeMode::Contain)
+                .fade_duration(0.0)
+                .accessible(label.is_some())
+                .accessibility_elements_hidden(label.is_none())
+                .role(AccessibilityRole::Image)
+                .label(label.unwrap_or_default())
+                .into_element()
+        } else {
+            svg(src)
+                .size(px(size))
+                .flex_shrink_0()
+                .accessible(label.is_some())
+                .accessibility_elements_hidden(label.is_none())
+                .role(AccessibilityRole::Image)
+                .label(label.unwrap_or_default())
+                .into_element()
+        }
+    }
+}
+
 /// Renders a collection icon's static pose at `size` points, automatically using
-/// NSH's `image` (`resvg`) path when the SVG contains `<filter>` or `<mask>` and
-/// pure vector `svg` otherwise.
+/// NSH's `image` (`resvg`) path when the SVG uses `<filter>`, `<mask>`, `<pattern>`,
+/// `<image>`, or `<text>` on native targets, and unified 4× vector AA on Web.
 pub fn render_icon(icon: Icon, color: Option<Rgb>, size: f32) -> AnyElement {
     let markup = match color {
         Some(rgb) => icon.static_svg_with(rgb),
@@ -93,21 +154,7 @@ pub fn render_icon(icon: Icon, color: Option<Rgb>, size: f32) -> AnyElement {
         }
     };
     let src = svg_image_src(&markup);
-    if crate::svg::needs_raster_supersample(&markup) {
-        image(src)
-            .size(px(size))
-            .flex_shrink_0()
-            .object_fit(nsh_core::ResizeMode::Contain)
-            .fade_duration(0.0)
-            .accessibility_elements_hidden(true)
-            .into_element()
-    } else {
-        svg(src)
-            .size(px(size))
-            .flex_shrink_0()
-            .accessibility_elements_hidden(true)
-            .into_element()
-    }
+    render_svg_view(src, crate::svg::needs_raster_supersample(&markup), size, None)
 }
 
 /// A decorative icon at [`DEFAULT_SIZE`] points in the inherited text colour,

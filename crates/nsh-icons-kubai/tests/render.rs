@@ -384,3 +384,33 @@ fn all_layered_icons_decode_from_packed_km01_consistently() {
     assert_eq!(motion.forward.len(), 2);
     assert!(motion.reverse.is_none());
 }
+
+#[test]
+fn line_mask_detection_is_variant_exact_and_covers_cut_d() {
+    use nsh_icons_kubai::line::{
+        Icon as LineIcon, IconStyle as LineStyle, Variant as LineVariant,
+        record_uses_mask_for_variant,
+    };
+
+    let a11y = LineIcon::from_name("accessibility").expect("accessibility icon");
+    assert!(!a11y.uses_mask_for_variant(LineVariant::Outline));
+    assert!(!a11y.uses_mask_for_variant(LineVariant::LineDuo));
+    assert!(a11y.uses_mask_for_variant(LineVariant::SolidTint));
+    assert!(a11y.uses_mask_for_variant(LineVariant::Fill));
+
+    // Verify rendered SVG for Outline contains no <mask> while Fill does.
+    let outline_svg = a11y.svg(LineStyle {
+        variant: LineVariant::Outline,
+        ..LineStyle::default()
+    });
+    let fill_svg = a11y.svg(LineStyle {
+        variant: LineVariant::Fill,
+        ..LineStyle::default()
+    });
+    assert!(!outline_svg.contains("<mask "));
+    assert!(fill_svg.contains("<mask "));
+
+    // Verify `cutD` triggers mask detection even when `cut`/`gap`/`occ` are absent.
+    let cut_d_json = r##"{"snaps":[{"s":2,"o":[{"d":"M0 0L10 10","k":"line","key":"a","part":"#0"},{"d":"M2 2L8 8","k":"line","key":"b","part":"#1","cutD":"M2 2L8 8"}]}]}"##;
+    assert!(record_uses_mask_for_variant(cut_d_json, LineVariant::Outline));
+}

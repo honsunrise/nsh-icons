@@ -181,11 +181,39 @@ pub fn ensure_view_box(markup: &str) -> String {
     out
 }
 
-/// Returns `true` when SVG markup contains `<mask>` or `<filter>` elements whose
-/// offscreen compositing buffers WebKit allocates at the `<img>` CSS layout box
-/// (1× without Retina DPR), requiring 4× layout + `scale(0.25)` supersampling for
-/// sharp Retina rendering.
-pub fn needs_raster_supersample(markup: &str) -> bool {
+/// SVG features that require the full `resvg` raster backend on native NSH targets
+/// because `nsh_core::svg`'s inline Canvas drawing omits them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SvgCapabilities {
+    /// Document declares an SVG `<mask>` element.
+    pub has_mask: bool,
+    /// Document declares an SVG `<filter>` element.
+    pub has_filter: bool,
+    /// Document declares an SVG `<pattern>` paint server.
+    pub has_pattern: bool,
+    /// Document embeds a raster `<image>` element (for example PNG-backed emoji).
+    pub has_embedded_image: bool,
+    /// Document renders an SVG `<text>` element.
+    pub has_text: bool,
+}
+
+impl SvgCapabilities {
+    /// Returns `true` when any feature requires `resvg`-backed `image(...)` rendering
+    /// on native NSH targets instead of inline Canvas vector drawing.
+    pub const fn needs_raster_backend(self) -> bool {
+        self.has_mask
+            || self.has_filter
+            || self.has_pattern
+            || self.has_embedded_image
+            || self.has_text
+    }
+}
+
+/// Scans SVG markup for elements that native `nsh_core::svg` Canvas drawing cannot
+/// render directly (`<mask>`, `<filter>`, `<pattern>`, `<image>`, `<text>`),
+/// skipping XML comments and processing instructions.
+pub fn analyze_svg_capabilities(markup: &str) -> SvgCapabilities {
+    let mut caps = SvgCapabilities::default();
     let bytes = markup.as_bytes();
     let mut i = 0;
     while i < bytes.len() {
@@ -193,13 +221,43 @@ pub fn needs_raster_supersample(markup: &str) -> bool {
             break;
         };
         let pos = i + rel;
+        let rest_str = &markup[pos..];
+        if rest_str.starts_with("<!--") {
+            let Some(end) = rest_str.find("-->") else {
+                break;
+            };
+            i = pos + end + 3;
+            continue;
+        }
+        if rest_str.starts_with("<?") {
+            let Some(end) = rest_str.find("?>") else {
+                break;
+            };
+            i = pos + end + 2;
+            continue;
+        }
         let rest = &bytes[pos + 1..];
-        if starts_with_svg_tag(rest, b"mask") || starts_with_svg_tag(rest, b"filter") {
-            return true;
+        if starts_with_svg_tag(rest, b"mask") {
+            caps.has_mask = true;
+        } else if starts_with_svg_tag(rest, b"filter") {
+            caps.has_filter = true;
+        } else if starts_with_svg_tag(rest, b"pattern") {
+            caps.has_pattern = true;
+        } else if starts_with_svg_tag(rest, b"image") {
+            caps.has_embedded_image = true;
+        } else if starts_with_svg_tag(rest, b"text") {
+            caps.has_text = true;
         }
         i = pos + 1;
     }
-    false
+    caps
+}
+
+/// Returns `true` when SVG markup contains elements (`<mask>`, `<filter>`, `<pattern>`,
+/// `<image>`, or `<text>`) that require NSH's `resvg`-backed `image(...)` renderer on
+/// native targets instead of inline Canvas vector drawing.
+pub fn needs_raster_supersample(markup: &str) -> bool {
+    analyze_svg_capabilities(markup).needs_raster_backend()
 }
 
 fn starts_with_svg_tag(rest: &[u8], tag: &[u8]) -> bool {
@@ -1546,19 +1604,36 @@ mod tests {
     }
 
     #[test]
-    fn needs_raster_supersample_detects_mask_and_filter_tags_only() {
+    fn needs_raster_supersample_detects_non_canvas_svg_features() {
         assert!(needs_raster_supersample(
             r#"<svg viewBox="0 0 24 24"><defs><mask id="m"><path d="M0 0"/></mask></defs></svg>"#
         ));
         assert!(needs_raster_supersample(
             r#"<svg viewBox="0 0 24 24"><defs><FILTER id="f"/></defs></svg>"#
         ));
+        assert!(needs_raster_supersample(
+            r#"<svg viewBox="0 0 24 24"><defs><pattern id="p" width="4" height="4"/></defs></svg>"#
+        ));
+        assert!(needs_raster_supersample(
+            r#"<svg viewBox="0 0 256 256"><image href="data:image/png;base64,AA==" width="256" height="256"/></svg>"#
+        ));
+        assert!(needs_raster_supersample(
+            r#"<svg viewBox="0 0 24 24"><text x="2" y="12">Hi</text></svg>"#
+        ));
+        // Commented-out tags and attribute names must not trigger false positives.
         assert!(!needs_raster_supersample(
-            r#"<svg viewBox="0 0 24 24"><path id="masked" d="M0 0"/></svg>"#
+            r#"<svg viewBox="0 0 24 24"><!-- <mask id="m"/> <image/> --><path id="masked" class="image" d="M0 0"/></svg>"#
         ));
         assert!(!needs_raster_supersample(
             r#"<svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/></g></svg>"#
         ));
+
+        let caps = analyze_svg_capabilities(
+            r#"<svg viewBox="0 0 24 24"><defs><pattern id="p"/></defs><image href="x"/></svg>"#,
+        );
+        assert!(caps.has_pattern && caps.has_embedded_image);
+        assert!(!caps.has_mask && !caps.has_filter && !caps.has_text);
+        assert!(caps.needs_raster_backend());
     }
 
     #[test]

@@ -4,9 +4,22 @@ use std::path::{Path, PathBuf};
 use regex::Regex;
 
 use crate::util::repo_root;
+use nsh_icons_collections_tool::deterministic_gzip::sha256_hex;
 
 const SITE_TITLE: &str = "NSH Icons";
-const RULE: &str = r#"[data-testid="nsh-aa-svg"]{will-change:transform;}"#;
+// Pure-vector 4x GPU supersampling with a DPR-matched 1-device-px Nyquist prefilter
+// on the child `<img>` before `transform: scale(0.25)` downsampling. Prevents Chrome
+// Skia Graphite 4x MSAA quantization AND unprefiltered `scale(0.25)` decimation aliasing
+// while preserving full sharpness on analytic-AA engines (Safari/Firefox).
+const RULE: &str = concat!(
+    r#"[data-testid="nsh-aa-svg"]{will-change:transform;}"#,
+    "\n",
+    r#"[data-testid="nsh-aa-svg"]>img{filter:blur(1px);}"#,
+    "\n",
+    r#"@media (-webkit-min-device-pixel-ratio:1.5),(min-resolution:1.5dppx){[data-testid="nsh-aa-svg"]>img{filter:blur(0.5px);}}"#,
+    "\n",
+    r#"@media (-webkit-min-device-pixel-ratio:2.5),(min-resolution:2.5dppx){[data-testid="nsh-aa-svg"]>img{filter:blur(0.33px);}}"#,
+);
 const FAVICON_FILES: &[&str] = &[
     "favicon.ico",
     "favicon-16.png",
@@ -22,7 +35,7 @@ const FAVICON_LINKS: &str = concat!(
 );
 
 fn patch_css(target_dir: &Path) -> Result<(), String> {
-    let css_re = Regex::new(r"(?i)^nsh-page(?:\.[0-9a-f]+)?\.css$").unwrap();
+    let css_re = Regex::new(r"(?i)^nsh-page(?:\.([0-9a-f]+))?\.css$").unwrap();
     let mut css_files: Vec<String> = fs::read_dir(target_dir)
         .map_err(|e| format!("read {}: {e}", target_dir.display()))?
         .filter_map(|e| e.ok())
@@ -35,18 +48,52 @@ fn patch_css(target_dir: &Path) -> Result<(), String> {
         return Err(format!("No nsh-page*.css found in {}", target_dir.display()));
     }
 
+    let index_path = target_dir.join("index.html");
     for file in css_files {
         let full_path = target_dir.join(&file);
         let current = fs::read_to_string(&full_path)
             .map_err(|e| format!("read {}: {e}", full_path.display()))?;
-        if current.contains(RULE) {
-            continue;
+        let patched = if current.contains(RULE) {
+            current.clone()
+        } else {
+            let sep = if current.ends_with('\n') { "" } else { "\n" };
+            format!("{current}{sep}{RULE}\n")
+        };
+
+        // Re-hash fingerprinted `nsh-page.<hash>.css` filenames when content changes
+        // so browsers and CDNs never serve stale un-prefiltered CSS under the old hash.
+        let new_file = if let Some(caps) = css_re.captures(&file)
+            && let Some(old_hash) = caps.get(1)
+        {
+            let hash_len = old_hash.as_str().len().min(64);
+            let digest = sha256_hex(patched.as_bytes());
+            format!("nsh-page.{}.css", &digest[..hash_len])
+        } else {
+            file.clone()
+        };
+
+        if patched != current {
+            fs::write(&full_path, &patched)
+                .map_err(|e| format!("write {}: {e}", full_path.display()))?;
+            println!("Patched {file} with pure-vector 4x Nyquist AA rules");
         }
-        let sep = if current.ends_with('\n') { "" } else { "\n" };
-        let patched = format!("{current}{sep}{RULE}\n");
-        fs::write(&full_path, patched)
-            .map_err(|e| format!("write {}: {e}", full_path.display()))?;
-        println!("Patched {file} with pure-vector GPU AA compositing rule");
+
+        if new_file != file {
+            let new_path = target_dir.join(&new_file);
+            fs::rename(&full_path, &new_path).map_err(|e| {
+                format!("rename {} -> {}: {e}", full_path.display(), new_path.display())
+            })?;
+            if index_path.exists() {
+                let html = fs::read_to_string(&index_path)
+                    .map_err(|e| format!("read {}: {e}", index_path.display()))?;
+                if html.contains(&file) {
+                    let updated = html.replace(&file, &new_file);
+                    fs::write(&index_path, updated)
+                        .map_err(|e| format!("write {}: {e}", index_path.display()))?;
+                }
+            }
+            println!("Re-hashed {file} -> {new_file}");
+        }
     }
     Ok(())
 }
@@ -169,7 +216,7 @@ mod tests {
         fs::write(tmp.join("nsh-page.abc123.css"), "body{margin:0}\n").unwrap();
         fs::write(
             tmp.join("index.html"),
-            "<!doctype html><html><head><title>nsh-icons</title></head><body></body></html>",
+            "<!doctype html><html><head><title>nsh-icons</title><link rel=\"stylesheet\" href=\"nsh-page.abc123.css\"></head><body></body></html>",
         )
         .unwrap();
         fs::write(
@@ -185,9 +232,16 @@ mod tests {
         patch_css(&tmp).unwrap();
         install_favicons(&brand_dir, &tmp).unwrap();
 
-        let css = fs::read_to_string(tmp.join("nsh-page.abc123.css")).unwrap();
+        let expected_css = format!("body{{margin:0}}\n{RULE}\n");
+        let expected_hash = &sha256_hex(expected_css.as_bytes())[..6];
+        let expected_name = format!("nsh-page.{expected_hash}.css");
+        assert!(!tmp.join("nsh-page.abc123.css").exists());
+        let css = fs::read_to_string(tmp.join(&expected_name)).unwrap();
         assert_eq!(css.matches(RULE).count(), 1);
+        assert!(css.contains("filter:blur(0.5px)"));
         let html = fs::read_to_string(tmp.join("index.html")).unwrap();
+        assert!(html.contains(&format!("href=\"{expected_name}\"")));
+        assert!(!html.contains("nsh-page.abc123.css"));
         assert!(html.contains("<title>NSH Icons</title>"));
         assert_eq!(html.matches("href=\"./favicon.ico\"").count(), 1);
         assert!(html.contains("href=\"./apple-touch-icon.png\""));

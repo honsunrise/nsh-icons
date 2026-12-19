@@ -1367,14 +1367,75 @@ pub fn record_duration_ms(record_json: &str, variant: Variant) -> f64 {
     compute_span(&record, variant == Variant::Fill).max(1.0)
 }
 
-/// Returns `true` when the raw line record JSON can emit an SVG `<mask>` in
-/// either its resting pose or its animated frames (including ghost/cut/clip layers).
+fn layers_use_mask(layers: &[LineLayer], variant: Variant) -> bool {
+    let fill = variant == Variant::Fill;
+    let duo = variant == Variant::SolidTint;
+    let two = variant == Variant::LineDuo;
+
+    let by_key: HashMap<&str, usize> = layers
+        .iter()
+        .enumerate()
+        .map(|(i, l)| (l.key.as_str(), i))
+        .collect();
+
+    for (i, l) in layers.iter().enumerate() {
+        let l_part = l.part.as_deref();
+        for m in &layers[i + 1..] {
+            if fill && m.on.is_some() {
+                return true;
+            }
+            let same_part = m.part.is_some() && m.part.as_deref() == l_part;
+            if !same_part && (m.cut_d.is_some() || m.cut.is_some() || m.gap || m.occ) {
+                return true;
+            }
+            if duo && l.tint && m.on.as_deref() == Some(l.key.as_str()) && m.k != "line" {
+                return true;
+            }
+        }
+        if two
+            && l.lit
+            && l.clip
+                .iter()
+                .any(|[ckey, _, _]| by_key.contains_key(ckey.as_str()))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn record_uses_mask_impl(record: &LineRecord, variant: Option<Variant>) -> bool {
+    match variant {
+        Some(Variant::Fill) => record
+            .snaps
+            .iter()
+            .any(|s| layers_use_mask(&s.f, Variant::Fill)),
+        Some(v) => record.snaps.iter().any(|s| layers_use_mask(&s.o, v)),
+        None => record.snaps.iter().any(|s| {
+            layers_use_mask(&s.f, Variant::Fill)
+                || layers_use_mask(&s.o, Variant::Outline)
+                || layers_use_mask(&s.o, Variant::LineDuo)
+                || layers_use_mask(&s.o, Variant::SolidTint)
+        }),
+    }
+}
+
+/// Returns `true` when the raw line record JSON can emit an SVG `<mask>` for the
+/// given visual `variant` in either its resting pose or its animated frames.
+pub fn record_uses_mask_for_variant(record_json: &str, variant: Variant) -> bool {
+    let Ok(record) = serde_json::from_str::<LineRecord>(record_json) else {
+        return false;
+    };
+    record_uses_mask_impl(&record, Some(variant))
+}
+
+/// Returns `true` when the raw line record JSON can emit an SVG `<mask>` in any
+/// variant (resting pose or animated frames).
 pub fn record_uses_mask(record_json: &str) -> bool {
-    record_json.contains("\"on\"")
-        || record_json.contains("\"cut\"")
-        || record_json.contains("\"clip\"")
-        || record_json.contains("\"gap\"")
-        || record_json.contains("\"occ\"")
+    let Ok(record) = serde_json::from_str::<LineRecord>(record_json) else {
+        return false;
+    };
+    record_uses_mask_impl(&record, None)
 }
 
 /// Renders a single JSON-encoded Line record as a static SVG document.
@@ -1406,14 +1467,16 @@ pub fn frames_record_json(
 
 #[cfg(feature = "data")]
 impl Icon {
-    /// Returns `true` when this icon can emit an SVG `<mask>` in rest or animated frames.
+    /// Returns `true` when this icon can emit an SVG `<mask>` for `variant`.
+    pub fn uses_mask_for_variant(self, variant: Variant) -> bool {
+        let record = load_record(self);
+        record_uses_mask_impl(&record, Some(variant))
+    }
+
+    /// Returns `true` when this icon can emit an SVG `<mask>` in any variant.
     pub fn uses_mask(self) -> bool {
         let record = load_record(self);
-        record
-            .snaps
-            .iter()
-            .flat_map(|s| s.o.iter().chain(s.f.iter()))
-            .any(|l| l.on.is_some() || !l.clip.is_empty() || l.gap || l.occ)
+        record_uses_mask_impl(&record, None)
     }
 
     /// Total duration of one hover animation cycle in milliseconds for `variant`.

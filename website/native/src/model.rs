@@ -782,7 +782,10 @@ impl Item {
                     tone.as_deref(),
                 );
                 let raster = nsh_icons_core::needs_raster_supersample(&rest_svg)
-                    || nsh_icons_kubai::line::record_uses_mask(&json);
+                    || nsh_icons_kubai::line::record_uses_mask_for_variant(
+                        &json,
+                        line_style.variant,
+                    );
                 let initial = ImageSrc::svg_markup(&rest_svg);
                 let mode = if loops {
                     PlaybackMode::Loop { duration_ms }

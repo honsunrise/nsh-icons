@@ -44,8 +44,8 @@ pub use color::{ColorError, Rgb};
 pub use glyph::{Glyph, with_stroke_width};
 pub use icon::Icon;
 pub use svg::{
-    ensure_view_box, is_white_only_svg, needs_raster_supersample, normalize_monochrome,
-    recolor_adaptive, supports_color_adaptive,
+    SvgCapabilities, analyze_svg_capabilities, ensure_view_box, is_white_only_svg,
+    needs_raster_supersample, normalize_monochrome, recolor_adaptive, supports_color_adaptive,
 };
 pub use registry::{
     COLLECTION_URI_SCHEME, CustomIconResolver, register_collection, register_custom_resolver,
@@ -61,8 +61,8 @@ pub use animation::{
 };
 #[cfg(feature = "nsh")]
 pub use nsh::{
-    DEFAULT_SIZE, icon, icon_with, icon_with_stroke, labeled_icon, render_icon, svg_icon,
-    svg_image_src,
+    DEFAULT_SIZE, icon, icon_with, icon_with_stroke, labeled_icon, render_icon, render_svg_view,
+    svg_icon, svg_image_src,
 };
 
 /// Native module entry point for TSX apps importing `<Icon />` from `"nsh-icons-core"`.

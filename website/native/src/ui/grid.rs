@@ -15,8 +15,6 @@ use std::{
     time::Duration,
 };
 
-const HOVER_INTENT_MS: u64 = 40;
-
 pub fn grid(state: SiteState) -> AnyElement {
     let catalog = element_ref();
     let empty_seen = stored(false);
@@ -250,15 +248,15 @@ fn loading_state(library: Library) -> AnyElement {
 
 fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> AnyElement {
     // Separate pointer presence from mounted player identity so:
-    // - Fast cursor sweeps (<40ms) do not mount players or fetch motion chunks.
-    // - Leaving before the first animated frame decodes unmounts immediately (no late-chunk flash).
-    // - Leaving mid-animation keeps the player mounted until reverse settles, then unmounts to free memory.
+    // - Hover triggers animation immediately.
+    // - Leaving while a ready animation is mounted lets it finish smoothly to its static state,
+    //   then unmounts on `player_settled` to free the FrameBank and 4× layers.
+    // - Leaving before a lazy motion chunk arrives cancels the mount so late downloads do not flash.
     // - Virtual-list slot recycling while the pointer stays inside cleanly rebinds to the new item.
     let pointer_inside = signal(false);
     let mounted = signal(None::<Item>);
     let player_visible = signal(false);
     let player_settled = signal(0_u64);
-    let hover_seq = Rc::new(Cell::new(0_u64));
     let last_item = Rc::new(Cell::new(item.get_untracked()));
 
     let hooks = nsh_icons_core::animation::PlaybackHooks {
@@ -266,58 +264,38 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
         settled: player_settled,
     };
 
-    let arm_hover = {
-        let hover_seq = Rc::clone(&hover_seq);
-        move |it: Item| {
-            if mounted.get_untracked() == Some(it) {
-                if let Some(mcid) = it.kubai_motion_chunk_id() {
-                    let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
-                }
-                return;
-            }
-            let seq = hover_seq.get().wrapping_add(1);
-            hover_seq.set(seq);
-            let hover_seq_timer = Rc::clone(&hover_seq);
-            set_timeout(Duration::from_millis(HOVER_INTENT_MS), move || {
-                if hover_seq_timer.get() != seq {
-                    return;
-                }
-                if pointer_inside.try_get() != Some(true) || item.try_get() != Some(Some(it)) {
-                    return;
-                }
-                if let Some(mcid) = it.kubai_motion_chunk_id() {
-                    let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
-                }
-                let _ = mounted.try_set(Some(it));
-            });
+    let trigger_hover = move |it: Item| {
+        if let Some(mcid) = it.kubai_motion_chunk_id() {
+            let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
         }
-    };
-
-    {
-        let hover_seq = Rc::clone(&hover_seq);
-        let arm_hover = arm_hover.clone();
-        effect(move || {
-            let current = item.get();
-            if current == last_item.get() {
-                return;
-            }
-            last_item.set(current);
-            hover_seq.set(hover_seq.get().wrapping_add(1));
-            batch(|| {
-                if player_visible.get_untracked() {
-                    player_visible.set(false);
-                }
-                if mounted.get_untracked().is_some() {
-                    mounted.set(None);
-                }
-            });
-            if pointer_inside.get_untracked() {
-                if let Some(it) = current.filter(|c| c.supports_motion()) {
-                    arm_hover(it);
-                }
+        batch(|| {
+            pointer_inside.set(true);
+            if mounted.get_untracked() != Some(it) {
+                mounted.set(Some(it));
             }
         });
-    }
+    };
+
+    effect(move || {
+        let current = item.get();
+        if current == last_item.get() {
+            return;
+        }
+        last_item.set(current);
+        batch(|| {
+            if player_visible.get_untracked() {
+                player_visible.set(false);
+            }
+            if mounted.get_untracked().is_some() {
+                mounted.set(None);
+            }
+        });
+        if pointer_inside.get_untracked() {
+            if let Some(it) = current.filter(|c| c.supports_motion()) {
+                trigger_hover(it);
+            }
+        }
+    });
 
     effect(move || {
         if player_settled.get() == 0 {
@@ -348,24 +326,26 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
         pointer_inside.get() && item.get() == Some(current)
     });
 
-    let hover_seq_leave = Rc::clone(&hover_seq);
     view()
         .test_id("catalog-cell")
         .w_full()
         .on_mouse_enter(move |_: &MouseEvent| {
-            pointer_inside.set(true);
             let Some(it) = item.get_untracked().filter(|c| c.supports_motion()) else {
+                pointer_inside.set(true);
                 return;
             };
-            arm_hover(it);
+            trigger_hover(it);
         })
         .on_mouse_leave(move |_: &MouseEvent| {
-            hover_seq_leave.set(hover_seq_leave.get().wrapping_add(1));
             if pointer_inside.get_untracked() {
                 pointer_inside.set(false);
             }
-            if !player_visible.get_untracked() && mounted.get_untracked().is_some() {
-                mounted.set(None);
+            // Cancel mount only if payload/motion chunks had not finished downloading yet;
+            // once ready, keep the player mounted until it finishes playing to the static pose.
+            if let Some(it) = mounted.get_untracked() {
+                if !it.is_preview_ready(state.store, true) {
+                    mounted.set(None);
+                }
             }
         })
         .child(

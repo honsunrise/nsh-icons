@@ -62,7 +62,7 @@ pub fn global_bar(
                                 .child(
                                     view()
                                         .style_with(move |s| {
-                                            if wide() { s.w(px(116.0)) } else { s }
+                                            if wide() { s.w(px(180.0)) } else { s }
                                         })
                                         .flex_shrink_0()
                                         .flex_row()
@@ -92,15 +92,15 @@ pub fn global_bar(
                                 .child(
                                     view()
                                         .style_with(move |s| {
-                                            if wide() { s.w(px(116.0)) } else { s }
+                                            if wide() { s.w(px(180.0)) } else { s }
                                         })
                                         .flex_shrink_0()
                                         .flex_row()
                                         .items_center()
                                         .justify_end()
-                                        .gap(px(2.0))
+                                        .gap(px(8.0))
                                         .child(ui::language_toggle())
-                                        .child(ui::theme_toggle()),
+                                        .child(ui::theme_toggle(state)),
                                 ),
                         )
                         .child(when(stacked_mobile, move || {

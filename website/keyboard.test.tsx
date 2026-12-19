@@ -34,10 +34,13 @@ test("Single global search finds icons across sets and lets users switch sets", 
 test("Inspector shows Install above Code, playback controls, scrubber, and motion filtering", async () => {
   const app = await open(".", { platform: "macos", width: 1440, height: 900 });
   await app.waitFor("label:Kubai icon, folder");
-  await app.press("label:Switch to dark studio theme");
-  await app.waitFor("label:Switch to warm light theme");
-  await app.press("label:Switch to warm light theme");
-  await app.waitFor("label:Switch to dark studio theme");
+  await app.waitFor("id:theme-toggle");
+  await app.waitFor("id:theme-light");
+  await app.waitFor("id:theme-system");
+  await app.waitFor("id:theme-dark");
+  await app.press("label:Dark");
+  await app.press("label:Light");
+  await app.press("label:System");
 
   // Open in-app License Reader directly from the masthead license chip
   await app.press("id:masthead-license");

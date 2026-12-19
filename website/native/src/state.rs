@@ -231,6 +231,8 @@ pub struct SiteState {
     pub motion_filter: Signal<MotionFilter>,
     /// Active in-app license reader sheet state.
     pub license_sheet: Signal<LicenseSheetMode>,
+    /// Selected appearance mode (`Light`, `System`, or `Dark`); defaults to `System`.
+    pub appearance: Signal<Appearance>,
     pub detail_revealed: Stored<bool>,
     pub size: Signal<f32>,
     pub ink_color: Signal<Option<InkColor>>,
@@ -462,6 +464,7 @@ impl SiteState {
             set_filter,
             motion_filter,
             license_sheet: signal(LicenseSheetMode::Closed),
+            appearance: signal(Appearance::System),
             detail_revealed,
             size,
             ink_color,
@@ -493,6 +496,11 @@ impl SiteState {
             pending_scroll: signal(None),
             toast: ToastState::new(),
         }
+    }
+
+    pub fn set_appearance(self, next: Appearance) {
+        self.appearance.set(next);
+        crate::theme::set_appearance(next);
     }
 
     pub fn playback_options(self) -> PlaybackOptions {

@@ -37,9 +37,10 @@ pub mod motion {
 
 fn focus(style: StyleRefinement) -> StyleRefinement {
     style
+        .z_index(2)
         .outline(px(2.0))
         .outline_color(theme::focus_ring())
-        .outline_offset(px(2.0))
+        .outline_offset(px(-2.0))
 }
 
 fn pressed(style: StyleRefinement) -> StyleRefinement {
@@ -71,7 +72,7 @@ fn button_base(tone: Tone) -> nsh_base::ButtonElement {
         .gap(px(8.0))
         .rounded(px(RADIUS_MD))
         .font_family(theme::sans())
-        .focus(focus)
+        .focus_visible(focus)
         .transition()
         .duration(feedback_duration())
         .ease_out()
@@ -263,7 +264,7 @@ pub fn language_toggle() -> AnyElement {
                 .cursor_pointer()
                 .hover(|s| s.bg(theme::inset()))
                 .active(pressed)
-                .focus(focus)
+                .focus_visible(focus)
                 .tooltip(text_tooltip_reactive(
                     || i18n::tr("lang.switch_hint"),
                     Placement::Bottom,
@@ -283,32 +284,77 @@ pub fn language_toggle() -> AnyElement {
         .into_element()
 }
 
-/// Borderless Light/Dark theme switcher for the 56px top bar.
-pub fn theme_toggle() -> AnyElement {
-    dynamic(move || {
-        let is_dark = dark();
-        let icon = if is_dark { Lucide::Sun } else { Lucide::Moon };
-        let hint = if is_dark {
-            i18n::tr("theme.to_light")
-        } else {
-            i18n::tr("theme.to_dark")
-        };
-        view()
-            .tooltip(text_tooltip(hint.clone(), Placement::Bottom))
-            .child(
-                button_base(Tone::Ghost)
-                    .test_id("theme-toggle")
-                    .w(px(32.0))
-                    .h(px(32.0))
-                    .px(px(0.0))
-                    .rounded(px(RADIUS_MD))
-                    .accessibility_label(hint)
-                    .on_press(move |_: &()| theme::toggle_appearance())
-                    .child(glyph(icon, 16.0, theme::secondary_ink)),
-            )
-            .into_element()
-    })
-    .into_element()
+/// Three-way segmented pill appearance switcher (`Light` · `System` · `Dark`), defaulting to `System`.
+pub fn theme_toggle(state: SiteState) -> AnyElement {
+    let modes = [
+        (Appearance::Light, Lucide::Sun, "theme-light", "theme.light"),
+        (
+            Appearance::System,
+            Lucide::Monitor,
+            "theme-system",
+            "theme.system",
+        ),
+        (Appearance::Dark, Lucide::Moon, "theme-dark", "theme.dark"),
+    ];
+    let mut tabs = nsh_base::tabs()
+        .test_id("theme-toggle")
+        .orientation(nsh_core::geometry::Axis::Horizontal)
+        .h(px(32.0))
+        .p(px(3.0))
+        .flex_row()
+        .items_center()
+        .gap(px(2.0))
+        .rounded_full()
+        .border_1()
+        .border_color(theme::line_strong())
+        .bg(theme::raised())
+        .accessibility_label(move || SharedString::from(i18n::tr("theme.group_label")))
+        .indicator_style(|s| {
+            s.top(px(3.0))
+                .bottom(px(3.0))
+                .rounded_full()
+                .border_1()
+                .border_color(theme::line())
+                .bg(theme::tab_indicator())
+                .shadow([BoxShadow {
+                    offset_y: Points(1.0),
+                    blur: Points(3.0),
+                    spread: Points(-1.0),
+                    color: rgba(0x09090b18).into(),
+                    ..BoxShadow::default()
+                }])
+        });
+    for (mode, icon, tid, label_key) in modes {
+        tabs = tabs.child(
+            nsh_base::tab()
+                .test_id(tid)
+                .w(px(28.0))
+                .h(px(24.0))
+                .flex_row()
+                .items_center()
+                .justify_center()
+                .rounded_full()
+                .cursor_pointer()
+                .selected(move || state.appearance.get() == mode)
+                .hover(|s| s.opacity(0.84))
+                .active(pressed)
+                .focus_visible(focus)
+                .tooltip(text_tooltip_reactive(
+                    move || i18n::tr(label_key),
+                    Placement::Bottom,
+                ))
+                .accessibility_label(move || SharedString::from(i18n::tr(label_key)))
+                .on_press(move |_: &()| state.set_appearance(mode))
+                .child(glyph(icon, 14.0, move || {
+                    if state.appearance.get() == mode {
+                        theme::ink()
+                    } else {
+                        theme::quiet()
+                    }
+                })),
+        );
+    }
+    tabs.into_element()
 }
 
 /// Recessed borderless `nsh add <crate>` pill in the collection masthead.
@@ -348,7 +394,7 @@ pub fn install_pill(state: SiteState, narrow: bool) -> AnyElement {
             .bg(theme::raised())
             .hover(|s| s.bg(theme::inset()))
             .active(|s| s.opacity(0.84).scale(press_scale()))
-            .focus(focus)
+            .focus_visible(focus)
             .transition()
             .duration(feedback_duration())
             .ease_out()
@@ -412,7 +458,7 @@ pub fn license_inline_button(
                 .rounded(px(RADIUS_SM))
                 .hover(|s| s.bg(theme::raised()))
                 .active(pressed)
-                .focus(focus)
+                .focus_visible(focus)
                 .accessibility_label(a11y)
                 .on_press(on_press)
                 .child(
@@ -446,7 +492,7 @@ pub fn author_inline_link(
         .rounded(px(RADIUS_SM))
         .hover(|s| s.bg(theme::raised()))
         .active(pressed)
-        .focus(focus)
+        .focus_visible(focus)
         .accessibility_label(a11y)
         .child(
             text(author_text)
@@ -484,7 +530,7 @@ pub fn source_inline_link(
                 .rounded(px(RADIUS_SM))
                 .hover(|s| s.bg(theme::raised()))
                 .active(pressed)
-                .focus(focus)
+                .focus_visible(focus)
                 .accessibility_label(a11y)
                 .child(
                     text(label_text)
@@ -521,7 +567,7 @@ pub fn author_chip_link(
         .bg(theme::sheet())
         .hover(|s| s.bg(theme::accent_soft()).border_color(theme::primary()))
         .active(pressed)
-        .focus(focus)
+        .focus_visible(focus)
         .accessibility_label(a11y)
         .child(
             text(prefix)
@@ -600,7 +646,7 @@ pub fn sidebar_select(
                 })
                 .hover(|s| s.bg(theme::inset()))
                 .active(pressed)
-                .focus(focus)
+                .focus_visible(focus)
                 .child(glyph(Lucide::Scale, 14.0, theme::quiet))
                 .child(
                     text(caption)
@@ -658,7 +704,7 @@ pub fn footer_nsh_credit() -> AnyElement {
             .bg(theme::tile_selected())
             .hover(|s| s.bg(theme::inset()))
             .active(pressed)
-            .focus(focus)
+            .focus_visible(focus)
             .accessibility_label(a11y);
         if !before.is_empty() {
             link = link.child(footer_credit_text(before));
@@ -693,7 +739,7 @@ pub fn footer_license_action() -> nsh_base::ButtonElement {
         .bg(transparent_black())
         .hover(|s| s.bg(theme::inset()))
         .active(pressed)
-        .focus(focus)
+        .focus_visible(focus)
         .accessibility_label(move || SharedString::from(i18n::tr("footer.licenses")))
         .child(
             text(move || i18n::tr("footer.licenses"))
@@ -728,7 +774,7 @@ pub fn footer_github_icon_link() -> AnyElement {
                 .bg(transparent_black())
                 .hover(|s| s.bg(theme::inset()))
                 .active(pressed)
-                .focus(focus)
+                .focus_visible(focus)
                 .accessibility_label(move || SharedString::from(i18n::tr("footer.github_a11y")))
                 .child(glyph(Remix::GithubFill, FOOTER_ICON_SIZE, theme::secondary_ink)),
         )
@@ -899,7 +945,7 @@ pub fn underline_tab(
         .items_center()
         .justify_center()
         .hover(|s| s.opacity(0.85))
-        .focus(focus)
+        .focus_visible(focus)
         .accessibility_label(move || SharedString::from(value()))
         .child(
             text(value)
@@ -935,7 +981,7 @@ fn tab_base() -> nsh_base::TabElement {
         .font_family(theme::sans())
         .hover(|s| s.opacity(0.84))
         .active(pressed)
-        .focus(focus)
+        .focus_visible(focus)
 }
 
 pub fn set_row(
@@ -964,7 +1010,7 @@ pub fn set_row(
             })
         })
         .active(pressed)
-        .focus(focus)
+        .focus_visible(focus)
         .child(
             view()
                 .flex_1()
@@ -1064,7 +1110,7 @@ pub fn compact_option_tab(value: impl Into<SharedString>) -> nsh_base::TabElemen
         .font_family(theme::sans())
         .hover(|s| s.opacity(0.84))
         .active(pressed)
-        .focus(focus)
+        .focus_visible(focus)
         .accessibility_label(value.clone())
         .child(
             text(value)
@@ -1090,7 +1136,7 @@ pub fn compact_option_tab_reactive(
         .font_family(theme::sans())
         .hover(|s| s.opacity(0.84))
         .active(pressed)
-        .focus(focus)
+        .focus_visible(focus)
         .accessibility_label(move || SharedString::from(value()))
         .child(
             text(value)
@@ -1133,7 +1179,7 @@ pub fn original_color_option(
         .transition()
         .duration(feedback_duration())
         .ease_out()
-        .focus(focus)
+        .focus_visible(focus)
         .on_change(move |checked: &bool| {
             if *checked {
                 choose();
@@ -1200,7 +1246,7 @@ pub fn color_option(
         .transition()
         .duration(feedback_duration())
         .ease_out()
-        .focus(focus)
+        .focus_visible(focus)
         .on_change(move |checked: &bool| {
             if *checked {
                 choose();
@@ -1294,8 +1340,9 @@ pub fn catalog_tile(
                 }
             })
         })
-        .focus(|s| {
-            s.outline(px(2.0))
+        .focus_visible(|s| {
+            s.z_index(2)
+                .outline(px(2.0))
                 .outline_color(theme::focus_ring())
                 .outline_offset(px(-2.0))
         })
@@ -1633,7 +1680,7 @@ pub fn select(
                 })
                 .hover(|s| s.bg(theme::raised()))
                 .active(pressed)
-                .focus(focus)
+                .focus_visible(focus)
                 .child(
                     text(caption)
                         .number_of_lines(1)
@@ -1788,7 +1835,7 @@ pub fn inline_external_link(
         .hit_slop(4.0)
         .hover(|s| s.opacity(0.72))
         .active(|s| s.opacity(0.45))
-        .focus(focus)
+        .focus_visible(focus)
         .child(
             text(value.into())
                 .font_family(theme::sans())
@@ -1814,7 +1861,7 @@ pub fn link_block(
         .gap(px(5.0))
         .hover(|s| s.opacity(0.72))
         .active(|s| s.opacity(0.45))
-        .focus(focus)
+        .focus_visible(focus)
         .child(
             text(value.into())
                 .font_family(theme::sans())
@@ -1827,7 +1874,7 @@ pub fn link_block(
 }
 
 /// Renders a tree-shaken UI glyph in the active theme colour using unified Web AA.
-pub fn glyph(icon: Glyph, size: f32, paint: fn() -> AdaptiveColor) -> AnyElement {
+pub fn glyph(icon: Glyph, size: f32, paint: impl Fn() -> AdaptiveColor + 'static) -> AnyElement {
     dynamic(move || {
         let _appearance = dark();
         let rgb = color(paint()).to_rgb();

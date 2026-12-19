@@ -160,12 +160,7 @@ pub fn mono() -> SharedString {
         .unwrap_or_else(|| crate::assets::MONO.family.into())
 }
 
-/// Switches between Daylight and Obsidian Dark Studio.
-pub fn toggle_appearance() {
-    let next = if dark() {
-        Appearance::Light
-    } else {
-        Appearance::Dark
-    };
+/// Applies the selected appearance mode (`Light`, `System`, or `Dark`).
+pub fn set_appearance(next: Appearance) {
     nsh_core::element::set_color_scheme(next);
 }

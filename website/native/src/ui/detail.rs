@@ -601,9 +601,10 @@ fn timeline_scrubber_bar(
                 .hover(|s| s.bg(theme::inset()))
                 .active(|s| s.opacity(0.76))
                 .focus_visible(|s| {
-                    s.outline(px(2.0))
+                    s.z_index(2)
+                        .outline(px(2.0))
                         .outline_color(theme::focus_ring())
-                        .outline_offset(px(2.0))
+                        .outline_offset(px(-2.0))
                 })
                 .tooltip(ui::text_tooltip_reactive(action_label, Placement::Top))
                 .accessibility_label(move || SharedString::from(action_label()))
@@ -827,10 +828,11 @@ fn license_info_inner(state: SiteState, item: Item) -> AnyElement {
                 .bg(theme::raised())
                 .hover(|s| s.bg(theme::inset()))
                 .active(|s| s.opacity(0.8))
-                .focus(|s| {
-                    s.outline(px(2.0))
+                .focus_visible(|s| {
+                    s.z_index(2)
+                        .outline(px(2.0))
                         .outline_color(theme::focus_ring())
-                        .outline_offset(px(2.0))
+                        .outline_offset(px(-2.0))
                 })
                 .accessibility_label(move || {
                     SharedString::from(i18n::tr("inspector.license_a11y"))

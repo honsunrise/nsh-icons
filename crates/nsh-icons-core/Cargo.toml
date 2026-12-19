@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-core"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 description = "Offline icon runtime and NSH module (nshm): publisher collections, SVG documents, <Icon /> and compact per-icon storage"
 license = "MIT"

@@ -1346,13 +1346,20 @@ pub fn catalog_image(
     source: Memo<Thumbnail>,
     animation: Memo<Option<Item>>,
     active: Memo<bool>,
+    hooks: nsh_icons_core::animation::PlaybackHooks,
 ) -> View {
     let hover_ready = computed(move || {
+        let Some(item) = animation.get() else {
+            return false;
+        };
+        // Short-circuit before reading global `chunk_rev` once payload chunks are resident.
+        if item.is_preview_ready(state.store, true) {
+            return true;
+        }
         let _chk = state.store.chunk_rev.get();
-        animation
-            .get()
-            .is_some_and(|item| item.is_preview_ready(state.store, true))
+        item.is_preview_ready(state.store, true)
     });
+    let player_visible = hooks.visible;
     let thumbnail = view()
         .size(px(CATALOG_ICON_SIZE))
         .relative()
@@ -1372,7 +1379,7 @@ pub fn catalog_image(
                     .accessible(false)
                     .style_with(move |s| {
                         let ready = source.with(|t| t.ready);
-                        let animating = hover_ready.get();
+                        let animating = player_visible.get();
                         s.opacity(if ready && !animating { 1.0 } else { 0.0 })
                     })
                     .into_element()
@@ -1392,7 +1399,7 @@ pub fn catalog_image(
                             .accessible(false)
                             .style_with(move |s| {
                                 let ready = source.with(|t| t.ready);
-                                let animating = hover_ready.get();
+                                let animating = player_visible.get();
                                 s.opacity(if ready && !animating { 1.0 } else { 0.0 })
                             })
                             .into_element()
@@ -1405,7 +1412,7 @@ pub fn catalog_image(
                             .accessible(false)
                             .style_with(move |s| {
                                 let ready = source.with(|t| t.ready);
-                                let animating = hover_ready.get();
+                                let animating = player_visible.get();
                                 s.opacity(if ready && !animating { 1.0 } else { 0.0 })
                             })
                             .into_element()
@@ -1447,6 +1454,9 @@ pub fn catalog_image(
         .child(placeholder)
         .child(thumbnail)
         .child(dynamic(move || {
+            if player_visible.get_untracked() {
+                player_visible.set(false);
+            }
             let Some(item) = animation.get() else {
                 return view().into_element();
             };
@@ -1454,7 +1464,8 @@ pub fn catalog_image(
                 return view().into_element();
             }
             let style = crate::model::PreviewStyle::grid(theme::ink_rgb(), dark());
-            let Some(player) = item.hover_animated_view(state.store, style, active) else {
+            let Some(player) = item.hover_animated_view(state.store, style, active, hooks)
+            else {
                 return view().into_element();
             };
             player
@@ -1463,6 +1474,7 @@ pub fn catalog_image(
                 .absolute()
                 .top(px(CATALOG_ANIM_OFFSET))
                 .left(px(CATALOG_ANIM_OFFSET))
+                .style_with(move |s| s.opacity(if player_visible.get() { 1.0 } else { 0.0 }))
                 .into_element()
         }))
 }

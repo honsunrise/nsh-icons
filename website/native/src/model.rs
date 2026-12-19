@@ -11,8 +11,8 @@ use nsh_core::{element::ImageSrc, prelude::*};
 use nsh_icons_core::{
     Rgb as CoreRgb,
     animation::{
-        AnimationSpec, Easing, PlaybackMode, PlaybackOptions, RepeatMode,
-        animated_frames_with_raster, animated_svg, scrub_frames_with_raster, scrub_svg,
+        AnimationSpec, Easing, PlaybackHooks, PlaybackMode, PlaybackOptions, RepeatMode,
+        animated_frames_with_hooks, animated_svg_with_hooks, scrub_frames_with_raster, scrub_svg,
     },
     svg_anim,
 };
@@ -654,15 +654,22 @@ impl Item {
         }
     }
 
-    /// Builds a hover-driven animated view for the catalog grid.
+    /// Builds a hover-driven animated view with lifecycle [`PlaybackHooks`] so the grid can
+    /// keep its static thumbnail visible until the first animated frame decodes and unmount
+    /// the player once reverse playback settles back to rest.
     /// Uses the exact same [`PreviewStyle`] as static thumbnails so hover colors never shift.
     pub fn hover_animated_view(
         self,
         store: StoreSignals,
         style: PreviewStyle,
         active: impl IntoReactive<bool>,
+        hooks: PlaybackHooks,
     ) -> Option<View> {
-        self.build_animated_view(store, style, PlaybackDriver::Active(active.into_reactive()))
+        self.build_animated_view(
+            store,
+            style,
+            PlaybackDriver::Active(active.into_reactive(), Some(hooks)),
+        )
     }
 
     /// Builds a scrubbable, timeline-driven animated view for the specimen inspector light table.
@@ -834,7 +841,7 @@ impl Item {
 }
 
 enum PlaybackDriver {
-    Active(Reactive<bool>),
+    Active(Reactive<bool>, Option<PlaybackHooks>),
     Scrub {
         playing: Signal<bool>,
         current_frame: Signal<usize>,
@@ -852,7 +859,9 @@ impl PlaybackDriver {
         build: impl Fn() -> Vec<ImageSrc> + 'static,
     ) -> View {
         match self {
-            Self::Active(active) => animated_frames_with_raster(initial, raster, spec, build, active),
+            Self::Active(active, hooks) => {
+                animated_frames_with_hooks(initial, raster, spec, build, active, hooks)
+            }
             Self::Scrub {
                 playing,
                 current_frame,
@@ -873,7 +882,9 @@ impl PlaybackDriver {
 
     fn drive_svg(self, raw_svg: String, static_svg: String, color: Option<CoreRgb>) -> View {
         match self {
-            Self::Active(active) => animated_svg(raw_svg, static_svg, color, active),
+            Self::Active(active, hooks) => {
+                animated_svg_with_hooks(raw_svg, static_svg, color, active, hooks)
+            }
             Self::Scrub {
                 playing,
                 current_frame,

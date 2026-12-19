@@ -11,7 +11,10 @@ use nsh_core::{
 };
 
 #[cfg(feature = "nsh")]
-use crate::{Icon, Rgb, svg_anim};
+use crate::{Icon, Rgb};
+#[cfg(any(feature = "nsh", test))]
+use crate::svg_anim;
+use crate::svg_anim::RestAnchor;
 
 /// Time-easing curve applied to a transition progress value in `0.0..=1.0`.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -283,6 +286,14 @@ fn reverse_duration_secs(from_pos: f32, full_span_secs: f32, max_secs: f32) -> f
     (from_pos.clamp(0.0, 1.0) * full_span_secs.max(0.05)).clamp(0.06, cap)
 }
 
+/// Scales a reversible transition duration proportionally to the remaining travel distance.
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+fn reversible_duration_secs(from: f32, target: f32, full_ms: f32) -> f32 {
+    let full_secs = (full_ms / 1000.0).max(0.05);
+    let distance = (target - from).abs().clamp(0.0, 1.0);
+    (full_secs * distance).max(0.05)
+}
+
 /// Maps normalized reverse progress (`0.0..=1.0`) from `from_pos` back toward rest (`None`).
 #[cfg_attr(not(feature = "nsh"), allow(dead_code))]
 fn reverse_frame_index(from_pos: f32, progress: f32, max_index: usize) -> Option<usize> {
@@ -292,6 +303,254 @@ fn reverse_frame_index(from_pos: f32, progress: f32, max_index: usize) -> Option
     }
     let pos = (from_pos.clamp(0.0, 1.0) * (1.0 - t)).clamp(0.0, 1.0);
     Some(((pos * max_index as f32).round() as usize).min(max_index))
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum PhasedLeavePlan {
+    ImmediateRest,
+    AuthoredReturn { duration_secs: f32 },
+    RewindForward { from: f32, duration_secs: f32 },
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+fn plan_phased_leave(
+    from: f32,
+    reached_hover: bool,
+    has_return: bool,
+    reverse_ms: f32,
+) -> PhasedLeavePlan {
+    let from = from.clamp(0.0, 1.0);
+    if from <= 0.001 {
+        return PhasedLeavePlan::ImmediateRest;
+    }
+    let rev_secs = (reverse_ms / 1000.0).max(0.05);
+    if reached_hover && has_return {
+        return PhasedLeavePlan::AuthoredReturn {
+            duration_secs: rev_secs,
+        };
+    }
+    PhasedLeavePlan::RewindForward {
+        from,
+        duration_secs: reverse_duration_secs(from, rev_secs, rev_secs),
+    }
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum OneShotLeavePlan {
+    ImmediateRest,
+    CompleteForward { from: f32, duration_secs: f32 },
+    RewindToStart { from: f32, duration_secs: f32 },
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+fn plan_oneshot_leave(from: f32, span_secs: f32, rest_anchor: RestAnchor) -> OneShotLeavePlan {
+    let from = from.clamp(0.0, 1.0);
+    match rest_anchor {
+        RestAnchor::End => {
+            if from <= 0.001 || from >= 0.999 {
+                OneShotLeavePlan::ImmediateRest
+            } else {
+                let rem = 1.0 - from;
+                OneShotLeavePlan::CompleteForward {
+                    from,
+                    duration_secs: reverse_duration_secs(rem, span_secs, 0.35),
+                }
+            }
+        }
+        RestAnchor::Start | RestAnchor::LoopPhase(_) => {
+            if from <= 0.001 {
+                OneShotLeavePlan::ImmediateRest
+            } else {
+                OneShotLeavePlan::RewindToStart {
+                    from,
+                    duration_secs: reverse_duration_secs(from, span_secs, span_secs.min(1.2)),
+                }
+            }
+        }
+    }
+}
+
+/// Optional lifecycle hooks allowing a host container (such as a virtualized icon grid)
+/// to keep a pre-rendered static thumbnail visible until the animation player commits its
+/// first decoded frame, and to unmount the player cleanly once playback settles back to rest.
+#[cfg(feature = "nsh")]
+#[derive(Clone, Copy)]
+pub struct PlaybackHooks {
+    /// Set to `true` atomically once an animated frame is decoded and visible, and back to
+    /// `false` the instant playback settles to rest.
+    pub visible: Signal<bool>,
+    /// Incremented whenever deactivation finishes settling to rest.
+    pub settled: Signal<u64>,
+}
+
+#[cfg(feature = "nsh")]
+fn notify_settled(hooks: Option<PlaybackHooks>) {
+    if let Some(h) = hooks {
+        let _ = h.visible.try_set(false);
+        if let Some(cur) = h.settled.try_get() {
+            let _ = h.settled.try_set(cur.wrapping_add(1).max(1));
+        }
+    }
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct PendingLoad {
+    slot: usize,
+    target: Option<usize>,
+    playback_gen: u64,
+    req_id: u64,
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum BufferAction {
+    Noop,
+    HandOffToExternalRest,
+    SyncFrontInPlace { front: usize, target: Option<usize> },
+    SwapToReadyBack { back: usize, target: Option<usize> },
+    AwaitInFlightBack { pending: PendingLoad },
+    LoadIntoBack { pending: PendingLoad },
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum LoadOutcome {
+    Commit { slot: usize, target: Option<usize> },
+    DiscardStale,
+    ReadyOnly,
+}
+
+/// Platform-independent double-buffer state machine guarding against stale
+/// out-of-direction commits, same-URI reload deadlocks, and failed/dropped decode callbacks.
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+#[derive(Clone, Debug)]
+struct DoubleBufferState {
+    front: usize,
+    shown: Option<usize>,
+    pending: Option<PendingLoad>,
+    ready: [bool; 2],
+    failed_target: Option<Option<usize>>,
+    next_req_id: u64,
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+impl DoubleBufferState {
+    fn new() -> Self {
+        Self {
+            front: 0,
+            shown: None,
+            pending: None,
+            ready: [false, false],
+            failed_target: None,
+            next_req_id: 1,
+        }
+    }
+
+    fn plan_update(
+        &mut self,
+        target: Option<usize>,
+        playback_gen: u64,
+        has_external_rest: bool,
+        front_same_uri: bool,
+        back_same_uri: bool,
+    ) -> BufferAction {
+        if self.failed_target.is_some() && self.failed_target != Some(target) {
+            self.failed_target = None;
+        }
+        if has_external_rest && target.is_none() {
+            self.pending = None;
+            self.shown = None;
+            self.failed_target = None;
+            return BufferAction::HandOffToExternalRest;
+        }
+        if self.pending.is_some() || target == self.shown {
+            return BufferAction::Noop;
+        }
+        if self.failed_target == Some(target) {
+            return BufferAction::Noop;
+        }
+        let cur_front = self.front;
+        let back = 1 - cur_front;
+        if front_same_uri {
+            self.shown = target;
+            return BufferAction::SyncFrontInPlace {
+                front: cur_front,
+                target,
+            };
+        }
+        if back_same_uri && self.ready[back] {
+            self.front = back;
+            self.shown = target;
+            return BufferAction::SwapToReadyBack { back, target };
+        }
+        let req_id = self.next_req_id;
+        self.next_req_id = self.next_req_id.wrapping_add(1).max(1);
+        let pending = PendingLoad {
+            slot: back,
+            target,
+            playback_gen,
+            req_id,
+        };
+        self.pending = Some(pending);
+        if back_same_uri {
+            BufferAction::AwaitInFlightBack { pending }
+        } else {
+            self.ready[back] = false;
+            BufferAction::LoadIntoBack { pending }
+        }
+    }
+
+    fn on_load(
+        &mut self,
+        slot: usize,
+        current_playback_gen: u64,
+        current_target: Option<usize>,
+    ) -> LoadOutcome {
+        self.ready[slot] = true;
+        let Some(p) = self.pending else {
+            return LoadOutcome::ReadyOnly;
+        };
+        if p.slot != slot {
+            return LoadOutcome::ReadyOnly;
+        }
+        self.pending = None;
+        let still_valid = p.playback_gen == current_playback_gen || p.target == current_target;
+        if still_valid {
+            self.front = slot;
+            self.shown = p.target;
+            self.failed_target = None;
+            LoadOutcome::Commit {
+                slot,
+                target: p.target,
+            }
+        } else {
+            LoadOutcome::DiscardStale
+        }
+    }
+
+    fn on_error(&mut self, slot: usize) -> Option<PendingLoad> {
+        self.ready[slot] = false;
+        let p = self.pending?;
+        if p.slot != slot {
+            return None;
+        }
+        self.pending = None;
+        self.failed_target = Some(p.target);
+        Some(p)
+    }
+
+    fn on_timeout(&mut self, req_id: u64) -> Option<PendingLoad> {
+        let p = self.pending?;
+        if p.req_id != req_id {
+            return None;
+        }
+        self.pending = None;
+        self.failed_target = Some(p.target);
+        Some(p)
+    }
 }
 
 /// Unified pure-vector 4× supersampling multiplier applied on Web (`wasm32`) to
@@ -306,6 +565,9 @@ pub const WEB_AA_SUPERSAMPLE: f32 = 4.0;
 /// Shared DOM `data-testid` hook used by Web stylesheets to promote supersampled SVG layers.
 #[cfg(all(feature = "nsh", target_arch = "wasm32"))]
 pub const WEB_AA_SVG_TEST_ID: &str = "nsh-aa-svg";
+
+#[cfg(feature = "nsh")]
+const DOUBLE_BUFFER_LOAD_TIMEOUT_MS: u64 = 450;
 
 #[cfg(feature = "nsh")]
 struct FrameBank {
@@ -360,12 +622,22 @@ fn double_buffered_view(
     initial_supersample: bool,
     frames: std::rc::Rc<std::cell::OnceCell<FrameBank>>,
     frame_index: Signal<Option<usize>>,
+    playback_gen: std::rc::Rc<std::cell::Cell<u64>>,
+    hooks: Option<PlaybackHooks>,
 ) -> View {
     if initial_supersample {
-        return double_buffered_native_image_view(initial, frames, frame_index);
+        return double_buffered_image_view(initial, frames, frame_index, playback_gen, hooks, false);
     }
     // On native targets without `<filter>`/`<mask>`, `nsh_core::svg` parses inline vector markup
     // synchronously on frame 1 and draws pure vector commands directly at device pixels.
+    if let Some(h) = hooks {
+        effect(move || {
+            let show = frame_index.get().is_some();
+            if h.visible.get_untracked() != show {
+                h.visible.set(show);
+            }
+        });
+    }
     let initial_for_src = initial.clone();
     let frames_for_src = frames.clone();
     let frames_for_style = frames;
@@ -401,139 +673,55 @@ fn double_buffered_view(
         )
 }
 
-/// Flicker-free double-buffered `image(...)` player for native targets when an SVG
-/// uses `<filter>` or `<mask>` (which `nsh_core::svg::drawing` skips, whereas
-/// `nsh_core::image` rasterizes through `resvg` with full SVG filter/mask fidelity).
-#[cfg(all(feature = "nsh", not(target_arch = "wasm32")))]
-fn double_buffered_native_image_view(
-    initial: ImageSrc,
-    frames: std::rc::Rc<std::cell::OnceCell<FrameBank>>,
-    frame_index: Signal<Option<usize>>,
-) -> View {
-    use std::{cell::Cell, rc::Rc};
-
-    let sources = [signal(initial.clone()), signal(initial.clone())];
-    let slot_bleed = [signal(0.0_f32), signal(0.0_f32)];
-    let front = signal(0_usize);
-    let pending = signal(None::<usize>);
-    let shown = Rc::new(Cell::new(None::<usize>));
-    let requested = Rc::new(Cell::new(None::<usize>));
-    let ready = Rc::new([Cell::new(false), Cell::new(false)]);
-    let ready_for_draw = ready.clone();
-    let shown_for_draw = shown.clone();
-    let requested_for_draw = requested.clone();
-
-    effect(move || {
-        let frame = frame_index.get();
-        if pending.get().is_some() || frame == shown_for_draw.get() {
-            return;
-        }
-        let (target_slot, source, target_bleed) = match frame {
-            None => (None, initial.clone(), 0.0_f32),
-            Some(index) => {
-                let Some(bank) = frames.get() else {
-                    return;
-                };
-                if bank.frames.is_empty() {
-                    return;
-                }
-                let clamped = index.min(bank.frames.len() - 1);
-                if shown_for_draw.get() == Some(clamped) {
-                    return;
-                }
-                (Some(clamped), bank.frames[clamped].clone(), bank.bleed)
-            }
-        };
-        let cur_front = front.get();
-        let back = 1 - cur_front;
-        if untracked(|| {
-            sources[cur_front].get() == source
-                && (slot_bleed[cur_front].get() - target_bleed).abs() < 1e-4
-        }) {
-            shown_for_draw.set(target_slot);
-            return;
-        }
-        let same = untracked(|| {
-            sources[back].get() == source && (slot_bleed[back].get() - target_bleed).abs() < 1e-4
-        });
-        if same && ready_for_draw[back].get() {
-            shown_for_draw.set(target_slot);
-            front.set(back);
-            return;
-        }
-        if !same {
-            ready_for_draw[back].set(false);
-        }
-        requested_for_draw.set(target_slot);
-        batch(|| {
-            pending.set(Some(back));
-            slot_bleed[back].set(target_bleed);
-            sources[back].set(source);
-        });
-    });
-
-    let mut container = view().size(px(24.0)).relative().accessible(false);
-    for (slot, source) in sources.into_iter().enumerate() {
-        let shown = shown.clone();
-        let requested = requested.clone();
-        let ready = ready.clone();
-        container = container.child(
-            image(source)
-                .absolute()
-                .object_fit(nsh_core::ResizeMode::Contain)
-                .accessible(false)
-                .fade_duration(0.0)
-                .style_with(move |s| {
-                    let b = slot_bleed[slot].get();
-                    let s = s.opacity(if front.get() == slot { 1.0 } else { 0.0 });
-                    if b > 0.0 {
-                        s.top(relative(-b))
-                            .left(relative(-b))
-                            .size(relative(1.0 + 2.0 * b))
-                    } else {
-                        s.top(px(0.0)).left(px(0.0)).size(relative(1.0))
-                    }
-                })
-                .on_load(move |_: &Size<DevicePixels>| {
-                    ready[slot].set(true);
-                    if pending.get() == Some(slot) {
-                        shown.set(requested.get());
-                        batch(|| {
-                            front.set(slot);
-                            pending.set(None);
-                        });
-                    }
-                }),
-        );
-    }
-    container
-}
-
 #[cfg(all(feature = "nsh", target_arch = "wasm32"))]
 fn double_buffered_view(
     initial: ImageSrc,
     _initial_supersample: bool,
     frames: std::rc::Rc<std::cell::OnceCell<FrameBank>>,
     frame_index: Signal<Option<usize>>,
+    playback_gen: std::rc::Rc<std::cell::Cell<u64>>,
+    hooks: Option<PlaybackHooks>,
 ) -> View {
-    use std::{cell::Cell, rc::Rc};
+    double_buffered_image_view(initial, frames, frame_index, playback_gen, hooks, true)
+}
 
-    let sources = [signal(initial.clone()), signal(initial.clone())];
+/// Shared flicker-free double-buffered `image(...)` player for Web (`wasm32`) and native
+/// `<filter>`/`<mask>` (`resvg`) frames.
+#[cfg(feature = "nsh")]
+fn double_buffered_image_view(
+    initial: ImageSrc,
+    frames: std::rc::Rc<std::cell::OnceCell<FrameBank>>,
+    frame_index: Signal<Option<usize>>,
+    playback_gen: std::rc::Rc<std::cell::Cell<u64>>,
+    hooks: Option<PlaybackHooks>,
+    web_supersample: bool,
+) -> View {
+    use std::{cell::RefCell, rc::Rc, time::Duration};
+
+    let has_external_rest = hooks.is_some();
+    // On Web, back slot (and both slots when backed by an external static thumbnail) starts
+    // empty so mounting avoids redundant `initial` decodes and the first frame always triggers
+    // a genuine `src` transition.
+    let (init_slot0, init_slot1) = if web_supersample {
+        if has_external_rest {
+            (ImageSrc::from(""), ImageSrc::from(""))
+        } else {
+            (initial.clone(), ImageSrc::from(""))
+        }
+    } else {
+        (initial.clone(), initial.clone())
+    };
+    let sources = [signal(init_slot0), signal(init_slot1)];
     let slot_bleed = [signal(0.0_f32), signal(0.0_f32)];
     let front = signal(0_usize);
-    let pending = signal(None::<usize>);
-    let shown = Rc::new(Cell::new(None::<usize>));
-    let requested = Rc::new(Cell::new(None::<usize>));
-    let ready = Rc::new([Cell::new(false), Cell::new(false)]);
-    let ready_for_draw = ready.clone();
-    let shown_for_draw = shown.clone();
-    let requested_for_draw = requested.clone();
+    let draw_tick = signal(0_u64);
+    let state = Rc::new(RefCell::new(DoubleBufferState::new()));
 
+    let state_for_draw = state.clone();
+    let gen_for_draw = playback_gen.clone();
     effect(move || {
+        let _tick = draw_tick.get();
         let frame = frame_index.get();
-        if pending.get().is_some() || frame == shown_for_draw.get() {
-            return;
-        }
         let (target_slot, source, target_bleed) = match frame {
             None => (None, initial.clone(), 0.0_f32),
             Some(index) => {
@@ -544,74 +732,195 @@ fn double_buffered_view(
                     return;
                 }
                 let clamped = index.min(bank.frames.len() - 1);
-                if shown_for_draw.get() == Some(clamped) {
-                    return;
-                }
                 (Some(clamped), bank.frames[clamped].clone(), bank.bleed)
             }
         };
-        let cur_front = front.get();
-        let back = 1 - cur_front;
-        if untracked(|| {
-            sources[cur_front].get() == source
-                && (slot_bleed[cur_front].get() - target_bleed).abs() < 1e-4
-        }) {
-            shown_for_draw.set(target_slot);
-            return;
+
+        let (front_same_uri, back_same_uri) = {
+            let st = state_for_draw.borrow();
+            let cur_front = st.front;
+            let back = 1 - cur_front;
+            untracked(|| {
+                (
+                    sources[cur_front].get() == source,
+                    sources[back].get() == source,
+                )
+            })
+        };
+
+        let action = state_for_draw.borrow_mut().plan_update(
+            target_slot,
+            gen_for_draw.get(),
+            has_external_rest,
+            front_same_uri,
+            back_same_uri,
+        );
+
+        match action {
+            BufferAction::Noop => {}
+            BufferAction::HandOffToExternalRest => {
+                if let Some(h) = hooks {
+                    let _ = h.visible.try_set(false);
+                }
+            }
+            BufferAction::SyncFrontInPlace {
+                front: f,
+                target,
+            } => {
+                let front_ready = state_for_draw.borrow().ready[f];
+                batch(|| {
+                    slot_bleed[f].set(target_bleed);
+                    if let Some(h) = hooks {
+                        if target.is_some() && front_ready {
+                            let _ = h.visible.try_set(true);
+                        } else if target.is_none() {
+                            let _ = h.visible.try_set(false);
+                        }
+                    }
+                });
+            }
+            BufferAction::SwapToReadyBack { back, target } => {
+                batch(|| {
+                    slot_bleed[back].set(target_bleed);
+                    front.set(back);
+                    if let Some(h) = hooks {
+                        let _ = h.visible.try_set(target.is_some());
+                    }
+                });
+            }
+            BufferAction::AwaitInFlightBack { pending } => {
+                slot_bleed[pending.slot].set(target_bleed);
+                let state_for_timeout = state_for_draw.clone();
+                set_timeout(
+                    Duration::from_millis(DOUBLE_BUFFER_LOAD_TIMEOUT_MS),
+                    move || {
+                        let timed_out = state_for_timeout.borrow_mut().on_timeout(pending.req_id);
+                        if let Some(p) = timed_out {
+                            if p.target.is_none() {
+                                if let Some(h) = hooks {
+                                    let _ = h.visible.try_set(false);
+                                }
+                            }
+                            if let Some(cur) = draw_tick.try_get() {
+                                let _ = draw_tick.try_set(cur.wrapping_add(1));
+                            }
+                        }
+                    },
+                );
+            }
+            BufferAction::LoadIntoBack { pending } => {
+                batch(|| {
+                    slot_bleed[pending.slot].set(target_bleed);
+                    sources[pending.slot].set(source);
+                });
+                let state_for_timeout = state_for_draw.clone();
+                set_timeout(
+                    Duration::from_millis(DOUBLE_BUFFER_LOAD_TIMEOUT_MS),
+                    move || {
+                        let timed_out = state_for_timeout.borrow_mut().on_timeout(pending.req_id);
+                        if let Some(p) = timed_out {
+                            if p.target.is_none() {
+                                if let Some(h) = hooks {
+                                    let _ = h.visible.try_set(false);
+                                }
+                            }
+                            if let Some(cur) = draw_tick.try_get() {
+                                let _ = draw_tick.try_set(cur.wrapping_add(1));
+                            }
+                        }
+                    },
+                );
+            }
         }
-        let same = untracked(|| {
-            sources[back].get() == source && (slot_bleed[back].get() - target_bleed).abs() < 1e-4
-        });
-        if same && ready_for_draw[back].get() {
-            shown_for_draw.set(target_slot);
-            front.set(back);
-            return;
-        }
-        if !same {
-            ready_for_draw[back].set(false);
-        }
-        requested_for_draw.set(target_slot);
-        batch(|| {
-            pending.set(Some(back));
-            slot_bleed[back].set(target_bleed);
-            sources[back].set(source);
-        });
     });
 
     let mut container = view().size(px(24.0)).relative().accessible(false);
     for (slot, source) in sources.into_iter().enumerate() {
-        let shown = shown.clone();
-        let requested = requested.clone();
-        let ready = ready.clone();
-        container = container.child(
-            image(source)
-                .test_id(WEB_AA_SVG_TEST_ID)
-                .absolute()
-                .object_fit(nsh_core::ResizeMode::Contain)
-                .accessible(false)
-                .fade_duration(0.0)
-                .style_with(move |s| {
-                    let b = slot_bleed[slot].get();
-                    let s = s.opacity(if front.get() == slot { 1.0 } else { 0.0 });
+        let state_load = state.clone();
+        let gen_load = playback_gen.clone();
+        let state_err = state.clone();
+
+        let img = image(source)
+            .absolute()
+            .object_fit(nsh_core::ResizeMode::Contain)
+            .accessible(false)
+            .fade_duration(0.0);
+
+        #[cfg(target_arch = "wasm32")]
+        let img = if web_supersample {
+            img.test_id(WEB_AA_SVG_TEST_ID)
+        } else {
+            img
+        };
+
+        let img = img
+            .style_with(move |s| {
+                let b = slot_bleed[slot].get();
+                let s = s.opacity(if front.get() == slot { 1.0 } else { 0.0 });
+                #[cfg(target_arch = "wasm32")]
+                if web_supersample {
                     let factor = WEB_AA_SUPERSAMPLE;
                     let box_rel = (1.0 + 2.0 * b) * factor;
                     let off_rel = 0.5 - box_rel * 0.5;
-                    s.top(relative(off_rel))
+                    return s
+                        .top(relative(off_rel))
                         .left(relative(off_rel))
                         .size(relative(box_rel))
-                        .scale(1.0 / factor)
-                })
-                .on_load(move |_: &Size<DevicePixels>| {
-                    ready[slot].set(true);
-                    if pending.get() == Some(slot) {
-                        shown.set(requested.get());
+                        .scale(1.0 / factor);
+                }
+                let _ = web_supersample;
+                if b > 0.0 {
+                    s.top(relative(-b))
+                        .left(relative(-b))
+                        .size(relative(1.0 + 2.0 * b))
+                } else {
+                    s.top(px(0.0)).left(px(0.0)).size(relative(1.0))
+                }
+            })
+            .on_load(move |_: &Size<DevicePixels>| {
+                let current_target = frame_index.get_untracked();
+                let outcome =
+                    state_load
+                        .borrow_mut()
+                        .on_load(slot, gen_load.get(), current_target);
+                match outcome {
+                    LoadOutcome::Commit { slot, target } => {
                         batch(|| {
                             front.set(slot);
-                            pending.set(None);
+                            if let Some(h) = hooks {
+                                let _ = h.visible.try_set(target.is_some());
+                            }
+                            draw_tick.update(|v| *v = v.wrapping_add(1));
                         });
                     }
-                }),
-        );
+                    LoadOutcome::DiscardStale => {
+                        // Do not flip `front` to the stale frame; immediately schedule latest target.
+                        draw_tick.update(|v| *v = v.wrapping_add(1));
+                    }
+                    LoadOutcome::ReadyOnly => {
+                        if let Some(h) = hooks {
+                            let st = state_load.borrow();
+                            if st.front == slot && st.shown.is_some() {
+                                let _ = h.visible.try_set(true);
+                            }
+                        }
+                    }
+                }
+            })
+            .on_error(move |_: &str| {
+                let failed = state_err.borrow_mut().on_error(slot);
+                if let Some(p) = failed {
+                    batch(|| {
+                        if p.target.is_none() {
+                            if let Some(h) = hooks {
+                                let _ = h.visible.try_set(false);
+                            }
+                        }
+                        draw_tick.update(|v| *v = v.wrapping_add(1));
+                    });
+                }
+            });
+        container = container.child(img);
     }
     container
 }
@@ -668,16 +977,32 @@ pub fn animated_frames_with_raster(
     build_frames: impl Fn() -> Vec<ImageSrc> + 'static,
     active: impl IntoReactive<bool>,
 ) -> View {
+    animated_frames_with_hooks(initial, raster, spec, build_frames, active, None)
+}
+
+/// Like [`animated_frames_with_raster`], attaching optional [`PlaybackHooks`] for atomic
+/// handoff with an external static thumbnail and automatic unmount on rest.
+#[cfg(feature = "nsh")]
+pub fn animated_frames_with_hooks(
+    initial: ImageSrc,
+    raster: bool,
+    spec: AnimationSpec,
+    build_frames: impl Fn() -> Vec<ImageSrc> + 'static,
+    active: impl IntoReactive<bool>,
+    hooks: Option<PlaybackHooks>,
+) -> View {
     animated_frame_bank(
         initial,
         raster,
         spec,
+        RestAnchor::Start,
         move || FrameBank {
             frames: build_frames(),
             bleed: 0.0,
             supersample: raster,
         },
         active,
+        hooks,
     )
 }
 
@@ -686,23 +1011,40 @@ fn animated_frame_bank(
     initial: ImageSrc,
     initial_supersample: bool,
     spec: AnimationSpec,
+    rest_anchor: RestAnchor,
     build_frames: impl Fn() -> FrameBank + 'static,
     active: impl IntoReactive<bool>,
+    hooks: Option<PlaybackHooks>,
 ) -> View {
     use std::{
         cell::{Cell, OnceCell},
         rc::Rc,
     };
 
+    let max_index = spec.frame_count.saturating_sub(1).max(1);
+    let max_f32 = max_index as f32;
+    let initial_pos = match (spec.mode, rest_anchor) {
+        (PlaybackMode::Loop { .. }, RestAnchor::LoopPhase(p)) => p.clamp(0.0, 1.0),
+        (PlaybackMode::IntroLoop { intro_frames, .. }, RestAnchor::LoopPhase(p)) => {
+            let intro_end = intro_frames.min(max_index);
+            let loop_count = (max_index + 1).saturating_sub(intro_end).max(1);
+            let idx = intro_end
+                + ((p.clamp(0.0, 1.0) * loop_count as f32).floor() as usize).min(loop_count - 1);
+            (idx.min(max_index) as f32) / max_f32
+        }
+        _ => 0.0_f32,
+    };
+
     let active = active.into_reactive();
-    let position = signal(0.0_f32);
+    let position = signal(initial_pos);
+    let phased_reached_hover = Rc::new(Cell::new(false));
     let frame_index = signal(None::<usize>);
     let task = stored(None::<Spawned<()>>);
     let generation = Rc::new(Cell::new(0_u64));
     let frames = Rc::new(OnceCell::<FrameBank>::new());
-    let prepare = frames.clone();
-    let max_index = spec.frame_count.saturating_sub(1).max(1);
-    let max_f32 = max_index as f32;
+    let build_rc: Rc<dyn Fn() -> FrameBank> = Rc::new(build_frames);
+    let prepare_root = frames.clone();
+    let gen_for_view = generation.clone();
 
     effect(move || {
         let on = active.get();
@@ -713,6 +1055,8 @@ fn animated_frame_bank(
         let gen_id = generation.get().wrapping_add(1);
         generation.set(gen_id);
         let gen_check = generation.clone();
+        let prepare = prepare_root.clone();
+        let builder = build_rc.clone();
 
         match spec.mode {
             PlaybackMode::Reversible {
@@ -723,41 +1067,69 @@ fn animated_frame_bank(
             } => {
                 let target = if on { 1.0 } else { 0.0 };
                 let from = untracked(|| position.get());
-                if from == target {
-                    if target == 0.0 {
+                if !on && prepare.get().is_none() {
+                    position.set(0.0);
+                    frame_index.set(None);
+                    notify_settled(hooks);
+                    return;
+                }
+                if (from - target).abs() <= 1e-4 {
+                    if target <= 0.0 {
+                        position.set(0.0);
                         frame_index.set(None);
+                        notify_settled(hooks);
                     }
                     return;
                 }
-                prepare.get_or_init(&build_frames);
                 if reduced {
+                    if target > 0.0 {
+                        prepare.get_or_init(|| (builder)());
+                    }
                     position.set(target);
                     frame_index.set(if target <= 0.0 {
                         None
                     } else {
                         Some((target.clamp(0.0, 1.0) * max_f32).round() as usize)
                     });
+                    if target <= 0.0 {
+                        notify_settled(hooks);
+                    }
                     return;
                 }
-                let duration_secs = ((if on { forward_ms } else { reverse_ms }) / 1000.0).max(0.05);
+                let duration_secs = reversible_duration_secs(
+                    from,
+                    target,
+                    if on { forward_ms } else { reverse_ms },
+                );
                 let easing = if on { forward_easing } else { reverse_easing };
                 let handle = spawn(async move {
-                    let start = nsh_core::time::now();
+                    let first_now = next_frame().await;
+                    if gen_check.get() != gen_id {
+                        return;
+                    }
+                    prepare.get_or_init(|| (builder)());
+                    if gen_check.get() != gen_id {
+                        return;
+                    }
+                    let start = nsh_core::time::now().max(first_now);
+                    let mut now = start;
                     loop {
-                        let now = next_frame().await;
-                        if gen_check.get() != gen_id {
-                            break;
-                        }
                         let elapsed = now.saturating_duration_since(start).as_secs_f32();
                         let time = (elapsed / duration_secs).min(1.0);
                         let pos = from + (target - from) * easing.evaluate(time);
                         position.set(pos);
                         if time >= 1.0 && target <= 0.0 {
+                            position.set(0.0);
                             frame_index.set(None);
+                            notify_settled(hooks);
                             break;
                         }
                         frame_index.set(Some((pos.clamp(0.0, 1.0) * max_f32).round() as usize));
                         if time >= 1.0 {
+                            break;
+                        }
+                        now = next_frame().await;
+                        if gen_check.get() != gen_id {
                             break;
                         }
                     }
@@ -770,66 +1142,124 @@ fn animated_frame_bank(
                 forward_count,
             } => {
                 let fwd_last = forward_count.saturating_sub(1).max(1);
+                let fwd_f32 = fwd_last as f32;
                 let has_return = spec.frame_count > forward_count;
+                let reached_cell = phased_reached_hover.clone();
                 if on {
-                    prepare.get_or_init(&build_frames);
-                    position.set(1.0);
-                    if reduced {
+                    let from = untracked(|| position.get()).clamp(0.0, 1.0);
+                    if from >= 0.999 && reached_cell.get() && prepare.get().is_some() {
                         frame_index.set(Some(fwd_last));
                         return;
                     }
-                    let span_secs = (forward_ms / 1000.0).max(0.05);
-                    let fwd_f32 = fwd_last as f32;
+                    if reduced {
+                        prepare.get_or_init(|| (builder)());
+                        position.set(1.0);
+                        reached_cell.set(true);
+                        frame_index.set(Some(fwd_last));
+                        return;
+                    }
+                    reached_cell.set(false);
+                    let span_secs = reversible_duration_secs(from, 1.0, forward_ms);
                     let handle = spawn(async move {
-                        let start = nsh_core::time::now();
+                        let first_now = next_frame().await;
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        prepare.get_or_init(|| (builder)());
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        let start = nsh_core::time::now().max(first_now);
+                        let mut now = start;
                         loop {
-                            let now = next_frame().await;
-                            if gen_check.get() != gen_id {
-                                break;
-                            }
                             let elapsed = now.saturating_duration_since(start).as_secs_f32();
                             let phase = (elapsed / span_secs).min(1.0);
+                            let pos = (from + (1.0 - from) * phase).clamp(0.0, 1.0);
+                            position.set(pos);
                             frame_index
-                                .set(Some(((phase * fwd_f32).round() as usize).min(fwd_last)));
+                                .set(Some(((pos * fwd_f32).round() as usize).min(fwd_last)));
                             if phase >= 1.0 {
+                                position.set(1.0);
+                                reached_cell.set(true);
+                                break;
+                            }
+                            now = next_frame().await;
+                            if gen_check.get() != gen_id {
                                 break;
                             }
                         }
                     });
                     task.replace(Some(handle));
                 } else {
-                    if untracked(|| position.get()) <= 0.0 {
+                    let from = untracked(|| position.get()).clamp(0.0, 1.0);
+                    let reached = reached_cell.replace(false);
+                    if prepare.get().is_none() || reduced {
+                        position.set(0.0);
                         frame_index.set(None);
+                        notify_settled(hooks);
                         return;
                     }
-                    position.set(0.0);
-                    if reduced || !has_return {
-                        frame_index.set(None);
-                        return;
-                    }
-                    prepare.get_or_init(&build_frames);
-                    let ret_start = forward_count;
-                    let ret_span = spec.frame_count.saturating_sub(forward_count).saturating_sub(1);
-                    let ret_f32 = ret_span as f32;
-                    let span_secs = (reverse_ms / 1000.0).max(0.05);
-                    let handle = spawn(async move {
-                        let start = nsh_core::time::now();
-                        loop {
-                            let now = next_frame().await;
-                            if gen_check.get() != gen_id {
-                                break;
-                            }
-                            let elapsed = now.saturating_duration_since(start).as_secs_f32();
-                            let phase = (elapsed / span_secs).min(1.0);
-                            if phase >= 1.0 {
-                                frame_index.set(None);
-                                break;
-                            }
-                            let idx = ret_start + ((phase * ret_f32).round() as usize).min(ret_span);
-                            frame_index.set(Some(idx));
+                    match plan_phased_leave(from, reached, has_return, reverse_ms) {
+                        PhasedLeavePlan::ImmediateRest => {
+                            position.set(0.0);
+                            frame_index.set(None);
+                            notify_settled(hooks);
                         }
-                    });
-                    task.replace(Some(handle));
+                        PhasedLeavePlan::AuthoredReturn { duration_secs } => {
+                            let ret_start = forward_count;
+                            let ret_span =
+                                spec.frame_count.saturating_sub(forward_count).saturating_sub(1);
+                            let ret_f32 = ret_span as f32;
+                            let handle = spawn(async move {
+                                let start = nsh_core::time::now();
+                                loop {
+                                    let now = next_frame().await;
+                                    if gen_check.get() != gen_id {
+                                        break;
+                                    }
+                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let phase = (elapsed / duration_secs).min(1.0);
+                                    position.set((1.0 - phase).clamp(0.0, 1.0));
+                                    if phase >= 1.0 {
+                                        position.set(0.0);
+                                        frame_index.set(None);
+                                        notify_settled(hooks);
+                                        break;
+                                    }
+                                    let idx = ret_start
+                                        + ((phase * ret_f32).round() as usize).min(ret_span);
+                                    frame_index.set(Some(idx));
+                                }
+                            });
+                            task.replace(Some(handle));
+                        }
+                        PhasedLeavePlan::RewindForward {
+                            from,
+                            duration_secs,
+                        } => {
+                            let handle = spawn(async move {
+                                let start = nsh_core::time::now();
+                                loop {
+                                    let now = next_frame().await;
+                                    if gen_check.get() != gen_id {
+                                        break;
+                                    }
+                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let t = (elapsed / duration_secs).min(1.0);
+                                    let pos = (from * (1.0 - t)).clamp(0.0, 1.0);
+                                    position.set(pos);
+                                    let next = reverse_frame_index(from, t, fwd_last);
+                                    frame_index.set(next);
+                                    if next.is_none() {
+                                        position.set(0.0);
+                                        notify_settled(hooks);
+                                        break;
+                                    }
+                                }
+                            });
+                            task.replace(Some(handle));
+                        }
+                    }
                 }
             }
             PlaybackMode::OneShot {
@@ -841,23 +1271,30 @@ fn animated_frame_bank(
                 if reduced {
                     position.set(0.0);
                     frame_index.set(None);
+                    if !on {
+                        notify_settled(hooks);
+                    }
                     return;
                 }
                 if on {
-                    if from >= 1.0 && !reset_on_end {
+                    if from >= 1.0 && !reset_on_end && prepare.get().is_some() {
                         frame_index.set(Some(max_index));
                         return;
                     }
-                    prepare.get_or_init(&build_frames);
                     let start_pos = if from >= 1.0 { 0.0 } else { from };
                     let rem_secs = ((1.0 - start_pos) * span_secs).max(0.05);
                     let handle = spawn(async move {
-                        let start = nsh_core::time::now();
+                        let first_now = next_frame().await;
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        prepare.get_or_init(|| (builder)());
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        let start = nsh_core::time::now().max(first_now);
+                        let mut now = start;
                         loop {
-                            let now = next_frame().await;
-                            if gen_check.get() != gen_id {
-                                break;
-                            }
                             let elapsed = now.saturating_duration_since(start).as_secs_f32();
                             let t = (elapsed / rem_secs).min(1.0);
                             let pos = start_pos + (1.0 - start_pos) * t;
@@ -871,72 +1308,138 @@ fn animated_frame_bank(
                                 }
                                 break;
                             }
+                            now = next_frame().await;
+                            if gen_check.get() != gen_id {
+                                break;
+                            }
                         }
                     });
                     task.replace(Some(handle));
                 } else {
-                    if from <= 0.001 {
+                    if prepare.get().is_none() {
                         position.set(0.0);
                         frame_index.set(None);
+                        notify_settled(hooks);
                         return;
                     }
-                    prepare.get_or_init(&build_frames);
-                    let rev_secs = reverse_duration_secs(from, span_secs, span_secs.min(1.2));
-                    let handle = spawn(async move {
-                        let start = nsh_core::time::now();
-                        loop {
-                            let now = next_frame().await;
-                            if gen_check.get() != gen_id {
-                                break;
-                            }
-                            let elapsed = now.saturating_duration_since(start).as_secs_f32();
-                            let t = (elapsed / rev_secs).min(1.0);
-                            let pos = (from * (1.0 - t)).clamp(0.0, 1.0);
-                            position.set(pos);
-                            let next = reverse_frame_index(from, t, max_index);
-                            frame_index.set(next);
-                            if next.is_none() {
-                                position.set(0.0);
-                                break;
-                            }
+                    match plan_oneshot_leave(from, span_secs, rest_anchor) {
+                        OneShotLeavePlan::ImmediateRest => {
+                            position.set(0.0);
+                            frame_index.set(None);
+                            notify_settled(hooks);
                         }
-                    });
-                    task.replace(Some(handle));
+                        OneShotLeavePlan::CompleteForward {
+                            from,
+                            duration_secs,
+                        } => {
+                            let handle = spawn(async move {
+                                let start = nsh_core::time::now();
+                                loop {
+                                    let now = next_frame().await;
+                                    if gen_check.get() != gen_id {
+                                        break;
+                                    }
+                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let t = (elapsed / duration_secs).min(1.0);
+                                    let pos = (from + (1.0 - from) * t).clamp(0.0, 1.0);
+                                    position.set(pos);
+                                    if t >= 1.0 {
+                                        position.set(0.0);
+                                        frame_index.set(None);
+                                        notify_settled(hooks);
+                                        break;
+                                    }
+                                    frame_index.set(Some(
+                                        ((pos * max_f32).round() as usize).min(max_index),
+                                    ));
+                                }
+                            });
+                            task.replace(Some(handle));
+                        }
+                        OneShotLeavePlan::RewindToStart {
+                            from,
+                            duration_secs,
+                        } => {
+                            let handle = spawn(async move {
+                                let start = nsh_core::time::now();
+                                loop {
+                                    let now = next_frame().await;
+                                    if gen_check.get() != gen_id {
+                                        break;
+                                    }
+                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let t = (elapsed / duration_secs).min(1.0);
+                                    let pos = (from * (1.0 - t)).clamp(0.0, 1.0);
+                                    position.set(pos);
+                                    let next = reverse_frame_index(from, t, max_index);
+                                    frame_index.set(next);
+                                    if next.is_none() {
+                                        position.set(0.0);
+                                        notify_settled(hooks);
+                                        break;
+                                    }
+                                }
+                            });
+                            task.replace(Some(handle));
+                        }
+                    }
                 }
             }
             PlaybackMode::Loop { duration_ms } => {
+                let rest_phase = match rest_anchor {
+                    RestAnchor::LoopPhase(p) => p.clamp(0.0, 1.0),
+                    _ => 0.0,
+                };
                 let from = untracked(|| position.get()).clamp(0.0, 1.0);
                 let span_secs = (duration_ms / 1000.0).max(0.05);
                 if reduced {
-                    position.set(0.0);
+                    position.set(rest_phase);
                     frame_index.set(None);
+                    if !on {
+                        notify_settled(hooks);
+                    }
                     return;
                 }
                 if on {
-                    prepare.get_or_init(&build_frames);
                     let handle = spawn(async move {
-                        let start = nsh_core::time::now();
+                        let first_now = next_frame().await;
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        prepare.get_or_init(|| (builder)());
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        let start = nsh_core::time::now().max(first_now);
+                        let mut now = start;
                         loop {
-                            let now = next_frame().await;
-                            if gen_check.get() != gen_id {
-                                break;
-                            }
                             let elapsed = now.saturating_duration_since(start).as_secs_f32();
-                            let phase = (from + elapsed / span_secs) % 1.0;
+                            let phase = (from + elapsed / span_secs).rem_euclid(1.0);
                             position.set(phase);
                             frame_index
                                 .set(Some(((phase * max_f32).round() as usize).min(max_index)));
+                            now = next_frame().await;
+                            if gen_check.get() != gen_id {
+                                break;
+                            }
                         }
                     });
                     task.replace(Some(handle));
                 } else {
-                    if from <= 0.001 {
-                        position.set(0.0);
+                    if prepare.get().is_none() {
+                        position.set(rest_phase);
                         frame_index.set(None);
+                        notify_settled(hooks);
                         return;
                     }
-                    prepare.get_or_init(&build_frames);
-                    let rev_secs = reverse_duration_secs(from, span_secs, 0.6);
+                    let dist = (from - rest_phase).rem_euclid(1.0);
+                    if dist <= 0.001 || dist >= 0.999 {
+                        position.set(rest_phase);
+                        frame_index.set(None);
+                        notify_settled(hooks);
+                        return;
+                    }
+                    let rev_secs = reverse_duration_secs(dist, span_secs, 0.5);
                     let handle = spawn(async move {
                         let start = nsh_core::time::now();
                         loop {
@@ -946,14 +1449,16 @@ fn animated_frame_bank(
                             }
                             let elapsed = now.saturating_duration_since(start).as_secs_f32();
                             let t = (elapsed / rev_secs).min(1.0);
-                            let pos = (from * (1.0 - t)).clamp(0.0, 1.0);
+                            let pos = (from - dist * t).rem_euclid(1.0);
                             position.set(pos);
-                            let next = reverse_frame_index(from, t, max_index);
-                            frame_index.set(next);
-                            if next.is_none() {
-                                position.set(0.0);
+                            if t >= 1.0 {
+                                position.set(rest_phase);
+                                frame_index.set(None);
+                                notify_settled(hooks);
                                 break;
                             }
+                            frame_index
+                                .set(Some(((pos * max_f32).round() as usize).min(max_index)));
                         }
                     });
                     task.replace(Some(handle));
@@ -964,19 +1469,22 @@ fn animated_frame_bank(
                 loop_ms,
                 intro_frames,
             } => {
+                let intro_end = intro_frames.min(max_index);
+                let loop_start = intro_end;
+                let loop_count = (max_index + 1).saturating_sub(loop_start).max(1);
+                let rest_pos = initial_pos;
                 let from = untracked(|| position.get()).clamp(0.0, 1.0);
                 if reduced {
-                    position.set(0.0);
+                    position.set(rest_pos);
                     frame_index.set(None);
+                    if !on {
+                        notify_settled(hooks);
+                    }
                     return;
                 }
                 let intro_secs = (intro_ms / 1000.0).max(0.05);
                 let loop_secs = (loop_ms / 1000.0).max(0.05);
                 if on {
-                    prepare.get_or_init(&build_frames);
-                    let intro_end = intro_frames.min(max_index);
-                    let loop_start = intro_end;
-                    let loop_count = (max_index + 1).saturating_sub(loop_start).max(1);
                     let start_frame = (from * max_f32).round() as usize;
                     let elapsed_offset = if start_frame < intro_end && intro_end > 0 {
                         (start_frame as f32 / intro_end as f32) * intro_secs
@@ -986,12 +1494,17 @@ fn animated_frame_bank(
                                 * loop_secs
                     };
                     let handle = spawn(async move {
-                        let start = nsh_core::time::now();
+                        let first_now = next_frame().await;
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        prepare.get_or_init(|| (builder)());
+                        if gen_check.get() != gen_id {
+                            return;
+                        }
+                        let start = nsh_core::time::now().max(first_now);
+                        let mut now = start;
                         loop {
-                            let now = next_frame().await;
-                            if gen_check.get() != gen_id {
-                                break;
-                            }
                             let elapsed =
                                 elapsed_offset + now.saturating_duration_since(start).as_secs_f32();
                             let idx = if elapsed < intro_secs && intro_end > 0 {
@@ -1007,16 +1520,68 @@ fn animated_frame_bank(
                             let clamped = idx.min(max_index);
                             position.set(clamped as f32 / max_f32);
                             frame_index.set(Some(clamped));
+                            now = next_frame().await;
+                            if gen_check.get() != gen_id {
+                                break;
+                            }
                         }
                     });
                     task.replace(Some(handle));
                 } else {
-                    if from <= 0.001 {
-                        position.set(0.0);
+                    if prepare.get().is_none() {
+                        position.set(rest_pos);
                         frame_index.set(None);
+                        notify_settled(hooks);
                         return;
                     }
-                    prepare.get_or_init(&build_frames);
+                    if let RestAnchor::LoopPhase(rest_phase) = rest_anchor {
+                        let cur_idx = (from * max_f32).round() as usize;
+                        if cur_idx >= loop_start {
+                            let cur_loop_phase =
+                                (cur_idx.saturating_sub(loop_start) as f32 / loop_count as f32)
+                                    .clamp(0.0, 1.0);
+                            let dist = (cur_loop_phase - rest_phase).rem_euclid(1.0);
+                            if dist <= 0.001 || dist >= 0.999 {
+                                position.set(rest_pos);
+                                frame_index.set(None);
+                                notify_settled(hooks);
+                                return;
+                            }
+                            let rev_secs = reverse_duration_secs(dist, loop_secs, 0.5);
+                            let handle = spawn(async move {
+                                let start = nsh_core::time::now();
+                                loop {
+                                    let now = next_frame().await;
+                                    if gen_check.get() != gen_id {
+                                        break;
+                                    }
+                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let t = (elapsed / rev_secs).min(1.0);
+                                    if t >= 1.0 {
+                                        position.set(rest_pos);
+                                        frame_index.set(None);
+                                        notify_settled(hooks);
+                                        break;
+                                    }
+                                    let phase = (cur_loop_phase - dist * t).rem_euclid(1.0);
+                                    let idx = loop_start
+                                        + ((phase * loop_count as f32).floor() as usize)
+                                            .min(loop_count - 1);
+                                    let clamped = idx.min(max_index);
+                                    position.set(clamped as f32 / max_f32);
+                                    frame_index.set(Some(clamped));
+                                }
+                            });
+                            task.replace(Some(handle));
+                            return;
+                        }
+                    }
+                    if from <= 0.001 {
+                        position.set(rest_pos);
+                        frame_index.set(None);
+                        notify_settled(hooks);
+                        return;
+                    }
                     let rev_secs = reverse_duration_secs(from, intro_secs + loop_secs, 0.6);
                     let handle = spawn(async move {
                         let start = nsh_core::time::now();
@@ -1032,7 +1597,8 @@ fn animated_frame_bank(
                             let next = reverse_frame_index(from, t, max_index);
                             frame_index.set(next);
                             if next.is_none() {
-                                position.set(0.0);
+                                position.set(rest_pos);
+                                notify_settled(hooks);
                                 break;
                             }
                         }
@@ -1043,7 +1609,14 @@ fn animated_frame_bank(
         }
     });
 
-    double_buffered_view(initial, initial_supersample, frames, frame_index)
+    double_buffered_view(
+        initial,
+        initial_supersample,
+        frames,
+        frame_index,
+        gen_for_view,
+        hooks,
+    )
 }
 
 /// Plays a lazily-generated frame sequence driven by a monotonic replay counter.
@@ -1089,6 +1662,7 @@ fn replay_frame_bank(
     let frame_index = signal(None::<usize>);
     let task = stored(None::<Spawned<()>>);
     let generation = Rc::new(Cell::new(0_u64));
+    let gen_for_view = generation.clone();
     let frames = Rc::new(OnceCell::<FrameBank>::new());
     let prepare = frames.clone();
     let max_index = spec.frame_count.saturating_sub(1).max(1);
@@ -1270,7 +1844,14 @@ fn replay_frame_bank(
         }
     });
 
-    double_buffered_view(initial, initial_supersample, frames, frame_index)
+    double_buffered_view(
+        initial,
+        initial_supersample,
+        frames,
+        frame_index,
+        gen_for_view,
+        None,
+    )
 }
 
 /// Interactive timeline player with live scrubber binding, play/pause, speed,
@@ -1347,6 +1928,7 @@ fn scrub_frame_bank(
     let frame_index = signal(None::<usize>);
     let task = stored(None::<Spawned<()>>);
     let generation = Rc::new(Cell::new(0_u64));
+    let gen_for_view = generation.clone();
     let direction = Rc::new(Cell::new(1.0_f32));
     let last_trigger = Rc::new(Cell::new(0_u64));
     let frames = Rc::new(OnceCell::<FrameBank>::new());
@@ -1570,7 +2152,14 @@ fn scrub_frame_bank(
         task.replace(Some(handle));
     });
 
-    double_buffered_view(initial, initial_supersample, frames, frame_index)
+    double_buffered_view(
+        initial,
+        initial_supersample,
+        frames,
+        frame_index,
+        gen_for_view,
+        None,
+    )
 }
 
 /// Animates an SVG document with custom [`PlaybackOptions`] (repeat mode, speed, frame range).
@@ -1629,10 +2218,16 @@ pub fn animated_svg_with(
     );
     #[cfg(not(target_arch = "wasm32"))]
     let initial_supersample = initial_supersample || anim_supersample;
+    let rest_anchor = if lo == 0 && hi + 1 >= total_frames {
+        svg_anim::inspect_svg_rest_anchor(&raw_svg)
+    } else {
+        RestAnchor::Start
+    };
     animated_frame_bank(
         initial,
         initial_supersample,
         spec,
+        rest_anchor,
         move || {
             let (raw_frames, bleed) =
                 svg_anim::sample_svg_frames_with_bleed(&raw_svg, total_frames, color);
@@ -1658,6 +2253,7 @@ pub fn animated_svg_with(
             }
         },
         active,
+        None,
     )
 }
 
@@ -1755,6 +2351,19 @@ pub fn animated_svg(
     color: Option<Rgb>,
     active: impl IntoReactive<bool>,
 ) -> View {
+    animated_svg_with_hooks(raw_svg, static_svg, color, active, None)
+}
+
+/// Like [`animated_svg`], attaching optional [`PlaybackHooks`] for atomic handoff with
+/// an external static thumbnail and automatic unmount on rest.
+#[cfg(feature = "nsh")]
+pub fn animated_svg_with_hooks(
+    raw_svg: String,
+    static_svg: String,
+    color: Option<Rgb>,
+    active: impl IntoReactive<bool>,
+    hooks: Option<PlaybackHooks>,
+) -> View {
     let initial_markup = match color {
         Some(rgb) => crate::svg::recolor_adaptive(&static_svg, rgb),
         None => static_svg,
@@ -1765,12 +2374,14 @@ pub fn animated_svg(
     let Some(spec) = svg_anim::inspect_svg_animation(&raw_svg) else {
         return static_svg_fallback_view(initial, initial_supersample);
     };
+    let rest_anchor = svg_anim::inspect_svg_rest_anchor(&raw_svg);
     #[cfg(not(target_arch = "wasm32"))]
     let initial_supersample = initial_supersample || anim_supersample;
     animated_frame_bank(
         initial,
         initial_supersample,
         spec,
+        rest_anchor,
         move || {
             let (raw_frames, bleed) =
                 svg_anim::sample_svg_frames_with_bleed(&raw_svg, spec.frame_count, color);
@@ -1784,6 +2395,7 @@ pub fn animated_svg(
             }
         },
         active,
+        hooks,
     )
 }
 
@@ -1990,6 +2602,153 @@ mod tests {
         assert_eq!(reverse_frame_index(0.5, 0.5, max_idx), Some(12));
         assert_eq!(reverse_frame_index(0.5, 0.9, max_idx), Some(2));
         assert_eq!(reverse_frame_index(0.5, 1.0, max_idx), None);
+    }
+
+    #[test]
+    fn double_buffer_discards_stale_direction_and_recovers_from_errors_and_timeouts() {
+        let mut buf = DoubleBufferState::new();
+        // Forward gen=1: request frame 6 into back slot 1.
+        let p6 = match buf.plan_update(Some(6), 1, false, false, false) {
+            BufferAction::LoadIntoBack { pending } => pending,
+            other => panic!("expected LoadIntoBack, got {other:?}"),
+        };
+        assert_eq!(p6.slot, 1);
+        assert_eq!(
+            buf.on_load(1, 1, Some(6)),
+            LoadOutcome::Commit {
+                slot: 1,
+                target: Some(6)
+            }
+        );
+        assert_eq!(buf.front, 1);
+        assert_eq!(buf.shown, Some(6));
+
+        // Forward gen=1: request frame 10 into back slot 0.
+        let p10 = match buf.plan_update(Some(10), 1, false, false, false) {
+            BufferAction::LoadIntoBack { pending } => pending,
+            other => panic!("expected LoadIntoBack, got {other:?}"),
+        };
+        assert_eq!(p10.slot, 0);
+
+        // Mouse leaves before frame 10 finishes: playback gen advances to 2 and target moves to frame 3.
+        assert_eq!(
+            buf.on_load(0, 2, Some(3)),
+            LoadOutcome::DiscardStale
+        );
+        // Front MUST stay on frame 6 (slot 1), never jumping forward to stale frame 10.
+        assert_eq!(buf.front, 1);
+        assert_eq!(buf.shown, Some(6));
+        assert_eq!(buf.pending, None);
+
+        // Next update requests frame 3 into slot 0; simulate decode error.
+        let p3 = match buf.plan_update(Some(3), 2, false, false, false) {
+            BufferAction::LoadIntoBack { pending } => pending,
+            other => panic!("expected LoadIntoBack, got {other:?}"),
+        };
+        assert_eq!(buf.on_error(p3.slot), Some(p3));
+        assert_eq!(buf.pending, None);
+        // Retrying the exact same broken target does not tight-loop.
+        assert_eq!(
+            buf.plan_update(Some(3), 2, false, false, false),
+            BufferAction::Noop
+        );
+
+        // Moving to frame 2 clears failure memory and loads cleanly; simulate timeout recovery.
+        let p2 = match buf.plan_update(Some(2), 2, false, false, false) {
+            BufferAction::LoadIntoBack { pending } => pending,
+            other => panic!("expected LoadIntoBack, got {other:?}"),
+        };
+        assert_eq!(buf.on_timeout(p2.req_id + 99), None);
+        assert_eq!(buf.on_timeout(p2.req_id), Some(p2));
+        assert_eq!(buf.pending, None);
+
+        // Same-URI on ready back slot swaps immediately (no reload deadlock even if bleed changed).
+        buf.ready[0] = true;
+        assert_eq!(
+            buf.plan_update(None, 2, false, false, true),
+            BufferAction::SwapToReadyBack {
+                back: 0,
+                target: None
+            }
+        );
+        assert_eq!(buf.front, 0);
+        assert_eq!(buf.shown, None);
+
+        // External rest handoff cancels in-flight load immediately and ignores late on_load.
+        let p1 = match buf.plan_update(Some(1), 3, true, false, false) {
+            BufferAction::LoadIntoBack { pending } => pending,
+            other => panic!("expected LoadIntoBack, got {other:?}"),
+        };
+        assert_eq!(
+            buf.plan_update(None, 4, true, false, false),
+            BufferAction::HandOffToExternalRest
+        );
+        assert_eq!(buf.pending, None);
+        assert_eq!(buf.shown, None);
+        assert_eq!(buf.on_load(p1.slot, 4, None), LoadOutcome::ReadyOnly);
+        assert_eq!(buf.shown, None);
+    }
+
+    #[test]
+    fn reversible_and_phased_interruptions_scale_smoothly_without_snapping() {
+        // Reversible scales by remaining distance (10% of 520ms => 52ms, floored at 50ms).
+        assert!((reversible_duration_secs(0.1, 0.0, 520.0) - 0.052).abs() < 1e-3);
+        assert!((reversible_duration_secs(0.02, 0.0, 520.0) - 0.05).abs() < 1e-4);
+        assert!((reversible_duration_secs(0.0, 1.0, 460.0) - 0.46).abs() < 1e-4);
+
+        // Phased: leaving before frame 1 returns immediately to rest.
+        assert_eq!(
+            plan_phased_leave(0.0, false, true, 460.0),
+            PhasedLeavePlan::ImmediateRest
+        );
+        // Phased: leaving mid-forward rewinds forward frames instead of jumping to authored return.
+        match plan_phased_leave(0.25, false, true, 460.0) {
+            PhasedLeavePlan::RewindForward { from, duration_secs } => {
+                assert!((from - 0.25).abs() < 1e-4);
+                assert!((duration_secs - 0.115).abs() < 1e-3);
+            }
+            other => panic!("expected RewindForward, got {other:?}"),
+        }
+        // Phased: leaving after reaching full hovered pose uses authored return sequence.
+        assert_eq!(
+            plan_phased_leave(1.0, true, true, 460.0),
+            PhasedLeavePlan::AuthoredReturn {
+                duration_secs: 0.46
+            }
+        );
+    }
+
+    #[test]
+    fn oneshot_draw_in_and_loop_rest_anchors_avoid_blank_frame_zero_flash() {
+        let draw_in_smil = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 12h16" stroke="currentColor" stroke-dasharray="20" stroke-dashoffset="20"><animate attributeName="stroke-dashoffset" values="20;0" dur="0.4s" fill="freeze"/></path></svg>"#;
+        assert_eq!(svg_anim::inspect_svg_rest_anchor(draw_in_smil), RestAnchor::End);
+        match plan_oneshot_leave(0.4, 0.4, RestAnchor::End) {
+            OneShotLeavePlan::CompleteForward { from, duration_secs } => {
+                assert!((from - 0.4).abs() < 1e-4);
+                assert!((duration_secs - 0.24).abs() < 1e-3);
+            }
+            other => panic!("expected CompleteForward, got {other:?}"),
+        }
+        assert_eq!(
+            plan_oneshot_leave(1.0, 0.4, RestAnchor::End),
+            OneShotLeavePlan::ImmediateRest
+        );
+
+        let transform_oneshot = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><animateTransform attributeName="transform" type="rotate" values="0 12 12;15 12 12;0 12 12" dur="0.5s"/><path d="M4 12h16"/></g></svg>"#;
+        assert_eq!(
+            svg_anim::inspect_svg_rest_anchor(transform_oneshot),
+            RestAnchor::Start
+        );
+        assert!(matches!(
+            plan_oneshot_leave(0.4, 0.5, RestAnchor::Start),
+            OneShotLeavePlan::RewindToStart { .. }
+        ));
+
+        let pulse_loop = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="0"><animate attributeName="r" values="0;11" dur="1.2s" repeatCount="indefinite"/></circle></svg>"#;
+        assert_eq!(
+            svg_anim::inspect_svg_rest_anchor(pulse_loop),
+            RestAnchor::LoopPhase(0.35)
+        );
     }
 
     #[cfg(feature = "nsh")]

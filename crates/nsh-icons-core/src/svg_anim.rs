@@ -571,6 +571,138 @@ pub fn sample_svg_at(raw_svg: &str, time_secs: f32, color: Option<Rgb>) -> Strin
     render_node_at(root, time_secs, &css, &schedule, view_box)
 }
 
+/// Where an SVG animation's authored static resting pose sits on its sampled timeline.
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum RestAnchor {
+    /// Resting pose matches frame 0; deactivating mid-flight reverses smoothly back to frame 0.
+    Start,
+    /// Draw-in `OneShot` whose frame 0 hides strokes/opacity and whose final frame matches
+    /// the static resting pose; deactivating mid-flight completes forward to the end pose.
+    End,
+    /// Looping animation whose static resting pose was sampled mid-cycle (normalized `0.0..1.0`
+    /// inside the steady-state loop).
+    LoopPhase(f32),
+}
+
+fn needs_mid_cycle_static_pose(
+    doc: &Document<'_>,
+    css: &CssStyleInfo,
+    schedule: &SmilSchedule,
+) -> bool {
+    !css.keyframes.is_empty()
+        || doc.descendants().filter(|n| n.is_element()).any(|n| {
+            parse_smil_track(n, schedule).is_some_and(|t| {
+                if !(t.timing.indefinite || t.timing.cycle_period.is_some()) {
+                    return false;
+                }
+                match t.attr.as_str() {
+                    "r" | "rx" | "ry" | "cx" | "cy" | "x" | "y" | "width" | "height" => true,
+                    "stroke-dasharray" | "stroke-dashoffset" => {
+                        let parent = n.parent_element();
+                        let has_inherited_dash = parent.is_some_and(|p| {
+                            p.ancestors()
+                                .any(|a| a.is_element() && a.attribute("stroke-dasharray").is_some())
+                        });
+                        let has_solid_none = parent.is_some_and(|p| {
+                            p.children().filter(|c| c.is_element()).any(|c| {
+                                parse_smil_track(c, schedule).is_some_and(|st| {
+                                    st.attr == "stroke-dasharray"
+                                        && st
+                                            .values
+                                            .iter()
+                                            .any(|v| v.trim().eq_ignore_ascii_case("none"))
+                                })
+                            })
+                        });
+                        !has_solid_none && (has_inherited_dash || t.attr == "stroke-dasharray")
+                    }
+                    _ => false,
+                }
+            })
+        })
+}
+
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+fn is_draw_in_oneshot(doc: &Document<'_>, css: &CssStyleInfo, schedule: &SmilSchedule) -> bool {
+    let smil_draw_in = doc.descendants().filter(|n| n.is_element()).any(|n| {
+        parse_smil_track(n, schedule).is_some_and(|t| {
+            if t.timing.indefinite || t.timing.cycle_period.is_some() || t.values.len() < 2 {
+                return false;
+            }
+            let first = t.values.first().and_then(|v| parse_f32_prefix(v));
+            let last = t.values.last().and_then(|v| parse_f32_prefix(v));
+            match (t.attr.as_str(), first, last) {
+                ("stroke-dashoffset", Some(a), Some(b)) => a.abs() > 0.5 && b.abs() <= 0.5,
+                ("opacity" | "fill-opacity" | "stroke-opacity", Some(a), Some(b)) => {
+                    a <= 0.05 && b >= 0.9
+                }
+                _ => false,
+            }
+        })
+    });
+    if smil_draw_in {
+        return true;
+    }
+    css.keyframes.values().any(|frames| {
+        let Some(first) = frames.first() else {
+            return false;
+        };
+        let Some(last) = frames.last() else {
+            return false;
+        };
+        if first.offset > 0.05 || last.offset < 0.95 {
+            return false;
+        }
+        let opacity_draw_in = first
+            .props
+            .get("opacity")
+            .and_then(|v| parse_f32_prefix(v))
+            .is_some_and(|a| a <= 0.05)
+            && last
+                .props
+                .get("opacity")
+                .and_then(|v| parse_f32_prefix(v))
+                .is_some_and(|b| b >= 0.9);
+        let dash_draw_in = first
+            .props
+            .get("stroke-dashoffset")
+            .and_then(|v| parse_f32_prefix(v))
+            .is_some_and(|a| a.abs() > 0.5)
+            && last
+                .props
+                .get("stroke-dashoffset")
+                .and_then(|v| parse_f32_prefix(v))
+                .is_some_and(|b| b.abs() <= 0.5);
+        opacity_draw_in || dash_draw_in
+    })
+}
+
+/// Determines where the static resting pose aligns on an animated SVG's timeline.
+#[cfg_attr(not(feature = "nsh"), allow(dead_code))]
+pub(crate) fn inspect_svg_rest_anchor(raw_svg: &str) -> RestAnchor {
+    let Ok(doc) = Document::parse(raw_svg) else {
+        return RestAnchor::Start;
+    };
+    let css = parse_stylesheet(&doc);
+    let schedule = collect_smil_schedule(&doc);
+    let Some(details) = inspect_parsed(&doc, &css, &schedule) else {
+        return RestAnchor::Start;
+    };
+    if details.spec.loops() {
+        if needs_mid_cycle_static_pose(&doc, &css, &schedule) {
+            return RestAnchor::LoopPhase(0.35);
+        }
+        return RestAnchor::Start;
+    }
+    if matches!(details.spec.mode, PlaybackMode::OneShot { .. })
+        && is_draw_in_oneshot(&doc, &css, &schedule)
+    {
+        return RestAnchor::End;
+    }
+    RestAnchor::Start
+}
+
 /// Samples a representative mid-cycle still pose for looping SVG animations
 /// whose un-animated markup would otherwise collapse (CSS `@keyframes` loops
 /// or SMIL loops animating geometry / dash attributes such as `r`, `cx`, `width`,
@@ -592,41 +724,7 @@ pub fn sample_static_pose(raw_svg: &str, color: Option<Rgb>) -> Option<String> {
     let css = parse_stylesheet(&doc);
     let schedule = collect_smil_schedule(&doc);
     let details = inspect_parsed(&doc, &css, &schedule)?;
-    if !details.spec.loops() {
-        return None;
-    }
-    let needs_mid_cycle = !css.keyframes.is_empty()
-        || doc.descendants().filter(|n| n.is_element()).any(|n| {
-            parse_smil_track(n, &schedule).is_some_and(|t| {
-                if !(t.timing.indefinite || t.timing.cycle_period.is_some()) {
-                    return false;
-                }
-                match t.attr.as_str() {
-                    "r" | "rx" | "ry" | "cx" | "cy" | "x" | "y" | "width" | "height" => true,
-                    "stroke-dasharray" | "stroke-dashoffset" => {
-                        let parent = n.parent_element();
-                        let has_inherited_dash = parent.is_some_and(|p| {
-                            p.ancestors()
-                                .any(|a| a.is_element() && a.attribute("stroke-dasharray").is_some())
-                        });
-                        let has_solid_none = parent.is_some_and(|p| {
-                            p.children().filter(|c| c.is_element()).any(|c| {
-                                parse_smil_track(c, &schedule).is_some_and(|st| {
-                                    st.attr == "stroke-dasharray"
-                                        && st
-                                            .values
-                                            .iter()
-                                            .any(|v| v.trim().eq_ignore_ascii_case("none"))
-                                })
-                            })
-                        });
-                        !has_solid_none && (has_inherited_dash || t.attr == "stroke-dasharray")
-                    }
-                    _ => false,
-                }
-            })
-        });
-    if !needs_mid_cycle {
+    if !details.spec.loops() || !needs_mid_cycle_static_pose(&doc, &css, &schedule) {
         return None;
     }
     let duration_secs = match details.spec.mode {

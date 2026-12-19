@@ -54,10 +54,11 @@ pub use registry::{
 
 #[cfg(feature = "nsh")]
 pub use animation::{
-    animated_frames, animated_frames_with_raster, animated_icon, animated_icon_with, animated_svg,
-    animated_svg_with, apply_view_accessibility, hover_frames, hover_frames_with_raster,
-    hover_icon, hover_icon_with, hover_svg, hover_svg_with, replay_frames, replay_svg,
-    scrub_frames, scrub_frames_with_raster, scrub_svg,
+    PlaybackHooks, animated_frames, animated_frames_with_hooks, animated_frames_with_raster,
+    animated_icon, animated_icon_with, animated_svg, animated_svg_with, animated_svg_with_hooks,
+    apply_view_accessibility, hover_frames, hover_frames_with_raster, hover_icon, hover_icon_with,
+    hover_svg, hover_svg_with, replay_frames, replay_svg, scrub_frames, scrub_frames_with_raster,
+    scrub_svg,
 };
 #[cfg(feature = "nsh")]
 pub use nsh::{

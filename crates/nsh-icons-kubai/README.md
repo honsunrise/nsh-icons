@@ -20,7 +20,7 @@ In TSX apps, every Kubai style works with both the unified `nsh-icons-core` `<Ic
 
 ```toml
 [dependencies]
-nsh-icons-kubai = "0.1.1"
+nsh-icons-kubai = "0.1.2"
 nsh-core = "0.10.0"
 ```
 
@@ -114,7 +114,7 @@ The entire enabled catalog is embedded at compile time, with no promise of trimm
 
 | Usage | Dependency configuration |
 | --- | --- |
-| Static + animation + NSH (default) | `nsh-icons-kubai = "0.1.1"` |
+| Static + animation + NSH (default) | `nsh-icons-kubai = "0.1.2"` |
 | NSH static icons only (embedded catalog, no motion frames) | `default-features = false, features = ["data", "nsh"]` |
 | Static SVG export only, no NSH dependency | `default-features = false, features = ["data"]` |
 | Consume the animation frames yourself, no NSH dependency | `default-features = false, features = ["data", "animation"]` |

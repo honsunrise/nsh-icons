@@ -20,6 +20,8 @@ const MANIFEST_BYTES: &[u8] = include_bytes!("manifest.bin");
 const ASSET_PREFIX: &str = "asset:/@nsh-icons-site/packs";
 /// Hard memory ceiling for cached payload & motion chunks inside WASM linear memory.
 const MAX_CHUNK_CACHE_BYTES: usize = 48 * 1024 * 1024;
+/// Bounded automatic retry delays (ms) when a chunk fetch fails before surfacing an error state.
+const CHUNK_RETRY_BACKOFFS_MS: &[u64] = &[600, 1800];
 
 /// Rendering engine family for a collection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Deserialize)]
@@ -87,7 +89,9 @@ pub struct PackRecord {
     pub chunk_id: u16,
     pub raw_off: u32,
     pub raw_len: u32,
+    #[allow(dead_code)]
     pub static_off: u32,
+    #[allow(dead_code)]
     pub static_len: u32,
 }
 
@@ -276,6 +280,7 @@ struct StoreInner {
     indexes: HashMap<u16, Arc<PackIndex>>,
     index_failed: HashSet<u16>,
     chunks: LruChunks,
+    chunk_failed: HashSet<ChunkKey>,
     licenses: HashMap<String, Arc<LicenseDocument>>,
     license_failed: HashSet<String>,
     global_search: Option<Arc<GlobalSearchIndex>>,
@@ -373,33 +378,80 @@ impl StoreSignals {
         let _ = self.get_or_fetch_index(library_id);
     }
 
-    /// Returns cached bytes for `chunk-NNN.bin`, or triggers an async fetch.
+    fn fetch_chunk_with_retry(
+        self,
+        ck: ChunkKey,
+        uri: String,
+        attempt: usize,
+        guard: InflightGuard,
+    ) {
+        self.spawn_root(async move {
+            let result = fetch(uri.as_str()).await;
+            if let Ok(resp) = result
+                && resp.ok()
+            {
+                let data: Arc<[u8]> = Arc::from(resp.body);
+                {
+                    let mut store = STORE.lock().unwrap();
+                    store.chunks.insert(ck, data);
+                    store.chunk_failed.remove(&ck);
+                }
+                drop(guard);
+                self.chunk_rev.update(|v| *v += 1);
+                return;
+            }
+            if let Some(&delay_ms) = CHUNK_RETRY_BACKOFFS_MS.get(attempt) {
+                let uri_next = uri.clone();
+                self.owner.run(|| {
+                    set_timeout(std::time::Duration::from_millis(delay_ms), move || {
+                        self.fetch_chunk_with_retry(ck, uri_next, attempt + 1, guard);
+                    });
+                });
+                return;
+            }
+            STORE.lock().unwrap().chunk_failed.insert(ck);
+            drop(guard);
+            self.chunk_rev.update(|v| *v += 1);
+        });
+    }
+
+    /// Returns cached bytes for `chunk-NNN.bin`, or triggers an async fetch with bounded retry.
     pub fn get_or_fetch_chunk(self, library_id: u16, chunk_id: u16) -> Option<Arc<[u8]>> {
         let ck = ChunkKey {
             library_id,
             is_motion: false,
             chunk_id,
         };
-        if let Some(bytes) = STORE.lock().unwrap().chunks.get(ck) {
-            return Some(bytes);
+        {
+            let mut guard = STORE.lock().unwrap();
+            if let Some(bytes) = guard.chunks.get(ck) {
+                return Some(bytes);
+            }
+            if guard.chunk_failed.contains(&ck) {
+                return None;
+            }
         }
         let key = &MANIFEST[library_id as usize].key;
         let uri = format!("{ASSET_PREFIX}/{key}/chunk-{chunk_id:03}.bin");
         if !mark_inflight(&uri) {
             return None;
         }
-        self.spawn_root(async move {
-            let _guard = InflightGuard(uri.clone());
-            let result = fetch(uri.as_str()).await;
-            if let Ok(resp) = result {
-                if resp.ok() {
-                    let data: Arc<[u8]> = Arc::from(resp.body);
-                    STORE.lock().unwrap().chunks.insert(ck, data);
-                    self.chunk_rev.update(|v| *v += 1);
-                }
-            }
-        });
+        let inflight_guard = InflightGuard(uri.clone());
+        self.fetch_chunk_with_retry(ck, uri, 0, inflight_guard);
         None
+    }
+
+    /// Clears failed chunk markers for `library_id` and bumps `chunk_rev` so active views retry.
+    pub fn retry_failed_chunks(self, library_id: u16) {
+        let removed = {
+            let mut guard = STORE.lock().unwrap();
+            let before = guard.chunk_failed.len();
+            guard.chunk_failed.retain(|ck| ck.library_id != library_id);
+            guard.chunk_failed.len() != before
+        };
+        if removed {
+            self.chunk_rev.update(|v| *v += 1);
+        }
     }
 
     /// Quietly prefetches the next sequential payload chunk if it exists and is not yet cached.
@@ -461,32 +513,29 @@ impl StoreSignals {
         let _ = self.get_or_fetch_global_search();
     }
 
-    /// Returns cached bytes for Kubai `motion-NNN.bin`, or triggers an async fetch.
+    /// Returns cached bytes for Kubai `motion-NNN.bin`, or triggers an async fetch with bounded retry.
     pub fn get_or_fetch_motion_chunk(self, library_id: u16, chunk_id: u16) -> Option<Arc<[u8]>> {
         let ck = ChunkKey {
             library_id,
             is_motion: true,
             chunk_id,
         };
-        if let Some(bytes) = STORE.lock().unwrap().chunks.get(ck) {
-            return Some(bytes);
+        {
+            let mut guard = STORE.lock().unwrap();
+            if let Some(bytes) = guard.chunks.get(ck) {
+                return Some(bytes);
+            }
+            if guard.chunk_failed.contains(&ck) {
+                return None;
+            }
         }
         let key = &MANIFEST[library_id as usize].key;
         let uri = format!("{ASSET_PREFIX}/{key}/motion-{chunk_id:03}.bin");
         if !mark_inflight(&uri) {
             return None;
         }
-        self.spawn_root(async move {
-            let _guard = InflightGuard(uri.clone());
-            let result = fetch(uri.as_str()).await;
-            if let Ok(resp) = result {
-                if resp.ok() {
-                    let data: Arc<[u8]> = Arc::from(resp.body);
-                    STORE.lock().unwrap().chunks.insert(ck, data);
-                    self.chunk_rev.update(|v| *v += 1);
-                }
-            }
-        });
+        let inflight_guard = InflightGuard(uri.clone());
+        self.fetch_chunk_with_retry(ck, uri, 0, inflight_guard);
         None
     }
 
@@ -540,6 +589,23 @@ pub fn cached_index(library_id: u16) -> Option<Arc<PackIndex>> {
 
 pub fn index_failed(library_id: u16) -> bool {
     STORE.lock().unwrap().index_failed.contains(&library_id)
+}
+
+pub fn library_has_failed_chunks(library_id: u16) -> bool {
+    STORE
+        .lock()
+        .unwrap()
+        .chunk_failed
+        .iter()
+        .any(|ck| ck.library_id == library_id)
+}
+
+pub fn clear_failed_chunk(library_id: u16, is_motion: bool, chunk_id: u16) {
+    STORE.lock().unwrap().chunk_failed.remove(&ChunkKey {
+        library_id,
+        is_motion,
+        chunk_id,
+    });
 }
 
 pub fn license_failed(license_key: &str) -> bool {

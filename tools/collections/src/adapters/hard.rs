@@ -861,7 +861,9 @@ fn collect_lsicon(
     let mut categories: InsertionMap<Vec<String>> = InsertionMap::new();
     for file in access.list(pattern, &[])? {
         let base_raw = file.rsplit_once('/').map_or(file.as_str(), |(_, f)| f);
-        let base = if base_raw.len() >= 4 && base_raw[base_raw.len() - 4..].eq_ignore_ascii_case(".tsx") {
+        let base = if base_raw.len() >= 4
+            && base_raw.as_bytes()[base_raw.len() - 4..].eq_ignore_ascii_case(b".tsx")
+        {
             &base_raw[..base_raw.len() - 4]
         } else {
             base_raw

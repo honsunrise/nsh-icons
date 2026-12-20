@@ -1,4 +1,4 @@
-//! Publisher collection `noto` (Noto Emoji), merged from 3 data packages.
+//! Publisher collection `noto` (Noto Emoji), merged from 2 data packages.
 //! 
 //! The icon assets are Apache-2.0 (https://github.com/googlefonts/noto-emoji/blob/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/svg/LICENSE), sourced from
 //! https://github.com/googlefonts/noto-emoji/tree/99701e07d3d1fe1bdbcdb14964547f0fd592966f. Retained license text and attribution are in `NOTICE` and
@@ -53,10 +53,9 @@ const META: CollectionMeta = CollectionMeta {
 const PARTS: &[&Collection] = &[
     &::nsh_icons_noto_part1::COLLECTION,
     &::nsh_icons_noto_part2::COLLECTION,
-    &::nsh_icons_noto_part3::COLLECTION,
 ];
 
-/// The complete `noto` collection, merged from 3 data packages.
+/// The complete `noto` collection, merged from 2 data packages.
 pub static COLLECTION: Collection = Collection::merged(META, PARTS);
 
 #[cfg(feature = "nsh")]

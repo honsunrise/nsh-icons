@@ -11,7 +11,11 @@ const DICTIONARIES: &[&str] = &[
 
 struct Lexicon {
     groups: Vec<Vec<String>>,
-    by_key: HashMap<&'static str, Vec<usize>>,
+    /// Normalized space-separated English keys (both single-word and multi-word
+    /// compounds such as `"ice cream"` / `"heart pulse"`) mapped to alias groups.
+    by_key: HashMap<String, Vec<usize>>,
+    /// Maximum whitespace-separated word count of any key in `by_key`.
+    max_key_words: usize,
     /// Reverse lookup `(normalized_alias, normalized_english_keys)` for query-side
     /// expansion across the compact global icon-name index.
     reverse: Vec<(String, Vec<String>)>,
@@ -21,6 +25,7 @@ static LEXICON: LazyLock<Lexicon> = LazyLock::new(|| {
     let mut lexicon = Lexicon {
         groups: Vec::new(),
         by_key: HashMap::new(),
+        max_key_words: 1,
         reverse: Vec::new(),
     };
     let mut reverse_map: HashMap<String, Vec<String>> = HashMap::new();
@@ -52,8 +57,15 @@ static LEXICON: LazyLock<Lexicon> = LazyLock::new(|| {
             }
             let group = lexicon.groups.len();
             lexicon.groups.push(aliases);
-            for key in keys.split('|') {
-                lexicon.by_key.entry(key).or_default().push(group);
+            for k in norm_keys {
+                let words = k.split_whitespace().count();
+                if words > lexicon.max_key_words {
+                    lexicon.max_key_words = words;
+                }
+                let entry = lexicon.by_key.entry(k).or_default();
+                if !entry.contains(&group) {
+                    entry.push(group);
+                }
             }
         }
     }
@@ -148,16 +160,34 @@ fn contains_whole_token(haystack: &str, needle: &str) -> bool {
 #[derive(Default)]
 pub struct IndexBuilder {
     groups: Vec<usize>,
+    phrase_buf: String,
 }
 
 impl IndexBuilder {
     pub fn build(&mut self, name: &str, source: &str) -> String {
         let mut index = normalize(source);
         self.groups.clear();
-        for key in std::iter::once(name).chain(index.split(|ch: char| !ch.is_ascii_alphanumeric()))
-        {
-            if let Some(groups) = LEXICON.by_key.get(key) {
+        let norm_name = normalize(name);
+        if let Some(groups) = LEXICON.by_key.get(norm_name.as_str()) {
+            self.groups.extend_from_slice(groups);
+        }
+        let words: Vec<&str> = index.split_whitespace().collect();
+        let max_n = LEXICON.max_key_words.min(words.len());
+        for i in 0..words.len() {
+            if let Some(groups) = LEXICON.by_key.get(words[i]) {
                 self.groups.extend_from_slice(groups);
+            }
+            if max_n >= 2 {
+                self.phrase_buf.clear();
+                self.phrase_buf.push_str(words[i]);
+                let upper = (i + max_n).min(words.len());
+                for &word in &words[i + 1..upper] {
+                    self.phrase_buf.push(' ');
+                    self.phrase_buf.push_str(word);
+                    if let Some(groups) = LEXICON.by_key.get(self.phrase_buf.as_str()) {
+                        self.groups.extend_from_slice(groups);
+                    }
+                }
             }
         }
         self.groups.sort_unstable();
@@ -375,5 +405,19 @@ mod tests {
         let local_play = IndexBuilder::default().build("play", "play");
         assert!(!matches(&local_play, &normalize("pi")));
         assert!(!ExpandedQuery::parse("pi").matches_name("play"));
+    }
+
+    #[test]
+    fn local_and_global_search_agree_on_compound_multi_word_keys() {
+        // Regression for A5: "冰淇淋" maps to `ice-cream` (2 words), which must match
+        // `ice-cream-bowl` / `ice-cream-cone` in BOTH local IndexBuilder and ExpandedQuery.
+        let local_bowl = IndexBuilder::default().build("ice-cream-bowl", "ice-cream-bowl");
+        assert!(matches(&local_bowl, &normalize("冰淇淋")));
+        assert!(ExpandedQuery::parse("冰淇淋").matches_name("ice cream bowl"));
+
+        // Adjacent unrelated words must not false-match.
+        let local_ice = IndexBuilder::default().build("ice-cube", "ice-cube");
+        assert!(!matches(&local_ice, &normalize("冰淇淋")));
+        assert!(!ExpandedQuery::parse("冰淇淋").matches_name("ice cube"));
     }
 }

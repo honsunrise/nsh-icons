@@ -244,27 +244,57 @@ fn update_catalog_for_incompatible_bumps(
 fn refresh_lockfiles(root: &Path) -> Result<(), String> {
     println!("Refreshing Cargo.lock files...");
     run_cmd_inherit("cargo", &["update", "--workspace"], root)?;
-    run_cmd_inherit(
-        "cargo",
-        &[
-            "update",
-            "--manifest-path",
-            "website/native/Cargo.toml",
-            "--workspace",
-        ],
-        root,
-    )?;
-    run_cmd_inherit(
-        "cargo",
-        &[
-            "update",
-            "--manifest-path",
-            "examples/rust-app/native/Cargo.toml",
-            "--workspace",
-        ],
-        root,
-    )?;
+    for manifest in [
+        "tools/collections/Cargo.toml",
+        "tools/xtask/Cargo.toml",
+        "website/native/Cargo.toml",
+        "examples/rust-app/native/Cargo.toml",
+    ] {
+        run_cmd_inherit(
+            "cargo",
+            &["update", "--manifest-path", manifest, "--workspace"],
+            root,
+        )?;
+    }
     Ok(())
+}
+
+fn refresh_gpl_generator_archives(
+    root: &Path,
+    rewrite_download_version: Option<&str>,
+) -> Result<usize, String> {
+    let generator_archive = build_generator_archive(root)?;
+    let crates_dir = root.join("crates");
+    let download_ver_re = Regex::new(r"(/crates/\$\{name\}/)[^/]+(/download)").unwrap();
+    let mut updated_gpl_bundles = 0usize;
+    for entry in fs::read_dir(&crates_dir).map_err(|e| format!("read crates/: {e}"))? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        if !entry.file_type().map_err(|e| e.to_string())?.is_dir() {
+            continue;
+        }
+        let source_dir = entry.path().join("source");
+        if !source_dir.exists() {
+            continue;
+        }
+        let archive_path = source_dir.join(GENERATOR_ARCHIVE_REL);
+        fs::write(&archive_path, &generator_archive.bytes)
+            .map_err(|e| format!("write {}: {e}", archive_path.display()))?;
+        let reproduce_path = source_dir.join("REPRODUCE.txt");
+        if reproduce_path.exists() {
+            let reproduce = fs::read_to_string(&reproduce_path)
+                .map_err(|e| format!("read {}: {e}", reproduce_path.display()))?;
+            let mut reproduce = replace_reproduce_generator_section(&reproduce, &generator_archive)?;
+            if let Some(new_ver) = rewrite_download_version {
+                reproduce = download_ver_re
+                    .replace_all(&reproduce, format!("${{1}}{new_ver}${{2}}"))
+                    .into_owned();
+            }
+            fs::write(&reproduce_path, reproduce)
+                .map_err(|e| format!("write {}: {e}", reproduce_path.display()))?;
+        }
+        updated_gpl_bundles += 1;
+    }
+    Ok(updated_gpl_bundles)
 }
 
 pub fn compute_next_version(
@@ -656,13 +686,9 @@ pub fn run(args: &[String]) -> Result<(), String> {
         fs::write(&rust_sync_path, &updated)
             .map_err(|e| format!("write {}: {e}", rust_sync_path.display()))?;
     }
-    let generator_archive = build_generator_archive(&root)?;
-
     // 3. All crates under `crates/*`
     let crates_dir = root.join("crates");
     let mut updated_manifests = 0usize;
-    let mut updated_gpl_bundles = 0usize;
-    let download_ver_re = Regex::new(r"(/crates/\$\{name\}/)[^/]+(/download)").unwrap();
 
     for entry in fs::read_dir(&crates_dir).map_err(|e| format!("read crates/: {e}"))? {
         let entry = entry.map_err(|e| e.to_string())?;
@@ -675,25 +701,6 @@ pub fn run(args: &[String]) -> Result<(), String> {
             updated_manifests += 1;
         }
         update_nsh_json_version(&dir.join("nsh.json"), &new_version, &core_req)?;
-
-        let source_dir = dir.join("source");
-        if source_dir.exists() {
-            let archive_path = source_dir.join(GENERATOR_ARCHIVE_REL);
-            fs::write(&archive_path, &generator_archive.bytes)
-                .map_err(|e| format!("write {}: {e}", archive_path.display()))?;
-            let reproduce_path = source_dir.join("REPRODUCE.txt");
-            if reproduce_path.exists() {
-                let reproduce = fs::read_to_string(&reproduce_path)
-                    .map_err(|e| format!("read {}: {e}", reproduce_path.display()))?;
-                let reproduce = replace_reproduce_generator_section(&reproduce, &generator_archive)?;
-                let reproduce = download_ver_re
-                    .replace_all(&reproduce, format!("${{1}}{new_version}${{2}}"))
-                    .into_owned();
-                fs::write(&reproduce_path, reproduce)
-                    .map_err(|e| format!("write {}: {e}", reproduce_path.display()))?;
-            }
-            updated_gpl_bundles += 1;
-        }
     }
 
     // 4. Website & example apps
@@ -711,13 +718,16 @@ pub fn run(args: &[String]) -> Result<(), String> {
         update_nsh_json_version(&root.join(rel), &new_version, &core_req)?;
     }
 
-    println!(
-        "Updated {updated_manifests} crate manifests and {updated_gpl_bundles} GPL source bundles."
-    );
-
     if !skip_lock {
         refresh_lockfiles(&root)?;
     }
+
+    // 5. Rebuild GPL generator archives AFTER manifests and tools/collections/Cargo.lock are updated.
+    let updated_gpl_bundles = refresh_gpl_generator_archives(&root, Some(&new_version))?;
+
+    println!(
+        "Updated {updated_manifests} crate manifests and {updated_gpl_bundles} GPL source bundles."
+    );
 
     if let Some(rf) = &report_file {
         let mut out = serde_json::to_string_pretty(&json!({

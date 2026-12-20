@@ -164,31 +164,64 @@ jobs:
           fi
           cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- "${args[@]}"
 
+      - name: Write publish summary
+        if: always()
+        shell: bash
+        run: |
+          if [ ! -f /tmp/publish-report.json ]; then
+            exit 0
+          fi
           python3 - <<'PY'
           import json, os, pathlib
 
           report = json.loads(pathlib.Path("/tmp/publish-report.json").read_text())
+          dry_run = bool(report.get("dryRun", False))
           pub = report.get("published", [])
+          would_pub = report.get("wouldPublish", [])
           already = report.get("alreadyPublished", [])
           limited = report.get("rateLimited", [])
           deferred = report.get("deferred", [])
           failed = report.get("failed", [])
-          total = len(pub) + len(already) + len(limited) + len(deferred) + len(failed)
+          total = len(pub) + len(would_pub) + len(already) + len(limited) + len(deferred) + len(failed)
           done = len(pub) + len(already)
 
           summary = pathlib.Path(os.environ["GITHUB_STEP_SUMMARY"])
           with summary.open("a") as f:
               f.write("## crates.io Drip Publish Report\n\n")
-              f.write(f"- Progress: **{done}/{total}** published ({len(pub)} new in this run)\n")
+              if dry_run:
+                  f.write(
+                      f"- Mode: **dry-run** — **{len(already)}/{total}** already published, "
+                      f"**{len(would_pub)}** validated (would publish)\n"
+                  )
+              else:
+                  f.write(f"- Progress: **{done}/{total}** published ({len(pub)} new in this run)\n")
+              skipped_reason = report.get("skippedReason")
+              if skipped_reason:
+                  f.write(f"- Skipped reason: `{skipped_reason}`\n")
               f.write(f"- Rate-limited: {len(limited)}, Deferred: {len(deferred)}, Failed: {len(failed)}\n\n")
               if pub:
                   f.write("### Published in this run\n")
                   for item in pub:
                       f.write(f"- `{item}`\n")
                   f.write("\n")
+              if would_pub:
+                  f.write("### Validated (dry-run — not uploaded)\n")
+                  for item in would_pub:
+                      f.write(f"- `{item}`\n")
+                  f.write("\n")
               if limited:
                   f.write("### Rate-limited (will retry next run)\n")
                   for item in limited:
                       f.write(f"- `{item}`\n")
+                  f.write("\n")
+              if failed:
+                  f.write("### Failed\n")
+                  for item in failed:
+                      if isinstance(item, dict):
+                          crate = item.get("crate", "<unknown>")
+                          err = str(item.get("error", "")).splitlines()[0] if item.get("error") else ""
+                          f.write(f"- `{crate}`: {err}\n" if err else f"- `{crate}`\n")
+                      else:
+                          f.write(f"- `{item}`\n")
                   f.write("\n")
           PY

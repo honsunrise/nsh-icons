@@ -1,4 +1,4 @@
-//! Publisher collection `noto` (Noto Emoji). This is part 1 of 3; use `nsh-icons-noto` for the complete collection.
+//! Publisher collection `noto` (Noto Emoji). This is part 1 of 2; use `nsh-icons-noto` for the complete collection.
 //! 
 //! The icon assets are Apache-2.0 (https://github.com/googlefonts/noto-emoji/blob/99701e07d3d1fe1bdbcdb14964547f0fd592966f/2D/svg/LICENSE), sourced from
 //! https://github.com/googlefonts/noto-emoji/tree/99701e07d3d1fe1bdbcdb14964547f0fd592966f. Retained license text and attribution are in `NOTICE` and
@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "",
 };
 
-/// The `noto` collection (1688 icons, part 1 of 3).
+/// The `noto` collection (2457 icons, part 1 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

@@ -1,6 +1,6 @@
 //! Icon catalog generated from Kubai Icons.
 //!
-//! Source: https://github.com/kubai087/kubai-icons at bf69105c8856fa7157192b088a6c6410e08fb282 (version 0.28.2).
+//! Source: https://github.com/kubai087/kubai-icons at 679672ca9fb585e648f90a7d0485a263ac1efe8f (version 0.31.1).
 //! Only icons/, badges/, icons-duotone/, icons-line/ and packages/ are MIT licensed; see LICENSE-ICONS.
 //! Regenerate from the repository root with `cargo xtask kubai generate <upstream checkout>`; do not edit by hand.
 
@@ -22,6 +22,7 @@ pub enum Icon {
     ActivityCheck,
     ActivityPlus,
     ActivitySearch,
+    AdultContent,
     AirConditioner,
     AirConditionerCheck,
     AirConditionerClock,
@@ -640,6 +641,7 @@ pub enum Icon {
     ClockX,
     Cloud,
     CloudAlert,
+    CloudBackup,
     CloudBolt,
     CloudCheck,
     CloudCog,
@@ -3192,6 +3194,7 @@ pub static ALL_ICONS: &[Icon] = &[
     Icon::ActivityCheck,
     Icon::ActivityPlus,
     Icon::ActivitySearch,
+    Icon::AdultContent,
     Icon::AirConditioner,
     Icon::AirConditionerCheck,
     Icon::AirConditionerClock,
@@ -3810,6 +3813,7 @@ pub static ALL_ICONS: &[Icon] = &[
     Icon::ClockX,
     Icon::Cloud,
     Icon::CloudAlert,
+    Icon::CloudBackup,
     Icon::CloudBolt,
     Icon::CloudCheck,
     Icon::CloudCog,
@@ -6440,6 +6444,13 @@ const META: &[IconMeta] = &[
         category: "charts",
         tags: &["pulse", "heartbeat", "monitor", "health", "status", "live", "心率", "监控", "search", "find", "lookup", "zoom", "magnifier"],
         tone: Some("#475569"),
+    },
+    IconMeta {
+        name: "adult-content",
+        label: "成人内容",
+        category: "interface",
+        tags: &["18+", "adult", "nsfw", "mature", "age restricted", "rating", "成人", "限制级"],
+        tone: None,
     },
     IconMeta {
         name: "air-conditioner",
@@ -10766,6 +10777,13 @@ const META: &[IconMeta] = &[
         category: "weather",
         tags: &["cloudy", "storage", "online", "sync", "icloud", "云端", "warning", "alert", "attention", "error", "exclamation"],
         tone: Some("#D97706"),
+    },
+    IconMeta {
+        name: "cloud-backup",
+        label: "云·备份",
+        category: "weather",
+        tags: &["cloudy", "storage", "online", "sync", "icloud", "云端", "backup", "restore", "history", "revert", "recover"],
+        tone: Some("#0891B2"),
     },
     IconMeta {
         name: "cloud-bolt",

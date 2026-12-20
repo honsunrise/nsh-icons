@@ -12,7 +12,7 @@ export const meta = {
   name: "Kubai",
   author: "kubai087",
   license: "MIT AND OFL-1.1",
-  count: 3166,
+  count: 3168,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */
@@ -32,6 +32,7 @@ export const ActivityAlert = "activity-alert" as const;
 export const ActivityCheck = "activity-check" as const;
 export const ActivityPlus = "activity-plus" as const;
 export const ActivitySearch = "activity-search" as const;
+export const AdultContent = "adult-content" as const;
 export const AirConditioner = "air-conditioner" as const;
 export const AirConditionerCheck = "air-conditioner-check" as const;
 export const AirConditionerClock = "air-conditioner-clock" as const;
@@ -650,6 +651,7 @@ export const ClockPlus = "clock-plus" as const;
 export const ClockX = "clock-x" as const;
 export const Cloud = "cloud" as const;
 export const CloudAlert = "cloud-alert" as const;
+export const CloudBackup = "cloud-backup" as const;
 export const CloudBolt = "cloud-bolt" as const;
 export const CloudCheck = "cloud-check" as const;
 export const CloudCog = "cloud-cog" as const;

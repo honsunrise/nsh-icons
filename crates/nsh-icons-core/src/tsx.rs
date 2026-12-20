@@ -7,7 +7,7 @@
 use nsh_core::element::ImageSrc;
 use nsh_core::prelude::*;
 
-use crate::{Rgb, glyph, registry, svg as svg_util};
+use crate::{Rgb, glyph, registry, render, svg_lite};
 
 /// Props accepted by the TSX `<Icon />` component.
 #[derive(Debug, Clone, PartialEq, Props)]
@@ -39,24 +39,10 @@ pub struct IconProps {
 }
 
 fn render_static_markup(markup: &str, size: f32, label: Option<SharedString>) -> AnyElement {
-    let src_img = crate::nsh::svg_image_src(markup);
-    crate::nsh::render_svg_view(
-        src_img,
-        crate::svg::needs_raster_supersample(markup),
-        size,
-        label,
-    )
+    crate::nsh::render_static_svg_markup(markup, size, label)
 }
 
 /// Renders an NSH vector icon in TSX.
-///
-/// Tint it with a `text-*` class (`class="text-primary"`) or an explicit `color="#2563eb"` prop.
-/// Pass `animated` on any standard animated SVG collection (`line-md`, `lucide-animated`,
-/// `heroicons-animated`, `animateicons`, `meteocons`, `svg-spinners`, etc.) to enable native
-/// hover playback across all platforms. Custom multi-style resolvers (such as `nsh-icons-kubai`)
-/// render static poses through `<Icon />`; use `<KubaiIcon animated />`,
-/// `<KubaiDuotoneIcon animated />`, or `<KubaiLineIcon animated />` for Kubai's multi-variant
-/// sampled animations.
 #[component]
 pub fn Icon(props: IconProps) -> impl IntoElement {
     dynamic(move || {
@@ -70,66 +56,48 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
         let label = props.label.get();
 
         if let Some(found) = registry::resolve_icon(&src) {
-            let no_derivatives = found.is_no_derivatives();
-            let effective_color = if no_derivatives { None } else { explicit_color };
-            if props.animated.get() && found.is_animated() {
-                let mut raw = found.svg();
-                let mut still = found.static_svg();
-                if !no_derivatives && effective_color.is_none() {
-                    if let Some(norm) = svg_util::normalize_monochrome(&raw) {
-                        raw = norm;
-                    }
-                    if let Some(norm) = svg_util::normalize_monochrome(&still) {
-                        still = norm;
-                    }
-                }
-                if !no_derivatives
-                    && let Some(width) = stroke_width
-                {
-                    if let Some(updated) = glyph::with_stroke_width(&raw, width) {
-                        raw = updated;
-                    }
-                    if let Some(updated) = glyph::with_stroke_width(&still, width) {
-                        still = updated;
-                    }
-                }
+            let compiled = found.compiled();
+            let effective_color = if compiled.is_no_derivatives() {
+                None
+            } else {
+                explicit_color
+            };
+            let effective_stroke = if compiled.is_no_derivatives() {
+                None
+            } else {
+                stroke_width
+            };
+            if props.animated.get() && compiled.is_animated() {
                 let playback = crate::PlaybackOptions {
                     repeat: props
                         .repeat
                         .get()
-                        .map_or(crate::RepeatMode::Auto, |r| crate::RepeatMode::parse(r.as_str())),
+                        .map_or(crate::RepeatMode::Auto, |r| {
+                            crate::RepeatMode::parse(r.as_str())
+                        }),
                     speed: props.speed.get(),
                     start_frame: props.start_frame.get().unwrap_or(0.0),
                     end_frame: props.end_frame.get().unwrap_or(1.0),
                 };
-                let animated = if playback.is_default() {
-                    crate::animation::hover_svg(raw, still, effective_color)
-                } else {
-                    crate::animation::hover_svg_with(raw, still, effective_color, playback)
-                }
+                let animated = crate::animation::hover_compiled_with(
+                    compiled,
+                    effective_color,
+                    effective_stroke,
+                    size,
+                    playback,
+                )
                 .size(px(size))
                 .flex_shrink_0();
                 return crate::animation::apply_view_accessibility(animated, label).into_element();
             }
 
-            let mut markup = match effective_color {
-                Some(rgb) => found.static_svg_with(rgb),
-                None => {
-                    let raw = found.static_svg();
-                    if no_derivatives {
-                        raw
-                    } else {
-                        svg_util::normalize_monochrome(&raw).unwrap_or(raw)
-                    }
-                }
-            };
-            if !no_derivatives
-                && let Some(width) = stroke_width
-                && let Some(updated) = glyph::with_stroke_width(&markup, width)
-            {
-                markup = updated;
-            }
-            return render_static_markup(&markup, size, label);
+            return crate::nsh::render_compiled_icon(
+                &compiled,
+                effective_color,
+                effective_stroke,
+                size,
+                label,
+            );
         }
 
         if let Some(markup) = registry::resolve_custom_svg(&src, explicit_color, stroke_width) {
@@ -144,14 +112,14 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
         }
         if resolved.trim_start().starts_with("<svg") {
             let markup = match explicit_color {
-                Some(rgb) => svg_util::recolor(&resolved, rgb),
+                Some(rgb) => render::replace_current_color_fast(&resolved, rgb),
                 None => resolved,
             };
             return render_static_markup(&markup, size, label);
         }
         let image_src = if let Some(rgb) = explicit_color {
             if resolved.starts_with("data:image/svg+xml,") {
-                ImageSrc::from(svg_util::recolor_data_uri(&resolved, rgb))
+                ImageSrc::from(svg_lite::recolor_data_uri(&resolved, rgb))
             } else {
                 ImageSrc::from(resolved)
             }

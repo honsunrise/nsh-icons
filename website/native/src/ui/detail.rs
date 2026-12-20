@@ -15,10 +15,10 @@ use nsh_base::{
     ColorChannel, ColorFormat, ColorPickerEvent, ColorSpace, SliderValue,
 };
 use nsh_core::{
-    element::{BoxShadow, layout_rtl},
+    element::{BoxShadow, ImageSrc, layout_rtl},
     prelude::*,
 };
-use nsh_icons_core::animation::{AnimationSpec, RepeatMode};
+use nsh_icons_core::animation::{AnimationSpec, PlaybackHooks, RepeatMode};
 use super::chrome_icons::Lucide;
 
 pub fn detail(state: SiteState) -> AnyElement {
@@ -231,6 +231,10 @@ pub fn detail(state: SiteState) -> AnyElement {
 fn content(state: SiteState, item: Item) -> AnyElement {
     let kind = item.library.kind();
     let supports_motion = item.supports_motion();
+    let static_ready = computed(move || {
+        let _chk = state.store.chunk_rev.get();
+        item.is_static_ready(state.store)
+    });
     let preview_ready = computed(move || {
         let _chk = state.store.chunk_rev.get();
         item.is_preview_ready(state.store, state.motion.get())
@@ -278,6 +282,7 @@ fn content(state: SiteState, item: Item) -> AnyElement {
             item,
             kind,
             supports_motion,
+            static_ready,
             preview_ready,
             anim_spec,
             frame_count,
@@ -354,6 +359,7 @@ fn light_table(
     item: Item,
     kind: CollectionKind,
     supports_motion: bool,
+    static_ready: Memo<bool>,
     preview_ready: Memo<bool>,
     anim_spec: Memo<Option<AnimationSpec>>,
     frame_count: Memo<usize>,
@@ -363,8 +369,7 @@ fn light_table(
         if kind != CollectionKind::Publisher || state.supports_color.get() {
             return false;
         }
-        item.render_static(state.store, PreviewStyle::grid([0x11, 0x11, 0x14], false))
-            .is_some_and(|(svg, supports)| !supports && model::is_white_only_svg(&svg))
+        item.is_white_only(state.store)
     });
     let stage_dark = computed(move || {
         white_fixed_paint.get()
@@ -459,8 +464,54 @@ fn light_table(
                     }),
                 ),
         )
-        .child(
+        .child({
+            let preview_style = computed(move || {
+                let is_dark_stage = stage_dark.get();
+                let options = Options {
+                    size: 32.0,
+                    color: state.ink_color.get(),
+                    stroke_width: state.stroke_width.get(),
+                    variant: state.variant.get(),
+                    line_variant: state.line_variant.get(),
+                    motion: false,
+                    playback: nsh_icons_core::PlaybackOptions::default(),
+                };
+                let mut style = PreviewStyle::inspector_on(options, is_dark_stage);
+                if !state.supports_color.get() {
+                    style.ink = None;
+                }
+                style
+            });
+            let anim_visible = signal(false);
+            let anim_settled = signal(0_u64);
+            let anim_hooks = PlaybackHooks {
+                visible: anim_visible,
+                settled: anim_settled,
+            };
+            let static_style = signal(preview_style.get_untracked());
+            let static_preview = computed(move || {
+                let _ready = static_ready.get();
+                let style = static_style.get();
+                item.render_static(state.store, style).map(|(markup, _)| {
+                    #[cfg(target_arch = "wasm32")]
+                    let raster = false;
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let raster = nsh_icons_core::needs_raster_supersample(&markup);
+                    (nsh_icons_core::svg_image_src(&markup), raster)
+                })
+            });
+            let bank_rev = signal(0_u64);
+            attach_style_refresh_scheduler(
+                state,
+                kind,
+                supports_motion,
+                preview_style,
+                static_style,
+                anim_visible,
+                bank_rev,
+            );
             view()
+                .relative()
                 .style_with(move |s| {
                     let (rendered, _) = preview_render_size(state.size.get());
                     let sz = px(rendered);
@@ -469,80 +520,40 @@ fn light_table(
                 .items_center()
                 .justify_center()
                 .pointer_events(nsh_core::PointerEvents::None)
+                .child(static_preview_layer(static_preview, anim_visible))
                 .child(dynamic(move || {
+                    if anim_visible.get_untracked() {
+                        anim_visible.set(false);
+                    }
                     let ready = preview_ready.get();
                     let motion = state.motion.get();
-                    let is_dark_stage = stage_dark.get();
-                    let options = Options {
-                        size: 32.0,
-                        color: state.ink_color.get(),
-                        stroke_width: state.stroke_width.get(),
-                        variant: state.variant.get(),
-                        line_variant: state.line_variant.get(),
-                        motion,
-                        playback: nsh_icons_core::PlaybackOptions::default(),
+                    // Only Kubai Line variants change per-variant animation duration / mask usage;
+                    // all color, stroke-width, and soft/color edits refresh in-place via `bank_rev`.
+                    let _line_variant =
+                        (kind == CollectionKind::KubaiLine).then(|| state.line_variant.get());
+                    if !(ready && motion && supports_motion) {
+                        return view().into_element();
+                    }
+                    let Some(animated) = item.inspector_scrub_view(
+                        state.store,
+                        preview_style,
+                        bank_rev,
+                        state.playing,
+                        state.current_frame,
+                        move || state.playback_options(),
+                        state.play_seq,
+                        anim_hooks,
+                    ) else {
+                        return view().into_element();
                     };
-                    let mut style = PreviewStyle::inspector_on(options, is_dark_stage);
-                    if !state.supports_color.get() {
-                        style.ink = None;
-                    }
-                    if ready && motion && supports_motion {
-                        if let Some(animated) = item.inspector_scrub_view(
-                            state.store,
-                            style,
-                            state.playing,
-                            state.current_frame,
-                            move || state.playback_options(),
-                            state.play_seq,
-                        ) {
-                            return animated.size_full().into_element();
-                        }
-                    }
-                    match item.render_static(state.store, style) {
-                        Some((markup, _)) => {
-                            let src = nsh_icons_core::svg_image_src(&markup);
-                            #[cfg(target_arch = "wasm32")]
-                            {
-                                let factor = nsh_icons_core::animation::WEB_AA_SUPERSAMPLE;
-                                let off = 0.5 - factor * 0.5;
-                                return view()
-                                    .size_full()
-                                    .relative()
-                                    .accessible(false)
-                                    .child(
-                                        svg(src)
-                                            .accessible(false)
-                                            .test_id(nsh_icons_core::animation::WEB_AA_SVG_TEST_ID)
-                                            .absolute()
-                                            .top(relative(off))
-                                            .left(relative(off))
-                                            .size(relative(factor))
-                                            .scale(1.0 / factor),
-                                    )
-                                    .into_element();
-                            }
-                            #[cfg(not(target_arch = "wasm32"))]
-                            {
-                                if nsh_icons_core::needs_raster_supersample(&markup) {
-                                    image(src)
-                                        .size_full()
-                                        .object_fit(nsh_core::ResizeMode::Contain)
-                                        .fade_duration(0.0)
-                                        .accessible(false)
-                                        .into_element()
-                                } else {
-                                    svg(src).size_full().accessible(false).into_element()
-                                }
-                            }
-                        }
-                        None => view()
-                            .size_full()
-                            .rounded(px(ui::RADIUS_SM))
-                            .bg(theme::raised())
-                            .into_element(),
-                    }
-                })),
-        );
+                    animated
+                        .absolute()
+                        .inset_0()
+                        .size_full()
+                        .style_with(move |s| s.opacity(if anim_visible.get() { 1.0 } else { 0.0 }))
+                        .into_element()
+                }))
+        });
 
     view()
         .w_full()
@@ -552,6 +563,168 @@ fn light_table(
             move || supports_motion && state.motion.get(),
             move || timeline_scrubber_bar(state, anim_spec, frame_count),
         ))
+        .into_element()
+}
+
+/// Coordinates live style updates between the static specimen layer and the in-place
+/// animated frame bank using a component-owner-scoped 90 ms leading+trailing throttle.
+fn attach_style_refresh_scheduler(
+    state: SiteState,
+    kind: CollectionKind,
+    supports_motion: bool,
+    preview_style: Memo<PreviewStyle>,
+    static_style: Signal<PreviewStyle>,
+    anim_visible: Signal<bool>,
+    bank_rev: Signal<u64>,
+) {
+    if !supports_motion {
+        effect(move || {
+            let style = preview_style.get();
+            if static_style.get_untracked() != style {
+                static_style.set(style);
+            }
+        });
+        return;
+    }
+
+    use std::{
+        cell::{Cell, RefCell},
+        rc::Rc,
+        time::Duration,
+    };
+    const STYLE_REFRESH_THROTTLE_MS: u64 = 90;
+    let owner = Owner::current();
+    let last_style = Rc::new(RefCell::new(preview_style.get_untracked()));
+    let last_bump = Rc::new(Cell::new(None::<nsh_core::time::Instant>));
+    let trailing_task: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
+
+    // Whenever the animated layer hides or motion turns off, cancel any pending trailing
+    // animation refresh and flush the latest static style immediately.
+    let trailing_for_hide = Rc::clone(&trailing_task);
+    effect(move || {
+        let motion_on = state.motion.get();
+        let visible = anim_visible.get();
+        if !motion_on {
+            if let Some(prev) = trailing_for_hide.borrow_mut().take() {
+                prev.cancel();
+            }
+        }
+        if !visible {
+            let latest = preview_style.get_untracked();
+            if static_style.get_untracked() != latest {
+                static_style.set(latest);
+            }
+        }
+    });
+
+    effect(move || {
+        let style = preview_style.get();
+        let prev_style = *last_style.borrow();
+        if prev_style == style {
+            return;
+        }
+        *last_style.borrow_mut() = style;
+
+        if !anim_visible.get_untracked() {
+            static_style.set(style);
+        }
+
+        // Kubai Line variant switches remount the player via `dynamic`; skip bumping `bank_rev`
+        // so the outgoing player does not rebuild 61 frames twice.
+        if kind == CollectionKind::KubaiLine && style.line_variant != prev_style.line_variant {
+            if let Some(prev) = trailing_task.borrow_mut().take() {
+                prev.cancel();
+            }
+            if static_style.get_untracked() != style {
+                static_style.set(style);
+            }
+            return;
+        }
+
+        if !state.motion.get_untracked() {
+            return;
+        }
+
+        let now = nsh_core::time::now();
+        let throttle = Duration::from_millis(STYLE_REFRESH_THROTTLE_MS);
+        let can_lead = last_bump
+            .get()
+            .is_none_or(|prev| now.saturating_duration_since(prev) >= throttle);
+        if can_lead {
+            if let Some(prev) = trailing_task.borrow_mut().take() {
+                prev.cancel();
+            }
+            last_bump.set(Some(now));
+            batch(|| {
+                if static_style.get_untracked() != style {
+                    static_style.set(style);
+                }
+                bank_rev.update(|v| *v = v.wrapping_add(1));
+            });
+        } else if trailing_task.borrow().is_none() {
+            let elapsed = last_bump
+                .get()
+                .map_or(Duration::ZERO, |prev| now.saturating_duration_since(prev));
+            let remaining = throttle
+                .saturating_sub(elapsed)
+                .max(Duration::from_millis(16));
+            let last_bump_cb = Rc::clone(&last_bump);
+            let last_style_cb = Rc::clone(&last_style);
+            let task_cb = Rc::clone(&trailing_task);
+            let handle = owner.run(|| {
+                set_timeout(remaining, move || {
+                    let _ = task_cb.borrow_mut().take();
+                    last_bump_cb.set(Some(nsh_core::time::now()));
+                    let latest = *last_style_cb.borrow();
+                    if untracked(|| static_style.try_get()) != Some(latest) {
+                        let _ = static_style.try_set(latest);
+                    }
+                    if let Some(cur) = untracked(|| bank_rev.try_get()) {
+                        let _ = bank_rev.try_set(cur.wrapping_add(1));
+                    }
+                })
+            });
+            *trailing_task.borrow_mut() = Some(handle);
+        }
+    });
+}
+
+/// Persistent flicker-free static specimen layer backed by `nsh_icons_core::reactive_svg_view`.
+///
+/// The subtle placeholder is shown only while the icon's payload chunk is still downloading
+/// (`source` is `None`), preventing gray-box flashes when stepping between already-loaded icons.
+fn static_preview_layer(
+    source: Memo<Option<(ImageSrc, bool)>>,
+    hidden_by_anim: Signal<bool>,
+) -> AnyElement {
+    let static_src = computed(move || source.with(|s| s.as_ref().map(|(src, _)| src.clone())));
+    let static_raster = computed(move || source.with(|s| s.as_ref().is_some_and(|(_, r)| *r)));
+    let chunk_missing = computed(move || source.with(Option::is_none));
+    let placeholder = view()
+        .absolute()
+        .inset_0()
+        .size_full()
+        .rounded(px(ui::RADIUS_SM))
+        .bg(theme::raised())
+        .style_with(move |s| {
+            s.opacity(if chunk_missing.get() && !hidden_by_anim.get() {
+                1.0
+            } else {
+                0.0
+            })
+        });
+    view()
+        .absolute()
+        .inset_0()
+        .size_full()
+        .accessible(false)
+        .child(placeholder)
+        .child(
+            nsh_icons_core::reactive_svg_view(static_src, static_raster, hidden_by_anim)
+                .absolute()
+                .inset_0()
+                .size_full(),
+        )
         .into_element()
 }
 

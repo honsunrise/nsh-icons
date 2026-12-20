@@ -4,6 +4,6 @@
     "nsh-icons-zondicons": "tsx/index.ts"
   },
   "dependencies": {
-    "nsh-icons-core": "^0.1"
+    "nsh-icons-core": "^0.2"
   }
 }

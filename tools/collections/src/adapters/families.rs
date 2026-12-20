@@ -348,8 +348,8 @@ fn collect_fluent_emoji(
     for file in list_required(access, glob, "fluent-emoji")? {
         let filename = file.rsplit_once('/').map_or(file.as_str(), |(_, f)| f);
         let stem_no_ext = if filename.len() >= 4
-            && (filename[filename.len() - 4..].eq_ignore_ascii_case(".svg")
-                || filename[filename.len() - 4..].eq_ignore_ascii_case(".png"))
+            && (filename.as_bytes()[filename.len() - 4..].eq_ignore_ascii_case(b".svg")
+                || filename.as_bytes()[filename.len() - 4..].eq_ignore_ascii_case(b".png"))
         {
             &filename[..filename.len() - 4]
         } else {

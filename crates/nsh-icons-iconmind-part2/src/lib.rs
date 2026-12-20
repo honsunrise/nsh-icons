@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "",
 };
 
-/// The `iconmind` collection (3508 icons, part 2 of 2).
+/// The `iconmind` collection (1643 icons, part 2 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

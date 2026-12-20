@@ -426,6 +426,7 @@ impl SiteState {
 
         let snippet = computed(move || {
             let _idx = store.index_rev.get();
+            let _chk = store.chunk_rev.get();
             let chosen = selected.with(|items| items.get(&library.get()).copied());
             chosen
                 .filter(|item| item.library() == library.get())
@@ -447,6 +448,7 @@ impl SiteState {
                             },
                         },
                         supports_color.get(),
+                        model::needs_raster(item, store),
                         snippet_kind.get(),
                     )
                 })
@@ -541,9 +543,11 @@ impl SiteState {
     pub fn select(self, item: Item) {
         // Ensure the item's payload (and Kubai motion chunk, if applicable) is resident.
         if let Some(cid) = item.chunk_id() {
+            crate::store::clear_failed_chunk(item.library.0, false, cid);
             let _ = self.store.get_or_fetch_chunk(item.library.0, cid);
         }
         if let Some(mcid) = item.kubai_motion_chunk_id() {
+            crate::store::clear_failed_chunk(item.library.0, true, mcid);
             let _ = self.store.get_or_fetch_motion_chunk(item.library.0, mcid);
         }
         let should_play = !reduce_motion() && self.motion.get_untracked() && item.supports_motion();
@@ -653,10 +657,12 @@ impl SiteState {
     pub fn set_library(self, next: Library) {
         self.browse();
         if self.library.get_untracked() == next && next.indexed() {
+            self.store.retry_failed_chunks(next.0);
             self.loading.set(None);
             self.inspect.set(false);
             return;
         }
+        self.store.retry_failed_chunks(next.0);
         self.invalidate_install_copy();
         let ready = if crate::store::index_failed(next.0) {
             self.store.retry_index(next.0);

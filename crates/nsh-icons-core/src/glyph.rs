@@ -161,7 +161,7 @@ pub fn with_stroke_width(uri: &str, width: f32) -> Option<String> {
                 continue;
             };
             let val_start = i + quote.len();
-            let val_end = find_closing_quote(bytes, val_start, quote)?;
+            let (val_end, close_len) = find_closing_quote(bytes, val_start, quote, is_data_uri)?;
             let value = &uri[val_start..val_end];
             if attr_name == "stroke-width" {
                 let replacement = formatted.get_or_insert_with(|| width.to_string());
@@ -172,7 +172,7 @@ pub fn with_stroke_width(uri: &str, width: f32) -> Option<String> {
                     copied = val_end;
                 }
             }
-            i = val_end + quote.len();
+            i = val_end + close_len;
         }
     }
 
@@ -331,12 +331,26 @@ impl QuoteKind {
         }
     }
 
-    fn matches_at(self, bytes: &[u8], i: usize) -> bool {
+    fn closing_len_at(self, bytes: &[u8], i: usize, allow_pct: bool) -> Option<usize> {
         match self {
-            Self::Single => i < bytes.len() && bytes[i] == b'\'',
-            Self::Double => i < bytes.len() && bytes[i] == b'"',
-            Self::PctDouble => starts_pct(bytes, i, b'2', b'2'),
-            Self::PctSingle => starts_pct(bytes, i, b'2', b'7'),
+            Self::Single | Self::PctSingle => {
+                if i < bytes.len() && bytes[i] == b'\'' {
+                    Some(1)
+                } else if allow_pct && starts_pct(bytes, i, b'2', b'7') {
+                    Some(3)
+                } else {
+                    None
+                }
+            }
+            Self::Double | Self::PctDouble => {
+                if i < bytes.len() && bytes[i] == b'"' {
+                    Some(1)
+                } else if allow_pct && starts_pct(bytes, i, b'2', b'2') {
+                    Some(3)
+                } else {
+                    None
+                }
+            }
         }
     }
 }
@@ -354,10 +368,15 @@ fn match_quote(bytes: &[u8], i: usize, allow_pct: bool) -> Option<QuoteKind> {
     }
 }
 
-fn find_closing_quote(bytes: &[u8], mut i: usize, quote: QuoteKind) -> Option<usize> {
+fn find_closing_quote(
+    bytes: &[u8],
+    mut i: usize,
+    quote: QuoteKind,
+    allow_pct: bool,
+) -> Option<(usize, usize)> {
     while i < bytes.len() {
-        if quote.matches_at(bytes, i) {
-            return Some(i);
+        if let Some(len) = quote.closing_len_at(bytes, i, allow_pct) {
+            return Some((i, len));
         }
         i += 1;
     }
@@ -439,5 +458,12 @@ mod tests {
 
         let raw_xml_pct_text = r#"<svg><text>%3Cpath stroke-width="2"%3E</text></svg>"#;
         assert_eq!(with_stroke_width(raw_xml_pct_text, 1.5), None);
+
+        // R20 F-15: Mixed percent-encoded and raw quotes on the same attribute must still rewrite.
+        let mixed_delims = "data:image/svg+xml,%3Csvg%20stroke-width=%272'%3E%3Cpath%20stroke-width=\"3%22/%3E%3C/svg%3E";
+        assert_eq!(
+            with_stroke_width(mixed_delims, 1.5).as_deref(),
+            Some("data:image/svg+xml,%3Csvg%20stroke-width=%271.5'%3E%3Cpath%20stroke-width=\"1.5%22/%3E%3C/svg%3E"),
+        );
     }
 }

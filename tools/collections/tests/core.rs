@@ -261,6 +261,7 @@ fn shard_verify_accepts_recompressed_identical_content_and_rejects_tampering() {
                 alt_payload.extend_from_slice(&st_defl);
                 (off, st_defl.len() as u32)
             }
+            None if rec.is_animated => (raw_off, raw_defl.len() as u32),
             None => (0u32, 0u32),
         };
         alt_index.extend_from_slice(&name_off.to_le_bytes());
@@ -598,6 +599,7 @@ fn generator_categories_sharding_exclusions_policy_and_licenses() {
         name: "huge".to_string(),
         raw: vec![0; 32],
         static_pose: None,
+        is_animated: false,
         category_set: 0,
         raw_bytes: 32,
         static_bytes: 0,

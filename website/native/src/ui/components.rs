@@ -1404,7 +1404,7 @@ pub fn catalog_image(
             return true;
         }
         let _chk = state.store.chunk_rev.get();
-        item.is_preview_ready(state.store, true)
+        false
     });
     let player_visible = hooks.visible;
     let thumbnail = view()

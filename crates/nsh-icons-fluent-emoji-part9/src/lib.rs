@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "",
 };
 
-/// The `fluent-emoji` collection (200 icons, part 9 of 16).
+/// The `fluent-emoji` collection (198 icons, part 9 of 16).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

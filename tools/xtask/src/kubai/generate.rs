@@ -725,6 +725,48 @@ fn eval_kubai_chunk_with_boa(
         .build()
         .map_err(|e| format!("boa Context init failed: {e}"))?;
 
+    // Work around a GC re-entrancy BorrowMutError in boa_engine 0.21.1's native
+    // MapIterator/SetIterator finalizer by routing iteration through forEach-backed
+    // array iterators (preserving identical ES iteration semantics).
+    ctx.eval(Source::from_bytes(
+        br#"
+        (() => {
+          const mapForEach = Map.prototype.forEach;
+          Map.prototype.entries = function () {
+            const out = [];
+            mapForEach.call(this, (v, k) => out.push([k, v]));
+            return out[Symbol.iterator]();
+          };
+          Map.prototype.keys = function () {
+            const out = [];
+            mapForEach.call(this, (_v, k) => out.push(k));
+            return out[Symbol.iterator]();
+          };
+          Map.prototype.values = function () {
+            const out = [];
+            mapForEach.call(this, (v) => out.push(v));
+            return out[Symbol.iterator]();
+          };
+          Map.prototype[Symbol.iterator] = Map.prototype.entries;
+
+          const setForEach = Set.prototype.forEach;
+          Set.prototype.values = function () {
+            const out = [];
+            setForEach.call(this, (v) => out.push(v));
+            return out[Symbol.iterator]();
+          };
+          Set.prototype.keys = Set.prototype.values;
+          Set.prototype.entries = function () {
+            const out = [];
+            setForEach.call(this, (v) => out.push([v, v]));
+            return out[Symbol.iterator]();
+          };
+          Set.prototype[Symbol.iterator] = Set.prototype.values;
+        })();
+        "#,
+    ))
+    .map_err(|e| format!("boa iterator shim failed: {e}"))?;
+
     let base_files_json = serde_json::to_string(base_files).unwrap();
     let include_badges = if worker_id == 0 { "true" } else { "false" };
 

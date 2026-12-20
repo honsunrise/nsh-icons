@@ -83,7 +83,7 @@ impl Thumbnails {
             store.prefetch_next_chunk(item.library.0, chunk_id);
         }
         let fixed_paint = item.library.kind() == CollectionKind::Publisher && !supports_color;
-        let white_paint = fixed_paint && crate::model::is_white_only_svg(&markup);
+        let white_paint = fixed_paint && item.is_white_only(store);
         let thumb = Thumbnail {
             source: nsh_icons_core::svg_image_src(&markup),
             fixed_paint,

@@ -1,0 +1,21 @@
+Publisher icon collection: selfh.st/icons (selfhst), part 2 of 2
+Icons: 1132 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 7377 icons + 0 aliases; 7377 included, 0 excluded.
+Source: https://github.com/selfhst/icons
+Upstream revision: 2102cc3ccf73394541eab751c1bc8f35deb79e06 (4.0.3)
+Author: selfh.st
+License: CC-BY-4.0
+License URL: https://github.com/selfhst/icons/blob/2102cc3ccf73394541eab751c1bc8f35deb79e06/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/selfhst.txt, SHA-256 2599c9c5346208fd627781f4b4064305353158530de22873217bffc4bb474842)
+Obligations:
+- Copy this licence bundle verbatim into the generated per-prefix package NOTICE and keep the recorded upstream source URL and revision.
+- Include the upstream author attribution, source URL/revision and this licence in the generated attribution manifest/NOTICE.
+- Credit the upstream author(s), link the CC BY 4.0 licence, and indicate that the icons were converted or renamed.
+- Do not apply legal terms or technological measures that restrict others from exercising the licensed rights.
+- Do not imply endorsement by the upstream author.
+- Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

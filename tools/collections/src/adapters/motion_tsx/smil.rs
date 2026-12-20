@@ -246,7 +246,51 @@ fn invert_ease(e: &EaseSpec) -> EaseSpec {
     }
 }
 
+fn normalize_smil_key_times(
+    mut vals: Vec<String>,
+    mut tr: TransitionSpec,
+) -> (Vec<String>, TransitionSpec) {
+    let Some(mut ts) = tr.times.clone() else {
+        return (vals, tr);
+    };
+    if vals.len() < 2 || ts.len() != vals.len() {
+        return (vals, tr);
+    }
+    let mut seg_eases = match &tr.ease {
+        Some(EaseSpec::List(items)) if !items.is_empty() => Some(
+            (0..vals.len() - 1)
+                .map(|i| items[i.min(items.len() - 1)].clone())
+                .collect::<Vec<_>>(),
+        ),
+        _ => None,
+    };
+    if ts[0] > 1e-6 {
+        ts.insert(0, 0.0);
+        vals.insert(0, vals[0].clone());
+        if let Some(ref mut eases) = seg_eases {
+            eases.insert(0, EaseSpec::Name("linear".into()));
+        }
+    } else if ts[0] != 0.0 {
+        ts[0] = 0.0;
+    }
+    if *ts.last().unwrap() < 1.0 - 1e-6 {
+        ts.push(1.0);
+        vals.push(vals.last().cloned().unwrap_or_default());
+        if let Some(ref mut eases) = seg_eases {
+            eases.push(EaseSpec::Name("linear".into()));
+        }
+    } else if *ts.last().unwrap() != 1.0 {
+        *ts.last_mut().unwrap() = 1.0;
+    }
+    tr.times = Some(ts);
+    if let Some(eases) = seg_eases {
+        tr.ease = Some(EaseSpec::List(eases));
+    }
+    (vals, tr)
+}
+
 fn apply_repeat_type(vals: Vec<String>, tr: TransitionSpec) -> (Vec<String>, TransitionSpec) {
+    let (vals, tr) = normalize_smil_key_times(vals, tr);
     let is_rev = matches!(tr.repeat_type.as_deref(), Some("reverse" | "mirror"));
     let repeats = tr.repeat.is_infinite() || tr.repeat > 0.0;
     if !is_rev || !repeats || vals.len() < 2 {

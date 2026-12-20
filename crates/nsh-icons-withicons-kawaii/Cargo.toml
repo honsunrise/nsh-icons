@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-withicons-kawaii"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Withicons Kawaii for NSH: publisher SVG documents and static poses"
 license = "MIT"
@@ -13,7 +13,7 @@ default = ["nsh"]
 nsh = ["dep:nsh-core", "nsh-icons-core/nsh"]
 
 [dependencies]
-nsh-icons-core = { path = "../nsh-icons-core", version = "0.1.0", default-features = false }
+nsh-icons-core = { path = "../nsh-icons-core", version = "0.2.0", default-features = false }
 nsh-core = { version = "0.10.0", features = ["svg"], optional = true }
 
 [dev-dependencies]

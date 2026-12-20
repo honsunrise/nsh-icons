@@ -1,4 +1,4 @@
-//! Publisher collection `arcticons` (Arcticons), merged from 2 data packages.
+//! Publisher collection `arcticons` (Arcticons).
 //! 
 //! The icon assets are CC-BY-SA-4.0 (https://raw.githubusercontent.com/Arcticons-Team/Arcticons/4352d0e53c991111c5bca22d116aba227196ad7c/README.md), sourced from
 //! https://github.com/Arcticons-Team/Arcticons. Retained license text and attribution are in `NOTICE` and
@@ -36,6 +36,12 @@ pub use nsh_icons_core::{Collection, CollectionMeta, Glyph, Icon, Rgb, icon_set}
 #[cfg(feature = "nsh")]
 pub use nsh_icons_core::{icon, icon_with, labeled_icon, svg_icon};
 
+const INDEX: &[u8] = include_bytes!("../data/index.bin");
+const NAMES: &[u8] = include_bytes!("../data/names.bin");
+const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
+
+const CATEGORY_SETS: &[&[&str]] = &[&[]];
+
 const META: CollectionMeta = CollectionMeta {
     prefix: "arcticons",
     name: "Arcticons",
@@ -50,13 +56,8 @@ const META: CollectionMeta = CollectionMeta {
     version: "",
 };
 
-const PARTS: &[&Collection] = &[
-    &::nsh_icons_arcticons_part1::COLLECTION,
-    &::nsh_icons_arcticons_part2::COLLECTION,
-];
-
-/// The complete `arcticons` collection, merged from 2 data packages.
-pub static COLLECTION: Collection = Collection::merged(META, PARTS);
+/// The `arcticons` collection (15476 icons).
+pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]
 #[nsh_core::prelude::native_module("nsh-icons-arcticons/native")]

@@ -10,14 +10,19 @@ description = "Deterministic publisher icon fetcher, extractor, sharded crate ge
 
 [dependencies]
 base64 = "0.23"
+cssparser = { version = "0.38", default-features = false }
 flate2 = "1"
 globset = "0.4"
+vecanim-compiler = "0.1.0"
+vecanim-ir = { version = "0.1.0", features = ["std"] }
 oxc_allocator = "0.163"
 oxc_ast = "0.163"
 oxc_parser = "0.163"
 oxc_span = "0.163"
+precomputed-hash = "0.1"
 quick-xml = "0.42"
 regex = "1"
+selectors = "0.44"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha1 = "0.10"

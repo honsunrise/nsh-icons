@@ -163,25 +163,13 @@ impl Collection {
 
     /// Iterates over every icon in ascending [`Icon::name`] order.
     pub fn icons(&'static self) -> Icons {
-        match &self.data {
-            CollectionData::Leaf { .. } => Icons {
-                current: Some(self),
-                index: 0,
-                remaining: &[],
-            },
-            CollectionData::Merged { parts } => match parts.split_first() {
-                Some((first, rest)) => Icons {
-                    current: Some(*first),
-                    index: 0,
-                    remaining: rest,
-                },
-                None => Icons {
-                    current: None,
-                    index: 0,
-                    remaining: &[],
-                },
-            },
-        }
+        let mut iter = Icons {
+            current: None,
+            index: 0,
+            stack: Vec::new(),
+        };
+        iter.descend(self);
+        iter
     }
 
     /// Looks up an icon or authored alias by its exact catalog name.
@@ -333,7 +321,34 @@ fn read_u32(bytes: &[u8], offset: usize) -> u32 {
 pub struct Icons {
     current: Option<&'static Collection>,
     index: usize,
-    remaining: &'static [&'static Collection],
+    stack: Vec<&'static [&'static Collection]>,
+}
+
+impl Icons {
+    fn descend(&mut self, mut collection: &'static Collection) {
+        loop {
+            match &collection.data {
+                CollectionData::Leaf { .. } => {
+                    self.current = Some(collection);
+                    self.index = 0;
+                    return;
+                }
+                CollectionData::Merged { parts } => match parts.split_first() {
+                    Some((first, rest)) => {
+                        if !rest.is_empty() {
+                            self.stack.push(rest);
+                        }
+                        collection = *first;
+                    }
+                    None => {
+                        self.current = None;
+                        self.index = 0;
+                        return;
+                    }
+                },
+            }
+        }
+    }
 }
 
 impl Iterator for Icons {
@@ -349,10 +364,62 @@ impl Iterator for Icons {
                 }
                 self.current = None;
             }
-            let (first, rest) = self.remaining.split_first()?;
-            self.remaining = rest;
-            self.current = Some(*first);
-            self.index = 0;
+            let slice = self.stack.pop()?;
+            let (first, rest) = slice.split_first()?;
+            if !rest.is_empty() {
+                self.stack.push(rest);
+            }
+            self.descend(*first);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TEST_META: CollectionMeta = CollectionMeta {
+        prefix: "test",
+        name: "Test",
+        author: "Test",
+        license: "MIT",
+        license_url: "",
+        source: "",
+        license_file: "",
+        palette: false,
+        category: "General",
+        tags: &[],
+        version: "",
+    };
+
+    const EMPTY_CATS: &[&[&str]] = &[&[]];
+    // One 24-byte record: name_offset=0, name_len=1 ("a"), cat=0, raw_offset=0, raw_len=0, static=0,0
+    const REC_A: [u8; RECORD_LEN] = [
+        0, 0, 0, 0, // name_offset
+        1, 0, // name_len
+        0, 0, // category_set
+        0, 0, 0, 0, // raw_offset
+        0, 0, 0, 0, // raw_len
+        0, 0, 0, 0, // static_offset
+        0, 0, 0, 0, // static_len
+    ];
+    const REC_B: [u8; RECORD_LEN] = [
+        0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    ];
+
+    static LEAF_A: Collection = Collection::new(TEST_META, EMPTY_CATS, &REC_A, b"a", b"");
+    static LEAF_EMPTY: Collection = Collection::new(TEST_META, EMPTY_CATS, &[], b"", b"");
+    static LEAF_B: Collection = Collection::new(TEST_META, EMPTY_CATS, &REC_B, b"b", b"");
+    static INNER_PARTS: &[&Collection] = &[&LEAF_EMPTY, &LEAF_A];
+    static INNER_MERGED: Collection = Collection::merged(TEST_META, INNER_PARTS);
+    static EMPTY_MERGED: Collection = Collection::merged(TEST_META, &[]);
+    static OUTER_PARTS: &[&Collection] = &[&EMPTY_MERGED, &INNER_MERGED, &LEAF_B];
+    static OUTER_MERGED: Collection = Collection::merged(TEST_META, OUTER_PARTS);
+
+    #[test]
+    fn nested_merged_collection_icons_yield_leaf_icons_without_panic() {
+        let names: Vec<&str> = OUTER_MERGED.icons().map(|icon| icon.name()).collect();
+        assert_eq!(names, vec!["a", "b"]);
+        assert_eq!(OUTER_MERGED.len(), 2);
     }
 }

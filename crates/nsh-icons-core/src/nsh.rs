@@ -1,49 +1,47 @@
-//! Native Shell adapters and `nshm` registration.
-//!
-//! [`icon`] and [`icon_with`] render a collection [`crate::Icon`]'s static pose
-//! (`static_svg()`). [`svg_icon`] and [`labeled_icon`] match `nsh-icon`'s
-//! ergonomics for any [`crate::Glyph`], reactive closure, or SVG `ImageSrc`.
+//! Native Shell adapters and `nshm` registration powered by Stage 2 `VA01` rendering.
 
 use nsh_core::{
     element::{ImageSrc, IntoReactive, Reactive, Svg},
     prelude::*,
 };
+use vecanim_ir::{CompiledAsset as CompiledIcon, Rgb};
 
-use crate::{Icon, Rgb};
+use crate::{
+    Icon,
+    render::{RenderOptions, emit_compiled_svg},
+    svg_lite,
+};
+
+#[cfg(not(target_arch = "wasm32"))]
+use vecanim_ir::{AssetFlags as IconFlags, IrPayload};
+
+#[cfg(not(target_arch = "wasm32"))]
+use crate::render::rasterize_compiled_rgba;
 
 /// Default point size of [`svg_icon`] and [`labeled_icon`], matching body text line height.
 pub const DEFAULT_SIZE: f32 = 16.0;
 
-/// Builds a vector [`ImageSrc`] from SVG markup, resolving CSS `var(--..., fallback)`
-/// paint fallbacks and ensuring a `viewBox` is present while preserving the authored
-/// intrinsic dimensions without raster upscaling.
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn stage2_px_size(size_pt: f32) -> u32 {
+    (size_pt.max(1.0) * 3.0).ceil().clamp(24.0, 512.0) as u32
+}
+
+/// Builds a vector [`ImageSrc`] from raw SVG markup, ensuring the SVG XML namespace
+/// and `viewBox` are present while preserving authored intrinsic dimensions.
 pub fn svg_image_src(markup: &str) -> ImageSrc {
-    let resolved = crate::svg::resolve_css_var_fallbacks(markup);
-    ImageSrc::svg_markup(&crate::svg::ensure_view_box(&resolved))
+    let with_ns = svg_lite::ensure_svg_xmlns(markup);
+    let with_vb = svg_lite::ensure_view_box(&with_ns);
+    ImageSrc::svg_markup(&with_vb)
 }
 
 /// A decorative collection icon that inherits the surrounding text colour.
-/// Construct the element inside an NSH component's reactive runtime.
-///
-/// Single-ink monochrome icons without `currentColor` are normalized to
-/// `currentColor` automatically so `.text_color(...)` and light/dark themes work
-/// uniformly; multi-color and chromatic icons keep their authored palette.
 pub fn icon(icon: Icon) -> Svg {
-    let raw = icon.static_svg();
-    let markup = if icon.is_no_derivatives() {
-        raw
-    } else {
-        crate::svg::normalize_monochrome(&raw).unwrap_or(raw)
-    };
-    svg(svg_image_src(&markup))
+    svg(svg_image_src(&icon.static_svg()))
         .flex_shrink_0()
         .accessibility_elements_hidden(true)
 }
 
 /// A decorative collection icon with `currentColor` replaced by an explicit colour.
-/// Construct the element inside an NSH component's reactive runtime.
-///
-/// Renders via NSH's vector [`svg`] element while preserving authored intrinsic dimensions.
 pub fn icon_with(icon: Icon, color: Rgb) -> Svg {
     svg(svg_image_src(&icon.static_svg_with(color)))
         .flex_shrink_0()
@@ -51,49 +49,54 @@ pub fn icon_with(icon: Icon, color: Rgb) -> Svg {
 }
 
 /// A decorative collection icon with an explicit `stroke-width` and optional explicit colour.
-///
-/// When `color` is `None`, single-ink monochrome icons inherit the surrounding text colour;
-/// when `stroke_width` is positive and finite, every `stroke-width` attribute in the static
-/// SVG is updated to match.
 pub fn icon_with_stroke(icon: Icon, color: Option<Rgb>, stroke_width: f32) -> Svg {
-    let mut markup = match color {
-        Some(rgb) => icon.static_svg_with(rgb),
-        None => {
-            let raw = icon.static_svg();
-            if icon.is_no_derivatives() {
-                raw
-            } else {
-                crate::svg::normalize_monochrome(&raw).unwrap_or(raw)
-            }
-        }
-    };
-    if !icon.is_no_derivatives()
-        && let Some(updated) = crate::glyph::with_stroke_width(&markup, stroke_width)
-    {
-        markup = updated;
-    }
+    let compiled = icon.compiled();
+    let markup = emit_compiled_svg(
+        &compiled,
+        RenderOptions {
+            time_ms: None,
+            time_secs: None,
+            color,
+            stroke_width: Some(stroke_width),
+            apply_bleed: false,
+            white_tint_mask: false,
+        },
+    );
     svg(svg_image_src(&markup))
         .flex_shrink_0()
         .accessibility_elements_hidden(true)
 }
 
+/// Builds an inline NSH style setting `tintColor: "currentColor"` so `image(...)`
+/// raster templates inherit live parent `text_color` (including theme switches).
+pub(crate) fn current_color_tint_style() -> nsh_core::element::Style {
+    nsh_core::element::Style::from_decls([nsh_core::StyleDecl::Set(
+        nsh_core::StyleKey::TintColor,
+        nsh_core::PropertyValue::CurrentColor,
+    )])
+}
+
 /// Renders any SVG [`ImageSrc`] at `size` points using the unified cross-platform
-/// anti-aliasing and capability backend:
-/// - On Web (`wasm32`), wraps `svg(src)` in a 4× supersampled layer marked with
-///   [`crate::animation::WEB_AA_SVG_TEST_ID`] so DPR-matched Nyquist prefiltering
-///   yields analytic-grade vector edges across all browsers.
-/// - On native targets, routes SVGs that require `resvg` (`raster == true`, such as
-///   `<mask>`, `<filter>`, `<pattern>`, `<image>`, or `<text>`) through `image(src)`
-///   and draws pure vector SVGs directly via `svg(src)`.
+/// anti-aliasing and capability backend.
 pub fn render_svg_view(
     src: impl IntoReactive<ImageSrc>,
     raster: bool,
     size: f32,
     label: Option<SharedString>,
 ) -> AnyElement {
+    render_svg_view_with_tint(src, raster, false, size, label)
+}
+
+pub(crate) fn render_svg_view_with_tint(
+    src: impl IntoReactive<ImageSrc>,
+    raster: bool,
+    tint_current_color: bool,
+    size: f32,
+    label: Option<SharedString>,
+) -> AnyElement {
     #[cfg(target_arch = "wasm32")]
     {
-        let _ = raster;
+        let _ = (raster, tint_current_color);
         let factor = crate::animation::WEB_AA_SUPERSAMPLE;
         let off = 0.5 - factor * 0.5;
         let container = view()
@@ -115,7 +118,7 @@ pub fn render_svg_view(
     #[cfg(not(target_arch = "wasm32"))]
     {
         if raster {
-            image(src)
+            let img = image(src)
                 .size(px(size))
                 .flex_shrink_0()
                 .object_fit(nsh_core::ResizeMode::Contain)
@@ -123,8 +126,12 @@ pub fn render_svg_view(
                 .accessible(label.is_some())
                 .accessibility_elements_hidden(label.is_none())
                 .role(AccessibilityRole::Image)
-                .label(label.unwrap_or_default())
-                .into_element()
+                .label(label.unwrap_or_default());
+            if tint_current_color {
+                img.inline_style(current_color_tint_style()).into_element()
+            } else {
+                img.into_element()
+            }
         } else {
             svg(src)
                 .size(px(size))
@@ -138,31 +145,133 @@ pub fn render_svg_view(
     }
 }
 
-/// Renders a collection icon's static pose at `size` points, automatically using
-/// NSH's `image` (`resvg`) path when the SVG uses `<filter>`, `<mask>`, `<pattern>`,
-/// `<image>`, or `<text>` on native targets, and unified 4× vector AA on Web.
-pub fn render_icon(icon: Icon, color: Option<Rgb>, size: f32) -> AnyElement {
-    let markup = match color {
-        Some(rgb) => icon.static_svg_with(rgb),
-        None => {
-            let raw = icon.static_svg();
-            if icon.is_no_derivatives() {
-                raw
-            } else {
-                crate::svg::normalize_monochrome(&raw).unwrap_or(raw)
+/// Builds a Stage 2 [`ImageSrc`] for a compiled `VA01` icon at `size_pt` points, returning
+/// `(src, uses_raster_image, tint_current_color)`.
+pub(crate) fn compiled_frame_image_src(
+    compiled: &CompiledIcon,
+    opts: RenderOptions,
+    size_pt: f32,
+    allow_rgba: bool,
+) -> (ImageSrc, bool, bool) {
+    let eff_color = if compiled.supports_color() {
+        opts.color
+    } else {
+        None
+    };
+
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        if allow_rgba
+            && matches!(compiled.payload, IrPayload::Vector(_))
+            && (eff_color.is_some() || !compiled.flags.contains(IconFlags::MIXED_CURRENT_COLOR))
+        {
+            let white_tint = eff_color.is_none()
+                && compiled.is_pure_current_color()
+                && !compiled.is_no_derivatives();
+            let px_size = stage2_px_size(size_pt);
+            if let Some(pixels) = rasterize_compiled_rgba(
+                compiled,
+                px_size,
+                RenderOptions {
+                    color: eff_color,
+                    white_tint_mask: white_tint,
+                    ..opts
+                },
+            ) {
+                return (ImageSrc::rgba(px_size, px_size, pixels), true, white_tint);
             }
         }
-    };
-    let src = svg_image_src(&markup);
-    render_svg_view(src, crate::svg::needs_raster_supersample(&markup), size, None)
+        let markup = emit_compiled_svg(
+            compiled,
+            RenderOptions {
+                color: eff_color,
+                white_tint_mask: false,
+                ..opts
+            },
+        );
+        let raster = compiled.needs_raster();
+        let tint = raster && eff_color.is_none() && compiled.is_pure_current_color();
+        (svg_image_src(&markup), raster, tint)
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    {
+        let _ = (size_pt, allow_rgba);
+        let markup = emit_compiled_svg(
+            compiled,
+            RenderOptions {
+                color: eff_color,
+                white_tint_mask: false,
+                ..opts
+            },
+        );
+        let tint = eff_color.is_none() && compiled.is_pure_current_color();
+        (ImageSrc::svg_markup(&markup), false, tint)
+    }
+}
+
+/// Renders a compiled `VA01` icon directly via Stage 2 `tiny-skia` rasterization on native
+/// (zero XML/`usvg` parsing) and canonical vector SVG on Web.
+pub fn render_compiled_icon(
+    compiled: &CompiledIcon,
+    color: Option<Rgb>,
+    stroke_width: Option<f32>,
+    size: f32,
+    label: Option<SharedString>,
+) -> AnyElement {
+    let (src, raster, tint) = compiled_frame_image_src(
+        compiled,
+        RenderOptions {
+            time_ms: None,
+            time_secs: None,
+            color,
+            stroke_width,
+            apply_bleed: false,
+            white_tint_mask: false,
+        },
+        size,
+        true,
+    );
+    render_svg_view_with_tint(src, raster, tint, size, label)
+}
+
+/// Renders raw SVG markup at `size` points.
+pub(crate) fn render_static_svg_markup(
+    markup: &str,
+    size: f32,
+    label: Option<SharedString>,
+) -> AnyElement {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let raster = svg_lite::needs_raster_supersample(markup);
+        render_svg_view_with_tint(svg_image_src(markup), raster, false, size, label)
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        render_svg_view_with_tint(svg_image_src(markup), false, false, size, label)
+    }
+}
+
+/// Renders a collection icon's static pose at `size` points via Stage 2 `VA01` rendering.
+pub fn render_icon(icon: Icon, color: Option<Rgb>, size: f32) -> AnyElement {
+    let compiled = icon.compiled();
+    render_compiled_icon(&compiled, color, None, size, None)
+}
+
+/// Like [`render_icon`], also applying an explicit `stroke_width` when positive/finite
+/// and permitted by the icon's license.
+pub fn render_icon_with_stroke(
+    icon: Icon,
+    color: Option<Rgb>,
+    stroke_width: f32,
+    size: f32,
+) -> AnyElement {
+    let compiled = icon.compiled();
+    render_compiled_icon(&compiled, color, Some(stroke_width), size, None)
 }
 
 /// A decorative icon at [`DEFAULT_SIZE`] points in the inherited text colour,
 /// hidden from screen readers.
-///
-/// Accepts a compile-time [`crate::Glyph`], a collection [`crate::Icon`], a
-/// reactive closure (`move || if dark.get() { Lucide::Moon } else { Lucide::Sun }`),
-/// or any NSH [`ImageSrc`].
 pub fn svg_icon(src: impl IntoReactive<ImageSrc>) -> Svg {
     svg(src)
         .size(px(DEFAULT_SIZE))
@@ -170,8 +279,7 @@ pub fn svg_icon(src: impl IntoReactive<ImageSrc>) -> Svg {
         .accessibility_elements_hidden(true)
 }
 
-/// An icon that stands alone and conveys meaning (for example inside an icon-only
-/// button): screen readers announce `label` as an image.
+/// An icon that stands alone and conveys meaning: screen readers announce `label` as an image.
 pub fn labeled_icon(src: impl IntoReactive<ImageSrc>, label: impl Into<SharedString>) -> Svg {
     svg(src)
         .size(px(DEFAULT_SIZE))
@@ -183,7 +291,7 @@ pub fn labeled_icon(src: impl IntoReactive<ImageSrc>, label: impl Into<SharedStr
 
 impl IntoReactive<ImageSrc> for Icon {
     fn into_reactive(self) -> Reactive<ImageSrc> {
-        Reactive::Static(ImageSrc::svg_markup(&self.static_svg()))
+        Reactive::Static(svg_image_src(&self.static_svg()))
     }
 }
 
@@ -191,62 +299,90 @@ impl IntoReactive<ImageSrc> for Icon {
 mod tests {
     use super::*;
     use crate::{Collection, CollectionMeta};
+    use vecanim_compiler::{CompileOptions, compile_svg_to_bytes};
+
+    fn make_compiled_collection(
+        prefix: &'static str,
+        entries: &[(&'static str, &str, bool)],
+        nd_names: &'static [&'static str],
+    ) -> &'static Collection {
+        let mut names = Vec::new();
+        let mut payload = Vec::new();
+        let mut idx = Vec::with_capacity(entries.len() * 24);
+        for &(name, raw_svg, no_deriv) in entries {
+            let compiled = compile_svg_to_bytes(
+                raw_svg,
+                CompileOptions {
+                    no_derivatives: no_deriv,
+                    prefer_vector: true,
+                },
+            )
+            .expect("compile test svg");
+            let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+            std::io::Write::write_all(&mut enc, &compiled).unwrap();
+            let comp = enc.finish().unwrap();
+
+            let name_off = names.len() as u32;
+            names.extend_from_slice(name.as_bytes());
+            let raw_off = payload.len() as u32;
+            payload.extend_from_slice(&comp);
+
+            idx.extend_from_slice(&name_off.to_le_bytes());
+            idx.extend_from_slice(&(name.len() as u16).to_le_bytes());
+            idx.extend_from_slice(&0u16.to_le_bytes());
+            idx.extend_from_slice(&raw_off.to_le_bytes());
+            idx.extend_from_slice(&(comp.len() as u32).to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+            idx.extend_from_slice(&0u32.to_le_bytes());
+        }
+        Box::leak(Box::new(
+            Collection::new(
+                CollectionMeta {
+                    prefix,
+                    name: "Test",
+                    author: "Test",
+                    license: "MIT",
+                    license_url: "",
+                    source: "",
+                    license_file: "",
+                    palette: false,
+                    category: "",
+                    tags: &[],
+                    version: "",
+                },
+                &[&[]],
+                Box::leak(idx.into_boxed_slice()),
+                Box::leak(names.into_boxed_slice()),
+                Box::leak(payload.into_boxed_slice()),
+            )
+            .with_no_derivatives(nd_names),
+        ))
+    }
 
     #[test]
     fn icon_into_reactive_preserves_authored_intrinsic_dimensions() {
-        // Build a minimal zlib-compressed 24×24 SVG icon record and verify
-        // IntoReactive<ImageSrc> does not inflate root width/height to 256×256.
-        let markup = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M2 12h20"/></svg>"#;
-        let normalized = svg_image_src(markup);
-        let raw = ImageSrc::svg_markup(markup);
-        assert_eq!(normalized, raw, "svg_image_src must preserve authored vector dimensions when viewBox exists");
-        let no_vb = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path d="M2 12h20"/></svg>"#;
+        let markup = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M2 12h20"/></svg>"#;
+        assert_eq!(svg_image_src(markup), ImageSrc::svg_markup(markup));
+        let no_vb = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"><path d="M2 12h20"/></svg>"#;
         assert_eq!(
             svg_image_src(no_vb),
-            ImageSrc::svg_markup(r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M2 12h20"/></svg>"#),
-            "svg_image_src must inject missing viewBox without inflating width/height"
+            ImageSrc::svg_markup(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M2 12h20"/></svg>"#
+            ),
+        );
+        let no_ns = r#"<svg viewBox="0 0 24 24" fill="none"><path d="M2 12h20"/></svg>"#;
+        assert_eq!(
+            svg_image_src(no_ns),
+            ImageSrc::svg_markup(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M2 12h20"/></svg>"#
+            ),
         );
 
-        let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
-        std::io::Write::write_all(&mut enc, markup.as_bytes()).unwrap();
-        let payload: &'static [u8] = Box::leak(enc.finish().unwrap().into_boxed_slice());
-        let names: &'static [u8] = b"demo";
-        let mut idx = Vec::with_capacity(24);
-        idx.extend_from_slice(&0u32.to_le_bytes()); // name_off
-        idx.extend_from_slice(&4u16.to_le_bytes()); // name_len
-        idx.extend_from_slice(&0u16.to_le_bytes()); // cat_id
-        idx.extend_from_slice(&0u32.to_le_bytes()); // raw_off
-        idx.extend_from_slice(&(payload.len() as u32).to_le_bytes()); // raw_len
-        idx.extend_from_slice(&0u32.to_le_bytes()); // static_off
-        idx.extend_from_slice(&0u32.to_le_bytes()); // static_len
-        let index: &'static [u8] = Box::leak(idx.into_boxed_slice());
-        let col: &'static Collection = Box::leak(Box::new(Collection::new(
-            CollectionMeta {
-                prefix: "test",
-                name: "Test",
-                author: "Test",
-                license: "MIT",
-                license_url: "",
-                source: "",
-                license_file: "",
-                palette: false,
-                category: "",
-                tags: &[],
-                version: "",
-            },
-            &[&[]],
-            index,
-            names,
-            payload,
-        )));
+        let col = make_compiled_collection("test", &[("demo", markup, false)], &[]);
         let icon = col.icon("demo").expect("demo icon");
-        let Reactive::Static(src) = icon.into_reactive() else {
-            panic!("Icon::into_reactive must yield Static ImageSrc");
-        };
-        assert_eq!(
-            src, raw,
-            "IntoReactive<ImageSrc> for Icon must preserve authored intrinsic size instead of upscaling to 256"
-        );
+        let static_svg = icon.static_svg();
+        assert!(static_svg.contains(r#"width="24" height="24" viewBox="0 0 24 24""#));
+        assert!(static_svg.contains(r#"fill="currentColor""#));
     }
 
     #[test]
@@ -259,49 +395,18 @@ mod tests {
     #[test]
     fn no_derivatives_icons_refuse_recolor_and_normalization() {
         let markup = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 12h20"/></svg>"#;
-        let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
-        std::io::Write::write_all(&mut enc, markup.as_bytes()).unwrap();
-        let payload: &'static [u8] = Box::leak(enc.finish().unwrap().into_boxed_slice());
-        let names: &'static [u8] = b"cc0iconjpeg";
-        let mut idx = Vec::with_capacity(48);
-        for (off, len) in [(0u32, 7u16), (7u32, 4u16)] {
-            idx.extend_from_slice(&off.to_le_bytes());
-            idx.extend_from_slice(&len.to_le_bytes());
-            idx.extend_from_slice(&0u16.to_le_bytes());
-            idx.extend_from_slice(&0u32.to_le_bytes());
-            idx.extend_from_slice(&(payload.len() as u32).to_le_bytes());
-            idx.extend_from_slice(&0u32.to_le_bytes());
-            idx.extend_from_slice(&0u32.to_le_bytes());
-        }
-        let index: &'static [u8] = Box::leak(idx.into_boxed_slice());
-        let col: &'static Collection = Box::leak(Box::new(
-            Collection::new(
-                CollectionMeta {
-                    prefix: "simple-icons",
-                    name: "Simple Icons",
-                    author: "Simple Icons",
-                    license: "CC0-1.0 AND CC-BY-ND-4.0",
-                    license_url: "",
-                    source: "",
-                    license_file: "",
-                    palette: false,
-                    category: "",
-                    tags: &[],
-                    version: "",
-                },
-                &[&[]],
-                index,
-                names,
-                payload,
-            )
-            .with_no_derivatives(&["jpeg"]),
-        ));
+        let col = make_compiled_collection(
+            "simple-icons",
+            &[("cc0icon", markup, false), ("jpeg", markup, true)],
+            &["jpeg"],
+        );
 
         let cc0 = col.icon("cc0icon").expect("cc0 icon");
         let jpeg = col.icon("jpeg").expect("nd icon");
         assert!(!cc0.is_no_derivatives());
         assert!(cc0.supports_color());
         assert!(cc0.static_svg_with(Rgb::new(0x25, 0x63, 0xeb)).contains("#2563eb"));
+        assert!(cc0.static_svg().contains("currentColor"));
 
         assert!(jpeg.is_no_derivatives());
         assert!(!jpeg.supports_color());

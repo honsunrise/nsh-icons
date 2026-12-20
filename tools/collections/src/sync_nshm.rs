@@ -45,7 +45,7 @@ fn nshm_manifest_source(package_name: &str) -> String {
             package_name: "tsx/index.ts",
         },
         "dependencies": {
-            "nsh-icons-core": "^0.1",
+            "nsh-icons-core": "^0.2",
         },
     });
     let mut out = serde_json::to_string_pretty(&val).unwrap();
@@ -252,8 +252,8 @@ pub fn run_cli(_args: &[String], project_root: &Path) -> Result<(), String> {
                     "nsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }",
                 ) {
                     cargo = cargo.replace(
-                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.1.0\", default-features = false }\n",
-                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.1.0\", default-features = false }\nnsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }\n",
+                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\n",
+                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\nnsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }\n",
                     );
                 }
                 cargo = nsh_dev_re

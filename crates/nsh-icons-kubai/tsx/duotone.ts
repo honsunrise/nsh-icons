@@ -12,7 +12,7 @@ export const meta = {
   name: "Kubai Duotone",
   author: "kubai087",
   license: "MIT AND OFL-1.1",
-  count: 814,
+  count: 822,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */
@@ -24,6 +24,7 @@ export const Abacus = "abacus" as const;
 export const Accessibility = "accessibility" as const;
 export const ActionCamera = "action-camera" as const;
 export const Activity = "activity" as const;
+export const AdultContent = "adult-content" as const;
 export const AirConditioner = "air-conditioner" as const;
 export const Airplay = "airplay" as const;
 export const AlarmClock = "alarm-clock" as const;
@@ -192,16 +193,23 @@ export const ClipboardX = "clipboard-x" as const;
 export const Clock = "clock" as const;
 export const ClockCheck = "clock-check" as const;
 export const Cloud = "cloud" as const;
+export const CloudAlert = "cloud-alert" as const;
+export const CloudBackup = "cloud-backup" as const;
 export const CloudCheck = "cloud-check" as const;
+export const CloudCog = "cloud-cog" as const;
 export const CloudDownload = "cloud-download" as const;
 export const CloudFog = "cloud-fog" as const;
 export const CloudLightning = "cloud-lightning" as const;
+export const CloudLock = "cloud-lock" as const;
 export const CloudMoon = "cloud-moon" as const;
+export const CloudOff = "cloud-off" as const;
 export const CloudRain = "cloud-rain" as const;
 export const CloudSnow = "cloud-snow" as const;
 export const CloudSun = "cloud-sun" as const;
 export const CloudSunRain = "cloud-sun-rain" as const;
+export const CloudSync = "cloud-sync" as const;
 export const CloudUpload = "cloud-upload" as const;
+export const CloudX = "cloud-x" as const;
 export const Clover = "clover" as const;
 export const Cocktail = "cocktail" as const;
 export const Code = "code" as const;

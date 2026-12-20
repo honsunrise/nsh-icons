@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-token-branded-part1"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Web3 Icons Branded for NSH: publisher SVG documents and static poses (part 1/2)"
 license = "MIT"
@@ -9,5 +9,5 @@ keywords = ["nsh", "nshm", "icons", "svg", "native"]
 categories = ["gui", "graphics"]
 
 [dependencies]
-nsh-icons-core = { path = "../nsh-icons-core", version = "0.1.0", default-features = false }
+nsh-icons-core = { path = "../nsh-icons-core", version = "0.2.0", default-features = false }
 

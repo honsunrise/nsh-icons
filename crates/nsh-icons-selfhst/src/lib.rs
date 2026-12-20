@@ -1,4 +1,4 @@
-//! Publisher collection `selfhst` (selfh.st/icons).
+//! Publisher collection `selfhst` (selfh.st/icons), merged from 2 data packages.
 //! 
 //! The icon assets are CC-BY-4.0 (https://github.com/selfhst/icons/blob/2102cc3ccf73394541eab751c1bc8f35deb79e06/LICENSE), sourced from
 //! https://github.com/selfhst/icons. Retained license text and attribution are in `NOTICE` and
@@ -36,12 +36,6 @@ pub use nsh_icons_core::{Collection, CollectionMeta, Glyph, Icon, Rgb, icon_set}
 #[cfg(feature = "nsh")]
 pub use nsh_icons_core::{icon, icon_with, labeled_icon, svg_icon};
 
-const INDEX: &[u8] = include_bytes!("../data/index.bin");
-const NAMES: &[u8] = include_bytes!("../data/names.bin");
-const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
-
-const CATEGORY_SETS: &[&[&str]] = &[&[]];
-
 const META: CollectionMeta = CollectionMeta {
     prefix: "selfhst",
     name: "selfh.st/icons",
@@ -56,8 +50,13 @@ const META: CollectionMeta = CollectionMeta {
     version: "4.0.3",
 };
 
-/// The `selfhst` collection (7377 icons).
-pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
+const PARTS: &[&Collection] = &[
+    &::nsh_icons_selfhst_part1::COLLECTION,
+    &::nsh_icons_selfhst_part2::COLLECTION,
+];
+
+/// The complete `selfhst` collection, merged from 2 data packages.
+pub static COLLECTION: Collection = Collection::merged(META, PARTS);
 
 #[cfg(feature = "nsh")]
 #[nsh_core::prelude::native_module("nsh-icons-selfhst/native")]

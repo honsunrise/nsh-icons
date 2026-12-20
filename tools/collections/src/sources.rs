@@ -1033,7 +1033,7 @@ fn icon_name(relative: &str, rule: &Value) -> Result<String, String> {
     {
         name = name[pos + 1..].to_string();
     }
-    if name.len() >= 4 && name[name.len() - 4..].eq_ignore_ascii_case(".svg") {
+    if name.len() >= 4 && name.as_bytes()[name.len() - 4..].eq_ignore_ascii_case(b".svg") {
         name.truncate(name.len() - 4);
     }
     if let Some(renames) = rule.get("rename").and_then(Value::as_array) {

@@ -225,35 +225,22 @@ fn normalize_global_text(text: &str) -> String {
 }
 
 fn build_global_search_line(record: &PackRecord) -> String {
-    let base = normalize_global_text(&record.name);
-    let mut seen: HashSet<String> = if base.is_empty() {
-        HashSet::new()
-    } else {
-        base.split(' ').map(String::from).collect()
-    };
-    let mut extras: Vec<String> = Vec::new();
-    let mut push_words = |raw: &str| {
+    let mut seen_segments: HashSet<String> = HashSet::new();
+    let mut parts: Vec<String> = Vec::new();
+    let mut push_segment = |raw: &str| {
         let norm = normalize_global_text(raw);
-        if norm.is_empty() {
-            return;
-        }
-        for word in norm.split(' ') {
-            if !word.is_empty() && seen.insert(word.to_string()) {
-                extras.push(word.to_string());
-            }
+        if !norm.is_empty() && seen_segments.insert(norm.clone()) {
+            parts.push(norm);
         }
     };
+    push_segment(&record.name);
     for cat in &record.categories {
-        push_words(cat);
+        push_segment(cat);
     }
     if !record.search_tags.is_empty() {
-        push_words(&record.search_tags);
+        push_segment(&record.search_tags);
     }
-    let combined = if extras.is_empty() {
-        base
-    } else {
-        format!("{base} {}", extras.join(" ")).trim().to_string()
-    };
+    let combined = parts.join(" ");
     if record.animated {
         format!("\x01{combined}")
     } else {
@@ -831,7 +818,7 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                     .map_err(|e| format!("{prefix}: invalid UTF-8 icon name: {e}"))?
                     .to_string();
                 let raw = pay_buf[raw_off..raw_off + raw_len].to_vec();
-                let still = if static_len > 0 {
+                let still = if static_len > 0 && !(static_off == raw_off && static_len == raw_len) {
                     Some(pay_buf[static_off..static_off + static_len].to_vec())
                 } else {
                     None
@@ -923,19 +910,8 @@ pub fn run(_args: &[String]) -> Result<(), String> {
         Ok(())
     };
 
-    let kubai_lic_text = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-ICONS"))
-        .map_err(|e| format!("read kubai LICENSE-ICONS: {e}"))?;
-    write_license_pack(
-        "kubai",
-        &[
-            "Wrapper code is MIT; Kubai icon font and SVG artwork are licensed under SIL OFL 1.1."
-                .to_string(),
-            "Retain the OFL 1.1 license text and copyright notice when redistributing.".to_string(),
-            "Do not sell the icon font software by itself; bundling/embedding with software is permitted."
-                .to_string(),
-        ],
-        &kubai_lic_text,
-    )?;
+    let (kubai_obligations, kubai_lic_text) = build_kubai_license_bundle(&root)?;
+    write_license_pack("kubai", &kubai_obligations, &kubai_lic_text)?;
 
     if let Some(map) = policy_json["collections"].as_object() {
         for (prefix, entry) in map {
@@ -1036,4 +1012,75 @@ pub fn run(_args: &[String]) -> Result<(), String> {
     );
 
     Ok(())
+}
+
+fn build_kubai_license_bundle(root: &Path) -> Result<(Vec<String>, String), String> {
+    let icons_mit = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-ICONS"))
+        .map_err(|e| format!("read kubai LICENSE-ICONS: {e}"))?;
+    let jb_ofl = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-JETBRAINS-MONO"))
+        .map_err(|e| format!("read kubai LICENSE-JETBRAINS-MONO: {e}"))?;
+    let noto_ofl = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-NOTO"))
+        .map_err(|e| format!("read kubai LICENSE-NOTO: {e}"))?;
+    let obligations = vec![
+        "Wrapper code, Kubai SVG icon artwork, and the derived palette algorithm are licensed under MIT (LICENSE / LICENSE-ICONS)."
+            .to_string(),
+        "Embedded glyph paths for text-bearing icons are derived from JetBrains Mono and Noto Sans CJK under SIL OFL 1.1."
+            .to_string(),
+        "Retain the MIT copyright notices and SIL OFL 1.1 license texts when redistributing; do not sell the underlying font software by itself."
+            .to_string(),
+    ];
+    let text = format!(
+        "=== Kubai Icons & Palette Algorithm (MIT — LICENSE-ICONS) ===\n\n{}\n\n\
+         === JetBrains Mono Glyph Paths (SIL OFL 1.1 — LICENSE-JETBRAINS-MONO) ===\n\n{}\n\n\
+         === Noto Sans CJK Glyph Paths (SIL OFL 1.1 — LICENSE-NOTO) ===\n\n{}\n",
+        icons_mit.trim(),
+        jb_ofl.trim(),
+        noto_ofl.trim(),
+    );
+    Ok((obligations, text))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kubai_license_bundle_accurately_separates_mit_artwork_and_ofl_font_glyphs() {
+        let root = repo_root();
+        let (obligations, text) = build_kubai_license_bundle(&root).unwrap();
+        assert!(
+            obligations
+                .iter()
+                .any(|o| o.contains("Kubai SVG icon artwork") && o.contains("MIT")),
+            "obligations must attribute Kubai SVG artwork to MIT: {obligations:?}"
+        );
+        assert!(
+            obligations
+                .iter()
+                .any(|o| o.contains("JetBrains Mono") && o.contains("SIL OFL 1.1")),
+            "obligations must attribute font glyph paths to SIL OFL 1.1: {obligations:?}"
+        );
+        assert!(text.contains("MIT License"));
+        assert!(text.contains("LICENSE-JETBRAINS-MONO"));
+        assert!(text.contains("LICENSE-NOTO"));
+        assert!(text.contains("SIL OPEN FONT LICENSE"));
+    }
+
+    #[test]
+    fn global_search_line_preserves_repeated_words_in_compound_phrases() {
+        let rec = PackRecord {
+            name: "fold-horizontal".to_string(),
+            categories: vec!["arrows".to_string()],
+            search_tags: "左右折叠 arrow right and line vertical and arrow left".to_string(),
+            tone: String::new(),
+            raw: Vec::new(),
+            still: None,
+            animated: true,
+            loops: false,
+        };
+        let line = build_global_search_line(&rec);
+        assert!(line.starts_with('\x01'));
+        assert!(line.contains("arrow right"), "missing 'arrow right' in {line}");
+        assert!(line.contains("arrow left"), "missing 'arrow left' in {line}");
+    }
 }

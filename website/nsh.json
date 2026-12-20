@@ -1,7 +1,7 @@
 {
   "name": "nsh-icons",
   "id": "dev.nsh.icons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "rust": "native",
   "root": "App",
   "appearance": "light",

@@ -34,7 +34,7 @@ fn kebab_gp(value: &str) -> String {
 
 fn stem_svg(file: &str) -> &str {
     let base = file.rsplit_once('/').map_or(file, |(_, f)| f);
-    if base.len() >= 4 && base[base.len() - 4..].eq_ignore_ascii_case(".svg") {
+    if base.len() >= 4 && base.as_bytes()[base.len() - 4..].eq_ignore_ascii_case(b".svg") {
         &base[..base.len() - 4]
     } else {
         base

@@ -3,7 +3,7 @@
 use super::{chrome_icons::Lucide, components as ui, content_horizontal_pad};
 use crate::{
     i18n, model,
-    state::{SiteState, wide},
+    state::{SiteState, docked_inspector, wide},
     theme,
 };
 use nsh_base::{SelectItem, SelectValue};
@@ -62,7 +62,10 @@ pub fn global_bar(
                                 .child(
                                     view()
                                         .style_with(move |s| {
-                                            if wide() { s.w(px(180.0)) } else { s }
+                                            let balance_spacer = wide()
+                                                && (!(state.inspect.get() && docked_inspector())
+                                                    || window().width.0 >= 1360.0);
+                                            if balance_spacer { s.w(px(180.0)) } else { s }
                                         })
                                         .flex_shrink_0()
                                         .flex_row()
@@ -91,9 +94,6 @@ pub fn global_bar(
                                 ))
                                 .child(
                                     view()
-                                        .style_with(move |s| {
-                                            if wide() { s.w(px(180.0)) } else { s }
-                                        })
                                         .flex_shrink_0()
                                         .flex_row()
                                         .items_center()

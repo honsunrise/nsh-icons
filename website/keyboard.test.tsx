@@ -38,6 +38,9 @@ test("Inspector shows Install above Code, playback controls, scrubber, and motio
   await app.waitFor("id:theme-light");
   await app.waitFor("id:theme-system");
   await app.waitFor("id:theme-dark");
+  await app.press("id:theme-dark");
+  await app.press("id:theme-light");
+  await app.press("id:theme-system");
   await app.press("label:Dark");
   await app.press("label:Light");
   await app.press("label:System");
@@ -197,6 +200,19 @@ test("Narrow viewport falls back to modal inspector sheet and mobile top bar sta
   await app.waitFor("text:abacus");
   await app.press("label:Close icon details");
   await app.waitFor("id:detail", { state: "gone" });
+
+  const dockedNarrow = await open(".", { platform: "macos", width: 1024, height: 900 });
+  await dockedNarrow.waitFor("label:Kubai icon, folder");
+  await dockedNarrow.press("label:Kubai icon, folder");
+  await dockedNarrow.waitFor("id:inspector-dock");
+  await dockedNarrow.waitFor("id:detail");
+  await dockedNarrow.type("id:search-input", "arrow");
+  await dockedNarrow.waitFor("id:inspector-dock");
+  await dockedNarrow.waitFor("id:search-sets-bar");
+  await dockedNarrow.waitFor("id:search-clear");
+  await dockedNarrow.press("id:search-clear");
+  await dockedNarrow.waitFor("id:search-sets-bar", { state: "gone" });
+  await dockedNarrow.waitFor("id:inspector-dock");
 
   const mobile = await open(".", { platform: "macos", width: 375, height: 812 });
   await mobile.waitFor("id:global-bar");

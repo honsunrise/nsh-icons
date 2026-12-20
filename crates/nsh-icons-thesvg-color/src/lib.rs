@@ -1,4 +1,4 @@
-//! Publisher collection `thesvg-color` (theSVG Color), merged from 4 data packages.
+//! Publisher collection `thesvg-color` (theSVG Color), merged from 5 data packages.
 //! 
 //! The icon assets are CC0-1.0 AND Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-ND-2.0 AND CC-BY-ND-4.0 AND CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND CC-BY-NC-SA-3.0 AND CC-BY-NC-ND-4.0 AND GPL-3.0 AND GPL-3.0-only AND GPL-3.0-or-later AND GPL-2.0 AND GPL-2.0-only AND GPL-2.0-or-later AND AGPL-3.0 AND AGPL-3.0-only AND AGPL-3.0-or-later AND LGPL-3.0 AND LGPL-2.1 AND Unlicense (https://github.com/glincker/thesvg/blob/82ece06f1410dded11763d87e901ab4bf5ada321/src/data/icons.json), sourced from
 //! https://github.com/glincker/thesvg. Retained license text and attribution are in `NOTICE` and
@@ -55,9 +55,10 @@ const PARTS: &[&Collection] = &[
     &::nsh_icons_thesvg_color_part2::COLLECTION,
     &::nsh_icons_thesvg_color_part3::COLLECTION,
     &::nsh_icons_thesvg_color_part4::COLLECTION,
+    &::nsh_icons_thesvg_color_part5::COLLECTION,
 ];
 
-/// The complete `thesvg-color` collection, merged from 4 data packages.
+/// The complete `thesvg-color` collection, merged from 5 data packages.
 pub static COLLECTION: Collection = Collection::merged(META, PARTS);
 
 #[cfg(feature = "nsh")]

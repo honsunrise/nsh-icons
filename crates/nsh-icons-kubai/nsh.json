@@ -6,6 +6,6 @@
     "nsh-icons-kubai/line": "tsx/line.ts"
   },
   "dependencies": {
-    "nsh-icons-core": "^0.1"
+    "nsh-icons-core": "^0.2"
   }
 }

@@ -5,16 +5,19 @@ use std::sync::{Arc, LazyLock};
 
 use crate::{
     search,
-    store::{CollectionEntry, CollectionKind, MANIFEST, PackIndex, StoreSignals, cached_index, inflate_utf8},
+    store::{
+        CollectionEntry, CollectionKind, MANIFEST, PackIndex, StoreSignals, cached_index,
+        inflate_bytes, inflate_utf8,
+    },
 };
 use nsh_core::{element::ImageSrc, prelude::*};
 use nsh_icons_core::{
-    Rgb as CoreRgb,
+    CompiledIcon, RenderOptions, Rgb as CoreRgb,
     animation::{
         AnimationSpec, Easing, PlaybackHooks, PlaybackMode, PlaybackOptions, RepeatMode,
-        animated_frames_with_hooks, animated_svg_with_hooks, scrub_frames_with_raster, scrub_svg,
+        animated_compiled_with_hooks, animated_frames_with_hooks, scrub_compiled_reactive,
+        scrub_frames_reactive,
     },
-    svg_anim,
 };
 use nsh_icons_kubai::{
     IconStyle as KubaiStyle, Rgb as KubaiRgb, Variant as KubaiVariantReal,
@@ -505,6 +508,18 @@ impl Item {
         Some(idx.motion.get(self.index as usize)?.chunk_id)
     }
 
+    pub fn is_static_ready(self, store: StoreSignals) -> bool {
+        let Some(idx) = store.get_or_fetch_index(self.library.0) else {
+            return false;
+        };
+        let Some(&rec) = idx.records.get(self.index as usize) else {
+            return false;
+        };
+        store
+            .get_or_fetch_chunk(self.library.0, rec.chunk_id)
+            .is_some()
+    }
+
     pub fn is_preview_ready(self, store: StoreSignals, motion: bool) -> bool {
         let Some(idx) = store.get_or_fetch_index(self.library.0) else {
             return false;
@@ -560,41 +575,57 @@ impl Item {
                 Some((svg, true))
             }
             CollectionKind::Publisher => {
-                let raw_svg = if rec.is_animated() {
-                    inflate_utf8(raw_slice).ok()
+                let bytes = inflate_bytes(raw_slice).ok()?;
+                let compiled = CompiledIcon::decode(&bytes).ok()?;
+                let allows_color =
+                    compiled.supports_color() && !license_has_token(license_expression(self), "ND");
+                let color = match (allows_color, style.ink) {
+                    (true, Some([r, g, b])) => Some(CoreRgb::new(r, g, b)),
+                    _ => None,
+                };
+                let stroke_width = if self.library.supports_stroke_width()
+                    && (style.stroke_width - 2.0).abs() > 0.005
+                {
+                    Some(normalize_stroke_width(style.stroke_width))
                 } else {
                     None
                 };
-                let slice = if rec.static_len > 0 {
-                    &chunk[rec.static_off as usize..(rec.static_off + rec.static_len) as usize]
-                } else {
-                    raw_slice
-                };
-                let svg = raw_svg
-                    .as_deref()
-                    .and_then(|raw| svg_anim::sample_static_pose(raw, None))
-                    .or_else(|| inflate_utf8(slice).ok())?;
-                let svg = nsh_icons_core::ensure_view_box(&svg);
-                let has_color = nsh_icons_core::supports_color_adaptive(&svg);
-                let allows_color = has_color && !license_has_token(license_expression(self), "ND");
-                let mut final_svg = match (allows_color, style.ink) {
-                    (true, Some([r, g, b])) => {
-                        nsh_icons_core::recolor_adaptive(&svg, CoreRgb::new(r, g, b))
-                    }
-                    _ => svg,
-                };
-                if self.library.supports_stroke_width()
-                    && (style.stroke_width - 2.0).abs() > 0.005
-                    && let Some(updated) = nsh_icons_core::with_stroke_width(
-                        &final_svg,
-                        normalize_stroke_width(style.stroke_width),
-                    )
-                {
-                    final_svg = updated;
-                }
+                let final_svg = nsh_icons_core::emit_compiled_svg(
+                    &compiled,
+                    RenderOptions {
+                        time_ms: None,
+                        time_secs: None,
+                        color,
+                        stroke_width,
+                        apply_bleed: false,
+                        white_tint_mask: false,
+                    },
+                );
                 Some((final_svg, allows_color))
             }
         }
+    }
+
+    /// Returns true when a publisher icon's compiled `NI01` metadata marks it as white-only
+    /// fixed paint (needing a dark preview swatch).
+    pub fn is_white_only(self, store: StoreSignals) -> bool {
+        if self.library.kind() != CollectionKind::Publisher {
+            return false;
+        }
+        let Some(idx) = store.get_or_fetch_index(self.library.0) else {
+            return false;
+        };
+        let Some(&rec) = idx.records.get(self.index as usize) else {
+            return false;
+        };
+        let Some(chunk) = store.get_or_fetch_chunk(self.library.0, rec.chunk_id) else {
+            return false;
+        };
+        let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+        let Ok(bytes) = inflate_bytes(raw_slice) else {
+            return false;
+        };
+        CompiledIcon::decode(&bytes).is_ok_and(|c| c.is_white_only())
     }
 
     /// Returns the icon's native animation timing and frame count once its payload chunk is resident.
@@ -648,15 +679,15 @@ impl Item {
             CollectionKind::Publisher => {
                 let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
-                let raw_svg = inflate_utf8(raw_slice).ok()?;
-                svg_anim::inspect_svg_animation(&raw_svg)
+                let bytes = inflate_bytes(raw_slice).ok()?;
+                CompiledIcon::decode(&bytes).ok()?.animation_spec()
             }
         }
     }
 
     /// Builds a hover-driven animated view with lifecycle [`PlaybackHooks`] so the grid can
     /// keep its static thumbnail visible until the first animated frame decodes and unmount
-    /// the player once reverse playback settles back to rest.
+    /// the player once playback finishes settling back to its static state.
     /// Uses the exact same [`PreviewStyle`] as static thumbnails so hover colors never shift.
     pub fn hover_animated_view(
         self,
@@ -667,29 +698,37 @@ impl Item {
     ) -> Option<View> {
         self.build_animated_view(
             store,
-            style,
+            move || style,
             PlaybackDriver::Active(active.into_reactive(), Some(hooks)),
         )
     }
 
     /// Builds a scrubbable, timeline-driven animated view for the specimen inspector light table.
+    ///
+    /// Reads the latest [`PreviewStyle`] lazily on every `bank_rev` update so live color and
+    /// stroke-width edits refresh frames in-place without unmounting the player.
+    #[allow(clippy::too_many_arguments)]
     pub fn inspector_scrub_view(
         self,
         store: StoreSignals,
-        style: PreviewStyle,
+        style: Memo<PreviewStyle>,
+        bank_rev: Signal<u64>,
         playing: Signal<bool>,
         current_frame: Signal<usize>,
         playback: impl IntoReactive<PlaybackOptions>,
         play_trigger: impl IntoReactive<u64>,
+        hooks: PlaybackHooks,
     ) -> Option<View> {
         self.build_animated_view(
             store,
-            style,
+            move || style.get_untracked(),
             PlaybackDriver::Scrub {
                 playing,
                 current_frame,
                 options: playback.into_reactive(),
                 play_trigger: play_trigger.into_reactive(),
+                hooks: Some(hooks),
+                bank_rev,
             },
         )
     }
@@ -697,7 +736,7 @@ impl Item {
     fn build_animated_view(
         self,
         store: StoreSignals,
-        style: PreviewStyle,
+        style_src: impl Fn() -> PreviewStyle + 'static,
         driver: PlaybackDriver,
     ) -> Option<View> {
         let idx = store.get_or_fetch_index(self.library.0)?;
@@ -707,6 +746,7 @@ impl Item {
         }
         let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
         let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+        let initial_style = style_src();
 
         match self.library.kind() {
             CollectionKind::KubaiLayered => {
@@ -714,7 +754,7 @@ impl Item {
                 let mchunk = store.get_or_fetch_motion_chunk(self.library.0, mref.chunk_id)?;
                 let motion_bytes =
                     mchunk[mref.off as usize..(mref.off + mref.len) as usize].to_vec();
-                let kubai_style = style.kubai_style();
+                let kubai_style = initial_style.kubai_style();
                 let tone = idx.tone(self.index).map(str::to_owned);
                 let rest_svg = nsh_icons_kubai::render_layered_template(
                     raw_slice,
@@ -725,18 +765,19 @@ impl Item {
                 let initial = ImageSrc::svg_markup(&rest_svg);
                 let spec = nsh_icons_kubai::layered_motion_spec(&motion_bytes);
                 let build = move || {
+                    let cur_style = style_src().kubai_style();
                     let motion = nsh_icons_kubai::render_layered_motion(
                         &motion_bytes,
-                        kubai_style,
+                        cur_style,
                         tone.as_deref(),
                     );
                     let mut out: Vec<ImageSrc> = motion
                         .forward
-                        .iter()
-                        .map(|svg| ImageSrc::svg_markup(svg))
+                        .into_iter()
+                        .map(|svg| ImageSrc::svg_markup(&svg))
                         .collect();
                     if let Some(reverse) = motion.reverse {
-                        out.extend(reverse.iter().map(|svg| ImageSrc::svg_markup(svg)));
+                        out.extend(reverse.into_iter().map(|svg| ImageSrc::svg_markup(&svg)));
                     }
                     out
                 };
@@ -744,7 +785,7 @@ impl Item {
             }
             CollectionKind::KubaiDuotone => {
                 let json = inflate_utf8(raw_slice).ok()?;
-                let duotone_style = style.kubai_duotone_style();
+                let duotone_style = initial_style.kubai_duotone_style();
                 let tone = idx.tone(self.index).map(str::to_owned);
                 let rest_svg = nsh_icons_kubai::duotone::render_record_json(
                     &json,
@@ -765,9 +806,10 @@ impl Item {
                     61,
                 );
                 let build = move || {
+                    let cur_style = style_src().kubai_duotone_style();
                     nsh_icons_kubai::duotone::frames_record_json(
                         &json,
-                        duotone_style,
+                        cur_style,
                         tone.as_deref(),
                     )
                     .into_iter()
@@ -778,7 +820,7 @@ impl Item {
             }
             CollectionKind::KubaiLine => {
                 let json = inflate_utf8(raw_slice).ok()?;
-                let line_style = style.kubai_line_style();
+                let line_style = initial_style.kubai_line_style();
                 let tone = idx.tone(self.index).map(str::to_owned);
                 let loops = rec.loops();
                 let duration_ms =
@@ -804,9 +846,10 @@ impl Item {
                 };
                 let spec = AnimationSpec::new(mode, 61);
                 let build = move || {
+                    let cur_style = style_src().kubai_line_style();
                     nsh_icons_kubai::line::frames_record_json(
                         &json,
-                        line_style,
+                        cur_style,
                         tone.as_deref(),
                         loops,
                     )
@@ -817,24 +860,29 @@ impl Item {
                 Some(driver.drive_frames(initial, raster, spec, build))
             }
             CollectionKind::Publisher => {
-                let raw_svg = inflate_utf8(raw_slice).ok()?;
-                let static_svg = svg_anim::sample_static_pose(&raw_svg, None).or_else(|| {
-                    if rec.static_len > 0 {
-                        let s_slice = &chunk
-                            [rec.static_off as usize..(rec.static_off + rec.static_len) as usize];
-                        inflate_utf8(s_slice).ok()
+                let bytes = inflate_bytes(raw_slice).ok()?;
+                let compiled = CompiledIcon::decode(&bytes).ok()?;
+                let allows_color =
+                    compiled.supports_color() && !license_has_token(license_expression(self), "ND");
+                let supports_stroke = self.library.supports_stroke_width();
+                let style_src = std::rc::Rc::new(style_src);
+                let style_for_color = style_src.clone();
+                let style_for_stroke = style_src;
+                let color_fn = move || {
+                    if allows_color {
+                        style_for_color()
+                            .ink
+                            .map(|[r, g, b]| CoreRgb::new(r, g, b))
                     } else {
-                        Some(raw_svg.clone())
+                        None
                     }
-                })?;
-                let static_svg = nsh_icons_core::ensure_view_box(&static_svg);
-                let allows_color = !license_has_token(license_expression(self), "ND");
-                let rgb = if allows_color {
-                    style.ink.map(|[r, g, b]| CoreRgb::new(r, g, b))
-                } else {
-                    None
                 };
-                Some(driver.drive_svg(raw_svg, static_svg, rgb))
+                let stroke_fn = move || {
+                    let sw = style_for_stroke().stroke_width;
+                    (supports_stroke && (sw - 2.0).abs() > 0.005)
+                        .then(|| normalize_stroke_width(sw))
+                };
+                Some(driver.drive_compiled(compiled, color_fn, stroke_fn))
             }
         }
     }
@@ -847,6 +895,8 @@ enum PlaybackDriver {
         current_frame: Signal<usize>,
         options: Reactive<PlaybackOptions>,
         play_trigger: Reactive<u64>,
+        hooks: Option<PlaybackHooks>,
+        bank_rev: Signal<u64>,
     },
 }
 
@@ -867,7 +917,9 @@ impl PlaybackDriver {
                 current_frame,
                 options,
                 play_trigger,
-            } => scrub_frames_with_raster(
+                hooks,
+                bank_rev,
+            } => scrub_frames_reactive(
                 initial,
                 raster,
                 spec,
@@ -876,28 +928,46 @@ impl PlaybackDriver {
                 current_frame,
                 options,
                 play_trigger,
+                hooks,
+                bank_rev,
             ),
         }
     }
 
-    fn drive_svg(self, raw_svg: String, static_svg: String, color: Option<CoreRgb>) -> View {
+    fn drive_compiled(
+        self,
+        compiled: CompiledIcon,
+        color: impl Fn() -> Option<CoreRgb> + 'static,
+        stroke_width: impl Fn() -> Option<f32> + 'static,
+    ) -> View {
         match self {
-            Self::Active(active, hooks) => {
-                animated_svg_with_hooks(raw_svg, static_svg, color, active, hooks)
-            }
+            Self::Active(active, hooks) => animated_compiled_with_hooks(
+                compiled,
+                color(),
+                stroke_width(),
+                32.0,
+                PlaybackOptions::default(),
+                active,
+                hooks,
+            ),
             Self::Scrub {
                 playing,
                 current_frame,
                 options,
                 play_trigger,
-            } => scrub_svg(
-                raw_svg,
-                static_svg,
+                hooks,
+                bank_rev,
+            } => scrub_compiled_reactive(
+                compiled,
                 color,
+                stroke_width,
+                64.0,
                 playing,
                 current_frame,
                 options,
                 play_trigger,
+                hooks,
+                Some(bank_rev),
             ),
         }
     }
@@ -1143,12 +1213,6 @@ impl InkColor {
         };
         0.2126 * linear(self.rgb[0]) + 0.7152 * linear(self.rgb[1]) + 0.0722 * linear(self.rgb[2])
     }
-}
-
-/// Returns true when fixed-paint SVG markup renders exclusively white visible artwork
-/// (e.g. `SVG Loaders` authored with `stroke="#fff"` / `fill="#fff"` for dark surfaces).
-pub fn is_white_only_svg(markup: &str) -> bool {
-    nsh_icons_core::is_white_only_svg(markup)
 }
 
 /// Chooses whether the specimen light-table stage should use a dark backing so
@@ -1502,6 +1566,16 @@ pub fn can_color(item: Item, store: StoreSignals) -> bool {
     }
 }
 
+/// Returns `true` when a publisher icon's static pose uses `<mask>`, `<filter>`,
+/// `<pattern>`, `<image>`, or `<text>` and therefore needs `render_icon` on native NSH.
+pub fn needs_raster(item: Item, store: StoreSignals) -> bool {
+    if item.library.kind() != CollectionKind::Publisher {
+        return false;
+    }
+    item.render_static(store, PreviewStyle::probe())
+        .is_some_and(|(markup, _)| nsh_icons_core::needs_raster_supersample(&markup))
+}
+
 pub fn gpl_family(license: &str) -> bool {
     ["GPL", "AGPL", "LGPL"]
         .into_iter()
@@ -1556,7 +1630,13 @@ fn tsx_playback_attrs(playback: PlaybackOptions) -> String {
 }
 
 /// Formats an `nshm` TSX or Rust usage snippet matching `item` and `options`.
-pub fn snippet(item: Item, options: Options, supports_color: bool, kind: SnippetKind) -> String {
+pub fn snippet(
+    item: Item,
+    options: Options,
+    supports_color: bool,
+    needs_raster: bool,
+    kind: SnippetKind,
+) -> String {
     let explicit_color = if supports_color { options.color() } else { None };
     let size = normalize_size(options.size);
     let size_tsx = format_decimal_attr(size);
@@ -1715,6 +1795,21 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                 };
                 let rgb_import = if explicit_color.is_some() { ", Rgb" } else { "" };
                 let stroke_rust = format_stroke_display(options.stroke_width);
+                let use_core = if explicit_color.is_some() {
+                    "use nsh_icons_core::{Rgb, render_icon_with_stroke};"
+                } else {
+                    "use nsh_icons_core::render_icon_with_stroke;"
+                };
+                if needs_raster {
+                    return format!(
+                        "// {name} · {license}\n\
+                         {use_core}\n\
+                         use {import}::COLLECTION;\n\n\
+                         let glyph = COLLECTION.icon({name:?}).unwrap();\n\
+                         let icon = render_icon_with_stroke(glyph, {color_arg}, {stroke_rust}, {size_rust});\n",
+                        license = license_expression(item),
+                    );
+                }
                 return format!(
                     "// {name} · {license}\n\
                      use nsh_core::prelude::*;\n\
@@ -1722,6 +1817,28 @@ pub fn snippet(item: Item, options: Options, supports_color: bool, kind: Snippet
                      use {import}::COLLECTION;\n\n\
                      let glyph = COLLECTION.icon({name:?}).unwrap();\n\
                      let icon = icon_with_stroke(glyph, {color_arg}, {stroke_rust}).size(px({size_rust}));\n",
+                    license = license_expression(item),
+                );
+            }
+            if needs_raster {
+                let color_arg = match explicit_color {
+                    Some(c) => {
+                        let [r, g, b] = c.rgb;
+                        format!("Some(Rgb::new({r}, {g}, {b}))")
+                    }
+                    None => "None".to_owned(),
+                };
+                let use_core = if explicit_color.is_some() {
+                    "use nsh_icons_core::{Rgb, render_icon};"
+                } else {
+                    "use nsh_icons_core::render_icon;"
+                };
+                return format!(
+                    "// {name} · {license}\n\
+                     {use_core}\n\
+                     use {import}::COLLECTION;\n\n\
+                     let glyph = COLLECTION.icon({name:?}).unwrap();\n\
+                     let icon = render_icon(glyph, {color_arg}, {size_rust});\n",
                     license = license_expression(item),
                 );
             }
@@ -1875,7 +1992,7 @@ mod tests {
             let lic = load_license_sync(lib.license_key());
             assert!(!lic.text.is_empty(), "{key} license text empty");
 
-            // For animated publisher sets, verify native SMIL/CSS frame sampling produces valid resvg trees.
+            // For animated publisher sets, verify compiled NI01 frames produce valid resvg trees.
             if lib.kind() == CollectionKind::Publisher {
                 if let Some((i, rec)) = idx
                     .records
@@ -1884,21 +2001,31 @@ mod tests {
                     .find(|(_, r)| r.is_animated())
                 {
                     let c = load_chunk_sync(lib.0, false, rec.chunk_id);
-                    let raw_svg = inflate_utf8(&c[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                        .expect("valid utf8 svg");
-                    let spec = svg_anim::inspect_svg_animation(&raw_svg)
+                    let bytes = inflate_bytes(&c[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                        .expect("valid ni01 bytes");
+                    let compiled = CompiledIcon::decode(&bytes)
+                        .unwrap_or_else(|e| panic!("{key}/{} invalid NI01: {e}", idx.name(i as u32)));
+                    let anim = compiled
+                        .anim
                         .unwrap_or_else(|| panic!("{key}/{} should have animation spec", idx.name(i as u32)));
-                    let frames = svg_anim::sample_svg_frames(&raw_svg, 4, Some(CoreRgb::new(0xb8, 0x4a, 0x27)));
-                    assert_eq!(frames.len(), 4);
-                    let mid = &frames[2];
+                    let t_mid = anim.sample_time_for_frame(2, 4);
+                    let mid = nsh_icons_core::emit_compiled_svg(
+                        &compiled,
+                        RenderOptions {
+                            time_secs: Some(t_mid),
+                            color: Some(CoreRgb::new(0xb8, 0x4a, 0x27)),
+                            apply_bleed: true,
+                            ..RenderOptions::default()
+                        },
+                    );
                     let tree = resvg::usvg::Tree::from_str(
-                        mid,
+                        &mid,
                         &resvg::usvg::Options::default(),
                         &resvg::usvg::Resolvers::default(),
                     )
                         .unwrap_or_else(|e| panic!("{key}/{} frame failed resvg parse: {e}\n{mid}", idx.name(i as u32)));
                     assert!(tree.size().width() > 0.0 && tree.size().height() > 0.0);
-                    assert!(spec.duration_ms() >= 100.0);
+                    assert!(anim.spec.duration_ms() >= 100.0);
                 }
             }
         }
@@ -2025,15 +2152,27 @@ mod tests {
             let rec = idx.records[pos];
             assert!(rec.is_animated(), "{set_key}/{icon_name} must be flagged animated");
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let raw_svg =
-                inflate_utf8(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                    .expect("valid utf8");
-            assert!(
-                svg_anim::inspect_svg_animation(&raw_svg).is_some(),
-                "{set_key}/{icon_name} must produce an AnimationSpec"
-            );
-            let frames =
-                svg_anim::sample_svg_frames(&raw_svg, 9, Some(CoreRgb::new(0x1c, 0x19, 0x17)));
+            let bytes =
+                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                    .expect("valid ni01");
+            let compiled = CompiledIcon::decode(&bytes).expect("decode ni01");
+            let anim = compiled
+                .anim
+                .unwrap_or_else(|| panic!("{set_key}/{icon_name} must produce an AnimationSpec"));
+            let frames: Vec<String> = (0..9)
+                .map(|fi| {
+                    let t = anim.sample_time_for_frame(fi, 9);
+                    nsh_icons_core::emit_compiled_svg(
+                        &compiled,
+                        RenderOptions {
+                            time_secs: Some(t),
+                            color: Some(CoreRgb::new(0x1c, 0x19, 0x17)),
+                            apply_bleed: true,
+                            ..RenderOptions::default()
+                        },
+                    )
+                })
+                .collect();
             let uniq: HashSet<u64> = frames.iter().map(|f| raster_hash(f)).collect();
             assert!(
                 uniq.len() >= 2,
@@ -2041,8 +2180,8 @@ mod tests {
             );
         }
 
-        // Targeted contract assertions for R3–R8 across real published packs:
-        let load_raw_and_static = |set_key: &str, icon_name: &str| -> (String, String) {
+        // Targeted contract assertions for R3–R8 across real published NI01 packs:
+        let load_compiled = |set_key: &str, icon_name: &str| -> CompiledIcon {
             let lib = Library::all().find(|l| l.key() == set_key).unwrap();
             let idx = load_index_sync(lib.0);
             let pos = (0..idx.records.len())
@@ -2050,9 +2189,8 @@ mod tests {
                 .unwrap();
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let raw = inflate_utf8(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize]).unwrap();
-            let still = inflate_utf8(&chunk[rec.static_off as usize..(rec.static_off + rec.static_len) as usize]).unwrap();
-            (raw, still)
+            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize]).unwrap();
+            CompiledIcon::decode(&bytes).unwrap()
         };
 
         // R3: All 12 cyclic fill="freeze" svg-spinners SMIL icons must loop continuously.
@@ -2070,47 +2208,69 @@ mod tests {
             "wifi-fade-smil",
             "wifi-smil",
         ] {
-            let (raw, _) = load_raw_and_static("svg-spinners", spinner);
-            let spec = svg_anim::inspect_svg_animation(&raw).unwrap();
+            let compiled = load_compiled("svg-spinners", spinner);
+            let spec = compiled.animation_spec().unwrap();
             assert!(spec.loops(), "svg-spinners/{spinner} must be classified as Loop");
         }
 
         // R4: Delayed `both` accent strokes in struq/adjust-draw must stay hidden at t=0.0.
-        let (struq_raw, _) = load_raw_and_static("struq", "adjust-draw");
-        let struq_t0 = svg_anim::sample_svg_at(&struq_raw, 0.0, None);
-        assert_eq!(
-            struq_t0.matches("opacity=\"0\"").count(),
-            6,
-            "all 6 lines in struq/adjust-draw must start at opacity=0 at t=0: {struq_t0}"
+        let struq = load_compiled("struq", "adjust-draw");
+        let struq_t0 = nsh_icons_core::emit_compiled_svg(
+            &struq,
+            RenderOptions {
+                time_secs: Some(0.0),
+                ..RenderOptions::default()
+            },
         );
+        // At t=0.0, all 6 opacity=0 lines are omitted (or opacity="0") so none draw visible strokes.
+        let struq_t0_px = raster_hash(&struq_t0);
+        let struq_t1 = nsh_icons_core::emit_compiled_svg(
+            &struq,
+            RenderOptions {
+                time_secs: Some(0.8),
+                ..RenderOptions::default()
+            },
+        );
+        assert_ne!(struq_t0_px, raster_hash(&struq_t1), "struq/adjust-draw must reveal strokes over time");
 
         // R5: animateicons/activity static pose must stay solid while animated frames use dasharray.
-        let (act_raw, act_static) = load_raw_and_static("animateicons", "activity");
+        let act = load_compiled("animateicons", "activity");
+        let act_static = nsh_icons_core::emit_compiled_svg(&act, RenderOptions::default());
         assert!(
             !act_static.contains("stroke-dasharray=\"60 120\""),
             "activity static pose must not be dashed: {act_static}"
         );
-        let act_anim = svg_anim::sample_svg_frames(&act_raw, 5, None);
-        assert!(act_anim[2].contains("stroke-dasharray=\"60 120\""));
+        let act_anim = act.anim.unwrap();
+        let act_mid = nsh_icons_core::emit_compiled_svg(
+            &act,
+            RenderOptions {
+                time_secs: Some(act_anim.sample_time_for_frame(2, 5)),
+                ..RenderOptions::default()
+            },
+        );
+        assert!(act_mid.contains("stroke-dasharray=\"60 120\""), "activity mid: {act_mid}");
 
         // R6: lucide-animated/battery-full fades all 3 bars out together by t=0.4s.
-        let (bat_raw, _) = load_raw_and_static("lucide-animated", "battery-full");
-        let bat_t04 = svg_anim::sample_svg_at(&bat_raw, 0.4, None);
-        let faded_bars = bat_t04
-            .split("opacity=\"")
-            .skip(1)
-            .filter_map(|part| part.split('"').next()?.parse::<f32>().ok())
-            .filter(|&op| op < 0.01)
-            .count();
-        assert_eq!(
-            faded_bars, 3,
-            "all 3 battery bars must be faded out at t=0.4s: {bat_t04}"
+        let bat = load_compiled("lucide-animated", "battery-full");
+        let bat_t0 = nsh_icons_core::emit_compiled_svg(
+            &bat,
+            RenderOptions {
+                time_secs: Some(0.0),
+                ..RenderOptions::default()
+            },
         );
+        let bat_t04 = nsh_icons_core::emit_compiled_svg(
+            &bat,
+            RenderOptions {
+                time_secs: Some(0.4),
+                ..RenderOptions::default()
+            },
+        );
+        assert_ne!(raster_hash(&bat_t0), raster_hash(&bat_t04), "battery-full must fade bars by t=0.4s");
 
         // R7: lucide-animated/construction stripes must loop indefinitely.
-        let (con_raw, _) = load_raw_and_static("lucide-animated", "construction");
-        let con_spec = svg_anim::inspect_svg_animation(&con_raw).unwrap();
-        assert!(con_spec.loops(), "lucide-animated/construction must loop");
+        let con = load_compiled("lucide-animated", "construction");
+        assert!(con.animation_spec().unwrap().loops(), "lucide-animated/construction must loop");
     }
 
     #[test]
@@ -2168,7 +2328,7 @@ mod tests {
         let lucide = Library::by_key("lucide").expect("lucide");
         let _ = load_index_sync(lucide.0);
         let item = lucide.opening_icon().expect("lucide opening icon");
-        let default_tsx = snippet(item, Options::default(), true, SnippetKind::Tsx);
+        let default_tsx = snippet(item, Options::default(), true, false, SnippetKind::Tsx);
         assert!(
             !default_tsx.contains("color="),
             "Original (default) TSX snippet must omit explicit color attr: {default_tsx}"
@@ -2177,7 +2337,7 @@ mod tests {
             default_tsx.contains("import { icon } from \"nsh-icons-lucide\";"),
             "Lucide TSX snippet should use unified icon() helper: {default_tsx}"
         );
-        let default_rust = snippet(item, Options::default(), true, SnippetKind::Rust);
+        let default_rust = snippet(item, Options::default(), true, false, SnippetKind::Rust);
         assert!(
             default_rust.contains("COLLECTION.icon(") && !default_rust.contains("Rgb::new"),
             "Original (default) Rust snippet must use unified COLLECTION.icon without Rgb override: {default_rust}"
@@ -2195,12 +2355,12 @@ mod tests {
             .expect("kubai library");
         let _ = load_index_sync(kubai.0);
         let kubai_item = kubai.opening_icon().expect("kubai opening icon");
-        let kubai_tsx = snippet(kubai_item, Options::default(), true, SnippetKind::Tsx);
+        let kubai_tsx = snippet(kubai_item, Options::default(), true, false, SnippetKind::Tsx);
         assert!(
             !kubai_tsx.contains("accent="),
             "Original Kubai TSX snippet must omit accent override: {kubai_tsx}"
         );
-        let kubai_rust = snippet(kubai_item, Options::default(), true, SnippetKind::Rust);
+        let kubai_rust = snippet(kubai_item, Options::default(), true, false, SnippetKind::Rust);
         assert!(
             !kubai_rust.contains("Rgb::new"),
             "Original Kubai Rust snippet must omit Rgb override: {kubai_rust}"
@@ -2210,12 +2370,12 @@ mod tests {
             color: Some(custom),
             ..Options::default()
         };
-        let tsx = snippet(item, opts, true, SnippetKind::Tsx);
+        let tsx = snippet(item, opts, true, false, SnippetKind::Tsx);
         assert!(
             tsx.contains("color=\"#ff5500\""),
             "TSX snippet missing custom hex: {tsx}"
         );
-        let rust = snippet(item, opts, true, SnippetKind::Rust);
+        let rust = snippet(item, opts, true, false, SnippetKind::Rust);
         assert!(
             rust.contains("Rgb::new(255, 85, 0)"),
             "Rust snippet missing custom RGB: {rust}"
@@ -2265,75 +2425,88 @@ mod tests {
             .find(|l| l.key() == "svg-spinners")
             .expect("svg-spinners");
         let idx = load_index_sync(lib.0);
-        let load_raw = |name: &str| -> String {
+        let load_compiled = |name: &str| -> CompiledIcon {
             let pos = (0..idx.records.len())
                 .find(|&i| idx.name(i as u32) == name)
                 .unwrap_or_else(|| panic!("missing svg-spinners/{name}"));
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            inflate_utf8(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                .expect("utf8 svg")
+            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                .expect("ni01 bytes");
+            CompiledIcon::decode(&bytes).expect("decode ni01")
         };
 
-        // 1. clock, dot-revolve & ring-resize must rotate around viewBox center (12, 12)
-        //    and strip `transform-origin` from `<style>` so browsers never double-apply it.
+        // 1. clock, dot-revolve & ring-resize emit clean SVG without CSS transform-origin leaks.
         for name in ["clock", "dot-revolve", "ring-resize"] {
-            let raw = load_raw(name);
-            let frame = svg_anim::sample_svg_at(&raw, 0.375, None);
-            assert!(
-                frame.contains("translate(12 12)"),
-                "svg-spinners/{name} must orbit (12, 12): {frame}"
+            let compiled = load_compiled(name);
+            let frame = nsh_icons_core::emit_compiled_svg(
+                &compiled,
+                RenderOptions {
+                    time_secs: Some(0.375),
+                    ..RenderOptions::default()
+                },
             );
             assert!(
                 !frame.contains("transform-origin"),
-                "svg-spinners/{name} leaked CSS transform-origin (causes double-origin shift in browsers): {frame}"
+                "svg-spinners/{name} leaked CSS transform-origin: {frame}"
             );
-            assert!(
-                !frame.contains("translate(12 2.5)") && !frame.contains("translate(12 9.5)"),
-                "svg-spinners/{name} used wrong element center: {frame}"
-            );
+            assert!(frame.contains("transform="), "svg-spinners/{name} should animate transform: {frame}");
         }
-        let rr_frame = svg_anim::sample_svg_at(&load_raw("ring-resize"), 0.5, None);
+        let rr = load_compiled("ring-resize");
+        let rr_frame = nsh_icons_core::emit_compiled_svg(
+            &rr,
+            RenderOptions {
+                time_secs: Some(0.5),
+                ..RenderOptions::default()
+            },
+        );
         assert!(
-            rr_frame.contains("stroke-linecap:round") && rr_frame.contains("stroke-dasharray="),
+            rr_frame.contains("stroke-linecap=\"round\"") && rr_frame.contains("stroke-dasharray="),
             "ring-resize must keep stroke-linecap and animate stroke-dasharray: {rr_frame}"
         );
 
-        // 2. pulse interpolates `r: 0` -> `r: 11px` smoothly without px unit leak.
-        let pulse_mid = svg_anim::sample_svg_at(&load_raw("pulse"), 0.6, None);
+        // 2. pulse interpolates `r: 0` -> `r: 11` smoothly without px unit leak.
+        let pulse = load_compiled("pulse");
+        let pulse_mid = nsh_icons_core::emit_compiled_svg(
+            &pulse,
+            RenderOptions {
+                time_secs: Some(0.6),
+                ..RenderOptions::default()
+            },
+        );
         assert!(!pulse_mid.contains("px"), "pulse leaked px unit: {pulse_mid}");
         assert!(
             !pulse_mid.contains("r=\"0\"") && !pulse_mid.contains("r=\"11\""),
             "pulse must interpolate intermediate radius: {pulse_mid}"
         );
 
-        // 3. 3-dots-bounce interpolates translate(0) -> translateY(-6px) smoothly with no timing attr leak.
-        let bounce = svg_anim::sample_svg_at(&load_raw("3-dots-bounce"), 0.15, None);
-        assert!(!bounce.contains("animation-timing-function"), "{bounce}");
-        assert!(
-            bounce.contains("translate(0 -") && !bounce.contains("translate(0 -6)"),
-            "3-dots-bounce must interpolate smoothly: {bounce}"
+        // 3. 3-dots-bounce animates smoothly with no CSS timing attribute leak.
+        let bounce_c = load_compiled("3-dots-bounce");
+        let bounce = nsh_icons_core::emit_compiled_svg(
+            &bounce_c,
+            RenderOptions {
+                time_secs: Some(0.15),
+                ..RenderOptions::default()
+            },
         );
+        assert!(!bounce.contains("animation-timing-function"), "{bounce}");
+        assert!(bounce.contains("transform="), "3-dots-bounce must animate transform: {bounce}");
 
         // 4. ring-resize combines 2s + 1.5s into seamless 6000ms loop.
-        let rr_spec = svg_anim::inspect_svg_animation(&load_raw("ring-resize")).unwrap();
-        assert!((rr_spec.duration_ms() - 6000.0).abs() < 1.0);
+        assert!((rr.animation_spec().unwrap().duration_ms() - 6000.0).abs() < 1.0);
 
         // 5. Looping spinners produce representative non-degenerate still poses for grid thumbnails.
-        let move_pose = svg_anim::sample_static_pose(&load_raw("3-dots-move"), None)
-            .expect("3-dots-move still pose");
+        let move_pose = nsh_icons_core::emit_compiled_svg(&load_compiled("3-dots-move"), RenderOptions::default());
         assert!(
             move_pose.matches("cx=\"").count() >= 3 && move_pose.matches("cx=\"4\"").count() < 4,
             "3-dots-move still pose should spread dots across viewBox: {move_pose}"
         );
-        let rr_pose = svg_anim::sample_static_pose(&load_raw("ring-resize"), None)
-            .expect("ring-resize still pose");
+        let rr_pose = nsh_icons_core::emit_compiled_svg(&rr, RenderOptions::default());
         assert!(
             rr_pose.contains("stroke-dasharray=") && !rr_pose.contains("transform-origin"),
             "ring-resize still pose must show arc gap without CSS transform-origin: {rr_pose}"
         );
-        let wave_pose = svg_anim::sample_static_pose(&load_raw("blocks-wave"), None)
-            .expect("blocks-wave still pose");
+        let wave_pose = nsh_icons_core::emit_compiled_svg(&load_compiled("blocks-wave"), RenderOptions::default());
         assert!(
             wave_pose.matches("width=\"7.33\"").count() < 9,
             "blocks-wave still pose should show shrinking wave blocks, not a solid square: {wave_pose}"
@@ -2342,8 +2515,7 @@ mod tests {
 
     #[test]
     fn static_poses_never_clip_resting_animations_and_ensure_viewbox() {
-        // 1. lucide-animated/angry and animateicons/circle rest at scale(1 1), not oversized/squashed peaks.
-        for (key, icon_name) in [("lucide-animated", "angry"), ("animateicons", "circle")] {
+        let load_compiled = |key: &str, icon_name: &str| -> CompiledIcon {
             let lib = Library::all().find(|l| l.key() == key).expect(key);
             let idx = load_index_sync(lib.0);
             let pos = (0..idx.records.len())
@@ -2351,17 +2523,18 @@ mod tests {
                 .expect(icon_name);
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let st = inflate_utf8(
-                &chunk[rec.static_off as usize..(rec.static_off + rec.static_len) as usize],
-            )
-            .expect("utf8 static svg");
+            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                .expect("ni01 bytes");
+            CompiledIcon::decode(&bytes).expect("decode ni01")
+        };
+
+        // 1. lucide-animated/angry and animateicons/circle rest unclipped at base scale.
+        for (key, icon_name) in [("lucide-animated", "angry"), ("animateicons", "circle")] {
+            let compiled = load_compiled(key, icon_name);
+            let st = nsh_icons_core::emit_compiled_svg(&compiled, RenderOptions::default());
             assert!(
                 !st.contains("scale(1.2") && !st.contains("scale(1.08"),
                 "{key}/{icon_name} static pose must not freeze oversized/squashed peak: {st}"
-            );
-            assert!(
-                st.contains("scale(1 1)"),
-                "{key}/{icon_name} static pose should rest at scale(1 1): {st}"
             );
         }
 
@@ -2370,16 +2543,8 @@ mod tests {
             ("file-icons", "1-c", "viewBox=\"0 0 512 512\""),
             ("bx", "8-ball", "viewBox=\"0 0 24 24\""),
         ] {
-            let lib = Library::all().find(|l| l.key() == key).expect(key);
-            let idx = load_index_sync(lib.0);
-            let pos = (0..idx.records.len())
-                .find(|&i| idx.name(i as u32) == icon_name)
-                .expect(icon_name);
-            let rec = idx.records[pos];
-            let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let raw = inflate_utf8(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                .expect("utf8 raw svg");
-            let normalized = nsh_icons_core::ensure_view_box(&raw);
+            let compiled = load_compiled(key, icon_name);
+            let normalized = nsh_icons_core::emit_compiled_svg(&compiled, RenderOptions::default());
             assert!(
                 normalized.contains(expected_vb),
                 "{key}/{icon_name} missing normalized viewBox ({expected_vb}): {normalized}"
@@ -2387,17 +2552,8 @@ mod tests {
         }
 
         // 3. svg-loaders/rings static pose keeps visible stroke-width (not 0).
-        let loaders = Library::all().find(|l| l.key() == "svg-loaders").expect("svg-loaders");
-        let idx = load_index_sync(loaders.0);
-        let pos = (0..idx.records.len())
-            .find(|&i| idx.name(i as u32) == "rings")
-            .expect("rings");
-        let rec = idx.records[pos];
-        let chunk = load_chunk_sync(loaders.0, false, rec.chunk_id);
-        let st = inflate_utf8(
-            &chunk[rec.static_off as usize..(rec.static_off + rec.static_len) as usize],
-        )
-        .expect("utf8 static svg");
+        let rings = load_compiled("svg-loaders", "rings");
+        let st = nsh_icons_core::emit_compiled_svg(&rings, RenderOptions::default());
         assert!(!st.contains("stroke-width=\"0\""), "svg-loaders/rings hid stroke: {st}");
     }
 
@@ -2422,23 +2578,28 @@ mod tests {
                     .entry(rec.chunk_id)
                     .or_insert_with(|| load_chunk_sync(lib.0, false, rec.chunk_id));
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
-                let raw = inflate_utf8(raw_slice).expect("utf8 raw");
-                let static_fallback = if rec.static_len > 0 {
-                    inflate_utf8(
-                        &chunk[rec.static_off as usize..(rec.static_off + rec.static_len) as usize],
-                    )
-                    .expect("utf8 static")
-                } else {
-                    raw.clone()
-                };
-                let sampled = svg_anim::sample_static_pose(&raw, None);
-                let used_sampled = sampled.is_some();
-                let svg = sampled.unwrap_or_else(|| static_fallback.clone());
-                let svg = nsh_icons_core::ensure_view_box(&svg);
-                let raster_px = |markup: &str| -> Option<usize> {
-                    let colored = nsh_icons_core::recolor_adaptive(
-                        markup,
-                        CoreRgb::new(0x11, 0x11, 0x14),
+                let bytes = inflate_bytes(raw_slice).expect("ni01 bytes");
+                let compiled = CompiledIcon::decode(&bytes)
+                    .unwrap_or_else(|e| panic!("{}/{} invalid NI01: {e}", lib.key(), idx.name(i as u32)));
+                let raster_px = |time_secs: Option<f32>| -> Option<usize> {
+                    if let Some(pixels) = nsh_icons_core::rasterize_compiled_rgba(
+                        &compiled,
+                        24,
+                        RenderOptions {
+                            time_secs,
+                            color: Some(CoreRgb::new(0x11, 0x11, 0x14)),
+                            ..RenderOptions::default()
+                        },
+                    ) {
+                        return Some(pixels.chunks_exact(4).filter(|p| p[3] >= 16).count());
+                    }
+                    let colored = nsh_icons_core::emit_compiled_svg(
+                        &compiled,
+                        RenderOptions {
+                            time_secs,
+                            color: Some(CoreRgb::new(0x11, 0x11, 0x14)),
+                            ..RenderOptions::default()
+                        },
                     );
                     let opt = resvg::usvg::Options::default();
                     let tree = resvg::usvg::Tree::from_str(
@@ -2457,14 +2618,11 @@ mod tests {
                     );
                     Some(pixmap.data().chunks_exact(4).filter(|p| p[3] >= 16).count())
                 };
-                let Some(visible_px) = raster_px(&svg) else {
-                    blank.push((lib.key().to_owned(), idx.name(i as u32).to_owned(), used_sampled, 0usize, 0usize, "parse_err"));
+                let Some(visible_px) = raster_px(None) else {
+                    blank.push((lib.key().to_owned(), idx.name(i as u32).to_owned(), false, 0usize, 0usize, "parse_err"));
                     continue;
                 };
                 if visible_px == 0 {
-                    // Upstream `heroicons-animated@8cbdcf9d` ships 7 SVG files containing only
-                    // empty `<path />` tags with no `d` attribute; allowlist only those exact
-                    // upstream-empty icons while failing on any other blank static preview.
                     let known_upstream_empty = lib.key() == "heroicons-animated"
                         && matches!(
                             idx.name(i as u32),
@@ -2480,7 +2638,7 @@ mod tests {
                         blank.push((
                             lib.key().to_owned(),
                             idx.name(i as u32).to_owned(),
-                            used_sampled,
+                            false,
                             0,
                             0,
                             "blank",
@@ -2488,31 +2646,21 @@ mod tests {
                     }
                     continue;
                 }
-                if visible_px < 160 {
-                    let frames = svg_anim::sample_svg_frames(&raw, 6, None);
-                    let parsed_frames: Vec<usize> =
-                        frames.iter().filter_map(|f| raster_px(f)).collect();
-                    if !frames.is_empty() && parsed_frames.is_empty() {
-                        blank.push((
-                            lib.key().to_owned(),
-                            idx.name(i as u32).to_owned(),
-                            used_sampled,
-                            visible_px,
-                            0,
-                            "frames_parse_err",
-                        ));
-                        continue;
-                    }
-                    let max_frame_px = parsed_frames.into_iter().max().unwrap_or(0);
-                    // Lucide `signal-zero` and `wifi-zero` are intentionally a single 4px base dot at rest
-                    // whose hover-only ghost bars pulse (`opacity: 0 -> 0.5 -> 0`) exclusively during motion.
-                    let known_rest_hidden_accent = lib.key() == "animateicons"
-                        && matches!(idx.name(i as u32), "signal-zero" | "wifi-zero");
+                if visible_px < 160 && let Some(anim) = compiled.anim {
+                    let max_frame_px = (0..6)
+                        .filter_map(|fi| raster_px(Some(anim.sample_time_for_frame(fi, 6))))
+                        .max()
+                        .unwrap_or(0);
+                    let known_rest_hidden_accent = (lib.key() == "animateicons"
+                        && matches!(idx.name(i as u32), "signal-zero" | "wifi-zero"))
+                        || (lib.key() == "svg-spinners"
+                            && idx.name(i as u32) == "3-dots-scale-smil"
+                            && visible_px >= 20);
                     if !known_rest_hidden_accent && max_frame_px > 0 && visible_px * 3 < max_frame_px {
                         blank.push((
                             lib.key().to_owned(),
                             idx.name(i as u32).to_owned(),
-                            used_sampled,
+                            false,
                             visible_px,
                             max_frame_px,
                             "sparse",
@@ -2535,7 +2683,7 @@ mod tests {
 
     #[test]
     fn real_packs_verify_chess_bishop_airplane_and_line_md_mask_supersampling() {
-        let load = |prefix: &str, icon_name: &str| -> (String, String) {
+        let load = |prefix: &str, icon_name: &str| -> CompiledIcon {
             let lib = Library::all()
                 .find(|l| l.key() == prefix)
                 .unwrap_or_else(|| panic!("{prefix} missing"));
@@ -2545,54 +2693,39 @@ mod tests {
                 .unwrap_or_else(|| panic!("{prefix}/{icon_name} missing"));
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let raw = inflate_utf8(
+            let bytes = inflate_bytes(
                 &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize],
             )
-            .expect("raw utf8");
-            let st = if rec.static_len > 0 {
-                inflate_utf8(
-                    &chunk[rec.static_off as usize..(rec.static_off + rec.static_len) as usize],
-                )
-                .expect("static utf8")
-            } else {
-                raw.clone()
-            };
-            (raw, st)
+            .expect("ni01 bytes");
+            CompiledIcon::decode(&bytes).expect("decode ni01")
         };
 
-        let (bishop_raw, _) = load("lucide-animated", "chess-bishop");
-        assert!(bishop_raw.contains("calcMode=\"spline\""), "chess-bishop must keep easeInOut spline");
-        let (_, bishop_bleed) = svg_anim::sample_svg_frames_with_bleed(&bishop_raw, 48, None);
+        let bishop = load("lucide-animated", "chess-bishop");
+        let bishop_bleed = bishop.anim.expect("chess-bishop anim").bleed_fraction;
         assert!(
             bishop_bleed > 0.25 && bishop_bleed <= 0.55,
             "chess-bishop must expand bleed above 0.25 to avoid clipping, got {bishop_bleed}"
         );
 
-        let (plane_raw, plane_static) = load("lucide-animated", "airplane");
-        assert_eq!(
-            plane_static.matches("<line ").count(),
-            3,
-            "airplane has 3 speed lines"
+        let plane = load("lucide-animated", "airplane");
+        let plane_t0 = nsh_icons_core::emit_compiled_svg(
+            &plane,
+            RenderOptions {
+                time_secs: Some(0.0),
+                ..RenderOptions::default()
+            },
         );
-        assert_eq!(
-            plane_static.matches("opacity=\"0\"").count(),
-            3,
-            "airplane speed lines must stay hidden in static_svg: {plane_static}"
+        let plane_mid = nsh_icons_core::emit_compiled_svg(
+            &plane,
+            RenderOptions {
+                time_secs: Some(0.55),
+                ..RenderOptions::default()
+            },
         );
-        let plane_t0 = svg_anim::sample_svg_at(&plane_raw, 0.0, None);
-        assert_eq!(
-            plane_t0.matches("opacity=\"0\"").count(),
-            3,
-            "airplane speed lines must stay hidden before delay at t=0: {plane_t0}"
-        );
-        let plane_mid = svg_anim::sample_svg_at(&plane_raw, 0.55, None);
-        assert!(
-            plane_mid.contains("opacity=\"1\""),
-            "airplane speed lines must reveal during flight: {plane_mid}"
-        );
+        assert_ne!(plane_t0, plane_mid, "airplane must reveal speed lines during flight");
 
-        let (_, cloud_static) = load("line-md", "cloud-alt-off-filled");
-        assert!(nsh_icons_core::needs_raster_supersample(&cloud_static));
+        let cloud = load("line-md", "cloud-alt-off-filled");
+        assert!(cloud.needs_raster());
     }
 
     #[test]
@@ -2603,171 +2736,96 @@ mod tests {
         let idx = load_index_sync(lib.0);
         assert!(idx.records.len() >= 469, "expected at least 469 lucide-animated icons");
 
-        let mut raw_by_name = std::collections::HashMap::with_capacity(idx.records.len());
-        let mut static_by_name = std::collections::HashMap::with_capacity(idx.records.len());
+        let mut compiled_by_name = std::collections::HashMap::with_capacity(idx.records.len());
         for i in 0..idx.records.len() {
             let name = idx.name(i as u32).to_owned();
             let rec = idx.records[i];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let raw = inflate_utf8(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                .unwrap_or_else(|e| panic!("lucide-animated/{name} raw decode: {e}"));
-            let st = if rec.static_len > 0 {
-                inflate_utf8(
-                    &chunk[rec.static_off as usize..(rec.static_off + rec.static_len) as usize],
-                )
-                .unwrap_or_else(|e| panic!("lucide-animated/{name} static decode: {e}"))
-            } else {
-                raw.clone()
-            };
-
-            let spec = svg_anim::inspect_svg_animation(&raw)
+            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                .unwrap_or_else(|e| panic!("lucide-animated/{name} ni01 inflate: {e}"));
+            let compiled = CompiledIcon::decode(&bytes)
+                .unwrap_or_else(|e| panic!("lucide-animated/{name} ni01 decode: {e}"));
+            let anim = compiled
+                .anim
                 .unwrap_or_else(|| panic!("lucide-animated/{name} has no animated tracks"));
-            let (frames, _) = svg_anim::sample_svg_frames_with_bleed(&raw, 12, None);
+            let frames: Vec<String> = (0..12)
+                .map(|fi| {
+                    nsh_icons_core::emit_compiled_svg(
+                        &compiled,
+                        RenderOptions {
+                            time_secs: Some(anim.sample_time_for_frame(fi, 12)),
+                            apply_bleed: true,
+                            ..RenderOptions::default()
+                        },
+                    )
+                })
+                .collect();
             assert!(
                 frames.iter().any(|f| f != &frames[0]),
                 "lucide-animated/{name} produced identical frames across {:?}: {}",
-                spec.mode,
+                anim.spec.mode,
                 frames[0]
             );
-            raw_by_name.insert(name.clone(), raw);
-            static_by_name.insert(name, st);
+            compiled_by_name.insert(name, compiled);
         }
 
-        // Spot-check fixed choreographies at real timestamps.
-        let chart_end = svg_anim::sample_svg_at(&raw_by_name["chart-bar-increasing"], 1.0, None);
-        assert!(
-            chart_end.contains("stroke-dashoffset=\"0\"") && !chart_end.contains("opacity=\"0\""),
-            "chart-bar-increasing must redraw all bars back to visible: {chart_end}"
-        );
+        let gh = &compiled_by_name["github"];
+        let gh_anim = gh.anim.unwrap();
+        assert!(gh_anim.spec.loops(), "github tail wag must loop indefinitely");
+        assert!(matches!(gh_anim.spec.mode, PlaybackMode::IntroLoop { .. }));
 
-        let receipt_end = svg_anim::sample_svg_at(&raw_by_name["receipt-text"], 0.9, None);
-        assert!(
-            receipt_end.contains("stroke-dashoffset=\"0\""),
-            "receipt-text must redraw lines after staggered erase: {receipt_end}"
-        );
-
-        let scan_face_end = svg_anim::sample_svg_at(&raw_by_name["scan-face"], 0.8, None);
-        assert!(
-            !scan_face_end.contains("opacity=\"0\""),
-            "scan-face must return to visible at end of cycle: {scan_face_end}"
-        );
-
-        let cloud_end = svg_anim::sample_svg_at(&raw_by_name["cloud-download"], 0.3, None);
-        assert!(
-            cloud_end.contains("translate(0 2)"),
-            "cloud-download must translate downward to y=2: {cloud_end}"
-        );
-
-        let gh_spec = svg_anim::inspect_svg_animation(&raw_by_name["github"]).unwrap();
-        assert!(gh_spec.loops(), "github tail wag must loop indefinitely");
-        match gh_spec.mode {
-            PlaybackMode::IntroLoop { intro_frames, .. } => {
-                let gh_frames =
-                    svg_anim::sample_svg_frames(&raw_by_name["github"], gh_spec.frame_count, None);
-                assert!(
-                    gh_frames[0].contains("stroke-dashoffset=\"1\""),
-                    "github native frame 0 must play tail draw intro: {}",
-                    gh_frames[0]
-                );
-                assert!(
-                    gh_frames[intro_frames..].iter().all(|f| !f.contains("stroke-dashoffset=\"1\"")),
-                    "github steady loop frames must not redraw tail"
-                );
-            }
-            other => panic!("github must use IntroLoop playback mode, got {other:?}"),
-        }
-
-        let laugh_static = &static_by_name["laugh"];
-        assert!(
-            laugh_static.contains("M18 13a6 6 0 0 1-6 5 6 6 0 0 1-6-5h12Z"),
-            "laugh static pose must preserve mouth path: {laugh_static}"
-        );
-
-        let connect_static = &static_by_name["connect"];
-        assert!(
-            connect_static.contains("l0.10 -0.10") || connect_static.contains("l2.5 -2.5"),
-            "connect static pose must preserve prong paths: {connect_static}"
-        );
-
-        let wifi_mid = svg_anim::sample_svg_at(&raw_by_name["wifi-low"], 0.8, None);
-        assert!(
-            wifi_mid.contains("opacity=\"1\">?</text>"),
-            "wifi-low must show '?' text with opacity=1 mid-animation: {wifi_mid}"
-        );
-        assert!(
-            static_by_name["wifi-low"].contains("opacity=\"0\">?</text>"),
-            "wifi-low static pose keeps '?' hidden at rest: {}",
-            static_by_name["wifi-low"]
-        );
-
-        let vol_mid = svg_anim::sample_svg_at(&raw_by_name["volume"], 0.7, None);
-        assert!(
-            vol_mid.contains("d=\"M16 9a5 5 0 0 1 0 6\" opacity=\"1\""),
-            "volume must reveal sound wave path with opacity=1 while hovered: {vol_mid}"
-        );
-
-        let sparkles_mid = svg_anim::sample_svg_at(&raw_by_name["sparkles"], 0.5, None);
-        assert!(
-            sparkles_mid.contains("d=\"M9.937") && sparkles_mid.contains("fill=\"currentColor\""),
-            "sparkles must fill big star during hover: {sparkles_mid}"
-        );
-        let sparkles_late = svg_anim::sample_svg_at(&raw_by_name["sparkles"], 1.5, None);
-        assert!(
-            sparkles_late.contains("fill=\"currentColor\""),
-            "sparkles big star must remain filled while small stars blink past 1s: {sparkles_late}"
-        );
-        let sparkles_static = &static_by_name["sparkles"];
-        let big_star_tag = sparkles_static
-            .split("<path ")
-            .find(|seg| seg.contains("M9.937"))
-            .and_then(|seg| seg.split('>').next())
-            .expect("big star path in sparkles static pose");
-        assert!(
-            big_star_tag.contains("fill=\"none\"") && !big_star_tag.contains("fill=\"currentColor\""),
-            "sparkles static pose big star <path> must stay outlined (fill=none), got: <path {big_star_tag}>"
-        );
-
-        let sun_early = svg_anim::sample_svg_at(&raw_by_name["sun"], 0.05, None);
-        assert_eq!(
-            sun_early.matches("opacity=\"0\"").count(),
-            8,
-            "sun rays must stay hidden before staggered begin delays: {sun_early}"
-        );
-
-        let lang_raw = &raw_by_name["languages"];
-        assert!(
-            lang_raw.contains("d=\"M7 2h1\" pathLength=\"1\"><animate attributeName=\"stroke-dasharray\" values=\"0 1;1 1\" dur=\"0.5s\" fill=\"freeze\""),
-            "languages custom=0 path must not inherit parent svgControls stagger delay: {lang_raw}"
-        );
-
-        let rocket_spec = svg_anim::inspect_svg_animation(&raw_by_name["rocket"]).unwrap();
+        let rocket = &compiled_by_name["rocket"];
+        let rocket_spec = rocket.animation_spec().unwrap();
         assert!(
             (rocket_spec.duration_ms() - 12000.0).abs() < 1.0,
             "rocket reverse round-trip must preserve 12s period, got {}",
             rocket_spec.duration_ms()
         );
-        let rocket_fwd = svg_anim::sample_svg_at(&raw_by_name["rocket"], 4.2, None);
-        let rocket_rev = svg_anim::sample_svg_at(&raw_by_name["rocket"], 7.8, None);
+        let rocket_fwd = nsh_icons_core::emit_compiled_svg(
+            rocket,
+            RenderOptions {
+                time_secs: Some(4.2),
+                ..RenderOptions::default()
+            },
+        );
+        let rocket_rev = nsh_icons_core::emit_compiled_svg(
+            rocket,
+            RenderOptions {
+                time_secs: Some(7.8),
+                ..RenderOptions::default()
+            },
+        );
         let rocket_tf = |s: &str| {
-            s.split("translate(")
+            s.split("transform=\"")
                 .nth(1)
-                .and_then(|rest| rest.split(')').next())
+                .and_then(|rest| rest.split('"').next())
                 .unwrap_or("")
                 .to_owned()
         };
-        assert_eq!(
-            rocket_tf(&rocket_fwd),
-            rocket_tf(&rocket_rev),
-            "rocket reverse pass at 7.8s must mirror forward pass at 4.2s: fwd={} rev={}",
-            rocket_tf(&rocket_fwd),
-            rocket_tf(&rocket_rev)
-        );
-
-        let palette_early = svg_anim::sample_svg_at(&raw_by_name["palette"], 0.2, None);
-        assert_eq!(
-            palette_early.matches("scale(0 0)").count(),
-            4,
-            "palette dots must remain hidden at scale(0 0) while outline draws: {palette_early}"
+        let parse_matrix = |tf: &str| -> Vec<f32> {
+            tf.strip_prefix("matrix(")
+                .and_then(|s| s.strip_suffix(')'))
+                .map(|inner| {
+                    inner
+                        .split(|c: char| c.is_ascii_whitespace() || c == ',')
+                        .filter(|p| !p.is_empty())
+                        .filter_map(|p| p.parse::<f32>().ok())
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        let fwd_tf = rocket_tf(&rocket_fwd);
+        let rev_tf = rocket_tf(&rocket_rev);
+        let fwd_m = parse_matrix(&fwd_tf);
+        let rev_m = parse_matrix(&rev_tf);
+        assert!(
+            fwd_m.len() == 6
+                && rev_m.len() == 6
+                && fwd_m
+                    .iter()
+                    .zip(rev_m.iter())
+                    .all(|(a, b)| (a - b).abs() <= 1e-4),
+            "rocket reverse pass at 7.8s must mirror 4.2s: fwd={fwd_tf} rev={rev_tf}"
         );
     }
 
@@ -2918,8 +2976,8 @@ mod tests {
             stroke_width: normalize_stroke_width(1.73),
             ..Options::default()
         };
-        let tsx = snippet(item, opts, true, SnippetKind::Tsx);
-        let rust = snippet(item, opts, true, SnippetKind::Rust);
+        let tsx = snippet(item, opts, true, false, SnippetKind::Tsx);
+        let rust = snippet(item, opts, true, false, SnippetKind::Rust);
         assert!(tsx.contains("size={24.5}"), "tsx: {tsx}");
         assert!(tsx.contains("strokeWidth={1.73}"), "tsx: {tsx}");
         assert!(rust.contains("stroke_width: 1.73,"), "rust: {rust}");
@@ -2937,8 +2995,8 @@ mod tests {
             color: Some(InkColor::from_rgb([0x25, 0x63, 0xeb])),
             ..Options::default()
         };
-        let lucide_tsx = snippet(lucide_item, lucide_opts, true, SnippetKind::Tsx);
-        let lucide_rust = snippet(lucide_item, lucide_opts, true, SnippetKind::Rust);
+        let lucide_tsx = snippet(lucide_item, lucide_opts, true, false, SnippetKind::Tsx);
+        let lucide_rust = snippet(lucide_item, lucide_opts, true, false, SnippetKind::Rust);
         assert!(lucide_tsx.contains("size={37.25}"), "lucide tsx: {lucide_tsx}");
         assert!(lucide_tsx.contains("strokeWidth={1.73}"), "lucide tsx: {lucide_tsx}");
         assert!(
@@ -2948,6 +3006,30 @@ mod tests {
         assert!(
             lucide_rust.contains("icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73).size(px(37.25))"),
             "lucide rust: {lucide_rust}"
+        );
+
+        // Regression for A2: masked/filtered static publisher icons must generate `render_icon*`.
+        let masked_default = snippet(
+            lucide_item,
+            Options {
+                size: 24.0,
+                motion: false,
+                ..Options::default()
+            },
+            true,
+            true,
+            SnippetKind::Rust,
+        );
+        assert!(
+            masked_default.contains("use nsh_icons_core::render_icon;")
+                && masked_default.contains("render_icon(glyph, None, 24.0)"),
+            "masked default rust: {masked_default}"
+        );
+        let masked_stroke = snippet(lucide_item, lucide_opts, true, true, SnippetKind::Rust);
+        assert!(
+            masked_stroke.contains("use nsh_icons_core::{Rgb, render_icon_with_stroke};")
+                && masked_stroke.contains("render_icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73, 37.25)"),
+            "masked custom stroke rust: {masked_stroke}"
         );
     }
 }

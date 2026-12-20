@@ -1,4 +1,4 @@
-//! Publisher collection `fxemoji` (Firefox OS Emoji), merged from 2 data packages.
+//! Publisher collection `fxemoji` (Firefox OS Emoji).
 //! 
 //! The icon assets are CC-BY-4.0 (https://raw.githubusercontent.com/mozilla/fxemoji/270af343bee346d8221f87806d2b1eee0438431a/LICENSE.md), sourced from
 //! https://github.com/mozilla/fxemoji. Retained license text and attribution are in `NOTICE` and
@@ -36,6 +36,12 @@ pub use nsh_icons_core::{Collection, CollectionMeta, Glyph, Icon, Rgb, icon_set}
 #[cfg(feature = "nsh")]
 pub use nsh_icons_core::{icon, icon_with, labeled_icon, svg_icon};
 
+const INDEX: &[u8] = include_bytes!("../data/index.bin");
+const NAMES: &[u8] = include_bytes!("../data/names.bin");
+const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
+
+const CATEGORY_SETS: &[&[&str]] = &[&[], &["flags"], &["objects"], &["symbols"], &["nature"], &["people"], &["places"]];
+
 const META: CollectionMeta = CollectionMeta {
     prefix: "fxemoji",
     name: "Firefox OS Emoji",
@@ -50,13 +56,8 @@ const META: CollectionMeta = CollectionMeta {
     version: "0.0.2",
 };
 
-const PARTS: &[&Collection] = &[
-    &::nsh_icons_fxemoji_part1::COLLECTION,
-    &::nsh_icons_fxemoji_part2::COLLECTION,
-];
-
-/// The complete `fxemoji` collection, merged from 2 data packages.
-pub static COLLECTION: Collection = Collection::merged(META, PARTS);
+/// The `fxemoji` collection (1036 icons).
+pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]
 #[nsh_core::prelude::native_module("nsh-icons-fxemoji/native")]

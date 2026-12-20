@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "4.0.59",
 };
 
-/// The `token-branded` collection (1524 icons, part 2 of 2).
+/// The `token-branded` collection (1477 icons, part 2 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

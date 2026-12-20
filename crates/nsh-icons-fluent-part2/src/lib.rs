@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "1.1.345",
 };
 
-/// The `fluent` collection (8561 icons, part 2 of 2).
+/// The `fluent` collection (8221 icons, part 2 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use regex::Regex;
 use serde_json::{Map, Value, json};
 
@@ -359,12 +361,20 @@ Verify generated collection data against the bundled publisher inputs.\n\n\
     for (k, v) in extracted.info {
         info_obj.insert(k, v);
     }
+    let mut inputs_obj = Map::new();
+    for meta_file in ["data/simple-icons.json", "src/data/icons.json"] {
+        if access.files.contains_key(meta_file) {
+            let bytes = access.read(meta_file)?;
+            inputs_obj.insert(meta_file.to_string(), Value::String(BASE64.encode(&bytes)));
+        }
+    }
     let rebuilt = json!({
         "schema": snapshot["schema"],
         "prefix": prefix,
         "recipe": snapshot["recipe"],
         "source": snapshot["source"],
         "info": Value::Object(info_obj),
+        "inputs": Value::Object(inputs_obj),
         "icons": Value::Object(icons_obj),
         "aliases": Value::Object(extracted.aliases.into_iter().collect()),
         "categories": Value::Object(

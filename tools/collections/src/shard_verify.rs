@@ -69,6 +69,11 @@ pub fn shard_matches_records(
         expected_payload_offset += raw_len;
 
         match &record.static_pose {
+            None if record.is_animated => {
+                if static_offset != raw_offset || static_len != raw_len {
+                    return false;
+                }
+            }
             None => {
                 if static_offset != 0 || static_len != 0 {
                     return false;

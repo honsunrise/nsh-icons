@@ -12,6 +12,112 @@ use crate::util::{repo_root, run_cmd_capture, write_file_creating_parents};
 
 const KUBAI_REPO: &str = "https://github.com/kubai087/kubai-icons";
 
+/// Collections intentionally pinned to legacy major versions within a shared
+/// upstream repository whose default branch has moved to a newer major release.
+const FROZEN_LEGACY_PREFIXES: &[&str] = &[
+    "fa",
+    "fa-brands",
+    "fa-regular",
+    "fa-solid",
+    "fa6-brands",
+    "fa6-regular",
+    "fa6-solid",
+    "noto-v1",
+];
+
+fn is_frozen_collection(prefix: &str, entry: &Value) -> bool {
+    entry["source"]["frozen"].as_bool() == Some(true)
+        || FROZEN_LEGACY_PREFIXES.contains(&prefix)
+}
+
+fn parse_clean_version(raw: &str) -> Option<String> {
+    let trimmed = raw.trim().trim_start_matches(['v', 'V']);
+    let re = Regex::new(r"^\d+\.\d+(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?$").unwrap();
+    if re.is_match(trimmed) && trimmed != "0.0.0" {
+        Some(trimmed.to_string())
+    } else {
+        None
+    }
+}
+
+fn parse_version_from_ls_remote_tags(stdout: &str, target_sha: &str) -> Option<String> {
+    let mut best: Option<(Vec<u64>, String)> = None;
+    for line in stdout.lines() {
+        let mut parts = line.split_whitespace();
+        let (Some(sha), Some(refname)) = (parts.next(), parts.next()) else {
+            continue;
+        };
+        if !sha.eq_ignore_ascii_case(target_sha) {
+            continue;
+        }
+        let Some(tag) = refname.strip_prefix("refs/tags/") else {
+            continue;
+        };
+        let tag = tag.strip_suffix("^{}").unwrap_or(tag);
+        let Some(ver) = parse_clean_version(tag) else {
+            continue;
+        };
+        let key: Vec<u64> = ver
+            .split(['.', '-'])
+            .take(3)
+            .filter_map(|s| s.parse::<u64>().ok())
+            .collect();
+        if best.as_ref().is_none_or(|(bk, _)| key > *bk) {
+            best = Some((key, ver));
+        }
+    }
+    best.map(|(_, v)| v)
+}
+
+fn github_owner_repo(repository: &str) -> Option<(&str, &str)> {
+    let rest = repository
+        .trim_end_matches('/')
+        .trim_end_matches(".git")
+        .strip_prefix("https://github.com/")?;
+    let mut segs = rest.split('/');
+    let owner = segs.next().filter(|s| !s.is_empty())?;
+    let name = segs.next().filter(|s| !s.is_empty())?;
+    if segs.next().is_some() {
+        return None;
+    }
+    Some((owner, name))
+}
+
+fn resolve_upstream_version(
+    repository: &str,
+    revision: &str,
+    cwd: &Path,
+    tags_cache: &mut HashMap<String, String>,
+) -> Option<String> {
+    let tags_out = tags_cache
+        .entry(repository.to_string())
+        .or_insert_with(|| {
+            run_cmd_capture("git", &["ls-remote", "--tags", repository], cwd).unwrap_or_default()
+        });
+    if let Some(ver) = parse_version_from_ls_remote_tags(tags_out, revision) {
+        return Some(ver);
+    }
+    let (owner, repo) = github_owner_repo(repository)?;
+    for rel_path in ["package.json", "packages/core/package.json"] {
+        let url = format!("https://raw.githubusercontent.com/{owner}/{repo}/{revision}/{rel_path}");
+        let Ok(mut resp) = ureq::get(&url).call() else {
+            continue;
+        };
+        let Ok(body) = resp.body_mut().read_to_string() else {
+            continue;
+        };
+        let Ok(json) = serde_json::from_str::<Value>(&body) else {
+            continue;
+        };
+        if let Some(raw_ver) = json.get("version").and_then(Value::as_str)
+            && let Some(ver) = parse_clean_version(raw_ver)
+        {
+            return Some(ver);
+        }
+    }
+    None
+}
+
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdatedItem {
@@ -318,8 +424,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
         .ok_or("sources.json missing collections object")?
         .iter()
         .filter(|(_, entry)| entry["source"]["type"].as_str() == Some("git"))
+        .filter(|(prefix, entry)| {
+            only_set
+                .as_ref()
+                .map_or(!is_frozen_collection(prefix, entry), |set| {
+                    set.contains(*prefix)
+                })
+        })
         .map(|(prefix, _)| prefix.clone())
-        .filter(|prefix| only_set.as_ref().is_none_or(|set| set.contains(prefix)))
         .collect();
     git_prefixes.sort();
 
@@ -489,6 +601,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
     let result: Result<(), String> = (|| {
         let mut verified_publisher_prefixes: Vec<String> = Vec::new();
+        let mut tags_cache: HashMap<String, String> = HashMap::new();
         for mut candidate in candidate_git {
             let prefix = candidate.prefix.clone();
             let saved_sources = fs::read_to_string(&sources_path).map_err(|e| e.to_string())?;
@@ -549,6 +662,18 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 let mut next_sources = old_sources_json;
                 next_sources["collections"][&prefix]["source"]["revision"] =
                     Value::String(candidate.new_revision.clone());
+                let resolved_version = resolve_upstream_version(
+                    &candidate.repo,
+                    &candidate.new_revision,
+                    &root,
+                    &mut tags_cache,
+                );
+                if let Some(ref ver) = resolved_version
+                    && let Some(info_obj) =
+                        next_sources["collections"][&prefix]["info"].as_object_mut()
+                {
+                    info_obj.insert("version".to_string(), Value::String(ver.clone()));
+                }
                 let new_recipe = next_sources["collections"][&prefix].clone();
                 let mut out =
                     serde_json::to_string_pretty(&next_sources).map_err(|e| e.to_string())?;
@@ -604,7 +729,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
                     serde_json::from_str(&estimate_out).map_err(|e| e.to_string())?;
                 candidate.new_icons = extract_prefix_icon_count(&estimated, &prefix)
                     .or_else(|| cur_lock["collections"][&prefix]["icons"].as_u64());
-                candidate.new_version = candidate.old_version.clone();
+                candidate.new_version = resolved_version.or_else(|| candidate.old_version.clone());
 
                 Ok(())
             })();
@@ -815,5 +940,33 @@ mod tests {
             Some(2500)
         );
         assert_eq!(extract_prefix_icon_count(&estimated, "missing"), None);
+    }
+
+    #[test]
+    fn upstream_version_parsing_and_frozen_filter() {
+        let tags = "\
+aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\trefs/tags/v3.52.0\n\
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/tags/v3.52.0^{}\n\
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/tags/not-a-ver\n";
+        assert_eq!(
+            parse_version_from_ls_remote_tags(tags, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+                .as_deref(),
+            Some("3.52.0")
+        );
+        assert_eq!(parse_clean_version("0.0.0"), None);
+        assert_eq!(parse_clean_version("v16.40.0").as_deref(), Some("16.40.0"));
+        assert_eq!(
+            github_owner_repo("https://github.com/tabler/tabler-icons.git"),
+            Some(("tabler", "tabler-icons"))
+        );
+        assert!(is_frozen_collection("fa", &serde_json::json!({"source": {}})));
+        assert!(is_frozen_collection(
+            "custom",
+            &serde_json::json!({"source": {"frozen": true}})
+        ));
+        assert!(!is_frozen_collection(
+            "lucide",
+            &serde_json::json!({"source": {}})
+        ));
     }
 }

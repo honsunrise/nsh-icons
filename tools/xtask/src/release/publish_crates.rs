@@ -246,7 +246,9 @@ pub fn measure_packed_crate_bytes(
 
 pub fn is_user_facing_nshm_crate(name: &str) -> bool {
     let part_re = Regex::new(r"-part\d+$").unwrap();
-    name != "nsh-icons-catalog" && !part_re.is_match(name) && !name.ends_with("-motion")
+    name != "nsh-icons-catalog"
+        && !part_re.is_match(name)
+        && !name.ends_with("-motion")
 }
 
 fn extract_package_section(text: &str) -> String {
@@ -457,6 +459,11 @@ pub fn load_workspace_crates(root_dir: &Path) -> Result<HashMap<String, Workspac
                 exact_deps: exact_deps_set.into_iter().collect(),
             },
         );
+    }
+    let workspace_names: HashSet<String> = map.keys().cloned().collect();
+    for krate in map.values_mut() {
+        krate.deps.retain(|d| workspace_names.contains(d));
+        krate.exact_deps.retain(|d| workspace_names.contains(d));
     }
     Ok(map)
 }
@@ -908,12 +915,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
     );
 
     let mut published: Vec<String> = Vec::new();
+    let mut would_publish: Vec<String> = Vec::new();
     let mut already_published: Vec<String> = Vec::new();
     let mut rate_limited: Vec<String> = Vec::new();
     let mut deferred: Vec<String> = Vec::new();
     let mut failed: Vec<Value> = Vec::new();
 
-    let mut published_this_run = 0usize;
+    let mut processed_this_run = 0usize;
     let mut hit_rate_limit = false;
     let mut newly_published: HashSet<String> = HashSet::new();
 
@@ -926,7 +934,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         let budget_exhausted = wait_on_rate_limit
             && !dry_run
             && run_start.elapsed() + Duration::from_secs(60) >= max_runtime;
-        if hit_rate_limit || published_this_run >= max_publishes || budget_exhausted {
+        if hit_rate_limit || processed_this_run >= max_publishes || budget_exhausted {
             deferred.push(label);
             continue;
         }
@@ -979,9 +987,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 .map_err(|e| format!("spawn cargo: {e}"))?;
 
             if output.status.success() {
-                published.push(label);
-                newly_published.insert(krate.name.clone());
-                published_this_run += 1;
+                if dry_run {
+                    would_publish.push(label);
+                } else {
+                    published.push(label);
+                    newly_published.insert(krate.name.clone());
+                }
+                processed_this_run += 1;
                 break;
             }
 
@@ -1021,21 +1033,24 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
 
     if let Some(rf) = &report_file {
-        let report = json!({
-            "published": published,
-            "alreadyPublished": already_published,
-            "rateLimited": rate_limited,
-            "deferred": deferred,
-            "failed": failed,
-        });
+        let report = build_publish_report(
+            dry_run,
+            &published,
+            &would_publish,
+            &already_published,
+            &rate_limited,
+            &deferred,
+            &failed,
+        );
         let mut out = serde_json::to_string_pretty(&report).unwrap();
         out.push('\n');
         write_file_creating_parents(rf, out.as_bytes())?;
     }
 
     println!(
-        "Publish summary: published={}, alreadyPublished={}, deferred={}, rateLimited={}, failed={}",
+        "Publish summary: dryRun={dry_run}, published={}, wouldPublish={}, alreadyPublished={}, deferred={}, rateLimited={}, failed={}",
         published.len(),
+        would_publish.len(),
         already_published.len(),
         deferred.len(),
         rate_limited.len(),
@@ -1045,6 +1060,26 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Err(format!("{} crate publishes failed", failed.len()));
     }
     Ok(())
+}
+
+fn build_publish_report(
+    dry_run: bool,
+    published: &[String],
+    would_publish: &[String],
+    already_published: &[String],
+    rate_limited: &[String],
+    deferred: &[String],
+    failed: &[Value],
+) -> Value {
+    json!({
+        "dryRun": dry_run,
+        "published": published,
+        "wouldPublish": would_publish,
+        "alreadyPublished": already_published,
+        "rateLimited": rate_limited,
+        "deferred": deferred,
+        "failed": failed,
+    })
 }
 
 #[cfg(test)]
@@ -1191,5 +1226,24 @@ mod tests {
 
         let unknown = topo_sort_crates(&crate_map, &["nsh-icons-lucidee".to_string()]);
         assert!(unknown.is_err(), "unknown explicit crate must error instead of succeeding empty");
+    }
+
+    #[test]
+    fn dry_run_report_keeps_published_empty_and_records_would_publish() {
+        let report = build_publish_report(
+            true,
+            &[],
+            &["nsh-icons-core@0.1.0".to_string()],
+            &["nsh-icons-lucide@0.1.0".to_string()],
+            &[],
+            &[],
+            &[],
+        );
+        assert_eq!(report["dryRun"], Value::Bool(true));
+        assert!(report["published"].as_array().unwrap().is_empty());
+        assert_eq!(
+            report["wouldPublish"].as_array().unwrap(),
+            &[json!("nsh-icons-core@0.1.0")]
+        );
     }
 }

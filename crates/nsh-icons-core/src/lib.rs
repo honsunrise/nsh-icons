@@ -1,15 +1,20 @@
-//! Offline runtime and Native Shell module (`nshm`) for publisher icon collections.
+//! Lightweight Stage 2 offline icon runtime and Native Shell module (`nshm`)
+//! powered by [`vecanim`].
 //!
 //! A [`Collection`] is a `static` value exported by one of the generated
 //! `nsh-icons-*` data packages. Its icons are stored as a sorted index plus
-//! per-icon zlib-compressed SVG documents, so neither names nor the SVG corpus
-//! are decoded eagerly. [`Icon::svg`] returns the complete upstream document;
-//! [`Icon::static_svg`] returns the same document with SVG animation removed
-//! and a visible still pose for native renderers.
+//! per-icon zlib-compressed `VA01` compiled payloads, so neither names nor icon
+//! scenes are decoded eagerly and **no XML, CSS, SMIL, or `tiny-skia` dependency
+//! is linked into the default runtime**.
 //!
-//! Custom crates can also expose compile-time [`Glyph`] constants for
-//! dead-code-eliminated Rust builds and tree-shaken TSX bundles, alongside
-//! [`icon_set!`] for bounded runtime lookup.
+//! On native targets, Stage 2 rasterizes compiled [`IrScene`] payloads directly
+//! via `vecanim`'s pure-Rust `#![no_std]` scanline rasterizer into RGBA textures
+//! without `usvg` or SVG formatting; on Web (`wasm32`) and for `Copy SVG` /
+//! [`Icon::static_svg`], canonical SVG is emitted directly from the evaluated
+//! scene graph.
+//!
+//! Enable the optional `compiler` feature (off by default) to compile arbitrary
+//! raw SVG strings or Lottie JSON into `VA01` at runtime via `vecanim-compiler`.
 //!
 //! ```
 //! use nsh_icons_core::Rgb;
@@ -17,53 +22,69 @@
 //! let color = Rgb::new(0x25, 0x63, 0xeb);
 //! assert_eq!(color.hex(), "#2563eb");
 //! ```
-//!
-//! With the `nsh` feature (on by default), [`icon`], [`icon_with`],
-//! [`svg_icon`], [`labeled_icon`] and the TSX component [`tsx::Icon`] render
-//! vector icons natively on every NSH platform.
 
 #![deny(missing_docs)]
 
 pub mod animation;
 mod collection;
-mod color;
 mod glyph;
 mod icon;
 mod registry;
-mod svg;
-pub mod svg_anim;
+pub mod render;
+mod svg_lite;
 
 #[cfg(feature = "nsh")]
 mod nsh;
 #[cfg(feature = "nsh")]
 pub mod tsx;
 
-pub use animation::{AnimationSpec, Easing, PlaybackMode, PlaybackOptions, RepeatMode};
+pub use animation::{AnimationSpec, Easing, PlaybackMode, PlaybackOptions, RepeatMode, RestAnchor};
 pub use collection::{Collection, CollectionMeta, Icons};
-pub use color::{ColorError, Rgb};
 pub use glyph::{Glyph, with_stroke_width};
 pub use icon::Icon;
-pub use svg::{
-    SvgCapabilities, analyze_svg_capabilities, ensure_view_box, is_white_only_svg,
-    needs_raster_supersample, normalize_monochrome, recolor_adaptive, supports_color_adaptive,
+pub use vecanim;
+pub use vecanim_ir::{
+    self, AssetFlags as IconFlags, ColorError, CompiledAsset as CompiledIcon, IrAnimHeader,
+    IrError, IrPayload, IrScene, Rgb,
 };
 pub use registry::{
     COLLECTION_URI_SCHEME, CustomIconResolver, register_collection, register_custom_resolver,
     registered_collections, resolve_custom_svg, resolve_icon,
 };
+pub use render::{RenderOptions, emit_compiled_svg, rasterize_compiled_rgba};
+pub use svg_lite::{ensure_view_box, needs_raster_supersample};
+
+#[cfg(feature = "compiler")]
+pub use vecanim_compiler::{
+    CompileError, CompileOptions, LottieOptions, compile_lottie, compile_lottie_to_bytes,
+    compile_svg, compile_svg_to_bytes, compile_svg_with_static,
+    svg::{
+        SvgCapabilities, analyze_svg_capabilities, is_white_only_svg, normalize_monochrome,
+        recolor_adaptive, supports_color_adaptive,
+    },
+    svg_anim,
+};
 
 #[cfg(feature = "nsh")]
 pub use animation::{
-    PlaybackHooks, animated_frames, animated_frames_with_hooks, animated_frames_with_raster,
-    animated_icon, animated_icon_with, animated_svg, animated_svg_with, animated_svg_with_hooks,
-    apply_view_accessibility, hover_frames, hover_frames_with_raster, hover_icon, hover_icon_with,
-    hover_svg, hover_svg_with, replay_frames, replay_svg, scrub_frames, scrub_frames_with_raster,
-    scrub_svg,
+    PlaybackHooks, animated_compiled, animated_compiled_with_hooks, animated_frames,
+    animated_frames_with_hooks, animated_frames_with_raster, animated_icon, animated_icon_with,
+    apply_view_accessibility, hover_compiled, hover_compiled_with, hover_frames,
+    hover_frames_with_raster, hover_icon, hover_icon_with, reactive_svg_view, replay_compiled,
+    replay_frames, scrub_compiled_reactive, scrub_frames, scrub_frames_reactive,
+    scrub_frames_with_hooks, scrub_frames_with_raster,
 };
+
+#[cfg(all(feature = "nsh", feature = "compiler"))]
+pub use animation::{
+    animated_svg, animated_svg_with, animated_svg_with_hooks, hover_svg, hover_svg_with,
+    replay_svg, scrub_svg, scrub_svg_reactive, scrub_svg_with_hooks,
+};
+
 #[cfg(feature = "nsh")]
 pub use nsh::{
-    DEFAULT_SIZE, icon, icon_with, icon_with_stroke, labeled_icon, render_icon, render_svg_view,
-    svg_icon, svg_image_src,
+    DEFAULT_SIZE, icon, icon_with, icon_with_stroke, labeled_icon, render_compiled_icon,
+    render_icon, render_icon_with_stroke, render_svg_view, svg_icon, svg_image_src,
 };
 
 /// Native module entry point for TSX apps importing `<Icon />` from `"nsh-icons-core"`.

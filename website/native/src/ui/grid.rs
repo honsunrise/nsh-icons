@@ -130,14 +130,52 @@ pub fn grid(state: SiteState) -> AnyElement {
         )
         .child(dynamic(move || {
             let _rev = state.store.index_rev.get();
+            let _chk = state.store.chunk_rev.get();
             match state.loading.get() {
                 Some(library) if crate::store::index_failed(library.0) => {
                     load_error_state(state, library).into_element()
                 }
                 Some(library) => loading_state(library).into_element(),
-                None => view().into_element(),
+                None => {
+                    let lib = state.library.get();
+                    if crate::store::library_has_failed_chunks(lib.0) {
+                        chunk_retry_banner(state, lib)
+                    } else {
+                        view().into_element()
+                    }
+                }
             }
         }))
+        .into_element()
+}
+
+fn chunk_retry_banner(state: SiteState, library: Library) -> AnyElement {
+    view()
+        .test_id("chunk-error-banner")
+        .absolute()
+        .top(px(8.0))
+        .right(px(8.0))
+        .z_index(3)
+        .px(px(12.0))
+        .py(px(8.0))
+        .rounded(px(ui::RADIUS_MD))
+        .border_1()
+        .border_color(theme::line_strong())
+        .bg(theme::popover())
+        .flex_row()
+        .items_center()
+        .gap(px(10.0))
+        .child(
+            text(move || i18n::tr_args("grid.load_failed_title", &[("name", &library.name())]))
+                .font_family(theme::sans())
+                .text_size(px(12.0))
+                .text_color(theme::ink()),
+        )
+        .child(
+            ui::small_action_reactive(|| i18n::tr("search.retry"))
+                .test_id("chunk-retry-button")
+                .on_press(move |_: &()| state.store.retry_failed_chunks(library.0)),
+        )
         .into_element()
 }
 
@@ -265,16 +303,64 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
     };
 
     let trigger_hover = move |it: Item| {
+        pointer_inside.set(true);
+        let modal_inspect = state.inspect.get_untracked() && !crate::state::docked_inspector();
+        if reduce_motion() || modal_inspect {
+            return;
+        }
         if let Some(mcid) = it.kubai_motion_chunk_id() {
             let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
         }
-        batch(|| {
-            pointer_inside.set(true);
-            if mounted.get_untracked() != Some(it) {
-                mounted.set(Some(it));
-            }
-        });
+        if mounted.get_untracked() != Some(it) {
+            mounted.set(Some(it));
+        }
     };
+
+    effect(move || {
+        let modal_inspect = state.inspect.get() && !crate::state::docked_inspector();
+        let suppressed = modal_inspect || reduce_motion();
+        if !suppressed {
+            return;
+        }
+        let clear_pointer = modal_inspect && pointer_inside.get_untracked();
+        let clear_player = mounted.get_untracked().is_some() || player_visible.get_untracked();
+        if clear_pointer || clear_player {
+            batch(|| {
+                if clear_pointer {
+                    pointer_inside.set(false);
+                }
+                if player_visible.get_untracked() {
+                    player_visible.set(false);
+                }
+                if mounted.get_untracked().is_some() {
+                    mounted.set(None);
+                }
+            });
+        }
+    });
+
+    let last_dark = Rc::new(Cell::new(dark()));
+    effect(move || {
+        let cur_dark = dark();
+        if cur_dark == last_dark.get() {
+            return;
+        }
+        last_dark.set(cur_dark);
+        // Theme flips rebuild `catalog_image`'s dynamic player; clear `mounted` when the
+        // pointer already left so an interrupted settle never leaves an inactive player mounted.
+        if !pointer_inside.get_untracked()
+            && (mounted.get_untracked().is_some() || player_visible.get_untracked())
+        {
+            batch(|| {
+                if player_visible.get_untracked() {
+                    player_visible.set(false);
+                }
+                if mounted.get_untracked().is_some() {
+                    mounted.set(None);
+                }
+            });
+        }
+    });
 
     effect(move || {
         let current = item.get();

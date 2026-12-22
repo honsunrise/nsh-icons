@@ -284,60 +284,111 @@ fn loading_state(library: Library) -> AnyElement {
         .into_element()
 }
 
+/// Delay before mounting a hover animation player on a catalog tile so fast pointer sweeps
+/// across dozens of cards do not trigger redundant `FrameBank` builds.
+const HOVER_INTENT_DELAY_MS: u64 = 45;
+
 fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> AnyElement {
     // Separate pointer presence from mounted player identity so:
-    // - Hover triggers animation immediately.
-    // - Leaving while a ready animation is mounted lets it finish smoothly to its static state,
-    //   then unmounts on `player_settled` to free the FrameBank and 4× layers.
-    // - Leaving before a lazy motion chunk arrives cancels the mount so late downloads do not flash.
+    // - Hover triggers animation after a short intent delay (or immediately if already mounted).
+    // - Leaving while a ready animation is mounted lets it finish smoothly at 1× speed to its
+    //   static state, then unmounts on `player_settled` to free the FrameBank and 4× layers.
+    // - Leaving before the debounce fires or before a lazy motion chunk arrives cancels the mount.
     // - Virtual-list slot recycling while the pointer stays inside cleanly rebinds to the new item.
     let pointer_inside = signal(false);
     let mounted = signal(None::<Item>);
     let player_visible = signal(false);
     let player_settled = signal(0_u64);
     let last_item = Rc::new(Cell::new(item.get_untracked()));
+    let tile_owner = Owner::current();
+    let hover_seq = Rc::new(Cell::new(0_u64));
+    let hover_timer: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
 
     let hooks = nsh_icons_core::animation::PlaybackHooks {
         visible: player_visible,
         settled: player_settled,
     };
 
-    let trigger_hover = move |it: Item| {
-        pointer_inside.set(true);
-        let modal_inspect = state.inspect.get_untracked() && !crate::state::docked_inspector();
-        if reduce_motion() || modal_inspect {
-            return;
-        }
-        if let Some(mcid) = it.kubai_motion_chunk_id() {
-            let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
-        }
-        if mounted.get_untracked() != Some(it) {
-            mounted.set(Some(it));
+    let cancel_hover_timer = {
+        let hover_seq = Rc::clone(&hover_seq);
+        let hover_timer = Rc::clone(&hover_timer);
+        move || {
+            hover_seq.set(hover_seq.get().wrapping_add(1));
+            if let Some(prev) = hover_timer.borrow_mut().take() {
+                prev.cancel();
+            }
         }
     };
 
-    effect(move || {
-        let modal_inspect = state.inspect.get() && !crate::state::docked_inspector();
-        let suppressed = modal_inspect || reduce_motion();
-        if !suppressed {
-            return;
-        }
-        let clear_pointer = modal_inspect && pointer_inside.get_untracked();
-        let clear_player = mounted.get_untracked().is_some() || player_visible.get_untracked();
-        if clear_pointer || clear_player {
-            batch(|| {
-                if clear_pointer {
-                    pointer_inside.set(false);
-                }
-                if player_visible.get_untracked() {
-                    player_visible.set(false);
-                }
-                if mounted.get_untracked().is_some() {
-                    mounted.set(None);
-                }
+    let trigger_hover = {
+        let hover_seq = Rc::clone(&hover_seq);
+        let hover_timer = Rc::clone(&hover_timer);
+        let cancel_hover_timer = cancel_hover_timer.clone();
+        move |it: Item| {
+            cancel_hover_timer();
+            pointer_inside.set(true);
+            let modal_inspect = state.inspect.get_untracked() && !crate::state::docked_inspector();
+            if reduce_motion() || modal_inspect {
+                return;
+            }
+            if mounted.get_untracked() == Some(it) {
+                return;
+            }
+            let seq = hover_seq.get();
+            let seq_cb = Rc::clone(&hover_seq);
+            let timer_cb = Rc::clone(&hover_timer);
+            let handle = tile_owner.run(|| {
+                set_timeout(Duration::from_millis(HOVER_INTENT_DELAY_MS), move || {
+                    let _ = timer_cb.borrow_mut().take();
+                    if seq_cb.get() != seq || !pointer_inside.get_untracked() {
+                        return;
+                    }
+                    if item.get_untracked() != Some(it) {
+                        return;
+                    }
+                    let modal_inspect =
+                        state.inspect.get_untracked() && !crate::state::docked_inspector();
+                    if reduce_motion() || modal_inspect {
+                        return;
+                    }
+                    if let Some(mcid) = it.kubai_motion_chunk_id() {
+                        let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
+                    }
+                    if mounted.get_untracked() != Some(it) {
+                        mounted.set(Some(it));
+                    }
+                })
             });
+            *hover_timer.borrow_mut() = Some(handle);
         }
-    });
+    };
+
+    {
+        let cancel_hover_timer = cancel_hover_timer.clone();
+        effect(move || {
+            let modal_inspect = state.inspect.get() && !crate::state::docked_inspector();
+            let suppressed = modal_inspect || reduce_motion();
+            if !suppressed {
+                return;
+            }
+            cancel_hover_timer();
+            let clear_pointer = modal_inspect && pointer_inside.get_untracked();
+            let clear_player = mounted.get_untracked().is_some() || player_visible.get_untracked();
+            if clear_pointer || clear_player {
+                batch(|| {
+                    if clear_pointer {
+                        pointer_inside.set(false);
+                    }
+                    if player_visible.get_untracked() {
+                        player_visible.set(false);
+                    }
+                    if mounted.get_untracked().is_some() {
+                        mounted.set(None);
+                    }
+                });
+            }
+        });
+    }
 
     let last_dark = Rc::new(Cell::new(dark()));
     effect(move || {
@@ -362,26 +413,31 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
         }
     });
 
-    effect(move || {
-        let current = item.get();
-        if current == last_item.get() {
-            return;
-        }
-        last_item.set(current);
-        batch(|| {
-            if player_visible.get_untracked() {
-                player_visible.set(false);
+    {
+        let cancel_hover_timer = cancel_hover_timer.clone();
+        let trigger_hover = trigger_hover.clone();
+        effect(move || {
+            let current = item.get();
+            if current == last_item.get() {
+                return;
             }
-            if mounted.get_untracked().is_some() {
-                mounted.set(None);
+            last_item.set(current);
+            cancel_hover_timer();
+            batch(|| {
+                if player_visible.get_untracked() {
+                    player_visible.set(false);
+                }
+                if mounted.get_untracked().is_some() {
+                    mounted.set(None);
+                }
+            });
+            if pointer_inside.get_untracked() {
+                if let Some(it) = current.filter(|c| c.supports_motion()) {
+                    trigger_hover(it);
+                }
             }
         });
-        if pointer_inside.get_untracked() {
-            if let Some(it) = current.filter(|c| c.supports_motion()) {
-                trigger_hover(it);
-            }
-        }
-    });
+    }
 
     effect(move || {
         if player_settled.get() == 0 {
@@ -415,14 +471,19 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
     view()
         .test_id("catalog-cell")
         .w_full()
-        .on_mouse_enter(move |_: &MouseEvent| {
-            let Some(it) = item.get_untracked().filter(|c| c.supports_motion()) else {
-                pointer_inside.set(true);
-                return;
-            };
-            trigger_hover(it);
+        .on_mouse_enter({
+            let cancel_hover_timer = cancel_hover_timer.clone();
+            move |_: &MouseEvent| {
+                let Some(it) = item.get_untracked().filter(|c| c.supports_motion()) else {
+                    cancel_hover_timer();
+                    pointer_inside.set(true);
+                    return;
+                };
+                trigger_hover(it);
+            }
         })
         .on_mouse_leave(move |_: &MouseEvent| {
+            cancel_hover_timer();
             if pointer_inside.get_untracked() {
                 pointer_inside.set(false);
             }

@@ -22,14 +22,11 @@ pub use vecanim_ir::{
     clip_playback_spec,
 };
 
-/// Computes a proportional duration to finish a remaining forward segment back to rest.
-///
-/// Plays at natural 1× speed for normal cycles and caps long ambient loops at `max_secs`
-/// so leaving a slow loop completes cleanly without dragging on.
+/// Computes the natural 1× proportional duration to finish a remaining forward segment
+/// back to the static rest state without speeding up on hover leave.
 #[cfg_attr(not(feature = "nsh"), allow(dead_code))]
-fn forward_settle_duration_secs(rem_frac: f32, full_span_secs: f32, max_secs: f32) -> f32 {
-    let cap = max_secs.max(0.06);
-    (rem_frac.clamp(0.0, 1.0) * full_span_secs.max(0.05)).clamp(0.06, cap)
+fn forward_settle_duration_secs(rem_frac: f32, full_span_secs: f32) -> f32 {
+    (rem_frac.clamp(0.0, 1.0) * full_span_secs.max(0.05)).max(0.06)
 }
 
 /// Scales a transition duration proportionally to the remaining travel distance.
@@ -77,7 +74,7 @@ fn plan_phased_leave(
         }
         return PhasedLeavePlan::ContinueReturn {
             from_ret_phase: p,
-            return_secs: forward_settle_duration_secs(1.0 - p, rev_secs, rev_secs),
+            return_secs: forward_settle_duration_secs(1.0 - p, rev_secs),
         };
     }
     let from = from.clamp(0.0, 1.0);
@@ -123,9 +120,9 @@ fn plan_oneshot_leave(
         let forward_secs = if from >= 0.999 {
             0.0
         } else {
-            forward_settle_duration_secs(1.0 - from, span_secs, span_secs.max(0.06))
+            forward_settle_duration_secs(1.0 - from, span_secs)
         };
-        let return_secs = forward_settle_duration_secs(1.0, span_secs, span_secs.min(0.6).max(0.18));
+        let return_secs = forward_settle_duration_secs(1.0, span_secs);
         return OneShotLeavePlan::CompleteForwardThenReturn {
             from,
             forward_secs,
@@ -138,7 +135,7 @@ fn plan_oneshot_leave(
     let rem = 1.0 - from;
     OneShotLeavePlan::CompleteForward {
         from,
-        duration_secs: forward_settle_duration_secs(rem, span_secs, span_secs.max(0.06)),
+        duration_secs: forward_settle_duration_secs(rem, span_secs),
     }
 }
 
@@ -178,7 +175,7 @@ fn plan_loop_leave(
     LoopLeavePlan::CompleteForward {
         from,
         rem,
-        duration_secs: forward_settle_duration_secs(rem, span_secs, 1.2),
+        duration_secs: forward_settle_duration_secs(rem, span_secs),
     }
 }
 
@@ -2798,7 +2795,7 @@ fn animated_frame_bank(
                         settle_if_pending(&settled_cell, hooks);
                         return;
                     }
-                    let settle_secs = rem_timeline_secs.clamp(0.06, 1.2);
+                    let settle_secs = rem_timeline_secs.max(0.06);
                     let handle = spawn(async move {
                         let Some(start) =
                             prepare_frame_bank(&gen_check, gen_id, &prepare, &*builder).await
@@ -4586,15 +4583,15 @@ mod tests {
 
     #[test]
     fn hover_leave_completes_forward_to_static_without_reversing() {
-        // Forward settle scales proportionally and caps long ambient loops.
-        assert!((forward_settle_duration_secs(1.0, 0.5, 1.2) - 0.5).abs() < 1e-4);
-        assert!((forward_settle_duration_secs(0.6, 0.5, 1.2) - 0.3).abs() < 1e-4);
-        assert!((forward_settle_duration_secs(0.8, 12.0, 1.2) - 1.2).abs() < 1e-4);
-        assert!((forward_settle_duration_secs(0.01, 0.5, 1.2) - 0.06).abs() < 1e-4);
+        // Forward settle scales proportionally at exact 1× speed without compressing long cycles.
+        assert!((forward_settle_duration_secs(1.0, 0.5) - 0.5).abs() < 1e-4);
+        assert!((forward_settle_duration_secs(0.6, 0.5) - 0.3).abs() < 1e-4);
+        assert!((forward_settle_duration_secs(0.8, 12.0) - 9.6).abs() < 1e-4);
+        assert!((forward_settle_duration_secs(0.01, 0.5) - 0.06).abs() < 1e-4);
 
         // OneShot: untrigged settles immediately; round-trip / draw-in (RestAnchor::End)
         // completes forward without reversing, while displaced fill="freeze" (RestAnchor::Start,
-        // !reset_on_end) finishes forward and smoothly glides back to rest.
+        // !reset_on_end) finishes forward and smoothly glides back to rest at 1× speed.
         assert_eq!(
             plan_oneshot_leave(0.0, false, 0.5, RestAnchor::End, false),
             OneShotLeavePlan::ImmediateRest
@@ -4629,7 +4626,7 @@ mod tests {
             }
             other => panic!("expected CompleteForwardThenReturn, got {other:?}"),
         }
-        // Already at displaced freeze end (pos=1.0) skips forward and caps long return smoothly.
+        // Already at displaced freeze end (pos=1.0) skips forward and returns at natural 1× speed.
         match plan_oneshot_leave(1.0, true, 1.5, RestAnchor::Start, false) {
             OneShotLeavePlan::CompleteForwardThenReturn {
                 forward_secs,
@@ -4637,17 +4634,17 @@ mod tests {
                 ..
             } => {
                 assert_eq!(forward_secs, 0.0);
-                assert!((return_secs - 0.6).abs() < 1e-3);
+                assert!((return_secs - 1.5).abs() < 1e-3);
             }
-            other => panic!("expected smooth return from displaced end, got {other:?}"),
+            other => panic!("expected natural 1× return from displaced end, got {other:?}"),
         }
 
-        // Loop: leaving mid-cycle advances strictly forward to rest_phase (never spinning backward).
-        match plan_loop_leave(0.25, 0.0, true, true, 1.0) {
+        // Loop: leaving mid-cycle advances strictly forward at 1× speed to rest_phase.
+        match plan_loop_leave(0.25, 0.0, true, true, 4.0) {
             LoopLeavePlan::CompleteForward { from, rem, duration_secs } => {
                 assert!((from - 0.25).abs() < 1e-4);
                 assert!((rem - 0.75).abs() < 1e-4);
-                assert!((duration_secs - 0.75).abs() < 1e-3);
+                assert!((duration_secs - 3.0).abs() < 1e-3);
             }
             other => panic!("expected CompleteForward, got {other:?}"),
         }

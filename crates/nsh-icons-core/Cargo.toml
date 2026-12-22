@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-core"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Lightweight offline icon runtime and NSH module (nshm) powered by the no_std vecanim vector & animation engine"
 license = "MIT"

@@ -70,11 +70,11 @@ Runnable standalone project: [`examples/tsx-app`](examples/tsx-app/README.md).
 
 ```toml
 [dependencies]
-nsh-core = "0.10.0"
-nsh-icons-core = "0.1.4"
-nsh-icons-lucide = "0.1.0"
-nsh-icons-kubai = "0.1.2"
-nsh-icons-tabler = "0.1.0"
+nsh-core = "0.10.1"
+nsh-icons-core = "0.2.1"
+nsh-icons-lucide = "0.2.0"
+nsh-icons-kubai = "0.2.0"
+nsh-icons-tabler = "0.2.0"
 ```
 
 ```rust

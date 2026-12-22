@@ -15,6 +15,7 @@ const KUBAI_REPO: &str = "https://github.com/kubai087/kubai-icons";
 /// Collections intentionally pinned to legacy major versions within a shared
 /// upstream repository whose default branch has moved to a newer major release.
 const FROZEN_LEGACY_PREFIXES: &[&str] = &[
+    "ci",
     "fa",
     "fa-brands",
     "fa-regular",
@@ -959,6 +960,7 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/tags/not-a-ver\n";
             github_owner_repo("https://github.com/tabler/tabler-icons.git"),
             Some(("tabler", "tabler-icons"))
         );
+        assert!(is_frozen_collection("ci", &serde_json::json!({"source": {}})));
         assert!(is_frozen_collection("fa", &serde_json::json!({"source": {}})));
         assert!(is_frozen_collection(
             "custom",

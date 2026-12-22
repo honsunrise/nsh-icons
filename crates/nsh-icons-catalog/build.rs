@@ -268,7 +268,7 @@ const PREFIXES: &[(&str, &str)] = &[
     ("wordpress", "nsh_icons_wordpress"),
     ("zondicons", "nsh_icons_zondicons"),
 ];
-const REVISION: &str = "a67f43b947b2cfa1b6eca7b3786a88381cceea7dc8ec81190aced9b58825e8fd";
+const REVISION: &str = "adf964b30bca28851a34e152d8b6682eb2d2c04a52ec1ab026de13b4c4d80a5c";
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");

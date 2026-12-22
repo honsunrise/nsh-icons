@@ -11,7 +11,7 @@ export const meta = {
   name: "Gitlab SVGs",
   author: "GitLab Inc.",
   license: "MIT",
-  count: 511,
+  count: 515,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

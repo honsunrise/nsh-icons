@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `579977f9afb1991c24a32da73417a9cbcc4d5b22`;
+//! Generated directly from publisher release/commit `db4c1b94f9d76adb835bc1ca4626c94fa5d41ad7` (0.4.12);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["interface"],
-    version: "",
+    version: "0.4.12",
 };
 
-/// The `mynaui` collection (2620 icons).
+/// The `mynaui` collection (2622 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

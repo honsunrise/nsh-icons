@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `f356216199f7e5bc08a18fa4a977757768a2b069` (0.3.0);
+//! Generated directly from publisher release/commit `deb03773adde7207c17f4dc58c901e230dd98018` (0.3.2);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "UI 24px",
     tags: &["Has Padding", "Uses Stroke"],
-    version: "0.3.0",
+    version: "0.3.2",
 };
 
 /// The `doodle-icons` collection (204 icons).

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `379588b5da95482d6bbf10bd45644a35b0609ea6`;
+//! Generated directly from publisher release/commit `0f94d537e974943ed747e05f9f2c97b4320f85b4` (2.9.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: true,
     category: "Flags",
     tags: &[],
-    version: "",
+    version: "2.9.0",
 };
 
-/// The `circle-flags` collection (645 icons).
+/// The `circle-flags` collection (646 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

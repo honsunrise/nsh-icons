@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `c7bf877563532e0e21ad76866c3306adfb03e499`;
+//! Generated directly from publisher release/commit `fe57c9f6f99756665c5e63412805a7d189857643` (4.13.7);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["interface"],
-    version: "",
+    version: "4.13.7",
 };
 
 /// The `proicons` collection (544 icons).

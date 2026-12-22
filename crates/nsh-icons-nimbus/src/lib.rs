@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `63e07bb4e92190d5f496b3ef73fd9f97f310df36` (1.28.0);
+//! Generated directly from publisher release/commit `7f9e88cf56546f51282fac8a3042aece28c72a8d` (0.0.2);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["nimbus", "design-system"],
-    version: "1.28.0",
+    version: "0.0.2",
 };
 
 /// The `nimbus` collection (216 icons).

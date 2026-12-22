@@ -1,8 +1,8 @@
 Publisher icon collection: Circle Flags (circle-flags)
-Icons: 645 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 645 icons + 0 aliases; 645 included, 0 excluded.
+Icons: 646 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 646 icons + 0 aliases; 646 included, 0 excluded.
 Source: https://github.com/HatScripts/circle-flags
-Upstream revision: 379588b5da95482d6bbf10bd45644a35b0609ea6
+Upstream revision: 0f94d537e974943ed747e05f9f2c97b4320f85b4 (2.9.0)
 Author: HatScripts
 License: MIT
 License URL: https://raw.githubusercontent.com/HatScripts/circle-flags/379588b5da95482d6bbf10bd45644a35b0609ea6/LICENSE.md

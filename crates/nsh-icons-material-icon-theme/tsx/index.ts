@@ -11,7 +11,7 @@ export const meta = {
   name: "Material Icon Theme",
   author: "Material Extensions",
   license: "MIT",
-  count: 910,
+  count: 911,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

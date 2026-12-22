@@ -1,8 +1,8 @@
 Publisher icon collection: VS Code Codicons (codicon)
-Icons: 766 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 659 icons + 107 aliases; 766 included, 0 excluded.
+Icons: 770 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 663 icons + 107 aliases; 770 included, 0 excluded.
 Source: https://github.com/microsoft/vscode-codicons/tree/8d1826a9bce0a52283ecaeb63499c149e97a4f14
-Upstream revision: 8d1826a9bce0a52283ecaeb63499c149e97a4f14 (0.0.46)
+Upstream revision: 43b423c3ded35014a55a6628197aa4d7689c6e06 (0.0.46-63)
 Author: Microsoft Corporation
 License: CC-BY-4.0
 License URL: https://github.com/microsoft/vscode-codicons/blob/8d1826a9bce0a52283ecaeb63499c149e97a4f14/LICENSE

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `90bf6564fde0d6027ec567b360f8e57a6602c588` (0.23.0);
+//! Generated directly from publisher release/commit `1014e75ece9f25ea1d34905734e9ed41fb1bb931` (0.24.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "",
     tags: &[],
-    version: "0.23.0",
+    version: "0.24.0",
 };
 
-/// The `sidekickicons` collection (644 icons).
+/// The `sidekickicons` collection (672 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `30b181881d7e62b016f84616a88af8c8eb351b0c`;
+//! Generated directly from publisher release/commit `e8d5535eb19004b573f9a16dd7ecafb5667619b1` (5.0.1);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["interface"],
-    version: "",
+    version: "5.0.1",
 };
 
-/// The `meteor-icons` collection (409 icons).
+/// The `meteor-icons` collection (510 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

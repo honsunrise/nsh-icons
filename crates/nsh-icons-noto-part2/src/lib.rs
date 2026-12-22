@@ -4,7 +4,7 @@
 //! https://github.com/googlefonts/noto-emoji/tree/99701e07d3d1fe1bdbcdb14964547f0fd592966f. Retained license text and attribution are in `NOTICE` and
 //! `THIRD-PARTY-LICENSE.txt`.
 //! 
-//! Generated directly from publisher release/commit `99701e07d3d1fe1bdbcdb14964547f0fd592966f`;
+//! Generated directly from publisher release/commit `3f09871afd5de7289104b2feb6192f5c196af32a`;
 //! do not edit by hand.
 #![deny(missing_docs)]
 

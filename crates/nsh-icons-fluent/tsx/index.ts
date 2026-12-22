@@ -11,7 +11,7 @@ export const meta = {
   name: "Fluent UI System Icons",
   author: "Microsoft Corporation",
   license: "MIT",
-  count: 19997,
+  count: 20363,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

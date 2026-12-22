@@ -11,7 +11,7 @@ export const meta = {
   name: "Röntgen",
   author: "Sergey Vartanov",
   license: "CC-BY-4.0",
-  count: 569,
+  count: 574,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

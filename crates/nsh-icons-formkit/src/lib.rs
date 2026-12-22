@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `990590a376c965e7a8fbd6f7061bc5b7528528f0` (2.5.0);
+//! Generated directly from publisher release/commit `922642ee49989216c281e5cc8442ce01dc5986a0` (2.10.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "UI 16px / 32px",
     tags: &["Precise Shapes"],
-    version: "2.5.0",
+    version: "2.10.0",
 };
 
 /// The `formkit` collection (144 icons).

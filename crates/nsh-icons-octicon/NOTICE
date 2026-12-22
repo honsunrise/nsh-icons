@@ -1,8 +1,8 @@
 Publisher icon collection: Octicons (octicon)
-Icons: 780 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 780 icons + 0 aliases; 780 included, 0 excluded.
+Icons: 784 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 784 icons + 0 aliases; 784 included, 0 excluded.
 Source: https://github.com/primer/octicons
-Upstream revision: 68ec2de8d0ddfcbb7497da01d0b7d98eb5593020
+Upstream revision: 29e4a4b83fd280f6bb05ac903e5ea36aa80001b7
 Author: GitHub Inc.
 License: MIT
 License URL: https://github.com/primer/octicons/blob/68ec2de8d0ddfcbb7497da01d0b7d98eb5593020/LICENSE

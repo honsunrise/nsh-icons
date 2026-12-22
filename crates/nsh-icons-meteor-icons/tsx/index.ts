@@ -11,7 +11,7 @@ export const meta = {
   name: "Meteor Icons",
   author: "zkreations",
   license: "MIT",
-  count: 409,
+  count: 510,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

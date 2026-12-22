@@ -1,8 +1,8 @@
 Publisher icon collection: MynaUI Icons (mynaui)
-Icons: 2620 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 2620 icons + 0 aliases; 2620 included, 0 excluded.
+Icons: 2622 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2622 icons + 0 aliases; 2622 included, 0 excluded.
 Source: https://github.com/praveenjuge/mynaui-icons
-Upstream revision: 579977f9afb1991c24a32da73417a9cbcc4d5b22
+Upstream revision: db4c1b94f9d76adb835bc1ca4626c94fa5d41ad7 (0.4.12)
 Author: Praveen Juge
 License: MIT
 License URL: https://github.com/praveenjuge/mynaui-icons/blob/579977f9afb1991c24a32da73417a9cbcc4d5b22/LICENSE

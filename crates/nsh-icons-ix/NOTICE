@@ -2,7 +2,7 @@ Publisher icon collection: Siemens IX Icons (ix)
 Icons: 1490 icons (aliases and hidden icons included; 0 with a static pose).
 Upstream inventory: 1490 icons + 0 aliases; 1490 included, 0 excluded.
 Source: https://github.com/siemens/ix-icons
-Upstream revision: bcc53b686715a112db383c95be70dfaa62b284cd
+Upstream revision: 9ad14045f8b4535e88f4839d8a21ea8e2d134311 (4.0.1)
 Author: Siemens AG
 License: MIT
 License URL: https://github.com/siemens/ix-icons/blob/bcc53b686715a112db383c95be70dfaa62b284cd/LICENSE.md

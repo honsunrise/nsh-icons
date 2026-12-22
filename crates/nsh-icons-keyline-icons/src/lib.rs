@@ -1,4 +1,4 @@
-//! Publisher collection `keyline-icons` (Keyline Icons).
+//! Publisher collection `keyline-icons` (Keyline Icons), merged from 2 data packages.
 //! 
 //! The icon assets are MIT (https://github.com/keyline-icons/keyline-icons/blob/5ae153c43f1015f52d75549d2c053e6afd9423da/LICENSE), sourced from
 //! https://github.com/keyline-icons/keyline-icons. Retained license text and attribution are in `NOTICE` and
@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `5ae153c43f1015f52d75549d2c053e6afd9423da`;
+//! Generated directly from publisher release/commit `27ee701951019fb6d876265d748f9a92c7467ec7` (0.0.1);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -35,12 +35,6 @@ pub use nsh_icons_core::{Collection, CollectionMeta, Glyph, Icon, Rgb, icon_set}
 
 #[cfg(feature = "nsh")]
 pub use nsh_icons_core::{icon, icon_with, labeled_icon, svg_icon};
-
-const INDEX: &[u8] = include_bytes!("../data/index.bin");
-const NAMES: &[u8] = include_bytes!("../data/names.bin");
-const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
-
-const CATEGORY_SETS: &[&[&str]] = &[&[]];
 
 const META: CollectionMeta = CollectionMeta {
     prefix: "keyline-icons",
@@ -53,11 +47,16 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["interface", "multi-style"],
-    version: "",
+    version: "0.0.1",
 };
 
-/// The `keyline-icons` collection (14664 icons).
-pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
+const PARTS: &[&Collection] = &[
+    &::nsh_icons_keyline_icons_part1::COLLECTION,
+    &::nsh_icons_keyline_icons_part2::COLLECTION,
+];
+
+/// The complete `keyline-icons` collection, merged from 2 data packages.
+pub static COLLECTION: Collection = Collection::merged(META, PARTS);
 
 #[cfg(feature = "nsh")]
 #[nsh_core::prelude::native_module("nsh-icons-keyline-icons/native")]

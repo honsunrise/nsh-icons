@@ -11,7 +11,7 @@ export const meta = {
   name: "VS Code Codicons",
   author: "Microsoft Corporation",
   license: "CC-BY-4.0",
-  count: 766,
+  count: 770,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

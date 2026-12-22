@@ -1,8 +1,8 @@
 Publisher icon collection: Vesper Icons (vs)
-Icons: 159 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 154 icons + 5 aliases; 159 included, 0 excluded.
+Icons: 168 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 162 icons + 6 aliases; 168 included, 0 excluded.
 Source: https://github.com/tablecheck/vesper-icons
-Upstream revision: c9b29ec09e495269a0c9ee8501e2c40b66a3abb7 (5.10.3)
+Upstream revision: a532ecaa6d9403def8838bd1b35bdfa85e62c9b3 (5.11.2)
 Author: TableCheck Inc. (formerly KK Vesper)
 License: OFL-1.1
 License URL: https://github.com/tablecheck/vesper-icons/blob/c9b29ec09e495269a0c9ee8501e2c40b66a3abb7/README.md

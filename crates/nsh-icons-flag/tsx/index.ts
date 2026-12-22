@@ -11,7 +11,7 @@ export const meta = {
   name: "Flag Icons",
   author: "Panayiotis Lipiridis",
   license: "MIT",
-  count: 271,
+  count: 278,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `ced21b9b5241c1efa502a8c46ec7363a690a7058`;
+//! Generated directly from publisher release/commit `a13e818f353cf02ba5349ee7b371693e202781e8` (5.41.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: true,
     category: "ui",
     tags: &["vscode", "file-icons"],
-    version: "",
+    version: "5.41.0",
 };
 
-/// The `material-icon-theme` collection (910 icons).
+/// The `material-icon-theme` collection (911 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

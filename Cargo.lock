@@ -2678,6 +2678,22 @@ version = "0.2.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
+ "nsh-icons-keyline-icons-part1",
+ "nsh-icons-keyline-icons-part2",
+]
+
+[[package]]
+name = "nsh-icons-keyline-icons-part1"
+version = "0.2.0"
+dependencies = [
+ "nsh-icons-core",
+]
+
+[[package]]
+name = "nsh-icons-keyline-icons-part2"
+version = "0.2.0"
+dependencies = [
+ "nsh-icons-core",
 ]
 
 [[package]]

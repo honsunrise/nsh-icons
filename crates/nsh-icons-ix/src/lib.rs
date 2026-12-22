@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `bcc53b686715a112db383c95be70dfaa62b284cd`;
+//! Generated directly from publisher release/commit `9ad14045f8b4535e88f4839d8a21ea8e2d134311` (4.0.1);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["siemens", "industrial"],
-    version: "",
+    version: "4.0.1",
 };
 
 /// The `ix` collection (1490 icons).

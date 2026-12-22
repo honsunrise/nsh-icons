@@ -11,7 +11,7 @@ export const meta = {
   name: "Circle Flags",
   author: "HatScripts",
   license: "MIT",
-  count: 645,
+  count: 646,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

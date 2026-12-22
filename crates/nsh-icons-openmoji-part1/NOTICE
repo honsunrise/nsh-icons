@@ -1,8 +1,8 @@
 Publisher icon collection: OpenMoji (openmoji), part 1 of 2
-Icons: 8076 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 9134 icons + 0 aliases; 9134 included, 0 excluded.
+Icons: 8080 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 9144 icons + 0 aliases; 9144 included, 0 excluded.
 Source: https://github.com/hfg-gmuend/openmoji
-Upstream revision: 3e01de523ddefe9c5e46a7765b15efef04bf9002
+Upstream revision: 122132b88b586f31f75e50794908a81c9718314e (17.0.0)
 Author: OpenMoji (HfG Schwäbisch Gmünd)
 License: CC-BY-SA-4.0
 License URL: https://github.com/hfg-gmuend/openmoji/blob/3e01de523ddefe9c5e46a7765b15efef04bf9002/LICENSE.txt

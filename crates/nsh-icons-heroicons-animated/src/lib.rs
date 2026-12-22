@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `8cbdcf9dfc2bea00c6696d9b3b9c6ad03c95b7e9`;
+//! Generated directly from publisher release/commit `01faa651f1f74533a410a080849826669872c540` (0.1.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["animated", "heroicons", "interface"],
-    version: "",
+    version: "0.1.0",
 };
 
 /// The `heroicons-animated` collection (316 icons).

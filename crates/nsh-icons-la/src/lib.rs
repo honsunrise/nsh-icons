@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `124f409a1d954a6e9ec208e2993693f9cd3ffad9`;
+//! Generated directly from publisher release/commit `a8ba5e283bfd8f5d078e5fd937c930d32a4efa6b` (2.1.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["font-awesome", "interface"],
-    version: "",
+    version: "2.1.0",
 };
 
 /// The `la` collection (1555 icons).

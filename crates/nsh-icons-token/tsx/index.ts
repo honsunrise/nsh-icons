@@ -11,7 +11,7 @@ export const meta = {
   name: "Web3 Icons",
   author: "0xa3k5",
   license: "MIT",
-  count: 1831,
+  count: 1839,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

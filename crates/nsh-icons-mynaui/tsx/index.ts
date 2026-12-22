@@ -11,7 +11,7 @@ export const meta = {
   name: "MynaUI Icons",
   author: "Praveen Juge",
   license: "MIT",
-  count: 2620,
+  count: 2622,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `2080c1b40e4829f2f4217e03bc22908b4e402f6b`;
+//! Generated directly from publisher release/commit `df98bb14d121d5584aa8ea325785fe5fd3f213d9` (3.1.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "health",
     tags: &["medical", "health"],
-    version: "",
+    version: "3.1.0",
 };
 
-/// The `healthicons` collection (2128 icons).
+/// The `healthicons` collection (2126 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

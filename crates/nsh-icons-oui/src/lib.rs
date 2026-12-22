@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `aac55187d59acbcb4e91f7d10d417b0572094c5e`;
+//! Generated directly from publisher release/commit `b74ae708a3d324e9e66aa54cdaa4e34bf41771a5` (2.0.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["opensearch", "interface"],
-    version: "",
+    version: "2.0.0",
 };
 
 /// The `oui` collection (505 icons).

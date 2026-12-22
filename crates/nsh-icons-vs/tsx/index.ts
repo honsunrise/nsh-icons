@@ -11,7 +11,7 @@ export const meta = {
   name: "Vesper Icons",
   author: "TableCheck Inc. (formerly KK Vesper)",
   license: "OFL-1.1",
-  count: 159,
+  count: 168,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

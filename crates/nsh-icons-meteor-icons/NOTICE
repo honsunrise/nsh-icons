@@ -1,8 +1,8 @@
 Publisher icon collection: Meteor Icons (meteor-icons)
-Icons: 409 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 409 icons + 0 aliases; 409 included, 0 excluded.
+Icons: 510 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 510 icons + 0 aliases; 510 included, 0 excluded.
 Source: https://github.com/zkreations/meteor
-Upstream revision: 30b181881d7e62b016f84616a88af8c8eb351b0c
+Upstream revision: e8d5535eb19004b573f9a16dd7ecafb5667619b1 (5.0.1)
 Author: zkreations
 License: MIT
 License URL: https://github.com/zkreations/meteor/blob/30b181881d7e62b016f84616a88af8c8eb351b0c/LICENSE

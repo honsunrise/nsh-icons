@@ -11,7 +11,7 @@ export const meta = {
   name: "Health Icons",
   author: "Resolve to Save Lives",
   license: "CC0-1.0",
-  count: 2128,
+  count: 2126,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

@@ -1,8 +1,8 @@
 Publisher icon collection: Health Icons (healthicons)
-Icons: 2128 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 2128 icons + 0 aliases; 2128 included, 0 excluded.
+Icons: 2126 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2126 icons + 0 aliases; 2126 included, 0 excluded.
 Source: https://github.com/resolvetosavelives/healthicons
-Upstream revision: 2080c1b40e4829f2f4217e03bc22908b4e402f6b
+Upstream revision: df98bb14d121d5584aa8ea325785fe5fd3f213d9 (3.1.0)
 Author: Resolve to Save Lives
 License: CC0-1.0
 License URL: https://github.com/resolvetosavelives/healthicons/blob/2080c1b40e4829f2f4217e03bc22908b4e402f6b/LICENSE

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `035011633aaee50423a42c8e9ff3673cc944c587`;
+//! Generated directly from publisher release/commit `0fa1c68791e61a8e9cb8e54c10159bc15f634364` (0.54.3);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["wikimedia", "interface"],
-    version: "",
+    version: "0.54.3",
 };
 
 /// The `ooui` collection (421 icons).

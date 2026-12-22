@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `9eb184e96268d3293462f9d9d19225b4c7b07774` (1.1.345);
+//! Generated directly from publisher release/commit `acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331` (1.0.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: true,
     category: "UI",
     tags: &[],
-    version: "1.1.345",
+    version: "1.0.0",
 };
 
 /// The `fluent-color` collection (890 icons).

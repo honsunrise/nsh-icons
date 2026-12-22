@@ -4,7 +4,7 @@
 //! https://github.com/Iconmind/iconmind. Retained license text and attribution are in `NOTICE` and
 //! `THIRD-PARTY-LICENSE.txt`.
 //! 
-//! Generated directly from publisher release/commit `766809663e68c89e771fe3c03f911aff3dcb4e66`;
+//! Generated directly from publisher release/commit `03ed07a01c02468280e1bbb75859efc84434b83e` (0.8.5);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -27,8 +27,8 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["interface", "outline"],
-    version: "",
+    version: "0.8.5",
 };
 
-/// The `iconmind` collection (30079 icons, part 1 of 2).
+/// The `iconmind` collection (30081 icons, part 1 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `da21897c6b68ad8870efb180d774eb9289915b4f`;
+//! Generated directly from publisher release/commit `22ae28f9ee05849feab0e1c690a98c60ef82817b` (9.0.0-next.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["interface", "zendesk"],
-    version: "",
+    version: "9.0.0-next.0",
 };
 
 /// The `garden` collection (464 icons).

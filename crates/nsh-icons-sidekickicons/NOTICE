@@ -1,8 +1,8 @@
 Publisher icon collection: SidekickIcons (sidekickicons)
-Icons: 644 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 644 icons + 0 aliases; 644 included, 0 excluded.
+Icons: 672 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 672 icons + 0 aliases; 672 included, 0 excluded.
 Source: https://github.com/ndri/sidekickicons
-Upstream revision: 90bf6564fde0d6027ec567b360f8e57a6602c588 (0.23.0)
+Upstream revision: 1014e75ece9f25ea1d34905734e9ed41fb1bb931 (0.24.0)
 Author: Andri Soone
 License: MIT
 License URL: https://github.com/ndri/sidekickicons/blob/90bf6564fde0d6027ec567b360f8e57a6602c588/LICENSE

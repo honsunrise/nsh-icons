@@ -11,7 +11,7 @@ export const meta = {
   name: "Gravity UI Icons",
   author: "YANDEX LLC",
   license: "MIT",
-  count: 809,
+  count: 817,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

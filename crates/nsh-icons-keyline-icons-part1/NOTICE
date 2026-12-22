@@ -1,0 +1,18 @@
+Publisher icon collection: Keyline Icons (keyline-icons), part 1 of 2
+Icons: 20685 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 21616 icons + 0 aliases; 21616 included, 0 excluded.
+Source: https://github.com/keyline-icons/keyline-icons
+Upstream revision: 27ee701951019fb6d876265d748f9a92c7467ec7 (0.0.1)
+Author: Keyline Icons
+License: MIT
+License URL: https://github.com/keyline-icons/keyline-icons/blob/5ae153c43f1015f52d75549d2c053e6afd9423da/LICENSE
+Retained license text: THIRD-PARTY-LICENSE.txt (from collections/licenses/keyline-icons.txt, SHA-256 a2476c1db6762950bee93947d2339def04ce7293391f36378eb57d8928c8cc69)
+Obligations:
+- Keep the recorded upstream source URL and revision with any redistribution of these assets.
+- Retain the upstream copyright notice and permission text when redistributing the icons.
+- Do not use the authors’ names to endorse derived products without permission.
+Modifications: complete publisher SVGs retain their root attributes and artwork.
+Font, component or raster inputs are converted by the recorded source adapter.
+Animated icons also get a derived still pose that removes SMIL/CSS animation and
+chooses a visible representative state. Documents are stored zlib-compressed
+behind a sorted index. Wrapper code in this package is MIT; the icon assets remain under the license above.

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `68ec2de8d0ddfcbb7497da01d0b7d98eb5593020`;
+//! Generated directly from publisher release/commit `29e4a4b83fd280f6bb05ac903e5ea36aa80001b7`;
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -56,7 +56,7 @@ const META: CollectionMeta = CollectionMeta {
     version: "",
 };
 
-/// The `octicon` collection (780 icons).
+/// The `octicon` collection (784 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `d200295fad1d0cacca7ab0ac5d85e3a3a7f4f4a7`;
+//! Generated directly from publisher release/commit `84e53b158808134fdb0da8c136ab3af33f6e5aa1` (2.25.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["interface"],
-    version: "",
+    version: "2.25.0",
 };
 
-/// The `gravity-ui` collection (809 icons).
+/// The `gravity-ui` collection (817 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

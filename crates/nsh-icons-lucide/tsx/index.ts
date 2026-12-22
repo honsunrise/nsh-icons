@@ -11,7 +11,7 @@ export const meta = {
   name: "Lucide",
   author: "Lucide Icons and Contributors",
   license: "ISC AND MIT",
-  count: 2046,
+  count: 2212,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

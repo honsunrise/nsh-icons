@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `dfcfe55e90e2b09ffacb39b4384101382a804978`;
+//! Generated directly from publisher release/commit `c75d4d39fc6b4b8765495d28422f47d39f1d6e7d`;
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -56,7 +56,7 @@ const META: CollectionMeta = CollectionMeta {
     version: "",
 };
 
-/// The `andrsrxn` collection (3034 icons).
+/// The `andrsrxn` collection (3578 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

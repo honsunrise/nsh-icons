@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `3e01de523ddefe9c5e46a7765b15efef04bf9002`;
+//! Generated directly from publisher release/commit `122132b88b586f31f75e50794908a81c9718314e` (17.0.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -47,7 +47,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: true,
     category: "emoji",
     tags: &["emoji", "colour"],
-    version: "",
+    version: "17.0.0",
 };
 
 const PARTS: &[&Collection] = &[

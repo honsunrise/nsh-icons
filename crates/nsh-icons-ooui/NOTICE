@@ -2,7 +2,7 @@ Publisher icon collection: OOUI Icons (ooui)
 Icons: 421 icons (aliases and hidden icons included; 0 with a static pose).
 Upstream inventory: 421 icons + 0 aliases; 421 included, 0 excluded.
 Source: https://github.com/wikimedia/oojs-ui
-Upstream revision: 035011633aaee50423a42c8e9ff3673cc944c587
+Upstream revision: 0fa1c68791e61a8e9cb8e54c10159bc15f634364 (0.54.3)
 Author: OOUI Team and other contributors
 License: MIT
 License URL: https://github.com/wikimedia/oojs-ui/blob/035011633aaee50423a42c8e9ff3673cc944c587/LICENSE-MIT

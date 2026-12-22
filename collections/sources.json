@@ -58,7 +58,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/andrsrxn/icons",
-        "revision": "dfcfe55e90e2b09ffacb39b4384101382a804978"
+        "revision": "c75d4d39fc6b4b8765495d28422f47d39f1d6e7d"
       },
       "assets": [
         {
@@ -276,7 +276,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/twbs/icons",
-        "revision": "829d2bc2b87543c7d781c815ca4f0feee8cf9e45"
+        "revision": "6cfbca3118744b2f112eec7620aaf6fd0ec11465"
       },
       "assets": [
         {
@@ -390,7 +390,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/bpmn-io/bpmn-font",
-        "revision": "d6ee8cdab50e1f5ff151d20fef7dd51a75e6024d"
+        "revision": "0517bf642b28562cfb95e74da75a52cbbe07dc8e"
       },
       "assets": [
         {
@@ -579,7 +579,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/carbon-design-system/carbon",
-        "revision": "1e17b61f5dc8873d68eabcc5c3cce2da41c4e5ba"
+        "revision": "759b4a5c24469a3167d41cd50f464b6b93a2b83a"
       },
       "assets": [
         {
@@ -762,7 +762,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/HatScripts/circle-flags",
-        "revision": "379588b5da95482d6bbf10bd45644a35b0609ea6"
+        "revision": "0f94d537e974943ed747e05f9f2c97b4320f85b4"
       },
       "assets": [
         {
@@ -792,7 +792,8 @@
       "info": {
         "name": "Circle Flags",
         "palette": true,
-        "category": "Flags"
+        "category": "Flags",
+        "version": "2.9.0"
       }
     },
     "circum": {
@@ -911,7 +912,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/davidabou/icons",
-        "revision": "81b56245e7dc6799ca2b7fb93f4ca54a5f93be36"
+        "revision": "9d305d400a713b9cd0c843eec1c3aebbee9b9b72"
       },
       "assets": [
         {
@@ -932,14 +933,14 @@
           "Has Padding",
           "Uses Stroke"
         ],
-        "version": "0.3.0"
+        "version": "0.4.3"
       }
     },
     "codicon": {
       "source": {
         "type": "git",
         "repository": "https://github.com/microsoft/vscode-codicons",
-        "revision": "8d1826a9bce0a52283ecaeb63499c149e97a4f14"
+        "revision": "43b423c3ded35014a55a6628197aa4d7689c6e06"
       },
       "assets": [
         {
@@ -957,7 +958,7 @@
         "name": "VS Code Codicons",
         "palette": false,
         "category": "Development",
-        "version": "0.0.46"
+        "version": "0.0.46-63"
       },
       "adapter": "families",
       "adapterOptions": {
@@ -968,7 +969,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/krystonschwarze/coolicons",
-        "revision": "5e1b87e100c52f6f333d1308f94e1e22744ed274"
+        "revision": "62ef0ffff59f5b1e270774e62a9dcb9f45206f81"
       },
       "assets": [
         {
@@ -989,7 +990,7 @@
           "Has Padding",
           "Uses Stroke"
         ],
-        "version": "5.3.0"
+        "version": "5.6.0"
       }
     },
     "covid": {
@@ -1281,7 +1282,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/oreo-design/doodle-icons",
-        "revision": "f356216199f7e5bc08a18fa4a977757768a2b069"
+        "revision": "deb03773adde7207c17f4dc58c901e230dd98018"
       },
       "assets": [
         {
@@ -1301,7 +1302,7 @@
           "Has Padding",
           "Uses Stroke"
         ],
-        "version": "0.3.0"
+        "version": "0.3.2"
       }
     },
     "duo-icons": {
@@ -4192,7 +4193,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/lipis/flag-icons",
-        "revision": "ac7e0eb3259eb62aa6100c435607e2fe03896a97"
+        "revision": "0b7f5e045459dcbe10dcfa81cd8d4a03d47f3499"
       },
       "assets": [
         {
@@ -4211,7 +4212,7 @@
         "tags": [
           "Uses Stroke"
         ],
-        "version": "7.6.0"
+        "version": "7.9.0"
       }
     },
     "flagpack": {
@@ -4330,7 +4331,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/microsoft/fluentui-system-icons",
-        "revision": "9eb184e96268d3293462f9d9d19225b4c7b07774"
+        "revision": "acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331"
       },
       "licenseFiles": [
         "LICENSE"
@@ -4355,14 +4356,14 @@
         "name": "Fluent UI System Icons",
         "palette": false,
         "category": "UI",
-        "version": "1.1.345"
+        "version": "1.0.0"
       }
     },
     "fluent-color": {
       "source": {
         "type": "git",
         "repository": "https://github.com/microsoft/fluentui-system-icons",
-        "revision": "9eb184e96268d3293462f9d9d19225b4c7b07774"
+        "revision": "acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331"
       },
       "licenseFiles": [
         "LICENSE"
@@ -4384,7 +4385,7 @@
         "name": "Fluent UI System Icons Color",
         "palette": true,
         "category": "UI",
-        "version": "1.1.345"
+        "version": "1.0.0"
       }
     },
     "fluent-emoji": {
@@ -4555,7 +4556,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/formkit/formkit",
-        "revision": "990590a376c965e7a8fbd6f7061bc5b7528528f0"
+        "revision": "922642ee49989216c281e5cc8442ce01dc5986a0"
       },
       "assets": [
         {
@@ -4574,7 +4575,7 @@
         "tags": [
           "Precise Shapes"
         ],
-        "version": "2.5.0"
+        "version": "2.10.0"
       },
       "adapter": "af",
       "adapterOptions": {
@@ -4756,7 +4757,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/zendeskgarden/svg-icons",
-        "revision": "da21897c6b68ad8870efb180d774eb9289915b4f"
+        "revision": "22ae28f9ee05849feab0e1c690a98c60ef82817b"
       },
       "assets": [
         {
@@ -4775,7 +4776,8 @@
         "tags": [
           "interface",
           "zendesk"
-        ]
+        ],
+        "version": "9.0.0-next.0"
       }
     },
     "geo": {
@@ -4952,7 +4954,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/gravity-ui/icons",
-        "revision": "d200295fad1d0cacca7ab0ac5d85e3a3a7f4f4a7"
+        "revision": "84e53b158808134fdb0da8c136ab3af33f6e5aa1"
       },
       "assets": [
         {
@@ -4970,7 +4972,8 @@
         "category": "ui",
         "tags": [
           "interface"
-        ]
+        ],
+        "version": "2.25.0"
       }
     },
     "griddy-icons": {
@@ -5099,7 +5102,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/resolvetosavelives/healthicons",
-        "revision": "2080c1b40e4829f2f4217e03bc22908b4e402f6b"
+        "revision": "df98bb14d121d5584aa8ea325785fe5fd3f213d9"
       },
       "assets": [
         {
@@ -5176,7 +5179,8 @@
         "tags": [
           "medical",
           "health"
-        ]
+        ],
+        "version": "3.1.0"
       }
     },
     "heroicons": {
@@ -5227,7 +5231,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Aniket-508/heroicons-animated",
-        "revision": "8cbdcf9dfc2bea00c6696d9b3b9c6ad03c95b7e9"
+        "revision": "01faa651f1f74533a410a080849826669872c540"
       },
       "assets": [
         {
@@ -5247,7 +5251,8 @@
           "animated",
           "heroicons",
           "interface"
-        ]
+        ],
+        "version": "0.1.0"
       }
     },
     "heroicons-outline": {
@@ -5318,7 +5323,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/hugeicons/hugeicons",
-        "revision": "834e28d965946c1ee60d080027fe9dae4adc58d0"
+        "revision": "cfb6a87635f19eb8c008a95f67806183fba52552"
       },
       "assets": [
         {
@@ -5636,7 +5641,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/iconi-to/free-food",
-        "revision": "e3ff87f05f78ce1d562887e0e027354c5d7e3b5a"
+        "revision": "c0fa2d9e926654dbca889512d425976d06157d91"
       },
       "assets": [
         {
@@ -5667,7 +5672,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Iconmind/iconmind",
-        "revision": "766809663e68c89e771fe3c03f911aff3dcb4e66"
+        "revision": "03ed07a01c02468280e1bbb75859efc84434b83e"
       },
       "assets": [
         {
@@ -5692,7 +5697,8 @@
         "tags": [
           "interface",
           "outline"
-        ]
+        ],
+        "version": "0.8.5"
       }
     },
     "iconoir": {
@@ -5791,7 +5797,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/ionic-team/ionicons",
-        "revision": "d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee"
+        "revision": "89cba595a74a36596b7e3a461474bb517a9685a1"
       },
       "assets": [
         {
@@ -5810,7 +5816,8 @@
         "tags": [
           "ionic",
           "interface"
-        ]
+        ],
+        "version": "8.1.1"
       }
     },
     "iwwa": {
@@ -5842,7 +5849,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/siemens/ix-icons",
-        "revision": "bcc53b686715a112db383c95be70dfaa62b284cd"
+        "revision": "9ad14045f8b4535e88f4839d8a21ea8e2d134311"
       },
       "assets": [
         {
@@ -5861,7 +5868,8 @@
         "tags": [
           "siemens",
           "industrial"
-        ]
+        ],
+        "version": "4.0.1"
       }
     },
     "jam": {
@@ -6297,7 +6305,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/keyline-icons/keyline-icons",
-        "revision": "5ae153c43f1015f52d75549d2c053e6afd9423da"
+        "revision": "27ee701951019fb6d876265d748f9a92c7467ec7"
       },
       "assets": [
         {
@@ -6358,14 +6366,15 @@
         "tags": [
           "interface",
           "multi-style"
-        ]
+        ],
+        "version": "0.0.1"
       }
     },
     "la": {
       "source": {
         "type": "git",
         "repository": "https://github.com/icons8/line-awesome",
-        "revision": "124f409a1d954a6e9ec208e2993693f9cd3ffad9"
+        "revision": "a8ba5e283bfd8f5d078e5fd937c930d32a4efa6b"
       },
       "assets": [
         {
@@ -6384,7 +6393,8 @@
         "tags": [
           "font-awesome",
           "interface"
-        ]
+        ],
+        "version": "2.1.0"
       }
     },
     "line-md": {
@@ -6443,7 +6453,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/gilbarbara/logos",
-        "revision": "b9edc65f8946027cb5e2fe6c772e914cf3649fba"
+        "revision": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183"
       },
       "assets": [
         {
@@ -6527,7 +6537,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/lucide-icons/lucide",
-        "revision": "3fef7aca71a50acc54bd2f24f0cc4747c22aa6d2"
+        "revision": "4b22f8baf30548409000fb1ce59d00d634ccd4b6"
       },
       "assets": [
         {
@@ -6774,7 +6784,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/material-extensions/vscode-material-icon-theme",
-        "revision": "ced21b9b5241c1efa502a8c46ec7363a690a7058"
+        "revision": "a13e818f353cf02ba5349ee7b371693e202781e8"
       },
       "assets": [
         {
@@ -6793,7 +6803,8 @@
         "tags": [
           "vscode",
           "file-icons"
-        ]
+        ],
+        "version": "5.41.0"
       }
     },
     "material-symbols": {
@@ -7163,7 +7174,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/zkreations/meteor",
-        "revision": "30b181881d7e62b016f84616a88af8c8eb351b0c"
+        "revision": "e8d5535eb19004b573f9a16dd7ecafb5667619b1"
       },
       "assets": [
         {
@@ -7181,7 +7192,8 @@
         "category": "ui",
         "tags": [
           "interface"
-        ]
+        ],
+        "version": "5.0.1"
       }
     },
     "mi": {
@@ -7270,7 +7282,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/praveenjuge/mynaui-icons",
-        "revision": "579977f9afb1991c24a32da73417a9cbcc4d5b22"
+        "revision": "db4c1b94f9d76adb835bc1ca4626c94fa5d41ad7"
       },
       "assets": [
         {
@@ -7294,14 +7306,15 @@
         "category": "ui",
         "tags": [
           "interface"
-        ]
+        ],
+        "version": "0.4.12"
       }
     },
     "nimbus": {
       "source": {
         "type": "git",
         "repository": "https://github.com/TiendaNube/nimbus-design-system",
-        "revision": "63e07bb4e92190d5f496b3ef73fd9f97f310df36"
+        "revision": "7f9e88cf56546f51282fac8a3042aece28c72a8d"
       },
       "assets": [
         {
@@ -7321,7 +7334,7 @@
           "nimbus",
           "design-system"
         ],
-        "version": "1.28.0"
+        "version": "0.0.2"
       }
     },
     "nonicons": {
@@ -7354,7 +7367,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/googlefonts/noto-emoji",
-        "revision": "99701e07d3d1fe1bdbcdb14964547f0fd592966f"
+        "revision": "3f09871afd5de7289104b2feb6192f5c196af32a"
       },
       "assets": [
         {
@@ -7411,7 +7424,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/primer/octicons",
-        "revision": "68ec2de8d0ddfcbb7497da01d0b7d98eb5593020"
+        "revision": "29e4a4b83fd280f6bb05ac903e5ea36aa80001b7"
       },
       "assets": [
         {
@@ -7463,7 +7476,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/wikimedia/oojs-ui",
-        "revision": "035011633aaee50423a42c8e9ff3673cc944c587"
+        "revision": "0fa1c68791e61a8e9cb8e54c10159bc15f634364"
       },
       "assets": [
         {
@@ -7482,14 +7495,15 @@
         "tags": [
           "wikimedia",
           "interface"
-        ]
+        ],
+        "version": "0.54.3"
       }
     },
     "openmoji": {
       "source": {
         "type": "git",
         "repository": "https://github.com/hfg-gmuend/openmoji",
-        "revision": "3e01de523ddefe9c5e46a7765b15efef04bf9002"
+        "revision": "122132b88b586f31f75e50794908a81c9718314e"
       },
       "assets": [
         {
@@ -7514,7 +7528,8 @@
         "tags": [
           "emoji",
           "colour"
-        ]
+        ],
+        "version": "17.0.0"
       },
       "adapter": "gp",
       "adapterOptions": {
@@ -7553,7 +7568,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/opensearch-project/oui",
-        "revision": "aac55187d59acbcb4e91f7d10d417b0572094c5e"
+        "revision": "b74ae708a3d324e9e66aa54cdaa4e34bf41771a5"
       },
       "assets": [
         {
@@ -7592,14 +7607,15 @@
         "tags": [
           "opensearch",
           "interface"
-        ]
+        ],
+        "version": "2.0.0"
       }
     },
     "pajamas": {
       "source": {
         "type": "git",
         "repository": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
-        "revision": "90a1552aa95a4b1c0617179ba97ff6f6f20d0f84"
+        "revision": "aa58b49263db543c72882a94d1fefa317175ad19"
       },
       "assets": [
         {
@@ -7620,7 +7636,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/CyCraft/pepicons",
-        "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae"
+        "revision": "1b711db35bd0c5e0857821f85689a805a1dba334"
       },
       "assets": [
         {
@@ -7647,7 +7663,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/CyCraft/pepicons",
-        "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae"
+        "revision": "1b711db35bd0c5e0857821f85689a805a1dba334"
       },
       "assets": [
         {
@@ -7674,7 +7690,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/CyCraft/pepicons",
-        "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae"
+        "revision": "1b711db35bd0c5e0857821f85689a805a1dba334"
       },
       "assets": [
         {
@@ -7820,7 +7836,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/waysidemapping/pinhead",
-        "revision": "11e2ebbdc2a2f29e1caceb07cdcdc98c57e089b3"
+        "revision": "3efba4bd3b2603b5bae88a049eff004b1d44ee1a"
       },
       "assets": [
         {
@@ -7839,7 +7855,8 @@
         "tags": [
           "map",
           "pin"
-        ]
+        ],
+        "version": "16.27.0-dev"
       }
     },
     "pixel": {
@@ -7941,7 +7958,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/ProCode-Software/proicons",
-        "revision": "c7bf877563532e0e21ad76866c3306adfb03e499"
+        "revision": "fe57c9f6f99756665c5e63412805a7d189857643"
       },
       "assets": [
         {
@@ -7959,7 +7976,8 @@
         "category": "ui",
         "tags": [
           "interface"
-        ]
+        ],
+        "version": "4.13.7"
       }
     },
     "ps": {
@@ -8130,7 +8148,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/enzet/Roentgen",
-        "revision": "96444e9cb525ea6618d85f28193f42d1f25475f2"
+        "revision": "a3fee61bfab6a9e3532566a844255bc597a7ab14"
       },
       "assets": [
         {
@@ -8248,7 +8266,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/ndri/sidekickicons",
-        "revision": "90bf6564fde0d6027ec567b360f8e57a6602c588"
+        "revision": "1014e75ece9f25ea1d34905734e9ed41fb1bb931"
       },
       "assets": [
         {
@@ -8278,7 +8296,7 @@
       "info": {
         "name": "SidekickIcons",
         "palette": false,
-        "version": "0.23.0"
+        "version": "0.24.0"
       }
     },
     "simple-icons": {
@@ -9415,7 +9433,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Tencent/tdesign-icons",
-        "revision": "8bbfc0d06237828d8843d47ca71992423071f4be"
+        "revision": "86810427bccda4a287df457f10729f0df0f6b1fb"
       },
       "assets": [
         {
@@ -9467,7 +9485,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/rapideditor/temaki",
-        "revision": "ff12eb30f7f91b4c0e17594f8c548be29aa03f4b"
+        "revision": "f2bb5387ae32d54aefc370959caf5e3ba783930c"
       },
       "assets": [
         {
@@ -9626,7 +9644,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/0xa3k5/web3icons",
-        "revision": "fcd2737648c6feafd7de16566360637e737e4776"
+        "revision": "4087af940ce828302449f6c560e3704a065d40ef"
       },
       "assets": [
         {
@@ -9657,7 +9675,7 @@
       "info": {
         "name": "Web3 Icons",
         "palette": false,
-        "version": "4.0.59"
+        "version": "4.0.62"
       },
       "adapter": "qz",
       "adapterOptions": {
@@ -9668,7 +9686,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/0xa3k5/web3icons",
-        "revision": "fcd2737648c6feafd7de16566360637e737e4776"
+        "revision": "4087af940ce828302449f6c560e3704a065d40ef"
       },
       "assets": [
         {
@@ -9723,7 +9741,7 @@
       "info": {
         "name": "Web3 Icons Branded",
         "palette": true,
-        "version": "4.0.59"
+        "version": "4.0.62"
       },
       "adapter": "qz",
       "adapterOptions": {
@@ -9734,7 +9752,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/topcoat/icons",
-        "revision": "873e6773892461895439ed304be0d9d0174536ce"
+        "revision": "1f96d6286932ffcea8ab1182bbd91e21f2f943db"
       },
       "assets": [
         {
@@ -9824,7 +9842,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/vaadin/web-components",
-        "revision": "d0153f53a6d938b7ae4e6fb8ab76d3c5ad010be3"
+        "revision": "32438c786ba5740694566ececb576a8a72506ff6"
       },
       "assets": [
         {
@@ -9873,7 +9891,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/tablecheck/vesper-icons",
-        "revision": "c9b29ec09e495269a0c9ee8501e2c40b66a3abb7"
+        "revision": "a532ecaa6d9403def8838bd1b35bdfa85e62c9b3"
       },
       "assets": [
         {
@@ -9893,7 +9911,7 @@
       "info": {
         "name": "Vesper Icons",
         "palette": false,
-        "version": "5.10.3"
+        "version": "5.11.2"
       },
       "adapter": "qz",
       "adapterOptions": {
@@ -10018,7 +10036,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/erikflowers/weather-icons",
-        "revision": "c78b6af3853239d36e0dd7fa056d484b42ddd461"
+        "revision": "bb80982bf1f43f2d57f9dd753e7413bf88beb9ed"
       },
       "assets": [
         {

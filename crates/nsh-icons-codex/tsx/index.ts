@@ -11,7 +11,7 @@ export const meta = {
   name: "CodeX Icons",
   author: "CodeX",
   license: "MIT",
-  count: 156,
+  count: 222,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

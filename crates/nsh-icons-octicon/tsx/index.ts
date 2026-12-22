@@ -11,7 +11,7 @@ export const meta = {
   name: "Octicons",
   author: "GitHub Inc.",
   license: "MIT",
-  count: 780,
+  count: 784,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

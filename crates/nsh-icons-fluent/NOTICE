@@ -1,8 +1,8 @@
 Publisher icon collection: Fluent UI System Icons (fluent)
 Icons: All included icons from 2 data packages in this merged collection.
-Upstream inventory: 19997 icons + 0 aliases; 19997 included, 0 excluded.
+Upstream inventory: 20363 icons + 0 aliases; 20363 included, 0 excluded.
 Source: https://github.com/microsoft/fluentui-system-icons/tree/9eb184e96268d3293462f9d9d19225b4c7b07774
-Upstream revision: 9eb184e96268d3293462f9d9d19225b4c7b07774 (1.1.345)
+Upstream revision: acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331 (1.0.0)
 Author: Microsoft Corporation
 License: MIT
 License URL: https://github.com/microsoft/fluentui-system-icons/blob/9eb184e96268d3293462f9d9d19225b4c7b07774/LICENSE

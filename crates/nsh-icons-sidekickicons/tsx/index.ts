@@ -11,7 +11,7 @@ export const meta = {
   name: "SidekickIcons",
   author: "Andri Soone",
   license: "MIT",
-  count: 644,
+  count: 672,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

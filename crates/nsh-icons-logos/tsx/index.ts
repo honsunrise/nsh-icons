@@ -11,7 +11,7 @@ export const meta = {
   name: "SVG Logos",
   author: "Gil Barbara",
   license: "CC0-1.0",
-  count: 2070,
+  count: 2097,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

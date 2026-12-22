@@ -1,8 +1,8 @@
 Publisher icon collection: Gitlab SVGs (pajamas)
-Icons: 511 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 511 icons + 0 aliases; 511 included, 0 excluded.
+Icons: 515 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 515 icons + 0 aliases; 515 included, 0 excluded.
 Source: https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com
-Upstream revision: 90a1552aa95a4b1c0617179ba97ff6f6f20d0f84
+Upstream revision: aa58b49263db543c72882a94d1fefa317175ad19
 Author: GitLab Inc.
 License: MIT
 License URL: https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com/-/blob/90a1552aa95a4b1c0617179ba97ff6f6f20d0f84/packages/gitlab-svgs/LICENSE

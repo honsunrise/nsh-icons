@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `11e2ebbdc2a2f29e1caceb07cdcdc98c57e089b3`;
+//! Generated directly from publisher release/commit `3efba4bd3b2603b5bae88a049eff004b1d44ee1a` (16.27.0-dev);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "gis",
     tags: &["map", "pin"],
-    version: "",
+    version: "16.27.0-dev",
 };
 
-/// The `pinhead` collection (2846 icons).
+/// The `pinhead` collection (2957 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

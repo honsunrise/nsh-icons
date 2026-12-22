@@ -17,10 +17,10 @@
     },
     "andrsrxn": {
       "repository": "https://github.com/andrsrxn/icons",
-      "revision": "dfcfe55e90e2b09ffacb39b4384101382a804978",
-      "recipeSha256": "7f6fd32c40d29398a3766c303a75bdf234f2a90956b4d5e6a262cb894bf34d91",
-      "snapshotSha256": "c6e98eee709d1d286dbfc80ef441ad8542edb35d5d4cb95a3601b50db814a178",
-      "icons": 3034
+      "revision": "c75d4d39fc6b4b8765495d28422f47d39f1d6e7d",
+      "recipeSha256": "e817d0165bea9ef857b75d854559f53936b8a26a4c110cf51508cdedb3e7211d",
+      "snapshotSha256": "b52b31bd39844324461130c4e5c80ebef252746784abcd7b993018c4a723a8c0",
+      "icons": 3578
     },
     "animateicons": {
       "repository": "https://github.com/Avijit07x/animateicons",
@@ -52,9 +52,9 @@
     },
     "bi": {
       "repository": "https://github.com/twbs/icons",
-      "revision": "829d2bc2b87543c7d781c815ca4f0feee8cf9e45",
-      "recipeSha256": "89273d5d57d9845317d502aebbf6b5d7c33f88024a75e130474b6bcfe5628d11",
-      "snapshotSha256": "036f7b6c6aa7c22a18d89d862be4150216f70146c3be262603ddcef08075c837",
+      "revision": "6cfbca3118744b2f112eec7620aaf6fd0ec11465",
+      "recipeSha256": "c424b8cdd9bb2fed9ef6cf571f2cc62490ba722f1c994fddd29bf6b7046e5798",
+      "snapshotSha256": "a2cc894a28ce4a471f814bb5e8f56a8b1e87523242bfa90bb2b3c5937d1a0ffb",
       "icons": 2078
     },
     "bitcoin-icons": {
@@ -73,9 +73,9 @@
     },
     "bpmn": {
       "repository": "https://github.com/bpmn-io/bpmn-font",
-      "revision": "d6ee8cdab50e1f5ff151d20fef7dd51a75e6024d",
-      "recipeSha256": "dbe0c116f0f9c5b68080f5e62c8a75fc00fa855cebce0cbbe4ad054cd745827b",
-      "snapshotSha256": "8d21dd3b35bb1a40358c941b82be0507a7df15c8c9116ebc815340aa0135a506",
+      "revision": "0517bf642b28562cfb95e74da75a52cbbe07dc8e",
+      "recipeSha256": "1b288b5cf1aa5ecd821ddc9a804cf9f37824503400d25a70f37e86ed19d5e1bc",
+      "snapshotSha256": "f597694e7307fedb1dda3a2b9343090c430fc759cce77199378d2bca6ba61e69",
       "icons": 109
     },
     "brandico": {
@@ -122,10 +122,10 @@
     },
     "carbon": {
       "repository": "https://github.com/carbon-design-system/carbon",
-      "revision": "1e17b61f5dc8873d68eabcc5c3cce2da41c4e5ba",
-      "recipeSha256": "3873735ee270e195be0cb7ad0bee5ed114cda9fe7ab1d32e8e9223aaae102bc5",
-      "snapshotSha256": "0938da47b0f6038f8d3691528fc0bbcd20cc287066c98b52b8e582bb56e19613",
-      "icons": 2779
+      "revision": "759b4a5c24469a3167d41cd50f464b6b93a2b83a",
+      "recipeSha256": "7c516e8730331e8b85d4405a10b086a1b46737ebb2dca1867da142cc8210b341",
+      "snapshotSha256": "2f735802bfcceea8af9d792293917f41ab7d2c182cefdc14a334373bcb08b8e2",
+      "icons": 2781
     },
     "catppuccin": {
       "repository": "https://github.com/catppuccin/vscode-icons",
@@ -171,10 +171,10 @@
     },
     "circle-flags": {
       "repository": "https://github.com/HatScripts/circle-flags",
-      "revision": "379588b5da95482d6bbf10bd45644a35b0609ea6",
-      "recipeSha256": "141aa3114f255abc3b66d6a72ce78b79208cd20b9cef4b34e939c924463a3ad5",
-      "snapshotSha256": "71fe118b157e8ce916f77c64ca904af119f3e5dd61134ae2899f1de491018d64",
-      "icons": 645
+      "revision": "0f94d537e974943ed747e05f9f2c97b4320f85b4",
+      "recipeSha256": "c3abb8ad2a29af29550b0b90a5321235d02b6cf1edffcd684480eb0c5117b4ec",
+      "snapshotSha256": "022a9e6f83f8e1f2e88393dddbd06ebefa449fb5347600b2f8d1c23c588c3fb7",
+      "icons": 646
     },
     "circum": {
       "repository": "https://github.com/Klarr-Agency/Circum-Icons",
@@ -192,24 +192,24 @@
     },
     "codex": {
       "repository": "https://github.com/davidabou/icons",
-      "revision": "81b56245e7dc6799ca2b7fb93f4ca54a5f93be36",
-      "recipeSha256": "5fe099737517408b4d18ff1e864c4fd82f621d4301d91cfb906e923a471e19e4",
-      "snapshotSha256": "829bc44b5420ad7474b4a3aef395bf9c4f1ba48b12ecbe546dadec7089f0c39a",
-      "icons": 156
+      "revision": "9d305d400a713b9cd0c843eec1c3aebbee9b9b72",
+      "recipeSha256": "7583084cca9ab5b073485b6fbc57f9fd9e0dc75945a66d1016181b3ef883ef92",
+      "snapshotSha256": "7690e3098a30e23b64bfb4ffbc6ebb602ce9b539233834e8e606139ee2120523",
+      "icons": 222
     },
     "codicon": {
       "repository": "https://github.com/microsoft/vscode-codicons",
-      "revision": "8d1826a9bce0a52283ecaeb63499c149e97a4f14",
-      "recipeSha256": "5a442dbe7381abc038c9833362957d6a8d4f426729e0478d308ba13aa8694d6b",
-      "snapshotSha256": "5730b19dd42221ea9b47a3b27af22e9f2aaaea20d90e496331573b6e7f4b2247",
-      "icons": 659
+      "revision": "43b423c3ded35014a55a6628197aa4d7689c6e06",
+      "recipeSha256": "37a29e033b9056a22d548891af809ee769d5dbc1da2e2b1978454dafa92c505d",
+      "snapshotSha256": "8bc98222e4453310dbe62a2ce8c03c8b2796cb48afb846c1ab06660af8908966",
+      "icons": 663
     },
     "coolicons": {
       "repository": "https://github.com/krystonschwarze/coolicons",
-      "revision": "5e1b87e100c52f6f333d1308f94e1e22744ed274",
-      "recipeSha256": "b974ee67363ad97495554798554c02a1b580f1df1938067efc6356efdad37d15",
-      "snapshotSha256": "a74638208fa4b3cae6b29ad68027e1f5e740fee13f62199378391e74cfd5ec26",
-      "icons": 1550
+      "revision": "62ef0ffff59f5b1e270774e62a9dcb9f45206f81",
+      "recipeSha256": "f9640fb9edba38699cb03cd38348ce9aff5e7286865e42bf7f85aa38de9ded7f",
+      "snapshotSha256": "b8ff1615b47f0ff9e6c7a0ee151da4481b665f1698f33b25e5fba5817f61d4ef",
+      "icons": 2084
     },
     "covid": {
       "repository": "https://github.com/webalys-hq/streamline-vectors",
@@ -283,9 +283,9 @@
     },
     "doodle-icons": {
       "repository": "https://github.com/oreo-design/doodle-icons",
-      "revision": "f356216199f7e5bc08a18fa4a977757768a2b069",
-      "recipeSha256": "2e09f0732ce1a20177cadbff2ce3122c5d7f04cfc495464cf18401b33e62deec",
-      "snapshotSha256": "1a8f3cf583771bcac922eae341a9747973a32d995239b14b0b071551caba0262",
+      "revision": "deb03773adde7207c17f4dc58c901e230dd98018",
+      "recipeSha256": "8a253a2e9ed76b49e9f818d4667fbdbf09026c16866c11f36fd784bde1dde32b",
+      "snapshotSha256": "b05374212ea4fb93d5f4a5cbd8243a33c6421d6ea88160cdd45ec0fd8241e1db",
       "icons": 204
     },
     "duo-icons": {
@@ -500,10 +500,10 @@
     },
     "flag": {
       "repository": "https://github.com/lipis/flag-icons",
-      "revision": "ac7e0eb3259eb62aa6100c435607e2fe03896a97",
-      "recipeSha256": "9e45d88848a5ce60c8e6d929e16d438565d7801ae8a7646e67bbd7479242b0ea",
-      "snapshotSha256": "66b4c0234ccfe2f046f84246cab959dafedf388e946f82b9253798aa86419bb3",
-      "icons": 271
+      "revision": "0b7f5e045459dcbe10dcfa81cd8d4a03d47f3499",
+      "recipeSha256": "24e9978c30bb3b355b9eeee46312918d6732512e6b6ab8f1f88c206960b285fe",
+      "snapshotSha256": "3b1516cfcbd52eef8aa660c96c581c4befeea381adccad82596db918e178b043",
+      "icons": 278
     },
     "flagpack": {
       "repository": "https://github.com/Yummygum/flagpack-core",
@@ -535,16 +535,16 @@
     },
     "fluent": {
       "repository": "https://github.com/microsoft/fluentui-system-icons",
-      "revision": "9eb184e96268d3293462f9d9d19225b4c7b07774",
-      "recipeSha256": "195b8c6a462242b2d51fba54073885b3e9df7e9ae86e4d4a4ff89078e5b68e95",
-      "snapshotSha256": "27f8e1415a816815164d5286a97c3f60964ef918c4b07d7763cec1cd2e6e8357",
-      "icons": 19997
+      "revision": "acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331",
+      "recipeSha256": "ea0b1bd2e104d1724fea48d508de6ad729d04c84afc26dab50af42bb872ed7ee",
+      "snapshotSha256": "611fab8570764ed93c7eb0d4dc4c36338110129910f98f60b3bf4b3c2b2b2e47",
+      "icons": 20363
     },
     "fluent-color": {
       "repository": "https://github.com/microsoft/fluentui-system-icons",
-      "revision": "9eb184e96268d3293462f9d9d19225b4c7b07774",
-      "recipeSha256": "76bdd09e6a177f8580980f209dc5890a11d091f8551a7a68dc6400d5600ac1da",
-      "snapshotSha256": "13578de0e4db8dc87a6f0aac3ecbcde6e1bc18485124dda76df6a97c08e4e9e3",
+      "revision": "acc9fdaa5aa29883ff9acf9b5c944c18d2eb7331",
+      "recipeSha256": "b02f6c06c974bdeaf68a0d0e731e660b26c5ef5cc58aaadae5817e14881dcd97",
+      "snapshotSha256": "5868b72d25b4bb56df57abbbf65977792662dae924392df08be76a6597676b56",
       "icons": 890
     },
     "fluent-emoji": {
@@ -591,9 +591,9 @@
     },
     "formkit": {
       "repository": "https://github.com/formkit/formkit",
-      "revision": "990590a376c965e7a8fbd6f7061bc5b7528528f0",
-      "recipeSha256": "2249857b0d9dc87aa817c11a51f26a281a9032449fdb682fecc21a06cbb101cd",
-      "snapshotSha256": "c3eccbdb0e40adc238f79b91f0442faa7a2d675c0f5f006844f9362f96009905",
+      "revision": "922642ee49989216c281e5cc8442ce01dc5986a0",
+      "recipeSha256": "c1ce501ac00a6700b03f08f5cf19440369951a7e5ed395c152a86cf6b7bd1d1d",
+      "snapshotSha256": "19848280eb964fc1a2b337d2ba2805e6b9ee96aa8b0913d05f9f3ccedeb0aed2",
       "icons": 144
     },
     "foundation": {
@@ -619,9 +619,9 @@
     },
     "garden": {
       "repository": "https://github.com/zendeskgarden/svg-icons",
-      "revision": "da21897c6b68ad8870efb180d774eb9289915b4f",
-      "recipeSha256": "4ce21e142d9a060a152b316fe292ecf5cd4e2cb7038de4a396c1ad99d71d6a4b",
-      "snapshotSha256": "b21154443b45e115ddfa8950ca136bb2b4a79bdf5322a6ac813a2cf4f4f70911",
+      "revision": "22ae28f9ee05849feab0e1c690a98c60ef82817b",
+      "recipeSha256": "016dd9e7969ae9941d51ca1c08bd6da1f4769503afb9b14a4d50eb242afa4582",
+      "snapshotSha256": "8d08b6069e5dd86934f5a625143aaeef0ac9c0d756448f1040ada7ae1e733a85",
       "icons": 464
     },
     "geo": {
@@ -661,10 +661,10 @@
     },
     "gravity-ui": {
       "repository": "https://github.com/gravity-ui/icons",
-      "revision": "d200295fad1d0cacca7ab0ac5d85e3a3a7f4f4a7",
-      "recipeSha256": "3a48125665faa24e487a2d28ab8e5ff3bad03ddef310c222c4abeaa6c6792cd5",
-      "snapshotSha256": "10ab25a7bb14eeb84aa83ffebe6506f5a110e293b7d10075b0da52fe68a46888",
-      "icons": 809
+      "revision": "84e53b158808134fdb0da8c136ab3af33f6e5aa1",
+      "recipeSha256": "0059aedc407212479ef7b44103a7ed622ac01fd758b6fc8fda0bd3ce54980e01",
+      "snapshotSha256": "2565299552f95f2c82d905be1b1243fdcb9c2d2776dde5c178998cdd8c1414dd",
+      "icons": 817
     },
     "griddy-icons": {
       "repository": "https://github.com/griddy-icons/griddy-icons",
@@ -696,10 +696,10 @@
     },
     "healthicons": {
       "repository": "https://github.com/resolvetosavelives/healthicons",
-      "revision": "2080c1b40e4829f2f4217e03bc22908b4e402f6b",
-      "recipeSha256": "a30ea7e48923525b08c2e1161a78e6e7b6c2c35438552586c0bcf8c4e1faf166",
-      "snapshotSha256": "abd5a7f966e3190d055a535ba4d792c778f3d2df8c4af46f661e618fb82b7c6e",
-      "icons": 2128
+      "revision": "df98bb14d121d5584aa8ea325785fe5fd3f213d9",
+      "recipeSha256": "c417b879b3acbe8dc39bd271af58532f0558309b6fc68dc95047da92a55478c4",
+      "snapshotSha256": "a1038a2a5db0fe6827bad7caf4bbf9a4315a2803d5e4a80e22896af37aa7f152",
+      "icons": 2126
     },
     "heroicons": {
       "repository": "https://github.com/tailwindlabs/heroicons",
@@ -710,9 +710,9 @@
     },
     "heroicons-animated": {
       "repository": "https://github.com/Aniket-508/heroicons-animated",
-      "revision": "8cbdcf9dfc2bea00c6696d9b3b9c6ad03c95b7e9",
-      "recipeSha256": "12e2c5a24870142339fb07fc3821b68c32e98cdd2bd1bc4b1898a29b364291f3",
-      "snapshotSha256": "b5d3d8e91c174c04623b16806ab2e3774fa33b187e7acf21adbffa96c82c2c26",
+      "revision": "01faa651f1f74533a410a080849826669872c540",
+      "recipeSha256": "96dda8a5c5550a0b75ae4378705c3b1f9adb7365f53a32c36b8b8f0dae35b0df",
+      "snapshotSha256": "b2e31a8fa4e08fe12b2dca8dfcba5279f54e464a79c0a219d7b1f43b2cb3cd06",
       "icons": 316
     },
     "heroicons-outline": {
@@ -731,9 +731,9 @@
     },
     "hugeicons": {
       "repository": "https://github.com/hugeicons/hugeicons",
-      "revision": "834e28d965946c1ee60d080027fe9dae4adc58d0",
-      "recipeSha256": "d355efa8dbc0451b900fbe66a5ea181492e73d5c745d037beb1ae91338a10d93",
-      "snapshotSha256": "3961bb1423221389ffbfff99aabbfee49d1f20d1ca10b82660b5feeb43ca1f91",
+      "revision": "cfb6a87635f19eb8c008a95f67806183fba52552",
+      "recipeSha256": "75e5ec713c5a900980aa7295a57f41f56d36f5c784dba66bcafef86766836621",
+      "snapshotSha256": "c1da3edf66b03a04a33fb446ac9abf3be1bda72d0f3afd410e1c906f1ef91505",
       "icons": 6138
     },
     "humbleicons": {
@@ -787,16 +787,16 @@
     },
     "iconito": {
       "repository": "https://github.com/iconi-to/free-food",
-      "revision": "e3ff87f05f78ce1d562887e0e027354c5d7e3b5a",
-      "recipeSha256": "b96b7106664e61943d5877afbac51bc3532d4f14349a7312c4da54db78f008ba",
-      "snapshotSha256": "5e7f94303e899f7e38b4cb2bd5017e9848487db8cc2fa1730ba1a254ef7fe661",
+      "revision": "c0fa2d9e926654dbca889512d425976d06157d91",
+      "recipeSha256": "23499fe8d4b7c51048e4b722f1e8319881323503f8366dbb48d7e2422c418cc8",
+      "snapshotSha256": "9fba64718f7192c76025275eb289f2681213de7bf0e917ddd5e9bf536e7f78fd",
       "icons": 240
     },
     "iconmind": {
       "repository": "https://github.com/Iconmind/iconmind",
-      "revision": "766809663e68c89e771fe3c03f911aff3dcb4e66",
-      "recipeSha256": "a5655aa07f5b906f47a4f43072f47745970624d41a138d8cea8c7d13c558c20f",
-      "snapshotSha256": "1eaa13a42c0aebebbaa186fe2e33781a5569b8846e08a7577cd3b1f127977a7e",
+      "revision": "03ed07a01c02468280e1bbb75859efc84434b83e",
+      "recipeSha256": "eb920b1743e86ab95cc54c112b7fe4db4d18b64e66a3269463ed6a4b4849046d",
+      "snapshotSha256": "926c6dfc478027565bd665109742592022f21be00b7958eee1182f247c9d486f",
       "icons": 31722
     },
     "iconoir": {
@@ -822,9 +822,9 @@
     },
     "ion": {
       "repository": "https://github.com/ionic-team/ionicons",
-      "revision": "d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee",
-      "recipeSha256": "e63b8189d1f0dbfb55fe823d8421ef2d74c9dfc15b2a2466c71dcda7b50c2939",
-      "snapshotSha256": "bc6c9d7f8f81676ebccf03236d2a4bb1c90c6ac72b47b4b6e16d1cab7f647109",
+      "revision": "89cba595a74a36596b7e3a461474bb517a9685a1",
+      "recipeSha256": "bd39d92e52f0903a796189f6f6958421085730b9d8e980df97f80e6a013a9aca",
+      "snapshotSha256": "8a61cc324daa7cd2931328c65ac0e3a32e4b921e892a431ca448878de78f845a",
       "icons": 1357
     },
     "iwwa": {
@@ -836,9 +836,9 @@
     },
     "ix": {
       "repository": "https://github.com/siemens/ix-icons",
-      "revision": "bcc53b686715a112db383c95be70dfaa62b284cd",
-      "recipeSha256": "3167c4eb98d6203b844562e05e1fe26cdde63783de0e51b613c2b5e73609abb2",
-      "snapshotSha256": "9a8f7fde1eb07ed6f6b069b02c5c39cb6630d2d1f1a8a875003773d3e5cca611",
+      "revision": "9ad14045f8b4535e88f4839d8a21ea8e2d134311",
+      "recipeSha256": "b6131043f9a45c6518083450968d969f6f0ae90f84b56e27d0a59ae97ccabd9f",
+      "snapshotSha256": "fb7415cc9e20771ea798e35e9826d91e49930d0196f669c2667bb5577bad6392",
       "icons": 1490
     },
     "jam": {
@@ -857,16 +857,16 @@
     },
     "keyline-icons": {
       "repository": "https://github.com/keyline-icons/keyline-icons",
-      "revision": "5ae153c43f1015f52d75549d2c053e6afd9423da",
-      "recipeSha256": "f847326e73ca37c257eaad4456741b23ecb0b4463397faff19eec8d7f968c7d8",
-      "snapshotSha256": "c08a6340ada9d2ad3dcbb9f8335d7e2d68dcd840795cb920c7f5d33ddaefd8ca",
-      "icons": 14664
+      "revision": "27ee701951019fb6d876265d748f9a92c7467ec7",
+      "recipeSha256": "44e96d00ff2dad7eba37d9fa9973448fe480f07c8762ac90b3d846fcfd0b3d1e",
+      "snapshotSha256": "00c8a2dfcf53c484828e039b293c758ab459e13189ec746f40ba70361848e7a7",
+      "icons": 21616
     },
     "la": {
       "repository": "https://github.com/icons8/line-awesome",
-      "revision": "124f409a1d954a6e9ec208e2993693f9cd3ffad9",
-      "recipeSha256": "1e9d56d50bd12c76c949f4db9bc14e4693dee3114201a2e2001aea3f444c9001",
-      "snapshotSha256": "42be1cb58c14abe14bcd6e3c8877784e4b6e3ab5e33250d0b2bcb49d392dcfe6",
+      "revision": "a8ba5e283bfd8f5d078e5fd937c930d32a4efa6b",
+      "recipeSha256": "3e3d33a2faf3cd8362b2a0f21108c6d9c67b600c787f76faa266bb0733b929d4",
+      "snapshotSha256": "5e26192b1992b7a034ed2f0d50e5a144393c4a7ee06e3821ddf00e03bc6a5c39",
       "icons": 1555
     },
     "line-md": {
@@ -885,10 +885,10 @@
     },
     "logos": {
       "repository": "https://github.com/gilbarbara/logos",
-      "revision": "b9edc65f8946027cb5e2fe6c772e914cf3649fba",
-      "recipeSha256": "a134580624b0f3bd2847b2c4705a094e7c9338e732b87c808e5961d71f90fcde",
-      "snapshotSha256": "25e0ebf493a100b6da4e00e99321572aa76d7d125202ea918340ffe46b061992",
-      "icons": 2070
+      "revision": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
+      "recipeSha256": "e000076a2d941350d2e05d29f69b912aef482356d62668ff4ee65a4ada045fa9",
+      "snapshotSha256": "d22846368d34a679b4ce11d1a61f8b6ffa548c0b2e18a4f20054ed101e473840",
+      "icons": 2097
     },
     "ls": {
       "repository": "https://github.com/kudakurage/LigatureSymbols",
@@ -906,10 +906,10 @@
     },
     "lucide": {
       "repository": "https://github.com/lucide-icons/lucide",
-      "revision": "3fef7aca71a50acc54bd2f24f0cc4747c22aa6d2",
-      "recipeSha256": "0edf40845d891f505c1fd2996ef6a5f748c1435cc3dcca1ea7c03bc92ced6928",
-      "snapshotSha256": "2b3bae04c766175ac4d2b3899649c7978eaf4e9d5f9c00e1e38a983f9ea9f0d9",
-      "icons": 2046
+      "revision": "4b22f8baf30548409000fb1ce59d00d634ccd4b6",
+      "recipeSha256": "5c1056f831ba3a55b20262478f47de20dd9311e96b3c7a60f5c6664dee2470a0",
+      "snapshotSha256": "dec5667e954a3eea17f0264111ee51b5c0dc13ed650745ab53b4680688a50c53",
+      "icons": 2212
     },
     "lucide-animated": {
       "repository": "https://github.com/pqoqubbw/icons",
@@ -962,10 +962,10 @@
     },
     "material-icon-theme": {
       "repository": "https://github.com/material-extensions/vscode-material-icon-theme",
-      "revision": "ced21b9b5241c1efa502a8c46ec7363a690a7058",
-      "recipeSha256": "42ff21ee0a43d0b0af2d7fbb4255beae410f1758d9f86800bd95c23f3db80e3f",
-      "snapshotSha256": "fdb4ef1aab25e099b0e0967905d28412c12c043b46dc5e3ad43cf31f53b18129",
-      "icons": 910
+      "revision": "a13e818f353cf02ba5349ee7b371693e202781e8",
+      "recipeSha256": "ab45e238ffb8c8c150d8375d60b3232cd7fa455fe569482c49a81472ac09bcbe",
+      "snapshotSha256": "4c291cc6f410fb1d92649d1cea49ffd5d2c2009ac9d699ee3ff8b1efb8fa9848",
+      "icons": 911
     },
     "material-symbols": {
       "repository": "https://github.com/google/material-design-icons",
@@ -1025,10 +1025,10 @@
     },
     "meteor-icons": {
       "repository": "https://github.com/zkreations/meteor",
-      "revision": "30b181881d7e62b016f84616a88af8c8eb351b0c",
-      "recipeSha256": "2f60c4ac4ddd3addd748635952ad84ed2ff26401ebc9ac70da2da07edf9fb723",
-      "snapshotSha256": "68cc0659badcd2c7a7662e0d72757fd2906dde03b6cc6d8df88c999dff72a06c",
-      "icons": 409
+      "revision": "e8d5535eb19004b573f9a16dd7ecafb5667619b1",
+      "recipeSha256": "8db5f511247841833395d67f356193f0817321fc029b8b401d9adaf64a6ae735",
+      "snapshotSha256": "65f3a29b9ea2350c9c7fec5abaee8c6f97cdeb1d36383d84123bb4f06e72e92b",
+      "icons": 510
     },
     "mi": {
       "repository": "https://github.com/mono-company/mono-icons",
@@ -1053,16 +1053,16 @@
     },
     "mynaui": {
       "repository": "https://github.com/praveenjuge/mynaui-icons",
-      "revision": "579977f9afb1991c24a32da73417a9cbcc4d5b22",
-      "recipeSha256": "a2a11f056685a7281d4fec01f055411ea535b30ddbb8a9b342274637c2c28b93",
-      "snapshotSha256": "6d60d78c6d817871b1ed40f972825f217f0ae3ea01c5113e0b8d1f7043fffda0",
-      "icons": 2620
+      "revision": "db4c1b94f9d76adb835bc1ca4626c94fa5d41ad7",
+      "recipeSha256": "3f967d1df0f42dd83be9cb68dade48c7220f2f0476765b86210e23b231165769",
+      "snapshotSha256": "898c59987146706414bc764513bb3e50ac8ce496f158413d95ee02c04fce106f",
+      "icons": 2622
     },
     "nimbus": {
       "repository": "https://github.com/TiendaNube/nimbus-design-system",
-      "revision": "63e07bb4e92190d5f496b3ef73fd9f97f310df36",
-      "recipeSha256": "7bbf9b71806eeca9ffda644b8bb5f1e8bd89f0e147ab29284f8b15a7741a6fed",
-      "snapshotSha256": "951f81e0cce1e0b76dc4c2f28fa6b5bf1015472e97a36aa8fe35c8128aa62f4b",
+      "revision": "7f9e88cf56546f51282fac8a3042aece28c72a8d",
+      "recipeSha256": "f924b10472bcb0cba47f930c7692f937d844d9b62f71d63a15229fd4ab3a96fd",
+      "snapshotSha256": "8662327c8859352105adcd018517ba0b6282aeabf686d0dcb741ccbdbf323887",
       "icons": 216
     },
     "nonicons": {
@@ -1074,9 +1074,9 @@
     },
     "noto": {
       "repository": "https://github.com/googlefonts/noto-emoji",
-      "revision": "99701e07d3d1fe1bdbcdb14964547f0fd592966f",
-      "recipeSha256": "f8f6f6af6a2999a4a6e21c8fbf22ea830c0fb4b480c0c6b91f503bdf9803068c",
-      "snapshotSha256": "739c1e75fb5db771dcc3f5c1d53b41bb2358290d270c3aad62b3819c1469e360",
+      "revision": "3f09871afd5de7289104b2feb6192f5c196af32a",
+      "recipeSha256": "9321b9d62b5828ddff2ac3024ddaace879e5450429f6af7414dcacedb7d6a8b1",
+      "snapshotSha256": "9b88b0121c6b0fa4b0938f465747ec3f3981df4a7af43f4c5be95d4d4114c566",
       "icons": 3750
     },
     "noto-v1": {
@@ -1088,10 +1088,10 @@
     },
     "octicon": {
       "repository": "https://github.com/primer/octicons",
-      "revision": "68ec2de8d0ddfcbb7497da01d0b7d98eb5593020",
-      "recipeSha256": "b59d477eebbbb0786d4e62f0d529ca392b9308bf01170c2e29358b43dff271da",
-      "snapshotSha256": "c26bb55af718fa5cd7ac6290a31d21fffca2dab7e7aba699ad1f9217014003a6",
-      "icons": 780
+      "revision": "29e4a4b83fd280f6bb05ac903e5ea36aa80001b7",
+      "recipeSha256": "bacc4d0d8b18b6629c384a55f59a426208abda4d5bead9e22b0118b05995f511",
+      "snapshotSha256": "c61ce0a179ee3b6bb19a6e2a45287cd2d77ff65a100327e45ebdec9535ce76d5",
+      "icons": 784
     },
     "oi": {
       "repository": "https://github.com/iconic/open-iconic",
@@ -1102,17 +1102,17 @@
     },
     "ooui": {
       "repository": "https://github.com/wikimedia/oojs-ui",
-      "revision": "035011633aaee50423a42c8e9ff3673cc944c587",
-      "recipeSha256": "bebca15705d1c993be24b129460827c4cb900cea73608185afcb0d42a51a270f",
-      "snapshotSha256": "e44a60189b784350ab660c84191b6870644a8df04e9cded12caa5d42267fb6fb",
+      "revision": "0fa1c68791e61a8e9cb8e54c10159bc15f634364",
+      "recipeSha256": "25acf6e4fa5a07a49ad316da47d9d3c2b623cfa790e95fe72688f6896a82a869",
+      "snapshotSha256": "29800e378814d5758eec19a839ff570c0e1de2c742024a31ffbe34455eba0d71",
       "icons": 421
     },
     "openmoji": {
       "repository": "https://github.com/hfg-gmuend/openmoji",
-      "revision": "3e01de523ddefe9c5e46a7765b15efef04bf9002",
-      "recipeSha256": "06cc47ca2a3b321bc4a6b4caf73affc88826604e36f7e58df7be3c5ffbd2abc7",
-      "snapshotSha256": "46dc26606c423e00b9c1256a1ed9298a65ba87424040cd2c94d2a06976f269c5",
-      "icons": 9134
+      "revision": "122132b88b586f31f75e50794908a81c9718314e",
+      "recipeSha256": "5c8882d057fdc6e6ef338c557f46cb76b63b572814731824267614f3a5675559",
+      "snapshotSha256": "90ed3a5d0e3178ef53303c556d871eae95871bc82d531fc0d89588c19ded6144",
+      "icons": 9144
     },
     "osmic": {
       "repository": "https://github.com/gmgeo/osmic",
@@ -1123,37 +1123,37 @@
     },
     "oui": {
       "repository": "https://github.com/opensearch-project/oui",
-      "revision": "aac55187d59acbcb4e91f7d10d417b0572094c5e",
-      "recipeSha256": "8d3906a3f2aa72d0cff8120550571876690a7611f35014fa6ea4911efe89a1ee",
-      "snapshotSha256": "2c317877251366603e03d734c6b07e1ae6a0038da6de40d60e5c6e7af440872a",
+      "revision": "b74ae708a3d324e9e66aa54cdaa4e34bf41771a5",
+      "recipeSha256": "0684f579f4429b04a351ac9b4414f2a6453f3db6821e1de86cf5d2970cffcbe9",
+      "snapshotSha256": "9e68507ebb2fcfffc12503b41b7d0be8e53050c03bf02dda8545906f7f6a8290",
       "icons": 505
     },
     "pajamas": {
       "repository": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
-      "revision": "90a1552aa95a4b1c0617179ba97ff6f6f20d0f84",
-      "recipeSha256": "fd22d552a718849660a0d92da515605eca9c410330c6c5da28bb4bf7b4508b70",
-      "snapshotSha256": "b8c7328d48f15d6a00984975acead36f6e8a08ae68137ec57ce7c73280095ffe",
-      "icons": 511
+      "revision": "aa58b49263db543c72882a94d1fefa317175ad19",
+      "recipeSha256": "6e6dc3128c3f7f0bf5268bce08021ffa00d442a3271fd83cbbcb184fdff215e6",
+      "snapshotSha256": "b784d99db8235e7d155df777ec0e07e2cc11b6314ac03cfe819374b95b81a623",
+      "icons": 515
     },
     "pepicons-pencil": {
       "repository": "https://github.com/CyCraft/pepicons",
-      "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae",
-      "recipeSha256": "00786cd6e0145d2ea91e8f7f868ca905c7dff27af7ab84f7b39d54e72c45dc89",
-      "snapshotSha256": "4c836963102e9f1d5fd1c96ec54dc2882a531816a6d03b228023d1ef855c76d9",
+      "revision": "1b711db35bd0c5e0857821f85689a805a1dba334",
+      "recipeSha256": "ecbfd8138cfee4141ea2f16af583082503b0f74d63856ea60c26a066904588b2",
+      "snapshotSha256": "2651a4e7fc8e5a84e0c129a65b6982dce07c89277238415831731c6989cb2d24",
       "icons": 1275
     },
     "pepicons-pop": {
       "repository": "https://github.com/CyCraft/pepicons",
-      "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae",
-      "recipeSha256": "32b05816873e9701ddb33673aeba7298d851a5429c920f3ca43163baee53b9d5",
-      "snapshotSha256": "6362395a5affe616115519fee9733b91008fd89b932a9936a029b81298de081b",
+      "revision": "1b711db35bd0c5e0857821f85689a805a1dba334",
+      "recipeSha256": "b18fd7c3ca903a7cd7cc38c572fb027b201db13958c690d33022a60dd7a15157",
+      "snapshotSha256": "4cb86f0843a22f2ae72a5b3ee5c76551e068ad8cb0be4cef2082ad6a3beccde2",
       "icons": 1275
     },
     "pepicons-print": {
       "repository": "https://github.com/CyCraft/pepicons",
-      "revision": "abceaf505daf600c7d3d3d13a30cefbded9d23ae",
-      "recipeSha256": "f6f7dfda0dff2f10ef5e467f8ab88fbb3cdf41223e8d1bb0bee587c30533aee2",
-      "snapshotSha256": "aeed4c10cc70efa0388733d11741450961d29ccab9e2a3f09dfd057aefa6205d",
+      "revision": "1b711db35bd0c5e0857821f85689a805a1dba334",
+      "recipeSha256": "8db50e46176dbf39b93eaab3b573e33897801c6a762f0fa871f318516ec4f98a",
+      "snapshotSha256": "be03ec4a61e9fb6f1b39b685d5c98b9a3de5feb447871632d6d7209b1e246ad6",
       "icons": 1275
     },
     "ph": {
@@ -1172,10 +1172,10 @@
     },
     "pinhead": {
       "repository": "https://github.com/waysidemapping/pinhead",
-      "revision": "11e2ebbdc2a2f29e1caceb07cdcdc98c57e089b3",
-      "recipeSha256": "7ecc9c4850afee8b273f1c9f636fef7f87e43eec6363e11521e2faa2c38312ca",
-      "snapshotSha256": "4b75533ad9418338cea8e6b31521fec3746aebe876fd88bc7e81ee26f342dc4c",
-      "icons": 2846
+      "revision": "3efba4bd3b2603b5bae88a049eff004b1d44ee1a",
+      "recipeSha256": "44b7ee6b9f21531db7582cc1653a1fcea15ac7e82e8aefc1969fedbcd869f6e0",
+      "snapshotSha256": "41f1df7e5ddf4e78134221cf03831663c63c42f4b83e00113e5571c2c5dcf825",
+      "icons": 2957
     },
     "pixel": {
       "repository": "https://github.com/hackernoon/pixel-icon-library",
@@ -1200,9 +1200,9 @@
     },
     "proicons": {
       "repository": "https://github.com/ProCode-Software/proicons",
-      "revision": "c7bf877563532e0e21ad76866c3306adfb03e499",
-      "recipeSha256": "3a45ffe199a36585ed4ac292dfb7e251f5142e72c5a63679963a9dbe3f77a919",
-      "snapshotSha256": "2cb2d3dfa00e2515b58d8abcd292fb1ae730d4343a682751f87137d096f01bf9",
+      "revision": "fe57c9f6f99756665c5e63412805a7d189857643",
+      "recipeSha256": "4bad15813b6b75d3ac80bf966f18031a2cbec213c960511dbaa7d93c46a543d7",
+      "snapshotSha256": "f729e7b78b98f60472206acc390c27ed79d1aeffe9b19fd5125a057b93d18c08",
       "icons": 544
     },
     "ps": {
@@ -1249,10 +1249,10 @@
     },
     "roentgen": {
       "repository": "https://github.com/enzet/Roentgen",
-      "revision": "96444e9cb525ea6618d85f28193f42d1f25475f2",
-      "recipeSha256": "fc046fb55e28bf8a4118d394c2f243ba36f2cc4d3e8ea30369d8dc8a0708e85f",
-      "snapshotSha256": "706476b18d182888bab55e2674abe4630f280654e738a299a48c4715ffe90665",
-      "icons": 569
+      "revision": "a3fee61bfab6a9e3532566a844255bc597a7ab14",
+      "recipeSha256": "ce6c360c23271b22743efb7099d2abc49d77fe63ee2c580e1fd4890a24f8004c",
+      "snapshotSha256": "e060de097c13b83a268bcd0407c73c4ee43455550c6d05b3acc9e234f6652462",
+      "icons": 574
     },
     "selfhst": {
       "repository": "https://github.com/selfhst/icons",
@@ -1277,10 +1277,10 @@
     },
     "sidekickicons": {
       "repository": "https://github.com/ndri/sidekickicons",
-      "revision": "90bf6564fde0d6027ec567b360f8e57a6602c588",
-      "recipeSha256": "3b125858e7924822c6a824cba54703b6462f4954dc21ace5e0a8d6e3799804d2",
-      "snapshotSha256": "e3d8c59f6a98635bb227ca85e7b3bb8b711c1ef4c292f369f670c0ddb041e080",
-      "icons": 644
+      "revision": "1014e75ece9f25ea1d34905734e9ed41fb1bb931",
+      "recipeSha256": "4afbbb4abe4cf427abaabc25a48d4e3b573723d1dfc2a75c0a7b873cf1b3ce95",
+      "snapshotSha256": "11f3a164c6ce27cce7610b7924fe8508d687eb7862f1056028119acd6d9290d9",
+      "icons": 672
     },
     "simple-icons": {
       "repository": "https://github.com/simple-icons/simple-icons",
@@ -1515,9 +1515,9 @@
     },
     "tdesign": {
       "repository": "https://github.com/Tencent/tdesign-icons",
-      "revision": "8bbfc0d06237828d8843d47ca71992423071f4be",
-      "recipeSha256": "2265c2c2609f3d0bc5ffcb2f4481263e0a083250b7c1bf8408c55c36d4e93389",
-      "snapshotSha256": "cf9f5913d7e748da0576a72e8ace5e8c1bf74c946cd419d9268c318796aafef8",
+      "revision": "86810427bccda4a287df457f10729f0df0f6b1fb",
+      "recipeSha256": "7df07c9391ffdac0e89cf3f1c192663a0bc176046d35cebe205337ac584a946f",
+      "snapshotSha256": "aabcc7a7c3f045af5c1b2e883ef3150b084d8d2cf9aaec9b47a65fca0c9574d3",
       "icons": 2358
     },
     "teenyicons": {
@@ -1529,9 +1529,9 @@
     },
     "temaki": {
       "repository": "https://github.com/rapideditor/temaki",
-      "revision": "ff12eb30f7f91b4c0e17594f8c548be29aa03f4b",
-      "recipeSha256": "58e1bcd1461210690c30a00843867a4404f6daee5b14d4c9d1fde76accd43a0f",
-      "snapshotSha256": "126f48e7eb8261ed75f3a1bbea903b10cfea166f75dda725fdba192f242da1a1",
+      "revision": "f2bb5387ae32d54aefc370959caf5e3ba783930c",
+      "recipeSha256": "ebd3c102d6e96040102b209c3c970f9bfad44fbd222652c1e5f8957aa12bc391",
+      "snapshotSha256": "78d677e840e9600460da9cbe7377b9aa84b3b40158370991a63057c15c0d8f5b",
       "icons": 557
     },
     "thesvg": {
@@ -1550,23 +1550,23 @@
     },
     "token": {
       "repository": "https://github.com/0xa3k5/web3icons",
-      "revision": "fcd2737648c6feafd7de16566360637e737e4776",
-      "recipeSha256": "81434a1043e8b1894377578c7f3ad5690881f5a501eca189fed2174946766ae3",
-      "snapshotSha256": "78874c528c0664a69b52e58de2cc5b6df49e7783c6096519d31a52357066c2f2",
-      "icons": 1831
+      "revision": "4087af940ce828302449f6c560e3704a065d40ef",
+      "recipeSha256": "0f53f00a99b251639a7266d9bb6f2dde9be738233b098c44e339b0e639269b27",
+      "snapshotSha256": "544c1c85b7ca9549b2f20fb284f169f33b76f23f7c2ad1b67fec96672ff64697",
+      "icons": 1839
     },
     "token-branded": {
       "repository": "https://github.com/0xa3k5/web3icons",
-      "revision": "fcd2737648c6feafd7de16566360637e737e4776",
-      "recipeSha256": "fffbbb73e027a5e4ad1ecc99c7c1a88ec664a72b35d38ac6e51c6b4366938b87",
-      "snapshotSha256": "b1eece629e157a0d897e0e7ce8bd7346177233cb0748e5f55ef77334bc7128a5",
-      "icons": 4165
+      "revision": "4087af940ce828302449f6c560e3704a065d40ef",
+      "recipeSha256": "e0a2333d259d5976fb32c25bb2cff8f102db1485c5bbaa074044f29cb7eda52c",
+      "snapshotSha256": "36db1f03cdfd254ba17001d2e841e96c987c07a004342b8d6523e61ecb1f0e7d",
+      "icons": 4181
     },
     "topcoat": {
       "repository": "https://github.com/topcoat/icons",
-      "revision": "873e6773892461895439ed304be0d9d0174536ce",
-      "recipeSha256": "ae0eda614a1146f158360b5107f1320c805c902a95d8d15b18d78fd4d6dbf4b4",
-      "snapshotSha256": "9543691109881a20ae131470b0b911c4511b4b4ba832e5d3e28c6283f93dbd57",
+      "revision": "1f96d6286932ffcea8ab1182bbd91e21f2f943db",
+      "recipeSha256": "d37bea760ac962870200245e0a9b275226b750898a0bdd98a8156778857b1b13",
+      "snapshotSha256": "fab859e6a5be05650b21cd2d6d45b4fd93c7df9ff4f00c0839eec1e059950aa5",
       "icons": 89
     },
     "twemoji": {
@@ -1592,9 +1592,9 @@
     },
     "vaadin": {
       "repository": "https://github.com/vaadin/web-components",
-      "revision": "d0153f53a6d938b7ae4e6fb8ab76d3c5ad010be3",
-      "recipeSha256": "931910dc8c4c18009d35f1f3805647e425f5cfd46209fee76972aa7bb95a21bb",
-      "snapshotSha256": "50005e88bd2b9a321a1e0bf5095313b38810f6d386ea62f4473a842d2838ff13",
+      "revision": "32438c786ba5740694566ececb576a8a72506ff6",
+      "recipeSha256": "18a3ce850cd74048e65bf5a829bd710af7df1ff469f014161a7592126d6d0163",
+      "snapshotSha256": "10fe1d3244d3a0bb72bcda43a4a59bdf6983384b3bc1bac8cca94a1a7dec7917",
       "icons": 636
     },
     "vadivam": {
@@ -1606,10 +1606,10 @@
     },
     "vs": {
       "repository": "https://github.com/tablecheck/vesper-icons",
-      "revision": "c9b29ec09e495269a0c9ee8501e2c40b66a3abb7",
-      "recipeSha256": "ebf085a7d2a3db2bdfff5ade8a6236f194271f649c17b1ee89965044f9541f5f",
-      "snapshotSha256": "a9b36e9d51ea92a808b847dddad1ab7ce183ae9b4cb3b8564a7d7fff8495f94f",
-      "icons": 154
+      "revision": "a532ecaa6d9403def8838bd1b35bdfa85e62c9b3",
+      "recipeSha256": "aa2f7a61638e206a30422b395a6063eeef89ff7b8bf0a83fe50beb1af85c61d0",
+      "snapshotSha256": "a796d2f88d31c6638c0cd35401aac1296991e00cf633e7dadedd40f26c1f4a1b",
+      "icons": 162
     },
     "vscode-icons": {
       "repository": "https://github.com/vscode-icons/vscode-icons",
@@ -1641,9 +1641,9 @@
     },
     "wi": {
       "repository": "https://github.com/erikflowers/weather-icons",
-      "revision": "c78b6af3853239d36e0dd7fa056d484b42ddd461",
-      "recipeSha256": "81c0dc26124e84de6be75c88aabcd00f815a23c2e993ded341b1b620236472de",
-      "snapshotSha256": "07240b716a36b010645db1412dc5d6ec7ab84c53891b7a4f77cff767ddd7a1cc",
+      "revision": "bb80982bf1f43f2d57f9dd753e7413bf88beb9ed",
+      "recipeSha256": "6833d78506a4a5cf694b252bae06e821467f688203ed1fd4ea5aa2f8d6777957",
+      "snapshotSha256": "c8bf14c4a33df469a595a150e2ff5a7ce1926014777645796ec365a50509f758",
       "icons": 219
     },
     "withicons": {

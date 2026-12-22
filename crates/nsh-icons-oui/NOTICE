@@ -2,7 +2,7 @@ Publisher icon collection: OpenSearch UI Icons (oui)
 Icons: 505 icons (aliases and hidden icons included; 0 with a static pose).
 Upstream inventory: 505 icons + 0 aliases; 505 included, 0 excluded.
 Source: https://github.com/opensearch-project/oui
-Upstream revision: aac55187d59acbcb4e91f7d10d417b0572094c5e
+Upstream revision: b74ae708a3d324e9e66aa54cdaa4e34bf41771a5 (2.0.0)
 Author: OpenSearch Contributors
 License: Apache-2.0
 License URL: https://github.com/opensearch-project/oui/blob/aac55187d59acbcb4e91f7d10d417b0572094c5e/LICENSE.txt

@@ -11,7 +11,7 @@ export const meta = {
   name: "OpenMoji",
   author: "OpenMoji (HfG Schwäbisch Gmünd)",
   license: "CC-BY-SA-4.0",
-  count: 9134,
+  count: 9144,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

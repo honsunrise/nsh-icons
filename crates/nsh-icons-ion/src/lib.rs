@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `d1e2c48641fd5f4910ee42a144dc1c84b1a9a4ee`;
+//! Generated directly from publisher release/commit `89cba595a74a36596b7e3a461474bb517a9685a1` (8.1.1);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["ionic", "interface"],
-    version: "",
+    version: "8.1.1",
 };
 
 /// The `ion` collection (1357 icons).

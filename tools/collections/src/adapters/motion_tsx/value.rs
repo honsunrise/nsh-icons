@@ -653,7 +653,7 @@ fn eval_builtin<'a>(b: Builtin, args: &[JsVal<'a>], env: &Env<'a>) -> JsVal<'a> 
         Builtin::MathCos => args
             .first()
             .and_then(JsVal::as_num)
-            .map_or(JsVal::Undefined, |n| JsVal::Num(n.cos())),
+            .map_or(JsVal::Undefined, |n| JsVal::Num(libm::cos(n))),
         Builtin::MathFloor => args
             .first()
             .and_then(JsVal::as_num)
@@ -668,7 +668,7 @@ fn eval_builtin<'a>(b: Builtin, args: &[JsVal<'a>], env: &Env<'a>) -> JsVal<'a> 
             args.first().and_then(JsVal::as_num),
             args.get(1).and_then(JsVal::as_num),
         ) {
-            (Some(a), Some(b)) => JsVal::Num(a.powf(b)),
+            (Some(a), Some(b)) => JsVal::Num(libm::pow(a, b)),
             _ => JsVal::Undefined,
         },
         Builtin::MathRandom => JsVal::Num(env.next_random()),
@@ -679,7 +679,7 @@ fn eval_builtin<'a>(b: Builtin, args: &[JsVal<'a>], env: &Env<'a>) -> JsVal<'a> 
         Builtin::MathSin => args
             .first()
             .and_then(JsVal::as_num)
-            .map_or(JsVal::Undefined, |n| JsVal::Num(n.sin())),
+            .map_or(JsVal::Undefined, |n| JsVal::Num(libm::sin(n))),
         Builtin::MathSqrt => args
             .first()
             .and_then(JsVal::as_num)

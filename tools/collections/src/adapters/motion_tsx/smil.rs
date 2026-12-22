@@ -569,7 +569,7 @@ fn fold_leading_hold(vals: Vec<String>, tr: TransitionSpec) -> (Vec<String>, Tra
 }
 
 fn snap_cos(deg: f64) -> f64 {
-    let c = ((deg * PI) / 180.0).cos();
+    let c = libm::cos((deg * PI) / 180.0);
     if c.abs() < 1e-3 { 0.0 } else { c }
 }
 

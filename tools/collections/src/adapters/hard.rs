@@ -396,7 +396,7 @@ fn corner_points(p0: [f64; 2], seg: &PathSeg, long_line: bool) -> Option<Vec<[f6
         return None;
     };
     let cross = t0[0] * t1[1] - t0[1] * t1[0];
-    let turn = (t0[0] * t1[0] + t0[1] * t1[1]).clamp(-1.0, 1.0).acos();
+    let turn = libm::acos((t0[0] * t1[0] + t0[1] * t1[1]).clamp(-1.0, 1.0));
     if turn > MAX_TURN {
         let chord = sub(seg_p, p0);
         let dist = vlen(chord);

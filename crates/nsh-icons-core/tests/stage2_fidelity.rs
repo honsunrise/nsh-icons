@@ -7,7 +7,7 @@ use nsh_icons_core::{CompiledIcon, IrPayload, RenderOptions, Rgb, rasterize_comp
 
 fn rasterize_resvg_straight_rgba(svg: &str, size: u32) -> Vec<u8> {
     let opt = resvg::usvg::Options::default();
-    let tree = resvg::usvg::Tree::from_str(svg, &opt)
+    let tree = resvg::usvg::Tree::from_str(svg, &opt, &resvg::usvg::Resolvers::default())
         .unwrap_or_else(|e| panic!("resvg parse failed: {e}\n{svg}"));
     let mut pixmap = resvg::tiny_skia::Pixmap::new(size, size).expect("pixmap");
     let ts_size = tree.size();

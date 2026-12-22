@@ -1,18 +1,16 @@
 //! Generates the `nsh-icons-kubai` catalog (Layered, Duotone, and Line styles)
-//! from a Kubai Icons upstream checkout using `boa_engine` for upstream ESM modules.
+//! from a Kubai Icons upstream checkout using `rquickjs` (QuickJS-NG) for upstream ESM modules.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 use std::sync::OnceLock;
 use std::thread;
 
-use boa_engine::builtins::promise::PromiseState;
-use boa_engine::module::SimpleModuleLoader;
-use boa_engine::object::builtins::JsArray;
-use boa_engine::{Context, JsValue, Module, Source, js_string};
 use regex::Regex;
+use rquickjs::loader::{ImportAttributes, Loader, Resolver};
+use rquickjs::module::Declared;
+use rquickjs::{CatchResultExt, Context, Ctx, Module, Runtime};
 use serde_json::{Map, Value, json};
 
 use crate::kubai::generate_nshm;
@@ -710,62 +708,68 @@ fn generate_simple_catalog_rust(
     lines.join("\n")
 }
 
-fn eval_kubai_chunk_with_boa(
+struct KubaiModuleResolver {
+    root: PathBuf,
+}
+
+impl Resolver for KubaiModuleResolver {
+    fn resolve<'js>(
+        &mut self,
+        _ctx: &Ctx<'js>,
+        base: &str,
+        name: &str,
+        _attributes: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<String> {
+        let base_dir = Path::new(base)
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(&self.root);
+        let candidate = if name.starts_with('.') {
+            base_dir.join(name)
+        } else {
+            self.root.join(name)
+        };
+        let canonical = candidate
+            .canonicalize()
+            .map_err(|_| rquickjs::Error::new_resolving(base, name))?;
+        if !canonical.starts_with(&self.root) {
+            return Err(rquickjs::Error::new_resolving(base, name));
+        }
+        canonical
+            .to_str()
+            .map(String::from)
+            .ok_or_else(|| rquickjs::Error::new_resolving(base, name))
+    }
+}
+
+struct KubaiModuleLoader;
+
+impl Loader for KubaiModuleLoader {
+    fn load<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        name: &str,
+        _attributes: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<Module<'js, Declared>> {
+        let source = fs::read(name).map_err(|_| rquickjs::Error::new_loading(name))?;
+        Module::declare(ctx.clone(), name, source)
+    }
+}
+
+fn eval_kubai_chunk_with_quickjs(
     upstream: &Path,
     badge_files_json: &str,
     base_files: &[String],
     worker_id: usize,
 ) -> Result<Value, String> {
-    let loader = Rc::new(
-        SimpleModuleLoader::new(upstream)
-            .map_err(|e| format!("boa SimpleModuleLoader init failed: {e}"))?,
+    let rt = Runtime::new().map_err(|e| format!("quickjs Runtime init failed: {e}"))?;
+    rt.set_loader(
+        KubaiModuleResolver {
+            root: upstream.to_path_buf(),
+        },
+        KubaiModuleLoader,
     );
-    let mut ctx = Context::builder()
-        .module_loader(loader)
-        .build()
-        .map_err(|e| format!("boa Context init failed: {e}"))?;
-
-    // Work around a GC re-entrancy BorrowMutError in boa_engine 0.21.1's native
-    // MapIterator/SetIterator finalizer by routing iteration through forEach-backed
-    // array iterators (preserving identical ES iteration semantics).
-    ctx.eval(Source::from_bytes(
-        br#"
-        (() => {
-          const mapForEach = Map.prototype.forEach;
-          Map.prototype.entries = function () {
-            const out = [];
-            mapForEach.call(this, (v, k) => out.push([k, v]));
-            return out[Symbol.iterator]();
-          };
-          Map.prototype.keys = function () {
-            const out = [];
-            mapForEach.call(this, (_v, k) => out.push(k));
-            return out[Symbol.iterator]();
-          };
-          Map.prototype.values = function () {
-            const out = [];
-            mapForEach.call(this, (v) => out.push(v));
-            return out[Symbol.iterator]();
-          };
-          Map.prototype[Symbol.iterator] = Map.prototype.entries;
-
-          const setForEach = Set.prototype.forEach;
-          Set.prototype.values = function () {
-            const out = [];
-            setForEach.call(this, (v) => out.push(v));
-            return out[Symbol.iterator]();
-          };
-          Set.prototype.keys = Set.prototype.values;
-          Set.prototype.entries = function () {
-            const out = [];
-            setForEach.call(this, (v) => out.push([v, v]));
-            return out[Symbol.iterator]();
-          };
-          Set.prototype[Symbol.iterator] = Set.prototype.values;
-        })();
-        "#,
-    ))
-    .map_err(|e| format!("boa iterator shim failed: {e}"))?;
+    let ctx = Context::full(&rt).map_err(|e| format!("quickjs Context init failed: {e}"))?;
 
     let base_files_json = serde_json::to_string(base_files).unwrap();
     let include_badges = if worker_id == 0 { "true" } else { "false" };
@@ -884,41 +888,31 @@ globalThis.__kubaiResult = JSON.stringify({{ entries, badgeInfo }});
 "#
     );
 
-    let harness_path = upstream.join(format!("__nsh_xtask_kubai_harness_{worker_id}.mjs"));
-    let source = Source::from_reader(harness.as_bytes(), Some(&harness_path));
-    let module = Module::parse(source, None, &mut ctx)
-        .map_err(|e| format!("boa parse harness failed: {e}"))?;
-    let promise = module.load_link_evaluate(&mut ctx);
-    ctx.run_jobs().map_err(|e| format!("boa run_jobs failed: {e}"))?;
-    match promise.state() {
-        PromiseState::Fulfilled(_) => {}
-        PromiseState::Rejected(err) => {
-            return Err(format!(
-                "kubai upstream JS evaluation failed: {}",
-                err.display()
-            ));
-        }
-        PromiseState::Pending => {
-            return Err("kubai upstream JS evaluation left pending promise".to_string());
-        }
-    }
+    let harness_path = upstream
+        .join(format!("__nsh_xtask_kubai_harness_{worker_id}.mjs"))
+        .to_string_lossy()
+        .into_owned();
 
-    let raw_val = ctx
-        .global_object()
-        .get(js_string!("__kubaiResult"), &mut ctx)
-        .map_err(|e| format!("read __kubaiResult: {e}"))?;
-    let json_str = raw_val
-        .as_string()
-        .ok_or("boa harness did not populate __kubaiResult string")?
-        .to_std_string_escaped();
+    let json_str: String = ctx.with(|ctx| -> Result<String, String> {
+        let promise = Module::evaluate(ctx.clone(), harness_path, harness)
+            .catch(&ctx)
+            .map_err(|e| format!("quickjs evaluate harness failed: {e}"))?;
+        promise
+            .finish::<()>()
+            .catch(&ctx)
+            .map_err(|e| format!("kubai upstream JS evaluation failed: {e}"))?;
+        ctx.globals()
+            .get::<_, String>("__kubaiResult")
+            .catch(&ctx)
+            .map_err(|e| format!("quickjs harness did not populate __kubaiResult string: {e}"))
+    })?;
 
-    let _ = (JsArray::new(&mut ctx), JsValue::undefined());
     serde_json::from_str(&json_str).map_err(|e| e.to_string())
 }
 
-/// Evaluates upstream Kubai ESM modules in-process using parallel `boa_engine` workers and
+/// Evaluates upstream Kubai ESM modules in-process using parallel `rquickjs` workers and
 /// returns rendered SVG strings and metadata for every Layered icon + badge metadata.
-fn eval_kubai_layered_with_boa(
+fn eval_kubai_layered_with_quickjs(
     upstream: &Path,
     category_ids: &HashSet<String>,
 ) -> Result<(Vec<LayeredMeta>, HashMap<String, (Option<String>, Vec<String>)>), String> {
@@ -940,12 +934,15 @@ fn eval_kubai_layered_with_boa(
             .enumerate()
             .map(|(w, chunk)| {
                 let badge_ref = badge_files_json.as_str();
-                s.spawn(move || eval_kubai_chunk_with_boa(upstream, badge_ref, chunk, w))
+                s.spawn(move || eval_kubai_chunk_with_quickjs(upstream, badge_ref, chunk, w))
             })
             .collect();
         handles
             .into_iter()
-            .map(|h| h.join().map_err(|_| "boa worker thread panicked".to_string())?)
+            .map(|h| {
+                h.join()
+                    .map_err(|_| "quickjs worker thread panicked".to_string())?
+            })
             .collect()
     });
 
@@ -973,7 +970,7 @@ fn eval_kubai_layered_with_boa(
         }
         let arr = parsed["entries"]
             .as_array()
-            .ok_or("boa harness missing entries array")?;
+            .ok_or("quickjs harness missing entries array")?;
         raw_entries.extend(arr.iter().cloned());
     }
 
@@ -1111,7 +1108,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
     };
     let glyphs = load_glyphs(&glyphs_path)?;
 
-    let (entries, badge_info) = eval_kubai_layered_with_boa(&upstream, &category_ids)?;
+    let (entries, badge_info) = eval_kubai_layered_with_quickjs(&upstream, &category_ids)?;
 
     let mut layered_by_name: HashMap<String, (String, Vec<String>, Option<String>)> =
         HashMap::new();

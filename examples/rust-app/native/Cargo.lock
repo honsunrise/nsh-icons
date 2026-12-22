@@ -1629,9 +1629,9 @@ checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
 name = "vecanim"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de2d7d6725ebe565305afa018925d5c75a87eac5ca1f42215a68e6de00fb0eae"
+checksum = "3471e503c28629a2ff8c74d673a8e483ce8273833f980482339ed875fbdb7868"
 dependencies = [
  "libm",
  "vecanim-ir",
@@ -1639,9 +1639,9 @@ dependencies = [
 
 [[package]]
 name = "vecanim-ir"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2e75017cc1ebc70d9f9c7ec9a637325245cada63c02d7fbed2835bbe437d6ba"
+checksum = "7b084e4c9afcd67aec9542028987a9e55f0829859d43a516a2146e870fcc0dcc"
 dependencies = [
  "libm",
 ]

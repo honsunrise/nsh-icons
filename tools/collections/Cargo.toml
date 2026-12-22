@@ -13,14 +13,15 @@ base64 = "0.23"
 cssparser = { version = "0.38", default-features = false }
 flate2 = "1"
 globset = "0.4"
-vecanim-compiler = "0.1.0"
-vecanim-ir = { version = "0.1.0", features = ["std"] }
-oxc_allocator = "0.163"
-oxc_ast = "0.163"
-oxc_parser = "0.163"
-oxc_span = "0.163"
+libm = "0.2"
+vecanim-compiler = "0.1.1"
+vecanim-ir = { version = "0.1.1", features = ["std"] }
+oxc_allocator = "0.164"
+oxc_ast = "0.164"
+oxc_parser = "0.164"
+oxc_span = "0.164"
 precomputed-hash = "0.1"
-quick-xml = "0.42"
+quick-xml = "0.43"
 regex = "1"
 selectors = "0.44"
 serde = { version = "1", features = ["derive"] }

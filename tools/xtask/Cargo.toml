@@ -9,10 +9,10 @@ license = "MIT"
 description = "Workspace automation CLI for nsh-icons (website packs, release, icon generators, collections)"
 
 [dependencies]
-boa_engine = { version = "0.21", default-features = false }
 flate2 = "1"
 nsh-icons-collections-tool = { path = "../collections" }
 regex = "1"
+rquickjs = { version = "0.15", features = ["loader"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha2 = "0.11"

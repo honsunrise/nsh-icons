@@ -2134,11 +2134,11 @@ fn eval_svg_transform_matrix(svg_tf: &str) -> Option<[f64; 6]> {
             },
             "rotate" => match args.as_slice() {
                 [deg] => {
-                    let (s, c) = deg.to_radians().sin_cos();
+                    let (s, c) = libm::sincos(deg.to_radians());
                     [c, s, -s, c, 0.0, 0.0]
                 }
                 [deg, cx, cy] => {
-                    let (s, c) = deg.to_radians().sin_cos();
+                    let (s, c) = libm::sincos(deg.to_radians());
                     mul_affine_2d(
                         mul_affine_2d([1.0, 0.0, 0.0, 1.0, *cx, *cy], [c, s, -s, c, 0.0, 0.0]),
                         [1.0, 0.0, 0.0, 1.0, -cx, -cy],
@@ -2146,8 +2146,12 @@ fn eval_svg_transform_matrix(svg_tf: &str) -> Option<[f64; 6]> {
                 }
                 _ => return None,
             },
-            "skewx" if args.len() == 1 => [1.0, 0.0, args[0].to_radians().tan(), 1.0, 0.0, 0.0],
-            "skewy" if args.len() == 1 => [1.0, args[0].to_radians().tan(), 0.0, 1.0, 0.0, 0.0],
+            "skewx" if args.len() == 1 => {
+                [1.0, 0.0, libm::tan(args[0].to_radians()), 1.0, 0.0, 0.0]
+            }
+            "skewy" if args.len() == 1 => {
+                [1.0, libm::tan(args[0].to_radians()), 0.0, 1.0, 0.0, 0.0]
+            }
             "matrix" if args.len() == 6 => [args[0], args[1], args[2], args[3], args[4], args[5]],
             _ => return None,
         };
@@ -3812,13 +3816,13 @@ fn parse_four_cubic_circle(d: &str) -> Option<(f64, f64, f64)> {
         cur_x = p.0;
         cur_y = p.1;
     }
-    if (pts[4].0 - pts[0].0).hypot(pts[4].1 - pts[0].1) > 0.03 {
+    if libm::hypot(pts[4].0 - pts[0].0, pts[4].1 - pts[0].1) > 0.03 {
         return None;
     }
     let cx = (pts[0].0 + pts[1].0 + pts[2].0 + pts[3].0) / 4.0;
     let cy = (pts[0].1 + pts[1].1 + pts[2].1 + pts[3].1) / 4.0;
     let vecs: Vec<(f64, f64)> = pts[..4].iter().map(|(x, y)| (x - cx, y - cy)).collect();
-    let radii: Vec<f64> = vecs.iter().map(|(vx, vy)| vx.hypot(*vy)).collect();
+    let radii: Vec<f64> = vecs.iter().map(|(vx, vy)| libm::hypot(*vx, *vy)).collect();
     let r = (radii[0] + radii[1] + radii[2] + radii[3]) / 4.0;
     if !r.is_finite() || r < 0.25 {
         return None;
@@ -3830,7 +3834,7 @@ fn parse_four_cubic_circle(d: &str) -> Option<(f64, f64, f64)> {
             return None;
         }
         let opp = vecs[(k + 2) % 4];
-        if (vecs[k].0 + opp.0).hypot(vecs[k].1 + opp.1) > r_tol {
+        if libm::hypot(vecs[k].0 + opp.0, vecs[k].1 + opp.1) > r_tol {
             return None;
         }
         let nxt = vecs[(k + 1) % 4];
@@ -3980,8 +3984,8 @@ fn parse_two_arc_circle(d: &str) -> Option<(f64, f64, f64)> {
     if a1.sweep != a2.sweep {
         return None;
     }
-    let diam = (a1.nx - x0).hypot(a1.ny - y0);
-    let close_err = (a2.nx - x0).hypot(a2.ny - y0);
+    let diam = libm::hypot(a1.nx - x0, a1.ny - y0);
+    let close_err = libm::hypot(a2.nx - x0, a2.ny - y0);
     let geom_tol = 0.03_f64.max(0.01 * r);
     if (diam - 2.0 * r).abs() > geom_tol || close_err > geom_tol {
         return None;

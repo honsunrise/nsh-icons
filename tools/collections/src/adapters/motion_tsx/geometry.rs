@@ -137,8 +137,7 @@ fn add_arc_bbox(
         return;
     }
     let phi = (phi_deg * PI) / 180.0;
-    let cos_phi = phi.cos();
-    let sin_phi = phi.sin();
+    let (sin_phi, cos_phi) = libm::sincos(phi);
     let dx2 = (x1 - x2) / 2.0;
     let dy2 = (y1 - y2) / 2.0;
     let x1p = cos_phi * dx2 + sin_phi * dy2;
@@ -166,13 +165,13 @@ fn add_arc_bbox(
 
     let angle_between = |ux: f64, uy: f64, vx: f64, vy: f64| -> f64 {
         let dot = ux * vx + uy * vy;
-        let len = ux.hypot(uy) * vx.hypot(vy);
+        let len = libm::hypot(ux, uy) * libm::hypot(vx, vy);
         if len < 1e-12 {
             return 0.0;
         }
         let clamped = (dot / len).clamp(-1.0, 1.0);
         let sign = if ux * vy - uy * vx < 0.0 { -1.0 } else { 1.0 };
-        sign * clamped.acos()
+        sign * libm::acos(clamped)
     };
     let theta1 = angle_between(1.0, 0.0, (x1p - cxp) / rx, (y1p - cyp) / ry);
     let mut dtheta = angle_between(
@@ -190,15 +189,14 @@ fn add_arc_bbox(
     let t_min = theta1.min(theta1 + dtheta);
     let t_max = theta1.max(theta1 + dtheta);
     let candidates = [
-        (-ry * sin_phi).atan2(rx * cos_phi),
-        (ry * cos_phi).atan2(rx * sin_phi),
+        libm::atan2(-ry * sin_phi, rx * cos_phi),
+        libm::atan2(ry * cos_phi, rx * sin_phi),
     ];
     for base in candidates {
         for k in -4..=4 {
             let t = base + k as f64 * PI;
             if t >= t_min && t <= t_max {
-                let ct = t.cos();
-                let st = t.sin();
+                let (st, ct) = libm::sincos(t);
                 b.add_point(
                     cx + cos_phi * rx * ct - sin_phi * ry * st,
                     cy + sin_phi * rx * ct + cos_phi * ry * st,
@@ -492,7 +490,7 @@ fn parse_svg_transform_matrix(raw: &str) -> Option<[f64; 6]> {
             "scale" if !nums.is_empty() => Some([nums[0], 0.0, 0.0, *nums.get(1).unwrap_or(&nums[0]), 0.0, 0.0]),
             "rotate" if !nums.is_empty() => {
                 let rad = (nums[0] * PI) / 180.0;
-                let (c, s) = (rad.cos(), rad.sin());
+                let (s, c) = libm::sincos(rad);
                 if nums.len() >= 3 {
                     let (cx, cy) = (nums[1], nums[2]);
                     Some(mul_mat(
@@ -503,8 +501,12 @@ fn parse_svg_transform_matrix(raw: &str) -> Option<[f64; 6]> {
                     Some([c, s, -s, c, 0.0, 0.0])
                 }
             }
-            "skewx" if !nums.is_empty() => Some([1.0, 0.0, ((nums[0] * PI) / 180.0).tan(), 1.0, 0.0, 0.0]),
-            "skewy" if !nums.is_empty() => Some([1.0, ((nums[0] * PI) / 180.0).tan(), 0.0, 1.0, 0.0, 0.0]),
+            "skewx" if !nums.is_empty() => {
+                Some([1.0, 0.0, libm::tan((nums[0] * PI) / 180.0), 1.0, 0.0, 0.0])
+            }
+            "skewy" if !nums.is_empty() => {
+                Some([1.0, libm::tan((nums[0] * PI) / 180.0), 0.0, 1.0, 0.0, 0.0])
+            }
             "matrix" if nums.len() >= 6 => Some([nums[0], nums[1], nums[2], nums[3], nums[4], nums[5]]),
             _ => None,
         };

@@ -136,12 +136,12 @@ jobs:
       - name: Verify collections, licenses, Rust workspace, examples, and UI tests
         if: steps.update.outputs.has_changes == 'true' && inputs.dry_run != true
         run: |
-          cargo test --manifest-path tools/collections/Cargo.toml --locked
-          cargo test --manifest-path tools/xtask/Cargo.toml --locked
-          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release publish-crates --preflight --all
           cp collections/sources.lock.json /tmp/sources.lock.before-verify.json
           cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- collections fetch
           cmp -s /tmp/sources.lock.before-verify.json collections/sources.lock.json || (diff -u /tmp/sources.lock.before-verify.json collections/sources.lock.json && false)
+          cargo test --manifest-path tools/collections/Cargo.toml --locked
+          cargo test --manifest-path tools/xtask/Cargo.toml --locked
+          cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- release publish-crates --preflight --all
           cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- collections generate --check
           cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website sync-icon-licenses --check
           cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website build-packs

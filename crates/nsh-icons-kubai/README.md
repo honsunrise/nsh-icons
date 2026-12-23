@@ -1,10 +1,10 @@
 # nsh-icons-kubai
 
-Wraps [Kubai Icons](https://github.com/kubai087/kubai-icons) (`0.28.2`) as a Rust & TSX (`nshm`) icon library for [Native Shell (nsh.dev)](https://nsh.dev/). Contains **5,430 icons** across all three animated upstream styles:
+Wraps [Kubai Icons](https://github.com/kubai087/kubai-icons) (`0.33.0`) as a Rust & TSX (`nshm`) icon library for [Native Shell (nsh.dev)](https://nsh.dev/). Contains **5,453 icons** across all three animated upstream styles:
 
-- **Layered** (`nsh_icons_kubai::*`, `nsh-icons-kubai`): **3,166 icons** (1,001 base icons plus 2,165 badge / off variants) with `Color` / `Soft` palettes and 61-pose sampled vector animation.
-- **Two-tone solid (Duotone)** (`nsh_icons_kubai::duotone`, `nsh-icons-kubai/duotone`): **814 icons** on a 16×16 grid rendered natively in Rust with overshoot hover animations.
-- **Line** (`nsh_icons_kubai::line`, `nsh-icons-kubai/line`): **1,450 icons** on a 24×24 grid with 3 optical stroke snapshots (`1.5`, `2`, `2.5`), 4 variants (`Outline`, `LineDuo`, `Fill`, `SolidTint`), and native spring, keyframe, scan, and looping animations.
+- **Layered** (`nsh_icons_kubai::*`, `nsh-icons-kubai`): **3,168 icons** (1,002 base icons plus 2,166 badge / off variants) with `Color` / `Soft` palettes and 61-pose sampled vector animation.
+- **Two-tone solid (Duotone)** (`nsh_icons_kubai::duotone`, `nsh-icons-kubai/duotone`): **822 icons** on a 16×16 grid rendered natively in Rust with overshoot hover animations.
+- **Line** (`nsh_icons_kubai::line`, `nsh-icons-kubai/line`): **1,463 icons** on a 24×24 grid with the pure-Rust **Kubai Style Engine (`0.2.0`)** (continuous `0..=100` Round-to-Sharp slider, `Round` / `Neutral` / `Crisp` / `Sharp` presets, and independent `Corners` / `Curves` / `Spacing` / `Line ends` axes), continuous optical stroke weights, 4 variants (`Outline`, `LineDuo`, `Fill`, `SolidTint`), and native spring, keyframe, scan, and looping animations.
 
 This crate belongs to the [nsh-icons](https://github.com/honsunrise/nsh-icons) repository; `nsh-icons-lucide` in the same repository provides Lucide icons. No React, WebView, runtime JavaScript, network downloads, or manual asset registration are required.
 
@@ -20,8 +20,8 @@ In TSX apps, every Kubai style works with both the unified `nsh-icons-core` `<Ic
 
 ```toml
 [dependencies]
-nsh-icons-kubai = "0.1.2"
-nsh-core = "0.10.0"
+nsh-icons-kubai = "0.2.1"
+nsh-core = "0.10.1"
 ```
 
 The adapter uses the crates.io release of `nsh-core`. Use the same Cargo source and compatible version in the consumer so both crates share the NSH element types. To target an incompatible NSH version, disable the `nsh` feature and pass `data_uri(&Icon::Folder.svg(style))` to that version's `image()` instead.
@@ -96,6 +96,32 @@ for icon in ALL_ICONS.iter().filter(|icon| icon.category() == "files") {
 
 Colors are resolved when the SVG is generated and are **not inherited from the theme through `.text_color()`**. An animation instance's icon and palette are fixed; rebuild the instance in a reactive region of the application when the theme changes. The monochrome `Image::tint_color()` overrides the original multi-layer palette and is not equivalent to adjusting the accent.
 
+### Line Style Engine (0..=100 continuous & 4-axis fine-tuning)
+
+`nsh_icons_kubai::line` includes a 100% pure-Rust implementation of the Kubai Style Engine (`0.2.0`) requiring zero JavaScript runtime:
+
+```rust
+use nsh_core::prelude::*;
+use nsh_icons_kubai::line::{self, Icon, IconStyle, LineCap, LineShape, Variant};
+
+// Named preset (`ROUND`, `NEUTRAL`, `CRISP`, `SHARP`) or continuous 0..=100 slider:
+let crisp = IconStyle {
+    variant: Variant::LineDuo,
+    shape: LineShape::CRISP, // or `LineShape::from_slider(50.0)`
+    ..IconStyle::default()
+};
+let el = line::hover_icon(Icon::Folder, crisp).size(px(28.0));
+
+// Or independent 4-axis fine-tuning (`corner`, `smooth`, `space` in 0.0..=1.0, plus `LineCap`):
+let custom = IconStyle {
+    shape: LineShape::new(0.4, 0.5, 0.2, LineCap::Flat),
+    ..IconStyle::default()
+};
+let svg = Icon::Folder.svg(custom);
+```
+
+In TSX (`nsh-icons-kubai/line`), pass `shape="crisp"` (or any `"0"`..`"100"` slider point) or fine-tune individual axes with `corners`, `curves`, `spacing`, and `lineEnds="flat"`.
+
 ## Animation implementation and boundaries
 
 The upstream renderer exports **61 geometric progress poses** per icon at generation time. Rust decompresses them and applies the palette, and NSH alternates between two native `Image` layers; the visible layer switches only after the next frame decodes successfully, so slow devices can skip intermediate poses, and the frame currently displayed is never actively cleared.
@@ -145,7 +171,7 @@ Consuming this crate requires only Rust; the generated assets and catalog are co
 
 ```sh
 git clone https://github.com/kubai087/kubai-icons.git /tmp/kubai-icons
-git -C /tmp/kubai-icons checkout bf69105c8856fa7157192b088a6c6410e08fb282
+git -C /tmp/kubai-icons checkout 06b39f26dc9a4586226909950d6a061dfbb87bf5
 cargo xtask kubai generate /tmp/kubai-icons
 cargo test -p nsh-icons-kubai --all-features
 ```
@@ -163,7 +189,8 @@ The script verifies fixed SHA-256 hashes; sources, versions, and font fingerprin
 ## Licensing
 
 - Wrapper code: [MIT](LICENSE).
-- Kubai icons and the derived palette algorithm: [upstream MIT](LICENSE-ICONS), source version `0.28.2` / commit `bf69105c8856fa7157192b088a6c6410e08fb282`.
+- Kubai icons and the derived palette algorithm: [upstream MIT](LICENSE-ICONS), source version `0.33.0` / commit `06b39f26dc9a4586226909950d6a061dfbb87bf5`.
+- Kubai Style Engine (`0.2.0`) pure-Rust adaptation & geometric recipes: [Kubai Style Engine License](LICENSE-ENGINE), integrated in `nsh-icons` / `nsh-icons-kubai` with explicit permission from Kubai087 (see [NOTICE](NOTICE)).
 - Glyph paths: [JetBrains Mono OFL-1.1](LICENSE-JETBRAINS-MONO), [Noto OFL-1.1](LICENSE-NOTO).
 
 Keep the copyright and license files above. This project is not an official Kubai or Native Shell distribution and does not include a license for their websites or brand marks.

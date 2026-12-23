@@ -20,6 +20,9 @@ export function icon(name: string): string {
   return `nsh-icon://${prefix}/${name}`;
 }
 
+export type LinePreset = "round" | "neutral" | "crisp" | "sharp";
+export type LineCap = "round" | "flat";
+
 export const AArrowDown = "a-arrow-down" as const;
 export const AArrowUp = "a-arrow-up" as const;
 export const Accessibility = "accessibility" as const;

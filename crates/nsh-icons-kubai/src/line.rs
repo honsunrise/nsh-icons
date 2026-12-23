@@ -1,7 +1,7 @@
-//! Line Kubai icon set: 1,450 SF-Symbols-inspired icons on a 24×24 grid with
-//! three optical stroke snapshots (1.5 / 2 / 2.5), four visual variants
-//! (`Outline`, `LineDuo`, `Fill`, `SolidTint`), and native spring/keyframe
-//! hover animations rendered directly in Rust.
+//! Line Kubai icon set: SF-Symbols-inspired icons on a 24×24 grid with
+//! optical stroke scaling, four visual variants (`Outline`, `LineDuo`, `Fill`,
+//! `SolidTint`), the pure-Rust continuous Style Engine (`0..=100` Round-to-Sharp
+//! slider and 4-axis `LineShape`), and native spring/keyframe hover animations.
 
 use std::{
     collections::HashMap,
@@ -16,10 +16,30 @@ use serde::Deserialize;
 use crate::{
     BadgeColor, Rgb,
     color::{mix, to_hex},
+    line_style::{
+        geom::FitTransform,
+        pipeline::{PreparedArea, PreparedCut, PreparedLayer, PreparedSnap, prepare_snap_cached},
+        recipe::IconRecipe,
+        round3, round4,
+    },
     svg_path::{fmt_num, path_center, path_length, push_num, scale_path},
 };
+
+fn fmt_num4(v: f64) -> String {
+    let r = round4(v);
+    let mut s = format!("{r:.4}");
+    while s.ends_with('0') {
+        s.pop();
+    }
+    if s.ends_with('.') {
+        s.pop();
+    }
+    s
+}
 #[cfg(feature = "data")]
 use crate::inflate;
+
+pub use crate::line_style::{LineCap, LinePreset, LineShape, STYLE_ENGINE_VERSION};
 
 #[cfg(feature = "data")]
 #[rustfmt::skip]
@@ -88,6 +108,8 @@ pub struct IconStyle {
     pub variant: Variant,
     /// Corner badge ink override.
     pub badge: BadgeColor,
+    /// Geometric shape along the Round-to-Sharp style axis or custom 4-axis shape.
+    pub shape: LineShape,
 }
 
 impl Default for IconStyle {
@@ -98,6 +120,7 @@ impl Default for IconStyle {
             stroke_width: 2.0,
             variant: Variant::Outline,
             badge: BadgeColor::Default,
+            shape: LineShape::ROUND,
         }
     }
 }
@@ -108,7 +131,12 @@ struct LineRecord {
     fx: Vec<LineFx>,
     #[serde(default, rename = "fxFill")]
     fx_fill: Option<Vec<LineFx>>,
+    #[serde(default)]
+    recipe: Option<IconRecipe>,
+    #[serde(default)]
     snaps: Vec<LineSnap>,
+    #[serde(skip)]
+    hash: u64,
 }
 
 #[derive(Deserialize)]
@@ -169,79 +197,94 @@ struct LineArea {
     tf: Option<String>,
 }
 
-#[derive(Deserialize)]
-struct LineFx {
-    t: String,
+#[derive(Clone, Debug, Deserialize)]
+pub(crate) struct LineFx {
+    pub t: String,
     #[serde(default)]
-    on: Option<Vec<Vec<String>>>,
+    pub on: Option<Vec<Vec<String>>>,
     #[serde(default)]
-    o: Option<[f64; 2]>,
+    pub o: Option<[f64; 2]>,
     #[serde(default, rename = "oBadge")]
-    o_badge: bool,
+    pub o_badge: bool,
     #[serde(default)]
-    by: bool,
+    pub by: bool,
     #[serde(default)]
-    ghost: bool,
+    pub ghost: bool,
     #[serde(default)]
-    dir: Option<String>,
+    pub dir: Option<String>,
     #[serde(default)]
-    mode: Option<String>,
+    pub mode: Option<String>,
     #[serde(default)]
-    axis: Option<String>,
+    pub axis: Option<String>,
     #[serde(default)]
-    amp: Option<f64>,
+    pub amp: Option<f64>,
     #[serde(default)]
-    stagger: Option<f64>,
+    pub stagger: Option<f64>,
     #[serde(default)]
-    ms: Option<f64>,
+    pub ms: Option<f64>,
     #[serde(default)]
-    deg: Option<f64>,
+    pub deg: Option<f64>,
     #[serde(default)]
-    hz: Option<f64>,
+    pub hz: Option<f64>,
     #[serde(default)]
-    z: Option<f64>,
+    pub z: Option<f64>,
     #[serde(default)]
-    step: Option<f64>,
+    pub step: Option<f64>,
     #[serde(default)]
-    delay: Option<f64>,
+    pub delay: Option<f64>,
     #[serde(default, rename = "R")]
-    radius: Option<f64>,
+    pub radius: Option<f64>,
     #[serde(default)]
-    dip: Option<f64>,
+    pub dip: Option<f64>,
     #[serde(default)]
-    turns: Option<f64>,
+    pub turns: Option<f64>,
     #[serde(default)]
-    x0: Option<f64>,
+    pub x0: Option<f64>,
     #[serde(default)]
-    x1: Option<f64>,
+    pub x1: Option<f64>,
     #[serde(default)]
-    y0: Option<f64>,
+    pub y0: Option<f64>,
     #[serde(default)]
-    y1: Option<f64>,
+    pub y1: Option<f64>,
     #[serde(default)]
-    hold: Option<f64>,
+    pub hold: Option<f64>,
     #[serde(default)]
-    at: Option<Vec<f64>>,
+    pub at: Option<Vec<f64>>,
     #[serde(default)]
-    edge: Option<[f64; 2]>,
+    pub edge: Option<[f64; 2]>,
     #[serde(default)]
-    x: Option<Vec<f64>>,
+    pub x: Option<Vec<f64>>,
     #[serde(default)]
-    y: Option<Vec<f64>>,
+    pub y: Option<Vec<f64>>,
     #[serde(default)]
-    r: Option<Vec<f64>>,
+    pub r: Option<Vec<f64>>,
     #[serde(default)]
-    s: Option<Vec<f64>>,
+    pub s: Option<Vec<f64>>,
     #[serde(default)]
-    sx: Option<Vec<f64>>,
+    pub sx: Option<Vec<f64>>,
     #[serde(default)]
-    sy: Option<Vec<f64>>,
+    pub sy: Option<Vec<f64>>,
     #[serde(default)]
-    gx: Option<Vec<f64>>,
+    pub gx: Option<Vec<f64>>,
     #[serde(default)]
-    gy: Option<Vec<f64>>,
+    pub gy: Option<Vec<f64>>,
     #[serde(default)]
-    a: Option<Vec<f64>>,
+    pub a: Option<Vec<f64>>,
+}
+
+fn fnv1a_64(bytes: &[u8]) -> u64 {
+    let mut h = 0xcbf29ce484222325_u64;
+    for &b in bytes {
+        h ^= b as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+
+fn parse_line_record(json_str: &str) -> Result<LineRecord, serde_json::Error> {
+    let mut rec: LineRecord = serde_json::from_str(json_str)?;
+    rec.hash = fnv1a_64(json_str.as_bytes());
+    Ok(rec)
 }
 
 #[cfg(feature = "data")]
@@ -277,8 +320,11 @@ fn data_index() -> &'static NdjsonIndex {
 fn load_record(icon: Icon) -> LineRecord {
     let index = data_index();
     let (start, end) = index.ranges[icon.index()];
-    serde_json::from_str(&index.raw[start as usize..end as usize])
-        .expect("embedded line icon record is valid JSON")
+    let slice = &index.raw[start as usize..end as usize];
+    let mut rec: LineRecord =
+        serde_json::from_str(slice).expect("embedded line icon record is valid JSON");
+    rec.hash = (icon.index() as u64) ^ 0x9e3779b97f4a7c15;
+    rec
 }
 
 fn clamp01(v: f64) -> f64 {
@@ -329,24 +375,24 @@ fn sign(v: f64) -> i8 {
 }
 
 #[derive(Clone, Copy, Default)]
-struct LinePose {
-    x: f64,
-    y: f64,
-    r: f64,
-    s: Option<f64>,
-    sx: Option<f64>,
-    sy: Option<f64>,
-    a: Option<f64>,
-    w: Option<f64>,
-    gx: Option<f64>,
-    gy: Option<f64>,
-    clip: Option<f64>,
-    clip_y: Option<f64>,
-    o: Option<[f64; 2]>,
+pub(crate) struct LinePose {
+    pub x: f64,
+    pub y: f64,
+    pub r: f64,
+    pub s: Option<f64>,
+    pub sx: Option<f64>,
+    pub sy: Option<f64>,
+    pub a: Option<f64>,
+    pub w: Option<f64>,
+    pub gx: Option<f64>,
+    pub gy: Option<f64>,
+    pub clip: Option<f64>,
+    pub clip_y: Option<f64>,
+    pub o: Option<[f64; 2]>,
 }
 
 impl LinePose {
-    fn merge(self, other: Self) -> Self {
+    pub fn merge(self, other: Self) -> Self {
         let mul = |a: Option<f64>, b: Option<f64>| match (a, b) {
             (None, None) => None,
             (Some(v), None) | (None, Some(v)) => Some(v),
@@ -374,6 +420,38 @@ impl LinePose {
         }
     }
 
+    pub fn same_rigid(&self, other: &Self) -> bool {
+        (self.x - other.x).abs() < 1e-9
+            && (self.y - other.y).abs() < 1e-9
+            && (self.r - other.r).abs() < 1e-9
+            && (self.s.unwrap_or(1.0) - other.s.unwrap_or(1.0)).abs() < 1e-9
+            && (self.sx.unwrap_or(1.0) - other.sx.unwrap_or(1.0)).abs() < 1e-9
+            && (self.sy.unwrap_or(1.0) - other.sy.unwrap_or(1.0)).abs() < 1e-9
+            && self.o == other.o
+    }
+
+    pub fn transform_point(&self, p: [f64; 2], fit: Option<FitTransform>) -> [f64; 2] {
+        let posed_at = |[px, py]: [f64; 2]| -> [f64; 2] {
+            let [ox, oy] = self.o.unwrap_or([12.0, 12.0]);
+            let s = self.s.unwrap_or(1.0);
+            let u = (px - ox) * self.gx.unwrap_or(1.0) * s * self.sx.unwrap_or(1.0);
+            let v = (py - oy) * self.gy.unwrap_or(1.0) * s * self.sy.unwrap_or(1.0);
+            let rad = (self.r * PI) / 180.0;
+            let (sn, cs) = rad.sin_cos();
+            [
+                u * cs - v * sn + ox + self.x,
+                u * sn + v * cs + oy + self.y,
+            ]
+        };
+        match fit {
+            None => posed_at(p),
+            Some(f) => {
+                let [x, y] = posed_at([(p[0] - f.dx) / f.k, (p[1] - f.dy) / f.k]);
+                [x * f.k + f.dx, y * f.k + f.dy]
+            }
+        }
+    }
+
     fn has_transform(&self) -> bool {
         self.x.abs() > 1e-6
             || self.y.abs() > 1e-6
@@ -383,16 +461,22 @@ impl LinePose {
             || (self.sy.unwrap_or(1.0) - 1.0).abs() > 1e-6
     }
 
-    fn format_transform(&self) -> String {
-        let [ox, oy] = self.o.unwrap_or([12.0, 12.0]);
+    fn format_transform(&self, fit: Option<FitTransform>) -> String {
+        let [k, dx, dy] = fit.map_or([1.0, 0.0, 0.0], |f| [f.k, f.dx, f.dy]);
+        let [o0, o1] = self.o.unwrap_or([12.0, 12.0]);
+        let (ox, oy) = if fit.is_some() {
+            (round3(o0 * k + dx), round3(o1 * k + dy))
+        } else {
+            (o0, o1)
+        };
         let s = self.s.unwrap_or(1.0);
         let sx = s * self.sx.unwrap_or(1.0);
         let sy = s * self.sy.unwrap_or(1.0);
         let mut out = String::with_capacity(64);
         out.push_str("translate(");
-        push_num(&mut out, self.x + ox);
+        push_num(&mut out, self.x * k + ox);
         out.push(' ');
-        push_num(&mut out, self.y + oy);
+        push_num(&mut out, self.y * k + oy);
         out.push_str(") rotate(");
         push_num(&mut out, self.r);
         out.push_str(") scale(");
@@ -406,6 +490,42 @@ impl LinePose {
         out.push(')');
         out
     }
+}
+
+/// Direct port of `kit.mjs::motionPoses(fx, 24)` for `litClips`.
+pub(crate) fn motion_poses_for_clips(fx: &[LineFx]) -> Vec<HashMap<&str, LinePose>> {
+    let parts: Vec<(&LineFx, Vec<Vec<&str>>, f64)> = fx
+        .iter()
+        .filter(|spec| spec.on.is_some())
+        .map(|spec| {
+            let gs = fx_groups(spec);
+            let len = fx_len(spec, gs.len());
+            (spec, gs, len)
+        })
+        .collect();
+    if parts.is_empty() {
+        return Vec::new();
+    }
+    let span = parts.iter().map(|(_, _, l)| *l).fold(0.0_f64, f64::max);
+    let n = 24usize;
+    (0..n)
+        .map(|k| {
+            let t = (span * (k + 1) as f64) / (n + 1) as f64;
+            let mut pose = HashMap::<&str, LinePose>::new();
+            for (spec, gs, _) in &parts {
+                for (i, grp) in gs.iter().enumerate() {
+                    let mut q = fx_pose(spec, t, i, gs.len());
+                    q.o = spec.o;
+                    for &name in grp {
+                        pose.entry(name)
+                            .and_modify(|existing| *existing = existing.merge(q))
+                            .or_insert(q);
+                    }
+                }
+            }
+            pose
+        })
+        .collect()
 }
 
 fn fx_groups(spec: &LineFx) -> Vec<Vec<&str>> {
@@ -429,7 +549,14 @@ fn fx_groups(spec: &LineFx) -> Vec<Vec<&str>> {
 fn fx_len(spec: &LineFx, n: usize) -> f64 {
     let n_sub = n.saturating_sub(1) as f64;
     match spec.t.as_str() {
-        "bounce" => 720.0 + if spec.by { n_sub * spec.stagger.unwrap_or(90.0) } else { 0.0 },
+        "bounce" => {
+            720.0
+                + if spec.by {
+                    n_sub * spec.stagger.unwrap_or(90.0)
+                } else {
+                    0.0
+                }
+        }
         "beat" => 760.0,
         "wiggle" => 1000.0 + spec.delay.unwrap_or(0.0),
         "shake" => spec.ms.unwrap_or(520.0),
@@ -511,7 +638,12 @@ fn eval_keys_axis(vs: &[f64], rest: f64, home: f64, t: f64, go: f64, is_alpha: b
 fn fx_pose(spec: &LineFx, t: f64, i: usize, n: usize) -> LinePose {
     match spec.t.as_str() {
         "bounce" => {
-            let u = (t - if spec.by { i as f64 * spec.stagger.unwrap_or(90.0) } else { 0.0 })
+            let u = (t
+                - if spec.by {
+                    i as f64 * spec.stagger.unwrap_or(90.0)
+                } else {
+                    0.0
+                })
                 / 1000.0;
             let amp = spec.amp.unwrap_or(1.6);
             let lift = impulse(u - 0.07, 1.9, 0.45);
@@ -575,7 +707,8 @@ fn fx_pose(spec: &LineFx, t: f64, i: usize, n: usize) -> LinePose {
             let big = deg.abs() >= 180.0;
             let len = if big { 1050.0 } else { 820.0 };
             let mut out = LinePose {
-                r: deg * (1.0 - settle(u, if big { 1.25 } else { 1.9 }, if big { 0.62 } else { 0.5 })),
+                r: deg
+                    * (1.0 - settle(u, if big { 1.25 } else { 1.9 }, if big { 0.62 } else { 0.5 })),
                 ..Default::default()
             };
             if let Some(dip) = spec.dip {
@@ -695,11 +828,12 @@ fn fx_pose(spec: &LineFx, t: f64, i: usize, n: usize) -> LinePose {
             .max()
             .unwrap_or(1)
             .max(1);
-            let t = t - if spec.by {
-                i as f64 * spec.stagger.unwrap_or(70.0)
-            } else {
-                0.0
-            };
+            let t = t
+                - if spec.by {
+                    i as f64 * spec.stagger.unwrap_or(70.0)
+                } else {
+                    0.0
+                };
             let go = spec.ms.unwrap_or(190.0 + (k - 1) as f64 * SEG_MS);
             let mut out = LinePose::default();
             if let Some(vs) = &spec.x {
@@ -829,14 +963,96 @@ fn fx_pose(spec: &LineFx, t: f64, i: usize, n: usize) -> LinePose {
     }
 }
 
-fn nearest_snap<'a>(record: &'a LineRecord, stroke: f64) -> &'a LineSnap {
-    let mut best = &record.snaps[0];
-    for snap in &record.snaps[1..] {
-        if (snap.s - stroke).abs() < (best.s - stroke).abs() {
-            best = snap;
+fn line_geo_stroke(s: f64) -> f64 {
+    const KEPT: [f64; 3] = [2.0, 1.5, 2.5];
+    let mut best = KEPT[0];
+    for &cand in &KEPT[1..] {
+        if (cand - s).abs() < (best - s).abs() {
+            best = cand;
         }
     }
     best
+}
+
+fn legacy_to_prepared(record: &LineRecord, s: f64, variant: Variant) -> PreparedSnap {
+    let mut best = &record.snaps[0];
+    for snap in &record.snaps[1..] {
+        if (snap.s - s).abs() < (best.s - s).abs() {
+            best = snap;
+        }
+    }
+    let fill = variant == Variant::Fill;
+    let src_layers = if fill { &best.f } else { &best.o };
+    let gap = round3(0.5 * s + 0.75);
+    let parts: Vec<String> = src_layers
+        .iter()
+        .enumerate()
+        .map(|(i, l)| l.part.clone().unwrap_or_else(|| format!("#{i}")))
+        .collect();
+    let layers: Vec<PreparedLayer> = src_layers
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            let mut d_band_cache = Vec::new();
+            if (l.gap || l.occ) && l.cut_d.is_none() && l.cut.is_none() {
+                for back_i in 0..i {
+                    if parts[back_i] != parts[i] {
+                        d_band_cache.push((back_i, l.d.clone(), 2.0 * gap));
+                    }
+                }
+            }
+            PreparedLayer {
+                raw_d: l.d.clone(),
+                d0: l.d.clone(),
+                d: l.d.clone(),
+                d_band_cache,
+                k: l.k.clone(),
+                key: l.key.clone(),
+                part: parts[i].clone(),
+                lit: l.lit,
+                tint: l.tint,
+                tint_d: l.d.clone(),
+                ghost: l.ghost,
+                gap: l.gap,
+                occ: l.occ,
+                through: false,
+                trim: false,
+                butt: l.butt,
+                on: l.on.clone(),
+                tf: l.tf.clone(),
+                sc: l.sc,
+                cut_d: l.cut_d.clone(),
+                cut: l.cut.as_ref().map(|c| PreparedCut {
+                    d: c.d.clone(),
+                    w: c.w,
+                }),
+                fit_by: None,
+                level_clips: Vec::new(),
+                band_level_clips: HashMap::new(),
+                clip: l.clip.clone(),
+            }
+        })
+        .collect();
+    let areas: Vec<PreparedArea> = best
+        .areas
+        .iter()
+        .map(|a| PreparedArea {
+            key: a.key.clone(),
+            d: a.d.clone(),
+            tf: a.tf.clone(),
+            fit_by: None,
+        })
+        .collect();
+    PreparedSnap {
+        s_eff: s,
+        join_miter: false,
+        miter_limit: 2.0,
+        cap_flat: false,
+        band_cap_str: "round",
+        whole_fit: None,
+        layers,
+        areas,
+    }
 }
 
 fn active_fx<'a>(record: &'a LineRecord, fill: bool) -> &'a [LineFx] {
@@ -856,7 +1072,7 @@ fn compute_span(record: &LineRecord, fill: bool) -> f64 {
 
 fn compute_poses<'a>(
     record: &'a LineRecord,
-    layers: &[LineLayer],
+    layers: &[PreparedLayer],
     fill: bool,
     t_ms: f64,
 ) -> HashMap<&'a str, LinePose> {
@@ -870,21 +1086,29 @@ fn compute_poses<'a>(
                 .filter(|l| l.key == target_key)
                 .map(|l| l.d.as_str())
                 .collect();
-            Some(path_center(matching_paths))
+            let c = path_center(matching_paths);
+            let fit = layers
+                .iter()
+                .find(|l| l.key == target_key)
+                .and_then(|l| l.fit_by);
+            match fit {
+                Some(f) if f.k.abs() > 1e-9 => Some([(c[0] - f.dx) / f.k, (c[1] - f.dy) / f.k]),
+                _ => Some(c),
+            }
         } else {
             spec.o
         };
         let n = groups.len();
         for (i, group) in groups.into_iter().enumerate() {
             let mut q = fx_pose(spec, t_ms, i, n);
-            if let Some(w) = q.w {
-                if fill {
-                    q = LinePose {
-                        a: Some(w),
-                        s: Some(0.7 + 0.3 * w),
-                        ..Default::default()
-                    };
-                }
+            if let Some(w) = q.w
+                && fill
+            {
+                q = LinePose {
+                    a: Some(w),
+                    s: Some(0.7 + 0.3 * w),
+                    ..Default::default()
+                };
             }
             q.o = origin;
             for name in group {
@@ -899,16 +1123,15 @@ fn compute_poses<'a>(
 }
 
 struct LineRenderCtx<'a> {
-    layers: &'a [LineLayer],
+    snap: &'a PreparedSnap,
     by_name: HashMap<&'a str, usize>,
     poses: HashMap<&'a str, LinePose>,
     all_pose: Option<LinePose>,
-    s: f64,
-    gap_of: f64,
     fill: bool,
     animated: bool,
     defs: Vec<String>,
     clip_counter: usize,
+    level_clip_counter: usize,
 }
 
 impl<'a> LineRenderCtx<'a> {
@@ -925,15 +1148,25 @@ impl<'a> LineRenderCtx<'a> {
         None
     }
 
-    fn maybe_bend(&self, key: &str, d: &str) -> String {
+    fn maybe_bend(
+        &self,
+        key: &str,
+        d: &str,
+        fit_by: Option<FitTransform>,
+        has_own_tf: bool,
+    ) -> String {
         if let Some((gx, gy, [ox, oy])) = self.bend_for(key) {
-            scale_path(d, gx, gy, ox, oy)
+            let [at_x, at_y] = match fit_by.filter(|_| !has_own_tf) {
+                Some(f) => [ox * f.k + f.dx, oy * f.k + f.dy],
+                None => [ox, oy],
+            };
+            scale_path(d, gx, gy, at_x, at_y)
         } else {
             d.to_string()
         }
     }
 
-    fn make_clip(&mut self, clip_x: Option<f64>, clip_y: Option<f64>) -> String {
+    fn make_scan_clip(&mut self, clip_x: Option<f64>, clip_y: Option<f64>) -> String {
         let id = format!("k-scan-{}", self.clip_counter);
         self.clip_counter += 1;
         let w = clip_x.map(|x| (x + 6.0).max(0.0)).unwrap_or(36.0);
@@ -946,7 +1179,41 @@ impl<'a> LineRenderCtx<'a> {
         id
     }
 
-    fn wrap_layer(&mut self, key: &str, ghost: bool, inner: String) -> String {
+    fn emit_level_clips(&mut self, key: &str, clips: &[String], fit_by: Option<FitTransform>, has_own_tf: bool) -> String {
+        let mut attr = String::new();
+        for clip_d in clips {
+            let id = format!("k-e{}", self.level_clip_counter);
+            self.level_clip_counter += 1;
+            let bent_d = self.maybe_bend(key, clip_d, fit_by, has_own_tf);
+            self.defs.push(format!(
+                "<clipPath id=\"{id}\"{attr}><path d=\"{bent_d}\" clip-rule=\"evenodd\"/></clipPath>"
+            ));
+            attr = format!(" clip-path=\"url(#{id})\"");
+        }
+        attr
+    }
+
+    fn push_join_attrs(&self, out: &mut String, trim: bool) {
+        if self.snap.join_miter {
+            out.push_str(" stroke-linejoin=\"miter\" stroke-miterlimit=\"");
+            if trim {
+                out.push_str("12");
+            } else {
+                push_num(out, self.snap.miter_limit);
+            }
+            out.push('"');
+        } else {
+            out.push_str(" stroke-linejoin=\"round\"");
+        }
+    }
+
+    fn wrap_layer(
+        &mut self,
+        key: &str,
+        ghost: bool,
+        fit_by: Option<FitTransform>,
+        inner: String,
+    ) -> String {
         let pose = self.poses.get(key).copied();
         let opacity = if let Some(p) = pose {
             if let Some(a) = p.a {
@@ -964,10 +1231,12 @@ impl<'a> LineRenderCtx<'a> {
         if opacity == Some(0.0) && !self.animated {
             return String::new();
         }
-        let tf = pose.filter(LinePose::has_transform).map(|p| p.format_transform());
+        let tf = pose
+            .filter(LinePose::has_transform)
+            .map(|p| p.format_transform(fit_by));
         let clip_id = pose
             .filter(|p| p.clip.is_some() || p.clip_y.is_some())
-            .map(|p| self.make_clip(p.clip, p.clip_y));
+            .map(|p| self.make_scan_clip(p.clip, p.clip_y));
 
         if tf.is_none() && opacity.is_none() && clip_id.is_none() {
             return inner;
@@ -993,7 +1262,7 @@ impl<'a> LineRenderCtx<'a> {
             return None;
         }
         let mut d = 0usize;
-        let mut cur = &self.layers[j];
+        let mut cur = &self.snap.layers[j];
         while let Some(on) = cur.on.as_deref() {
             if d >= 8 {
                 break;
@@ -1005,24 +1274,61 @@ impl<'a> LineRenderCtx<'a> {
             if next_idx == target_i {
                 return Some(d);
             }
-            cur = &self.layers[next_idx];
+            cur = &self.snap.layers[next_idx];
         }
         None
     }
 
-    fn solid_form(&self, l: &LineLayer) -> bool {
+    fn solid_form(&self, l: &PreparedLayer) -> bool {
         l.k == "solid" || (l.k == "shell" && self.fill)
     }
 
-    fn shape(&self, l: &LineLayer, c: &str, extra: f64, filled: bool, draw_w: Option<f64>) -> String {
-        let d = self.maybe_bend(&l.key, &l.d);
-        let sw = (self.s + extra) / l.sc.unwrap_or(1.0);
-        let cap = if l.butt && extra == 0.0 {
+    fn shape(
+        &mut self,
+        l: &PreparedLayer,
+        c: &str,
+        extra: f64,
+        band_d_override: Option<&str>,
+        band_clips_override: Option<&[String]>,
+        filled: bool,
+        draw_w: Option<f64>,
+    ) -> String {
+        let has_tf = l.tf.is_some();
+        let src_d = if filled {
+            if l.k == "solid" && extra == 0.0 {
+                l.raw_d.as_str()
+            } else {
+                l.d0.as_str()
+            }
+        } else {
+            band_d_override.unwrap_or(l.d.as_str())
+        };
+        let d = self.maybe_bend(&l.key, src_d, l.fit_by, has_tf);
+        let sw = round3((self.snap.s_eff + extra) / l.sc.unwrap_or(1.0));
+        let cap = if self.snap.cap_flat && !l.butt {
             "butt"
+        } else if extra != 0.0 {
+            self.snap.band_cap_str
+        } else if l.butt {
+            "butt"
+        } else if self.snap.cap_flat {
+            "flat"
         } else {
             "round"
         };
-        let mut out = String::with_capacity(d.len() + 96);
+
+        let level_attr = if !l.butt && !filled {
+            let clips = band_clips_override.unwrap_or(&l.level_clips);
+            if clips.is_empty() {
+                String::new()
+            } else {
+                self.emit_level_clips(&l.key, clips, l.fit_by, has_tf)
+            }
+        } else {
+            String::new()
+        };
+
+        let mut out = String::with_capacity(d.len() + 128);
         out.push_str("<path d=\"");
         out.push_str(&d);
         if !filled {
@@ -1032,7 +1338,8 @@ impl<'a> LineRenderCtx<'a> {
             push_num(&mut out, sw);
             out.push_str("\" stroke-linecap=\"");
             out.push_str(cap);
-            out.push_str("\" stroke-linejoin=\"round\"");
+            out.push('"');
+            self.push_join_attrs(&mut out, l.trim);
             if let Some(w) = draw_w {
                 let len = path_length(&d).max(1e-3);
                 let dash = (clamp01(w) * len).max(0.0);
@@ -1051,7 +1358,7 @@ impl<'a> LineRenderCtx<'a> {
             out.push('"');
         } else {
             let w = if l.k == "solid" {
-                extra / l.sc.unwrap_or(1.0)
+                round3(extra / l.sc.unwrap_or(1.0))
             } else {
                 sw
             };
@@ -1061,23 +1368,25 @@ impl<'a> LineRenderCtx<'a> {
             out.push_str(c);
             out.push_str("\" stroke-width=\"");
             push_num(&mut out, w);
-            out.push_str("\" stroke-linejoin=\"round\"");
+            out.push('"');
+            self.push_join_attrs(&mut out, false);
         }
         if let Some(tf) = &l.tf {
             out.push_str(" transform=\"");
             out.push_str(tf);
             out.push('"');
         }
+        out.push_str(&level_attr);
         out.push_str("/>");
         out
     }
 
     fn bands(&mut self, i: usize, band_ink: &str) -> Vec<String> {
-        let l_part = self.layers[i].part.as_deref();
+        let l_part = self.snap.layers[i].part.as_str();
         let mut out = Vec::new();
-        for j in (i + 1)..self.layers.len() {
-            let m = &self.layers[j];
-            if (m.part.is_some() && m.part.as_deref() == l_part) || self.depth(j, i).is_some() {
+        for j in (i + 1)..self.snap.layers.len() {
+            let m = &self.snap.layers[j];
+            if m.part == l_part || self.depth(j, i).is_some() || (m.ghost && !self.animated) {
                 continue;
             }
             let draw_w = if !self.fill {
@@ -1087,20 +1396,23 @@ impl<'a> LineRenderCtx<'a> {
             };
             let key = m.key.as_str();
             let ghost = m.ghost;
+            let fit_by = m.fit_by;
+            let has_tf = m.tf.is_some();
             if let Some(cut_d) = &m.cut_d {
-                let d = self.maybe_bend(key, cut_d);
+                let d = self.maybe_bend(key, cut_d, fit_by, has_tf);
                 let tf_attr = m
                     .tf
                     .as_deref()
                     .map(|t| format!(" transform=\"{t}\""))
                     .unwrap_or_default();
                 let s_el = format!("<path d=\"{d}\" fill=\"{band_ink}\"{tf_attr}/>");
-                out.push(self.wrap_layer(key, ghost, s_el));
+                out.push(self.wrap_layer(key, ghost, fit_by, s_el));
             } else if let Some(cut) = &m.cut {
-                let d = self.maybe_bend(key, &cut.d);
+                let d = self.maybe_bend(key, &cut.d, fit_by, has_tf);
                 let mut s_el = format!(
-                    "<path d=\"{d}\" fill=\"none\" stroke=\"{band_ink}\" stroke-width=\"{}\" stroke-linecap=\"round\"",
-                    fmt_num(cut.w)
+                    "<path d=\"{d}\" fill=\"none\" stroke=\"{band_ink}\" stroke-width=\"{}\" stroke-linecap=\"{}\"",
+                    fmt_num(round3(cut.w)),
+                    self.snap.band_cap_str
                 );
                 if let Some(w) = draw_w {
                     let len = path_length(&d).max(1e-3);
@@ -1115,14 +1427,32 @@ impl<'a> LineRenderCtx<'a> {
                     }
                 }
                 s_el.push_str("/>");
-                out.push(self.wrap_layer(key, ghost, s_el));
+                out.push(self.wrap_layer(key, ghost, fit_by, s_el));
             } else if m.gap || m.occ {
                 let filled = if m.occ { true } else { self.solid_form(m) };
-                let s_el = self.shape(m, band_ink, 2.0 * self.gap_of, filled, draw_w);
-                out.push(self.wrap_layer(key, ghost, s_el));
+                let cached = m
+                    .d_band_cache
+                    .iter()
+                    .find(|&&(bi, _, _)| bi == i);
+                let extra = cached
+                    .map(|&(_, _, ex)| ex)
+                    .unwrap_or_else(|| 2.0 * round3(0.5 * self.snap.s_eff + 0.75));
+                let band_d = cached.map(|(_, bd, _)| bd.as_str());
+                let band_clips = m.band_level_clips.get(&i).map(Vec::as_slice);
+                let s_el = self.shape(m, band_ink, extra, band_d, band_clips, filled, draw_w);
+                out.push(self.wrap_layer(key, ghost, fit_by, s_el));
             }
         }
         out
+    }
+}
+
+fn prepare_for_record(record: &LineRecord, s: f64, variant: Variant, shape: LineShape) -> PreparedSnap {
+    if let Some(recipe) = &record.recipe {
+        let s_geo = line_geo_stroke(s);
+        prepare_snap_cached(record.hash, recipe, &record.fx, s, s_geo, variant, shape)
+    } else {
+        legacy_to_prepared(record, s, variant)
     }
 }
 
@@ -1133,16 +1463,15 @@ fn render_svg(
     t_ms: Option<f64>,
 ) -> String {
     let s = if style.stroke_width.is_finite() && style.stroke_width > 0.0 {
-        ((style.stroke_width as f64) * 1000.0).round() / 1000.0
+        round3(style.stroke_width as f64)
     } else {
         2.0
     };
-    let gap_of = ((0.5 * s + 0.75) * 1000.0).round() / 1000.0;
-    let snap = nearest_snap(record, s);
+    let snap = prepare_for_record(record, s, style.variant, style.shape);
     let fill = style.variant == Variant::Fill;
     let duo = style.variant == Variant::SolidTint;
     let two = style.variant == Variant::LineDuo;
-    let layers = if fill { &snap.f } else { &snap.o };
+    let layers = &snap.layers;
 
     let dark_hex = to_hex(style.color);
     let light_hex = to_hex(mix(style.color, 0.42, style.background));
@@ -1153,7 +1482,7 @@ fn render_svg(
         BadgeColor::Custom(rgb) => Some(to_hex(rgb)),
     };
 
-    let ink = |l: &LineLayer| -> &str {
+    let ink = |l: &PreparedLayer| -> &str {
         let base = if two && l.lit { &light_hex } else { &dark_hex };
         if l.key == "badge" {
             badge_override.as_deref().unwrap_or(base)
@@ -1180,16 +1509,15 @@ fn render_svg(
         .collect();
 
     let mut ctx = LineRenderCtx {
-        layers,
+        snap: &snap,
         by_name,
         poses,
         all_pose,
-        s,
-        gap_of,
         fill,
         animated: t_ms.is_some(),
         defs: Vec::new(),
         clip_counter: 0,
+        level_clip_counter: 0,
     };
 
     let mut out_els = Vec::<String>::new();
@@ -1205,32 +1533,33 @@ fn render_svg(
         } else {
             None
         };
-        if host.is_some_and(|h| ink(h) == c) {
+        let skip = (host.is_some_and(|h| ink(h) == c)) || (fill && l.through);
+        if skip {
             continue;
         }
 
         let mut cuts = Vec::<String>::new();
         for (j, m) in layers.iter().enumerate() {
-            if j <= i {
+            if j <= i || (m.ghost && !ctx.animated) {
                 continue;
             }
             if let Some(d) = ctx.depth(j, i) {
                 let cut_ink = if d % 2 == 1 { "#000" } else { "#fff" };
-                let s_el = ctx.shape(m, cut_ink, 0.0, ctx.solid_form(m), None);
-                cuts.push(ctx.wrap_layer(&m.key, m.ghost, s_el));
+                let s_el = ctx.shape(m, cut_ink, 0.0, None, None, ctx.solid_form(m), None);
+                cuts.push(ctx.wrap_layer(&m.key, m.ghost, m.fit_by, s_el));
             }
         }
         cuts.extend(ctx.bands(i, "#000"));
 
-        if duo && l.tint {
+        if duo && l.tint && !(l.ghost && !ctx.animated) {
             let mut holes = Vec::<String>::new();
             for (j, m) in layers.iter().enumerate() {
                 if j > i && m.on.as_deref() == Some(l.key.as_str()) && m.k != "line" {
-                    let s_el = ctx.shape(m, "#000", 0.0, true, None);
-                    holes.push(ctx.wrap_layer(&m.key, m.ghost, s_el));
+                    let s_el = ctx.shape(m, "#000", 0.0, None, None, true, None);
+                    holes.push(ctx.wrap_layer(&m.key, m.ghost, m.fit_by, s_el));
                 }
             }
-            let d = ctx.maybe_bend(&l.key, &l.d);
+            let d = ctx.maybe_bend(&l.key, &l.tint_d, l.fit_by, l.tf.is_some());
             let tf_attr = l
                 .tf
                 .as_deref()
@@ -1239,6 +1568,7 @@ fn render_svg(
             let mut tint = ctx.wrap_layer(
                 &l.key,
                 l.ghost,
+                l.fit_by,
                 format!("<path d=\"{d}\" fill=\"{area_hex}\"{tf_attr}/>"),
             );
             if !tint.is_empty() && (!cuts.is_empty() || !holes.is_empty()) {
@@ -1259,8 +1589,8 @@ fn render_svg(
         } else {
             None
         };
-        let shape_el = ctx.shape(l, c, 0.0, ctx.solid_form(l), draw_w);
-        let mut piece = ctx.wrap_layer(&l.key, l.ghost, shape_el);
+        let shape_el = ctx.shape(l, c, 0.0, None, None, ctx.solid_form(l), draw_w);
+        let mut piece = ctx.wrap_layer(&l.key, l.ghost, l.fit_by, shape_el);
         if piece.is_empty() {
             continue;
         }
@@ -1275,6 +1605,7 @@ fn render_svg(
             for (j, [ckey, ckind, cd]) in l.clip.iter().enumerate() {
                 if let Some(&m_idx) = by_key.get(ckey.as_str()) {
                     let m = &layers[m_idx];
+                    let has_tf = m.tf.is_some();
                     let tf_attr = m
                         .tf
                         .as_deref()
@@ -1282,33 +1613,38 @@ fn render_svg(
                         .unwrap_or_default();
                     let m_bands = ctx.bands(m_idx, "#fff").join("");
                     let mask_body = if ckind == "strip" {
-                        let sd = ctx.maybe_bend(&m.key, cd);
+                        let sd = ctx.maybe_bend(&m.key, cd, m.fit_by, has_tf);
                         let strip = ctx.wrap_layer(
                             &m.key,
                             m.ghost,
+                            m.fit_by,
                             format!("<path d=\"{sd}\" fill=\"#000\"{tf_attr}/>"),
                         );
                         format!("{strip}{m_bands}")
                     } else {
-                        let md = ctx.maybe_bend(&m.key, &m.d);
+                        let md = ctx.maybe_bend(&m.key, &m.raw_d, m.fit_by, has_tf);
                         let keep_d = match ckind.as_str() {
                             "in" => md.clone(),
                             "out" => format!("M-12 -12H36V36H-12Z{md}"),
-                            _ => ctx.maybe_bend(&m.key, cd),
+                            _ => ctx.maybe_bend(&m.key, cd, m.fit_by, has_tf),
                         };
-                        let sw = (2.0 * s + 0.5) / m.sc.unwrap_or(1.0);
-                        let stroke_el = ctx.wrap_layer(
-                            &m.key,
-                            m.ghost,
-                            format!(
-                                "<path d=\"{md}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{}\" stroke-linecap=\"round\" stroke-linejoin=\"round\"{tf_attr}/>",
-                                fmt_num(sw)
-                            ),
+                        let sw = round3((2.0 * snap.s_eff + 0.5) / m.sc.unwrap_or(1.0));
+                        let mut stroke_path = format!(
+                            "<path d=\"{md}\" fill=\"none\" stroke=\"#000\" stroke-width=\"{}\" stroke-linecap=\"{}\"",
+                            fmt_num(sw),
+                            snap.band_cap_str
                         );
+                        ctx.push_join_attrs(&mut stroke_path, false);
+                        stroke_path.push_str(&tf_attr);
+                        stroke_path.push_str("/>");
+                        let stroke_el = ctx.wrap_layer(&m.key, m.ghost, m.fit_by, stroke_path);
                         let keep_el = ctx.wrap_layer(
                             &m.key,
                             m.ghost,
-                            format!("<path d=\"{keep_d}\" fill=\"#fff\" fill-rule=\"evenodd\"{tf_attr}/>"),
+                            m.fit_by,
+                            format!(
+                                "<path d=\"{keep_d}\" fill=\"#fff\" fill-rule=\"evenodd\"{tf_attr}/>"
+                            ),
                         );
                         format!("{stroke_el}{keep_el}{m_bands}")
                     };
@@ -1327,7 +1663,7 @@ fn render_svg(
 
     if duo {
         for area in &snap.areas {
-            let d = ctx.maybe_bend(&area.key, &area.d);
+            let d = ctx.maybe_bend(&area.key, &area.d, area.fit_by, area.tf.is_some());
             let tf_attr = area
                 .tf
                 .as_deref()
@@ -1336,6 +1672,7 @@ fn render_svg(
             let el = ctx.wrap_layer(
                 &area.key,
                 false,
+                area.fit_by,
                 format!("<path d=\"{d}\" fill=\"{area_hex}\"{tf_attr}/>"),
             );
             if !el.is_empty() {
@@ -1345,7 +1682,15 @@ fn render_svg(
     }
 
     let inner = format!("{}{}{}", under_els.join(""), back_els.join(""), out_els.join(""));
-    let root = ctx.wrap_layer("all", false, inner);
+    let mut root = ctx.wrap_layer("all", false, None, inner);
+    if let Some(f) = snap.whole_fit {
+        root = format!(
+            "<g transform=\"translate({} {}) scale({})\">{root}</g>",
+            fmt_num(f.dx),
+            fmt_num(f.dy),
+            fmt_num4(f.k)
+        );
+    }
 
     let mut doc = String::with_capacity(SVG_OPEN.len() + root.len() + SVG_CLOSE.len() + 64);
     doc.push_str(SVG_OPEN);
@@ -1363,11 +1708,11 @@ fn render_svg(
 
 /// Total duration of one hover animation cycle in milliseconds for a JSON-encoded Line record.
 pub fn record_duration_ms(record_json: &str, variant: Variant) -> f64 {
-    let record: LineRecord = serde_json::from_str(record_json).expect("valid line record JSON");
+    let record = parse_line_record(record_json).expect("valid line record JSON");
     compute_span(&record, variant == Variant::Fill).max(1.0)
 }
 
-fn layers_use_mask(layers: &[LineLayer], variant: Variant) -> bool {
+fn legacy_layers_use_mask(layers: &[LineLayer], variant: Variant) -> bool {
     let fill = variant == Variant::Fill;
     let duo = variant == Variant::SolidTint;
     let two = variant == Variant::LineDuo;
@@ -1404,18 +1749,74 @@ fn layers_use_mask(layers: &[LineLayer], variant: Variant) -> bool {
     false
 }
 
+fn prepared_snap_uses_mask(snap: &PreparedSnap, variant: Variant) -> bool {
+    let fill = variant == Variant::Fill;
+    let duo = variant == Variant::SolidTint;
+    let two = variant == Variant::LineDuo;
+
+    let by_key: HashMap<&str, usize> = snap
+        .layers
+        .iter()
+        .enumerate()
+        .map(|(i, l)| (l.key.as_str(), i))
+        .collect();
+
+    for (i, l) in snap.layers.iter().enumerate() {
+        for m in &snap.layers[i + 1..] {
+            if fill && m.on.is_some() {
+                return true;
+            }
+            if m.part != l.part && (m.cut_d.is_some() || m.cut.is_some() || m.gap || m.occ) {
+                return true;
+            }
+            if duo && l.tint && m.on.as_deref() == Some(l.key.as_str()) && m.k != "line" {
+                return true;
+            }
+        }
+        if two
+            && l.lit
+            && l.clip
+                .iter()
+                .any(|[ckey, _, _]| by_key.contains_key(ckey.as_str()))
+        {
+            return true;
+        }
+    }
+    false
+}
+
 fn record_uses_mask_impl(record: &LineRecord, variant: Option<Variant>) -> bool {
+    if record.recipe.is_some() {
+        let check_v = |v: Variant| {
+            let snap = prepare_for_record(record, 2.0, v, LineShape::ROUND);
+            prepared_snap_uses_mask(&snap, v)
+        };
+        return match variant {
+            Some(v) => check_v(v),
+            None => [
+                Variant::Outline,
+                Variant::LineDuo,
+                Variant::Fill,
+                Variant::SolidTint,
+            ]
+            .into_iter()
+            .any(check_v),
+        };
+    }
     match variant {
         Some(Variant::Fill) => record
             .snaps
             .iter()
-            .any(|s| layers_use_mask(&s.f, Variant::Fill)),
-        Some(v) => record.snaps.iter().any(|s| layers_use_mask(&s.o, v)),
+            .any(|s| legacy_layers_use_mask(&s.f, Variant::Fill)),
+        Some(v) => record
+            .snaps
+            .iter()
+            .any(|s| legacy_layers_use_mask(&s.o, v)),
         None => record.snaps.iter().any(|s| {
-            layers_use_mask(&s.f, Variant::Fill)
-                || layers_use_mask(&s.o, Variant::Outline)
-                || layers_use_mask(&s.o, Variant::LineDuo)
-                || layers_use_mask(&s.o, Variant::SolidTint)
+            legacy_layers_use_mask(&s.f, Variant::Fill)
+                || legacy_layers_use_mask(&s.o, Variant::Outline)
+                || legacy_layers_use_mask(&s.o, Variant::LineDuo)
+                || legacy_layers_use_mask(&s.o, Variant::SolidTint)
         }),
     }
 }
@@ -1423,7 +1824,7 @@ fn record_uses_mask_impl(record: &LineRecord, variant: Option<Variant>) -> bool 
 /// Returns `true` when the raw line record JSON can emit an SVG `<mask>` for the
 /// given visual `variant` in either its resting pose or its animated frames.
 pub fn record_uses_mask_for_variant(record_json: &str, variant: Variant) -> bool {
-    let Ok(record) = serde_json::from_str::<LineRecord>(record_json) else {
+    let Ok(record) = parse_line_record(record_json) else {
         return false;
     };
     record_uses_mask_impl(&record, Some(variant))
@@ -1432,7 +1833,7 @@ pub fn record_uses_mask_for_variant(record_json: &str, variant: Variant) -> bool
 /// Returns `true` when the raw line record JSON can emit an SVG `<mask>` in any
 /// variant (resting pose or animated frames).
 pub fn record_uses_mask(record_json: &str) -> bool {
-    let Ok(record) = serde_json::from_str::<LineRecord>(record_json) else {
+    let Ok(record) = parse_line_record(record_json) else {
         return false;
     };
     record_uses_mask_impl(&record, None)
@@ -1440,7 +1841,7 @@ pub fn record_uses_mask(record_json: &str) -> bool {
 
 /// Renders a single JSON-encoded Line record as a static SVG document.
 pub fn render_record_json(record_json: &str, style: IconStyle, tone: Option<&str>) -> String {
-    let record: LineRecord = serde_json::from_str(record_json).expect("valid line record JSON");
+    let record = parse_line_record(record_json).expect("valid line record JSON");
     render_svg(tone, &record, style, None)
 }
 
@@ -1451,7 +1852,7 @@ pub fn frames_record_json(
     tone: Option<&str>,
     loops: bool,
 ) -> Vec<String> {
-    let record: LineRecord = serde_json::from_str(record_json).expect("valid line record JSON");
+    let record = parse_line_record(record_json).expect("valid line record JSON");
     let fill = style.variant == Variant::Fill;
     let span = compute_span(&record, fill).max(1.0);
     (0..=60)

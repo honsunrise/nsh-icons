@@ -14,10 +14,13 @@ mod thumbnails;
 use crate::{
     i18n, model,
     state::{LicenseSheetMode, SiteState, docked_inspector, docked_inspector_width, wide},
+    store::CollectionKind,
     theme,
 };
 use chrome_icons::Lucide;
+use nsh_base::SliderValue;
 use nsh_core::prelude::*;
+use nsh_icons_kubai::line::{LinePreset, LineShape};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum MastheadMode {
@@ -361,47 +364,133 @@ fn masthead(state: SiteState) -> AnyElement {
         })
         .child(dynamic(move || {
             let current_mode = mode.get();
+            let show_line_bar = state
+                .loading
+                .get()
+                .unwrap_or_else(|| state.library.get())
+                .kind()
+                == CollectionKind::KubaiLine
+                && !state.inspect.get();
             match current_mode {
-                MastheadMode::Standard | MastheadMode::Compact => view()
-                    .w_full()
-                    .flex_col()
-                    .pt(px(12.0))
-                    .pb(px(16.0))
-                    .gap(px(6.0))
-                    .child(masthead_title_row(state, current_mode))
-                    .child(
-                        view()
-                            .w_full()
-                            .h(px(30.0))
-                            .flex_row()
-                            .items_center()
-                            .justify_between()
-                            .gap(px(12.0))
-                            .child(
-                                view()
-                                    .flex_1()
-                                    .min_w(px(0.0))
-                                    .child(masthead_metadata(state, current_mode)),
-                            )
-                            .child(chrome::set_controls(state)),
-                    )
-                    .into_element(),
-                MastheadMode::Narrow => view()
-                    .w_full()
-                    .flex_col()
-                    .pt(px(10.0))
-                    .pb(px(14.0))
-                    .gap(px(6.0))
-                    .child(masthead_title_row(state, MastheadMode::Narrow))
-                    .child(masthead_metadata(state, MastheadMode::Narrow))
-                    .child(
-                        view()
-                            .w_full()
-                            .pt(px(2.0))
-                            .child(chrome::set_controls_split(state)),
-                    )
-                    .into_element(),
+                MastheadMode::Standard | MastheadMode::Compact => {
+                    let mut col = view()
+                        .w_full()
+                        .flex_col()
+                        .pt(px(12.0))
+                        .pb(px(16.0))
+                        .gap(px(6.0))
+                        .child(masthead_title_row(state, current_mode))
+                        .child(
+                            view()
+                                .w_full()
+                                .h(px(30.0))
+                                .flex_row()
+                                .items_center()
+                                .justify_between()
+                                .gap(px(12.0))
+                                .child(
+                                    view()
+                                        .flex_1()
+                                        .min_w(px(0.0))
+                                        .child(masthead_metadata(state, current_mode)),
+                                )
+                                .child(chrome::set_controls(state)),
+                        );
+                    if show_line_bar {
+                        col = col.child(kubai_line_masthead_bar(state, false));
+                    }
+                    col.into_element()
+                }
+                MastheadMode::Narrow => {
+                    let mut col = view()
+                        .w_full()
+                        .flex_col()
+                        .pt(px(10.0))
+                        .pb(px(14.0))
+                        .gap(px(6.0))
+                        .child(masthead_title_row(state, MastheadMode::Narrow))
+                        .child(masthead_metadata(state, MastheadMode::Narrow))
+                        .child(
+                            view()
+                                .w_full()
+                                .pt(px(2.0))
+                                .child(chrome::set_controls_split(state)),
+                        );
+                    if show_line_bar {
+                        col = col.child(kubai_line_masthead_bar(state, true));
+                    }
+                    col.into_element()
+                }
             }
         }))
+        .into_element()
+}
+
+fn kubai_line_masthead_bar(state: SiteState, stacked: bool) -> AnyElement {
+    let mut preset_tabs = components::compact_segmented_tabs();
+    for (preset, tid) in [
+        (LinePreset::Round, "masthead-line-preset-round"),
+        (LinePreset::Neutral, "masthead-line-preset-neutral"),
+        (LinePreset::Crisp, "masthead-line-preset-crisp"),
+        (LinePreset::Sharp, "masthead-line-preset-sharp"),
+    ] {
+        preset_tabs = preset_tabs.child(
+            components::compact_option_tab_reactive(move || model::localized_line_preset(preset))
+                .test_id(tid)
+                .selected(move || state.line_shape.get().preset() == Some(preset))
+                .on_press(move |_: &()| state.set_line_shape_immediate(preset.shape())),
+        );
+    }
+
+    let slider = nsh_base::slider()
+        .test_id("masthead-line-shape-slider")
+        .w(if stacked { px(160.0) } else { px(140.0) })
+        .min(0.0)
+        .max(100.0)
+        .step(1.0)
+        .value(move || {
+            let s = state.line_shape.get();
+            let v = s
+                .slider_point()
+                .map(f64::from)
+                .unwrap_or_else(|| f64::from((1.0 - s.corner) * 100.0).round().clamp(0.0, 100.0));
+            Some(SliderValue::Single(v))
+        })
+        .accessibility_label(move || SharedString::from(i18n::tr("inspector.shape_slider_a11y")))
+        .track_style(|s| s.h(px(20.0)).justify_center())
+        .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+        .range_style(|s| s.rounded_full().bg(theme::ink()))
+        .thumb_style(|s| {
+            s.size(px(11.0))
+                .rounded_full()
+                .border_2()
+                .border_color(theme::ink())
+                .bg(theme::sheet())
+        })
+        .on_change(move |val: &SliderValue| {
+            state.set_line_shape(LineShape::from_slider(val.start().round() as f32));
+        });
+
+    view()
+        .test_id("masthead-line-style-bar")
+        .w_full()
+        .pt(px(4.0))
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap(px(10.0))
+        .child(components::field_label_reactive(|| {
+            i18n::tr("inspector.style_engine")
+        }))
+        .child(preset_tabs)
+        .child(slider)
+        .child(
+            text(move || model::format_line_shape_readout(state.line_shape.get()))
+                .font_family(theme::mono())
+                .tabular_nums()
+                .text_size(px(11.0))
+                .line_height(px(15.0))
+                .text_color(theme::quiet()),
+        )
         .into_element()
 }

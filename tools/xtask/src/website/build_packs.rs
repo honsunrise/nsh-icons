@@ -1017,6 +1017,10 @@ pub fn run(_args: &[String]) -> Result<(), String> {
 fn build_kubai_license_bundle(root: &Path) -> Result<(Vec<String>, String), String> {
     let icons_mit = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-ICONS"))
         .map_err(|e| format!("read kubai LICENSE-ICONS: {e}"))?;
+    let engine_lic = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-ENGINE"))
+        .map_err(|e| format!("read kubai LICENSE-ENGINE: {e}"))?;
+    let notice = fs::read_to_string(root.join("crates/nsh-icons-kubai/NOTICE"))
+        .map_err(|e| format!("read kubai NOTICE: {e}"))?;
     let jb_ofl = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-JETBRAINS-MONO"))
         .map_err(|e| format!("read kubai LICENSE-JETBRAINS-MONO: {e}"))?;
     let noto_ofl = fs::read_to_string(root.join("crates/nsh-icons-kubai/LICENSE-NOTO"))
@@ -1024,16 +1028,22 @@ fn build_kubai_license_bundle(root: &Path) -> Result<(Vec<String>, String), Stri
     let obligations = vec![
         "Wrapper code, Kubai SVG icon artwork, and the derived palette algorithm are licensed under MIT (LICENSE / LICENSE-ICONS)."
             .to_string(),
+        "The Kubai Style Engine (0.2.0) for continuous Round-to-Sharp restyling of Kubai Line icons is integrated with author permission under LICENSE-ENGINE; restyled icons may be freely used in apps, websites, and product design systems."
+            .to_string(),
         "Embedded glyph paths for text-bearing icons are derived from JetBrains Mono and Noto Sans CJK under SIL OFL 1.1."
             .to_string(),
-        "Retain the MIT copyright notices and SIL OFL 1.1 license texts when redistributing; do not sell the underlying font software by itself."
+        "Retain the MIT copyright notices, Kubai Style Engine notice, and SIL OFL 1.1 license texts when redistributing; do not sell the underlying font software by itself."
             .to_string(),
     ];
     let text = format!(
-        "=== Kubai Icons & Palette Algorithm (MIT — LICENSE-ICONS) ===\n\n{}\n\n\
+        "=== Attribution & Authorization Notice (NOTICE) ===\n\n{}\n\n\
+         === Kubai Icons & Palette Algorithm (MIT — LICENSE-ICONS) ===\n\n{}\n\n\
+         === Kubai Style Engine (Authorized — LICENSE-ENGINE) ===\n\n{}\n\n\
          === JetBrains Mono Glyph Paths (SIL OFL 1.1 — LICENSE-JETBRAINS-MONO) ===\n\n{}\n\n\
          === Noto Sans CJK Glyph Paths (SIL OFL 1.1 — LICENSE-NOTO) ===\n\n{}\n",
+        notice.trim(),
         icons_mit.trim(),
+        engine_lic.trim(),
         jb_ofl.trim(),
         noto_ofl.trim(),
     );

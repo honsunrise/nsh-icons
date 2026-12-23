@@ -3,10 +3,12 @@ use super::components as ui;
 use super::thumbnails::{Thumbnail, Thumbnails};
 use crate::{
     i18n,
-    model::{self, Item, Library},
+    model::{self, Item, KubaiLineVariant, Library},
     state::{ClearScope, SiteState},
+    store::CollectionKind,
     theme,
 };
+use nsh_icons_kubai::line::LineShape;
 use nsh_core::prelude::*;
 use super::chrome_icons::Lucide;
 use std::{
@@ -77,19 +79,34 @@ pub fn grid(state: SiteState) -> AnyElement {
                         };
                         let ink_rgb = ink.get();
                         let dark_mode = dark();
+                        let (line_variant, line_shape) =
+                            if current.library.kind() == CollectionKind::KubaiLine {
+                                (state.line_variant.get(), state.grid_line_shape.get())
+                            } else {
+                                (KubaiLineVariant::Outline, LineShape::ROUND)
+                            };
                         // Cache hits skip fast-scroll deferral and avoid subscribing to `chunk_rev`.
-                        if let Some(cached) =
-                            thumbnails.borrow_mut().get_cached(current, ink_rgb, dark_mode)
-                        {
+                        if let Some(cached) = thumbnails.borrow_mut().get_cached(
+                            current,
+                            ink_rgb,
+                            dark_mode,
+                            line_variant,
+                            line_shape,
+                        ) {
                             return cached;
                         }
                         if fast_scrolling.get() {
                             return Thumbnail::pending();
                         }
                         let _chk = state.store.chunk_rev.get();
-                        thumbnails
-                            .borrow_mut()
-                            .render_or_fetch(state.store, current, ink_rgb, dark_mode)
+                        thumbnails.borrow_mut().render_or_fetch(
+                            state.store,
+                            current,
+                            ink_rgb,
+                            dark_mode,
+                            line_variant,
+                            line_shape,
+                        )
                     });
                     tile(state, item, source)
                 },

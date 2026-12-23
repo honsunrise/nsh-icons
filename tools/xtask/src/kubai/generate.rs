@@ -14,6 +14,7 @@ use rquickjs::{CatchResultExt, Context, Ctx, Module, Runtime};
 use serde_json::{Map, Value, json};
 
 use crate::kubai::generate_nshm;
+use crate::kubai::line_recipe::extract_line_recipes;
 use crate::kubai::motion_codec::{
     DEFAULT_BLOCK_SIZE, MotionPayload, decode_motion_payload, encode_motion_payload,
     pack_block_archive,
@@ -476,7 +477,7 @@ fn normalize_line_area(a: &Value) -> Value {
     Value::Object(out)
 }
 
-fn normalize_line_record(raw: &Value) -> Value {
+fn normalize_line_record(raw: &Value, recipe: Option<Value>) -> Value {
     let fxs: Vec<&Value> = match raw.get("fx") {
         Some(Value::Array(arr)) => arr.iter().collect(),
         Some(v) if !v.is_null() => vec![v],
@@ -508,6 +509,16 @@ fn normalize_line_record(raw: &Value) -> Value {
     } else {
         None
     };
+
+    let mut out = Map::new();
+    out.insert("fx".to_string(), Value::Array(fx));
+    if let Some(ff) = fx_fill {
+        out.insert("fxFill".to_string(), Value::Array(ff));
+    }
+    if let Some(rec) = recipe {
+        out.insert("recipe".to_string(), rec);
+        return Value::Object(out);
+    }
 
     let mut ordered_keys: Vec<String> = raw
         .get("w")
@@ -558,12 +569,7 @@ fn normalize_line_record(raw: &Value) -> Value {
         snaps.push(Value::Object(snap));
     }
 
-    let mut out = Map::new();
-    out.insert("fx".to_string(), Value::Array(fx));
     out.insert("snaps".to_string(), Value::Array(snaps));
-    if let Some(ff) = fx_fill {
-        out.insert("fxFill".to_string(), Value::Array(ff));
-    }
     Value::Object(out)
 }
 
@@ -1296,6 +1302,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     line_names.sort();
 
+    let mut line_recipes = if upstream.join("styles/line/icons.mjs").exists() {
+        extract_line_recipes(&upstream, &line_names)?
+    } else {
+        HashMap::new()
+    };
+
     let mut line_entries: Vec<SimpleCatalogEntry> = Vec::new();
     let mut line_variants: HashMap<String, String> = HashMap::new();
     for name in &line_names {
@@ -1353,7 +1365,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
             m
         };
         let tags = unique_tags(&merged_tags, &format!("icons-line/{name}.json"), true)?;
-        let record = normalize_line_record(raw);
+        let record = normalize_line_record(raw, line_recipes.remove(name));
         let loops = record["fx"]
             .as_array()
             .is_some_and(|arr| {
@@ -1570,6 +1582,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
         .map_err(|e| format!("copy LICENSE-ICONS: {e}"))?;
     fs::copy(&license_file, motion_crate_root.join("LICENSE-ICONS"))
         .map_err(|e| format!("copy motion LICENSE-ICONS: {e}"))?;
+    let engine_license = upstream.join("licenses/LICENSE-ENGINE");
+    if engine_license.exists() {
+        fs::copy(&engine_license, crate_root.join("LICENSE-ENGINE"))
+            .map_err(|e| format!("copy LICENSE-ENGINE: {e}"))?;
+    }
 
     generate_nshm::generate_for_crate(&crate_root)?;
 

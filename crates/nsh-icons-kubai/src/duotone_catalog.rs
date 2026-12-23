@@ -1,6 +1,6 @@
 //! Two-tone solid (Duotone) icon catalog generated from Kubai Icons.
 //!
-//! Source: https://github.com/kubai087/kubai-icons at 1ea4c652211516537193302a1df04a925a7e4789 (version 0.32.0).
+//! Source: https://github.com/kubai087/kubai-icons at 06b39f26dc9a4586226909950d6a061dfbb87bf5 (version 0.33.0).
 //! Only icons/, badges/, icons-duotone/, icons-line/ and packages/ are MIT licensed; see LICENSE-ICONS.
 //! Regenerate from the repository root with `cargo xtask kubai generate <upstream checkout>`; do not edit by hand.
 

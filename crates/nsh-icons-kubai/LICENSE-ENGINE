@@ -1,0 +1,80 @@
+Kubai Style Engine License
+
+Copyright (c) 2026 Kubai087. All rights reserved except as granted below.
+
+The "Engine" is the software that redraws the Kubai line icons in styles from
+round to sharp: the npm package kubai-icons-style, its source in packages/style/,
+and the drawing code and icon drawings built into them, also where they run on
+icons.kubai.design.
+
+"Restyled Icons" are the icons the Engine draws, whether written to a project by
+the command, or copied or downloaded from icons.kubai.design.
+
+The Engine is source-available, not open source.
+
+1. Using the Engine
+
+   You may install and run the Engine free of charge, for any product or client,
+   commercial or not, to restyle Kubai line icons. You may run it in build and
+   release systems, and keep unmodified copies of the package where your projects
+   need them, such as in a lockfile's cache, a mirror or a private registry.
+
+2. Using Restyled Icons
+
+   You may use, change and distribute Restyled Icons as part of a product, such as
+   an app, website, game, document, or the design system of one product, brand or
+   organization. This includes products that are sold and products whose source is
+   public. No credit is required.
+
+3. What you may not do
+
+   Without written permission from Kubai087, you may not:
+
+   (a) publish, sell or otherwise distribute Restyled Icons as a general-purpose
+       icon set, pack, library, font, plugin or design kit, or as any other product
+       whose main value is the icons themselves;
+   (b) use the Engine, or any code or drawings taken or adapted from it, in an icon
+       library, icon editor, icon generator, or another tool or service that offers
+       icons or changes their style, including one that runs on a server;
+   (c) use the Engine to draw or restyle icons other than those of Kubai Icons;
+   (d) distribute a modified version of the Engine, or sell, rent, sublicense or
+       charge for access to it; or
+   (e) present the Engine as your own work or under another name, or remove or
+       change its copyright and license notices.
+
+4. Private changes
+
+   You may change the Engine for use inside your own organization, within
+   section 3. You may change it to propose a contribution to its repository.
+
+5. The icon packages stay under MIT
+
+   The icons and packages under the MIT License, such as kubai-icons and
+   kubai-icons-react, are not part of the Engine. Nothing here limits the rights
+   the MIT License gives you in them.
+
+6. Contributions
+
+   If you submit a contribution to the Engine, you grant Kubai087 a perpetual,
+   worldwide, royalty-free license to use, change and distribute it under any
+   terms, including this license.
+
+7. Names
+
+   This license gives no right to the Kubai and Lumno names and logos, except to
+   say truthfully that you use the Engine.
+
+8. Termination
+
+   If you break these terms, your rights under this license end. If it is the
+   first time and you stop within 30 days of being told, they come back. Products
+   that already contain Restyled Icons as section 2 allows may keep them.
+
+9. No warranty
+
+   THE ENGINE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+   ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+   WITH THE ENGINE OR THE USE OR OTHER DEALINGS IN THE ENGINE.

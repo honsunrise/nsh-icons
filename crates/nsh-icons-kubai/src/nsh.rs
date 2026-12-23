@@ -345,6 +345,16 @@ pub struct KubaiLineIconProps {
     pub stroke_width: Prop<f32>,
     /// Line variant: `"outline"` (default), `"line-duo"`, `"fill"`, or `"solid-tint"`.
     pub variant: Prop<Option<SharedString>>,
+    /// Style Engine preset (`"round"`, `"neutral"`, `"crisp"`, `"sharp"`) or `0..=100` slider point.
+    pub shape: Prop<Option<SharedString>>,
+    /// Optional fine-grained corner roundness (`0..=100`, where `100` is designed roundness and `0` is sharp).
+    pub corners: Prop<Option<f32>>,
+    /// Optional fine-grained corner curve smoothing (`0..=100`, where `100` is continuous curve and `0` is circular arc).
+    pub curves: Prop<Option<f32>>,
+    /// Optional fine-grained inter-part clear spacing (`0..=100`, where `100` is designed spacing and `0` is tightest).
+    pub spacing: Prop<Option<f32>>,
+    /// Optional fine-grained line end style (`"round"` or `"flat"`).
+    pub line_ends: Prop<Option<SharedString>>,
     /// Play Kubai's spring/keyframe hover animation when the `animation` feature is enabled.
     #[prop(default = false)]
     pub animated: Prop<bool>,
@@ -352,7 +362,7 @@ pub struct KubaiLineIconProps {
     pub label: Prop<Option<SharedString>>,
 }
 
-/// Renders a Kubai Line icon in TSX with optical stroke selection, 4 variants, and optional hover animation.
+/// Renders a Kubai Line icon in TSX with optical stroke selection, 4 variants, continuous Style Engine shaping, and optional hover animation.
 #[component]
 pub fn KubaiLineIcon(props: KubaiLineIconProps) -> impl IntoElement {
     dynamic(move || {
@@ -379,6 +389,40 @@ pub fn KubaiLineIcon(props: KubaiLineIconProps) -> impl IntoElement {
             if let Some(parsed) = line::Variant::from_name(variant.as_str()) {
                 style.variant = parsed;
             }
+        }
+        if let Some(shape_spec) = props.shape.get() {
+            if let Some(parsed) = line::LineShape::parse(shape_spec.as_str()) {
+                style.shape = parsed;
+            }
+        }
+        let mut custom = style.shape;
+        let mut axis_overridden = false;
+        if let Some(c) = props.corners.get()
+            && c.is_finite()
+        {
+            custom.corner = (c / 100.0).clamp(0.0, 1.0);
+            axis_overridden = true;
+        }
+        if let Some(sm) = props.curves.get()
+            && sm.is_finite()
+        {
+            custom.smooth = (sm / 100.0).clamp(0.0, 1.0);
+            axis_overridden = true;
+        }
+        if let Some(sp) = props.spacing.get()
+            && sp.is_finite()
+        {
+            custom.space = (sp / 100.0).clamp(0.0, 1.0);
+            axis_overridden = true;
+        }
+        if let Some(ends) = props.line_ends.get()
+            && let Some(cap) = line::LineCap::from_name(ends.as_str())
+        {
+            custom.cap = cap;
+            axis_overridden = true;
+        }
+        if axis_overridden {
+            style.shape = line::LineShape::new(custom.corner, custom.smooth, custom.space, custom.cap);
         }
         let size = props.size.get();
         let label = props.label.get();

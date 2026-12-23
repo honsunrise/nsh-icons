@@ -17,6 +17,7 @@ use crate::{
     store::StoreSignals,
 };
 use nsh_icons_core::animation::{PlaybackOptions, RepeatMode};
+use nsh_icons_kubai::line::LineShape as KubaiLineShape;
 
 /// Which in-app license reader view is open, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -240,6 +241,10 @@ pub struct SiteState {
     pub snippet_kind: Signal<SnippetKind>,
     pub variant: Signal<KubaiVariant>,
     pub line_variant: Signal<KubaiLineVariant>,
+    pub line_shape: Signal<KubaiLineShape>,
+    pub grid_line_shape: Signal<KubaiLineShape>,
+    pub line_shape_apart: Signal<bool>,
+    grid_shape_seq: Stored<u64>,
     pub motion: Signal<bool>,
     pub repeat_mode: Signal<RepeatMode>,
     pub speed: Signal<f32>,
@@ -293,6 +298,10 @@ impl SiteState {
         let snippet_kind = signal(SnippetKind::default());
         let variant = signal(options.variant);
         let line_variant = signal(options.line_variant);
+        let line_shape = signal(options.line_shape);
+        let grid_line_shape = signal(options.line_shape);
+        let line_shape_apart = signal(false);
+        let grid_shape_seq = stored(0_u64);
         let motion = signal(options.motion);
         let repeat_mode = signal(options.playback.repeat);
         let speed = signal(options.playback.speed);
@@ -439,6 +448,7 @@ impl SiteState {
                             stroke_width: stroke_width.get(),
                             variant: variant.get(),
                             line_variant: line_variant.get(),
+                            line_shape: line_shape.get(),
                             motion: motion.get(),
                             playback: PlaybackOptions {
                                 repeat: repeat_mode.get(),
@@ -474,6 +484,10 @@ impl SiteState {
             snippet_kind,
             variant,
             line_variant,
+            line_shape,
+            grid_line_shape,
+            line_shape_apart,
+            grid_shape_seq,
             motion,
             repeat_mode,
             speed,
@@ -809,6 +823,27 @@ impl SiteState {
 
     pub fn set_line_variant(self, variant: KubaiLineVariant) {
         self.line_variant.set(variant);
+    }
+
+    pub fn set_line_shape_immediate(self, shape: KubaiLineShape) {
+        self.grid_shape_seq.with(|s| *s = s.wrapping_add(1));
+        batch(|| {
+            self.line_shape.set(shape);
+            self.grid_line_shape.set(shape);
+        });
+    }
+
+    pub fn set_line_shape(self, shape: KubaiLineShape) {
+        self.line_shape.set(shape);
+        let seq = self.grid_shape_seq.with(|s| {
+            *s = s.wrapping_add(1);
+            *s
+        });
+        set_timeout(Duration::from_millis(65), move || {
+            if self.grid_shape_seq.with(|s| *s) == seq && self.grid_line_shape.get_untracked() != shape {
+                self.grid_line_shape.set(shape);
+            }
+        });
     }
 
     pub fn set_motion(self, on: bool) {

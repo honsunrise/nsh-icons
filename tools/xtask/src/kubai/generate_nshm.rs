@@ -72,6 +72,11 @@ fn write_style_module(
     lines.push("export function icon(name: string): string {".to_string());
     lines.push("  return `nsh-icon://${prefix}/${name}`;".to_string());
     lines.push("}".to_string());
+    if prefix == "kubai-line" {
+        lines.push(String::new());
+        lines.push("export type LinePreset = \"round\" | \"neutral\" | \"crisp\" | \"sharp\";".to_string());
+        lines.push("export type LineCap = \"round\" | \"flat\";".to_string());
+    }
     lines.push(String::new());
     for (variant, name) in variants.iter().zip(names.iter()) {
         let name_json = serde_json::to_string(name).unwrap();

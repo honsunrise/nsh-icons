@@ -1,0 +1,29 @@
+nsh-icons-kubai — Third-Party Attribution & Authorization Notice
+================================================================
+
+1. Kubai Icons Artwork & Core Motion/Palette Algorithms (MIT)
+   Copyright (c) 2026 Kubai087
+   Source: https://github.com/kubai087/kubai-icons
+   License: MIT License (see LICENSE-ICONS)
+
+2. Kubai Style Engine (v0.2.0) — Authorized Pure-Rust Port & Integration
+   Copyright (c) 2026 Kubai087
+   Source: https://github.com/kubai087/kubai-icons (packages/style/ and styles/line/)
+   License: Kubai Style Engine License (see LICENSE-ENGINE)
+
+   The pure-Rust Kubai Style Engine adaptation in `src/line_style/` and its
+   compact geometric recipes in `data/line.zlib` (as well as the interactive
+   Style Engine preview in the `nsh-icons` catalog website) are integrated and
+   distributed in `nsh-icons` / `nsh-icons-kubai` with permission from the
+   upstream author, Kubai087, pursuant to Section 3 of the Kubai Style Engine
+   License.
+
+   Downstream users may use Restyled Icons rendered by `nsh-icons-kubai` in
+   applications, websites, games, documents, and product design systems in
+   accordance with Section 2 of `LICENSE-ENGINE`. Redistribution of the Engine
+   itself or general-purpose icon packs/editors outside `nsh-icons` remains
+   governed by `LICENSE-ENGINE`.
+
+3. Embedded Outlined Font Glyphs (SIL OFL 1.1)
+   - JetBrains Mono Bold — Copyright (c) 2020 JetBrains s.r.o. (see LICENSE-JETBRAINS-MONO)
+   - Noto Sans CJK SC Bold — Copyright (c) 2014-2021 Adobe / Google (see LICENSE-NOTO)

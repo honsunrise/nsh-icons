@@ -1158,6 +1158,16 @@ pub fn option_tab(value: impl Into<SharedString>) -> nsh_base::TabElement {
         .child(control_label(value))
 }
 
+pub fn option_tab_reactive(
+    value: impl Fn() -> String + Copy + 'static,
+) -> nsh_base::TabElement {
+    tab_base()
+        .flex_1()
+        .hover(|s| s.bg(transparent_black()).opacity(0.85))
+        .accessibility_label(move || SharedString::from(value()))
+        .child(control_label_reactive(value))
+}
+
 const ORIGINAL_SWATCH_LIGHT: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.25" fill="#f4f4f5"/><path d="M10 0.75A9.25 9.25 0 0 0 10 19.25Z" fill="#18181b"/><circle cx="10" cy="10" r="9.25" fill="none" stroke="#09090b" stroke-opacity="0.22" stroke-width="1"/></svg>"##;
 const ORIGINAL_SWATCH_DARK: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9.25" fill="#f4f4f5"/><path d="M10 0.75A9.25 9.25 0 0 0 10 19.25Z" fill="#18181b"/><circle cx="10" cy="10" r="9.25" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1"/></svg>"##;
 
@@ -1510,7 +1520,21 @@ pub fn catalog_image(
             if !hover_ready.get() {
                 return view().into_element();
             }
-            let style = crate::model::PreviewStyle::grid(theme::ink_rgb(), dark());
+            let (line_variant, line_shape) =
+                if item.library.kind() == crate::store::CollectionKind::KubaiLine {
+                    (state.line_variant.get(), state.grid_line_shape.get())
+                } else {
+                    (
+                        crate::model::KubaiLineVariant::Outline,
+                        nsh_icons_kubai::line::LineShape::ROUND,
+                    )
+                };
+            let style = crate::model::PreviewStyle::grid_with_line(
+                theme::ink_rgb(),
+                dark(),
+                line_variant,
+                line_shape,
+            );
             let Some(player) = item.hover_animated_view(state.store, style, active, hooks)
             else {
                 return view().into_element();

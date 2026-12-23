@@ -22,7 +22,10 @@ use nsh_icons_core::{
 use nsh_icons_kubai::{
     IconStyle as KubaiStyle, Rgb as KubaiRgb, Variant as KubaiVariantReal,
     duotone::IconStyle as KubaiDuotoneStyle,
-    line::{IconStyle as KubaiLineStyle, Variant as KubaiLineVariantReal},
+    line::{
+        IconStyle as KubaiLineStyle, LineCap as KubaiLineCap, LinePreset as KubaiLinePreset,
+        LineShape as KubaiLineShape, Variant as KubaiLineVariantReal,
+    },
 };
 
 /// The repository the site documents.
@@ -981,17 +984,33 @@ pub struct PreviewStyle {
     pub stroke_width: f32,
     pub variant: KubaiVariant,
     pub line_variant: KubaiLineVariant,
+    pub line_shape: KubaiLineShape,
     pub background: [u8; 3],
 }
 
 impl PreviewStyle {
     pub fn grid(ink: [u8; 3], dark_mode: bool) -> Self {
+        Self::grid_with_line(
+            ink,
+            dark_mode,
+            KubaiLineVariant::Outline,
+            KubaiLineShape::ROUND,
+        )
+    }
+
+    pub fn grid_with_line(
+        ink: [u8; 3],
+        dark_mode: bool,
+        line_variant: KubaiLineVariant,
+        line_shape: KubaiLineShape,
+    ) -> Self {
         Self {
             kubai_accent: None,
             ink: Some(ink),
             stroke_width: 2.0,
             variant: KubaiVariant::Color,
-            line_variant: KubaiLineVariant::Outline,
+            line_variant,
+            line_shape,
             background: if dark_mode {
                 [0x11, 0x11, 0x14]
             } else {
@@ -1016,6 +1035,7 @@ impl PreviewStyle {
             stroke_width: options.stroke_width,
             variant: options.variant,
             line_variant: options.line_variant,
+            line_shape: options.line_shape,
             background: if dark_stage {
                 [0x18, 0x18, 0x1B]
             } else {
@@ -1031,6 +1051,7 @@ impl PreviewStyle {
             stroke_width: 2.0,
             variant: KubaiVariant::Color,
             line_variant: KubaiLineVariant::Outline,
+            line_shape: KubaiLineShape::ROUND,
             background: [0xFF, 0xFF, 0xFF],
         }
     }
@@ -1065,6 +1086,7 @@ impl PreviewStyle {
             background: KubaiRgb::new(br, bg, bb),
             stroke_width: self.stroke_width,
             variant: self.line_variant.real(),
+            shape: self.line_shape,
             ..KubaiLineStyle::default()
         };
         match self.ink {
@@ -1295,6 +1317,38 @@ impl KubaiLineVariant {
     }
 }
 
+pub fn localized_line_preset(preset: KubaiLinePreset) -> String {
+    crate::i18n::tr(match preset {
+        KubaiLinePreset::Round => "inspector.shape_preset.round",
+        KubaiLinePreset::Neutral => "inspector.shape_preset.neutral",
+        KubaiLinePreset::Crisp => "inspector.shape_preset.crisp",
+        KubaiLinePreset::Sharp => "inspector.shape_preset.sharp",
+    })
+}
+
+pub fn format_line_shape_readout(shape: KubaiLineShape) -> String {
+    if let Some(preset) = shape.preset() {
+        format!(
+            "{}  {:.0}",
+            localized_line_preset(preset),
+            preset.slider_stop()
+        )
+    } else if let Some(pt) = shape.slider_point() {
+        format!("{pt:.0}")
+    } else {
+        let cap_label = crate::i18n::tr(match shape.cap {
+            KubaiLineCap::Round => "inspector.shape_cap.round",
+            KubaiLineCap::Flat => "inspector.shape_cap.flat",
+        });
+        format!(
+            "{:.0} · {:.0} · {:.0} · {cap_label}",
+            (shape.corner * 100.0).round(),
+            (shape.smooth * 100.0).round(),
+            (shape.space * 100.0).round(),
+        )
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SnippetKind {
     #[default]
@@ -1386,6 +1440,7 @@ pub struct Options {
     pub stroke_width: f32,
     pub variant: KubaiVariant,
     pub line_variant: KubaiLineVariant,
+    pub line_shape: KubaiLineShape,
     pub motion: bool,
     pub playback: PlaybackOptions,
 }
@@ -1398,6 +1453,7 @@ impl Default for Options {
             stroke_width: 2.0,
             variant: KubaiVariant::Color,
             line_variant: KubaiLineVariant::Outline,
+            line_shape: KubaiLineShape::ROUND,
             motion: true,
             playback: PlaybackOptions::default(),
         }
@@ -1692,6 +1748,21 @@ pub fn snippet(
                 } else {
                     String::new()
                 };
+                let shape_lines = if options.line_shape.is_round() {
+                    String::new()
+                } else if let Some(preset) = options.line_shape.preset() {
+                    format!("\n  shape=\"{}\"", preset.as_str())
+                } else if let Some(pt) = options.line_shape.slider_point() {
+                    format!("\n  shape=\"{}\"", format_decimal_attr(pt as f32))
+                } else {
+                    format!(
+                        "\n  corners={{{}}}\n  curves={{{}}}\n  spacing={{{}}}\n  lineEnds=\"{}\"",
+                        format_decimal_attr(options.line_shape.corner as f32),
+                        format_decimal_attr(options.line_shape.smooth as f32),
+                        format_decimal_attr(options.line_shape.space as f32),
+                        options.line_shape.cap.as_str(),
+                    )
+                };
                 let color_line = explicit_color
                     .map(|c| format!("\n  color=\"{}\"", c.hex()))
                     .unwrap_or_default();
@@ -1702,7 +1773,7 @@ pub fn snippet(
                      <KubaiLineIcon\n\
                      \x20 icon={{{ident}}}\n\
                      \x20 size={{{size_tsx}}}\n\
-                     \x20 variant=\"{variant}\"{stroke}{color_line}{animated}\n\
+                     \x20 variant=\"{variant}\"{stroke}{shape_lines}{color_line}{animated}\n\
                      />\n"
                 )
             }
@@ -1909,16 +1980,56 @@ pub fn snippet(
             let glyph = pascal_ident(&name);
             let line_variant = options.line_variant.real();
             let fn_name = if options.motion { "hover_icon" } else { "icon_with" };
+            let (shape_imports, shape_line) = if options.line_shape.is_round() {
+                ("", String::new())
+            } else if let Some(preset) = options.line_shape.preset() {
+                let const_name = match preset {
+                    KubaiLinePreset::Round => "ROUND",
+                    KubaiLinePreset::Neutral => "NEUTRAL",
+                    KubaiLinePreset::Crisp => "CRISP",
+                    KubaiLinePreset::Sharp => "SHARP",
+                };
+                (
+                    ", LineShape",
+                    format!("\n    shape: LineShape::{const_name},"),
+                )
+            } else if let Some(pt) = options.line_shape.slider_point() {
+                (
+                    ", LineShape",
+                    format!(
+                        "\n    shape: LineShape::from_slider({}),",
+                        format_rust_f32(pt as f32)
+                    ),
+                )
+            } else {
+                let cap_variant = match options.line_shape.cap {
+                    KubaiLineCap::Round => "Round",
+                    KubaiLineCap::Flat => "Flat",
+                };
+                (
+                    ", LineCap, LineShape",
+                    format!(
+                        "\n    shape: LineShape::new({}, {}, {}, LineCap::{cap_variant}),",
+                        format_rust_f32(options.line_shape.corner as f32),
+                        format_rust_f32(options.line_shape.smooth as f32),
+                        format_rust_f32(options.line_shape.space as f32),
+                    ),
+                )
+            };
             let (import_line, color_line) = match explicit_color {
                 Some(c) => {
                     let [r, g, b] = c.rgb;
                     (
-                        "use nsh_icons_kubai::{Rgb, line::{self, Icon, IconStyle, Variant}};",
+                        format!(
+                            "use nsh_icons_kubai::{{Rgb, line::{{self, Icon, IconStyle{shape_imports}, Variant}}}};"
+                        ),
                         format!("\n    color: Rgb::new({r}, {g}, {b}),"),
                     )
                 }
                 None => (
-                    "use nsh_icons_kubai::line::{self, Icon, IconStyle, Variant};",
+                    format!(
+                        "use nsh_icons_kubai::line::{{self, Icon, IconStyle{shape_imports}, Variant}};"
+                    ),
                     String::new(),
                 ),
             };
@@ -1928,7 +2039,7 @@ pub fn snippet(
                  \n\
                  let style = IconStyle {{{color_line}\n\
                  \x20   stroke_width: {},\n\
-                 \x20   variant: Variant::{line_variant:?},\n\
+                 \x20   variant: Variant::{line_variant:?},{shape_line}\n\
                  \x20   ..IconStyle::default()\n\
                  }};\n\
                  let icon = line::{fn_name}(Icon::{glyph}, style).size(px({size_rust}));\n",
@@ -3030,6 +3141,49 @@ mod tests {
             masked_stroke.contains("use nsh_icons_core::{Rgb, render_icon_with_stroke};")
                 && masked_stroke.contains("render_icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73, 37.25)"),
             "masked custom stroke rust: {masked_stroke}"
+        );
+
+        // Kubai Line Style Engine snippet variants: preset, continuous slider, and 4-axis custom.
+        let crisp_opts = Options {
+            line_shape: KubaiLineShape::CRISP,
+            ..Options::default()
+        };
+        let crisp_tsx = snippet(item, crisp_opts, true, false, SnippetKind::Tsx);
+        let crisp_rust = snippet(item, crisp_opts, true, false, SnippetKind::Rust);
+        assert!(crisp_tsx.contains("shape=\"crisp\""), "crisp tsx: {crisp_tsx}");
+        assert!(
+            crisp_rust.contains("shape: LineShape::CRISP,") && crisp_rust.contains("LineShape"),
+            "crisp rust: {crisp_rust}"
+        );
+
+        let mid_opts = Options {
+            line_shape: KubaiLineShape::from_slider(50.0),
+            ..Options::default()
+        };
+        let mid_tsx = snippet(item, mid_opts, true, false, SnippetKind::Tsx);
+        let mid_rust = snippet(item, mid_opts, true, false, SnippetKind::Rust);
+        assert!(mid_tsx.contains("shape=\"50\""), "mid tsx: {mid_tsx}");
+        assert!(
+            mid_rust.contains("shape: LineShape::from_slider(50.0),"),
+            "mid rust: {mid_rust}"
+        );
+
+        let custom_opts = Options {
+            line_shape: KubaiLineShape::new(0.35, 0.75, 0.25, KubaiLineCap::Flat),
+            ..Options::default()
+        };
+        let custom_tsx = snippet(item, custom_opts, true, false, SnippetKind::Tsx);
+        let custom_rust = snippet(item, custom_opts, true, false, SnippetKind::Rust);
+        assert!(
+            custom_tsx.contains("corners={0.35}")
+                && custom_tsx.contains("curves={0.75}")
+                && custom_tsx.contains("spacing={0.25}")
+                && custom_tsx.contains("lineEnds=\"flat\""),
+            "custom tsx: {custom_tsx}"
+        );
+        assert!(
+            custom_rust.contains("shape: LineShape::new(0.35, 0.75, 0.25, LineCap::Flat),"),
+            "custom rust: {custom_rust}"
         );
     }
 }

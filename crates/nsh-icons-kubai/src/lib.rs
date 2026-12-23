@@ -25,6 +25,7 @@
 #[rustfmt::skip]
 mod catalog;
 mod color;
+mod line_style;
 mod motion_codec;
 mod svg_path;
 

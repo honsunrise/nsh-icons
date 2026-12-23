@@ -307,6 +307,7 @@ fn line_catalog_renders_all_variants_strokes_and_motion_effects() {
                 stroke_width,
                 variant,
                 badge: BadgeColor::Semantic,
+                shape: line::LineShape::ROUND,
             };
             let rest = folder.svg(style);
             let doc = parse(&rest);

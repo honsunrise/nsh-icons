@@ -19,6 +19,7 @@ use nsh_core::{
     prelude::*,
 };
 use nsh_icons_core::animation::{AnimationSpec, PlaybackHooks, RepeatMode};
+use nsh_icons_kubai::line::{LineCap, LinePreset, LineShape};
 use super::chrome_icons::Lucide;
 
 pub fn detail(state: SiteState) -> AnyElement {
@@ -259,7 +260,9 @@ fn content(state: SiteState, item: Item) -> AnyElement {
         params = params.child(variant_control(state));
     }
     if kind == CollectionKind::KubaiLine {
-        params = params.child(line_variant_control(state));
+        params = params
+            .child(line_variant_control(state))
+            .child(line_shape_control(state));
     }
     if supports_motion {
         params = params.child(motion_control(
@@ -473,6 +476,7 @@ fn light_table(
                     stroke_width: state.stroke_width.get(),
                     variant: state.variant.get(),
                     line_variant: state.line_variant.get(),
+                    line_shape: state.line_shape.get(),
                     motion: false,
                     playback: nsh_icons_core::PlaybackOptions::default(),
                 };
@@ -527,10 +531,10 @@ fn light_table(
                     }
                     let ready = preview_ready.get();
                     let motion = state.motion.get();
-                    // Only Kubai Line variants change per-variant animation duration / mask usage;
-                    // all color, stroke-width, and soft/color edits refresh in-place via `bank_rev`.
-                    let _line_variant =
-                        (kind == CollectionKind::KubaiLine).then(|| state.line_variant.get());
+                    // Only Kubai Line variant / cap switches change per-variant animation duration or clip-path supersampling;
+                    // all color, stroke-width, continuous shape slider, and soft/color edits refresh in-place via `bank_rev`.
+                    let _line_variant = (kind == CollectionKind::KubaiLine)
+                        .then(|| (state.line_variant.get(), state.line_shape.get().cap));
                     if !(ready && motion && supports_motion) {
                         return view().into_element();
                     }
@@ -629,9 +633,12 @@ fn attach_style_refresh_scheduler(
             static_style.set(style);
         }
 
-        // Kubai Line variant switches remount the player via `dynamic`; skip bumping `bank_rev`
+        // Kubai Line variant / cap switches remount the player via `dynamic`; skip bumping `bank_rev`
         // so the outgoing player does not rebuild 61 frames twice.
-        if kind == CollectionKind::KubaiLine && style.line_variant != prev_style.line_variant {
+        if kind == CollectionKind::KubaiLine
+            && (style.line_variant != prev_style.line_variant
+                || style.line_shape.cap != prev_style.line_shape.cap)
+        {
             if let Some(prev) = trailing_task.borrow_mut().take() {
                 prev.cancel();
             }
@@ -1788,6 +1795,268 @@ fn line_variant_control(state: SiteState) -> AnyElement {
         .gap(px(10.0))
         .child(ui::field_label_reactive(|| i18n::tr("inspector.line_style")))
         .child(tabs)
+        .into_element()
+}
+
+fn line_shape_slider_value(shape: LineShape) -> f64 {
+    shape
+        .slider_point()
+        .map(f64::from)
+        .unwrap_or_else(|| f64::from((1.0 - shape.corner) * 100.0).round().clamp(0.0, 100.0))
+}
+
+fn line_axis_row(
+    test_id: &'static str,
+    label_key: &'static str,
+    value_pct: impl Fn() -> f32 + Copy + 'static,
+    on_change: impl Fn(f32) + Copy + 'static,
+) -> AnyElement {
+    view()
+        .w_full()
+        .gap(px(3.0))
+        .child(
+            view()
+                .w_full()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(8.0))
+                .child(
+                    text(move || i18n::tr(label_key))
+                        .font_family(theme::sans())
+                        .text_size(px(11.0))
+                        .line_height(px(15.0))
+                        .text_color(theme::secondary_ink()),
+                )
+                .child(
+                    text(move || format!("{:.0}%", value_pct().round()))
+                        .font_family(theme::mono())
+                        .tabular_nums()
+                        .text_size(px(11.0))
+                        .line_height(px(15.0))
+                        .text_color(theme::quiet()),
+                ),
+        )
+        .child(
+            nsh_base::slider()
+                .test_id(test_id)
+                .w_full()
+                .min(0.0)
+                .max(100.0)
+                .step(1.0)
+                .value(move || Some(SliderValue::Single(f64::from(value_pct()).clamp(0.0, 100.0))))
+                .accessibility_label(move || SharedString::from(i18n::tr(label_key)))
+                .track_style(|s| s.h(px(18.0)).justify_center())
+                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                .range_style(|s| s.rounded_full().bg(theme::ink()))
+                .thumb_style(|s| {
+                    s.size(px(11.0))
+                        .rounded_full()
+                        .border_2()
+                        .border_color(theme::ink())
+                        .bg(theme::sheet())
+                })
+                .on_change(move |val: &SliderValue| {
+                    on_change(((val.start() / 100.0).clamp(0.0, 1.0)) as f32);
+                }),
+        )
+        .into_element()
+}
+
+fn line_shape_control(state: SiteState) -> AnyElement {
+    let mut preset_tabs = ui::segmented_tabs();
+    for (preset, tid) in [
+        (LinePreset::Round, "line-preset-round"),
+        (LinePreset::Neutral, "line-preset-neutral"),
+        (LinePreset::Crisp, "line-preset-crisp"),
+        (LinePreset::Sharp, "line-preset-sharp"),
+    ] {
+        preset_tabs = preset_tabs.child(
+            ui::option_tab_reactive(move || model::localized_line_preset(preset))
+                .test_id(tid)
+                .selected(move || state.line_shape.get().preset() == Some(preset))
+                .on_press(move |_: &()| state.set_line_shape_immediate(preset.shape())),
+        );
+    }
+
+    let tune_btn = nsh_base::button()
+        .test_id("line-shape-apart-toggle")
+        .h(px(22.0))
+        .px(px(7.0))
+        .rounded(px(ui::RADIUS_SM))
+        .bg(move || {
+            if state.line_shape_apart.get() {
+                theme::accent_soft()
+            } else {
+                theme::raised()
+            }
+        })
+        .hover(|s| s.bg(theme::inset()))
+        .active(|s| s.opacity(0.84))
+        .focus_visible(|s| {
+            s.outline(px(2.0))
+                .outline_color(theme::focus_ring())
+                .outline_offset(px(0.0))
+        })
+        .flex_row()
+        .items_center()
+        .gap(px(4.0))
+        .accessibility_label(move || SharedString::from(i18n::tr("inspector.shape_tune")))
+        .on_press(move |_: &()| {
+            state.line_shape_apart.update(|v| *v = !*v);
+        })
+        .child(
+            text(move || i18n::tr("inspector.shape_tune"))
+                .font_family(theme::sans())
+                .font_weight(FontWeight::MEDIUM)
+                .text_size(px(11.0))
+                .line_height(px(15.0))
+                .text_color(theme::ink()),
+        );
+
+    view()
+        .test_id("line-shape-control")
+        .w_full()
+        .gap(px(6.0))
+        .child(
+            view()
+                .w_full()
+                .flex_row()
+                .items_center()
+                .justify_between()
+                .gap(px(8.0))
+                .child(ui::field_label_reactive(|| i18n::tr("inspector.style_engine")))
+                .child(
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap(px(8.0))
+                        .child(
+                            text(move || model::format_line_shape_readout(state.line_shape.get()))
+                                .test_id("line-shape-readout")
+                                .font_family(theme::mono())
+                                .tabular_nums()
+                                .text_size(px(11.0))
+                                .line_height(px(15.0))
+                                .text_color(theme::quiet()),
+                        )
+                        .child(tune_btn),
+                ),
+        )
+        .child(preset_tabs)
+        .child(
+            nsh_base::slider()
+                .test_id("line-shape-slider")
+                .w_full()
+                .min(0.0)
+                .max(100.0)
+                .step(1.0)
+                .value(move || {
+                    Some(SliderValue::Single(line_shape_slider_value(
+                        state.line_shape.get(),
+                    )))
+                })
+                .accessibility_label(move || {
+                    SharedString::from(i18n::tr("inspector.shape_slider_a11y"))
+                })
+                .track_style(|s| s.h(px(20.0)).justify_center())
+                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                .range_style(|s| s.rounded_full().bg(theme::ink()))
+                .thumb_style(|s| {
+                    s.size(px(12.0))
+                        .rounded_full()
+                        .border_2()
+                        .border_color(theme::ink())
+                        .bg(theme::sheet())
+                })
+                .on_change(move |val: &SliderValue| {
+                    state.set_line_shape(LineShape::from_slider(val.start().round() as f32));
+                }),
+        )
+        .child(when(
+            move || state.line_shape_apart.get(),
+            move || {
+                let mut cap_tabs = ui::compact_segmented_tabs();
+                for (cap, key, tid) in [
+                    (LineCap::Round, "inspector.shape_cap.round", "line-axis-cap-round"),
+                    (LineCap::Flat, "inspector.shape_cap.flat", "line-axis-cap-flat"),
+                ] {
+                    cap_tabs = cap_tabs.child(
+                        ui::compact_option_tab_reactive(move || i18n::tr(key))
+                            .test_id(tid)
+                            .selected(move || state.line_shape.get().cap == cap)
+                            .on_press(move |_: &()| {
+                                let cur = state.line_shape.get_untracked();
+                                state.set_line_shape_immediate(LineShape::new(
+                                    cur.corner,
+                                    cur.smooth,
+                                    cur.space,
+                                    cap,
+                                ));
+                            }),
+                    );
+                }
+
+                view()
+                    .test_id("line-shape-axes")
+                    .w_full()
+                    .pt(px(6.0))
+                    .px(px(10.0))
+                    .pb(px(8.0))
+                    .rounded(px(ui::RADIUS_MD))
+                    .bg(theme::raised())
+                    .gap(px(6.0))
+                    .child(line_axis_row(
+                        "line-axis-corners",
+                        "inspector.shape_axis.corners",
+                        move || state.line_shape.get().corner * 100.0,
+                        move |v| {
+                            let cur = state.line_shape.get_untracked();
+                            state.set_line_shape(LineShape::new(v, cur.smooth, cur.space, cur.cap));
+                        },
+                    ))
+                    .child(line_axis_row(
+                        "line-axis-curves",
+                        "inspector.shape_axis.curves",
+                        move || state.line_shape.get().smooth * 100.0,
+                        move |v| {
+                            let cur = state.line_shape.get_untracked();
+                            state.set_line_shape(LineShape::new(cur.corner, v, cur.space, cur.cap));
+                        },
+                    ))
+                    .child(line_axis_row(
+                        "line-axis-spacing",
+                        "inspector.shape_axis.spacing",
+                        move || state.line_shape.get().space * 100.0,
+                        move |v| {
+                            let cur = state.line_shape.get_untracked();
+                            state.set_line_shape(LineShape::new(
+                                cur.corner,
+                                cur.smooth,
+                                v,
+                                cur.cap,
+                            ));
+                        },
+                    ))
+                    .child(
+                        view()
+                            .w_full()
+                            .min_h(px(28.0))
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(8.0))
+                            .child(
+                                text(move || i18n::tr("inspector.shape_axis.ends"))
+                                    .font_family(theme::sans())
+                                    .text_size(px(11.0))
+                                    .line_height(px(15.0))
+                                    .text_color(theme::secondary_ink()),
+                            )
+                            .child(cap_tabs),
+                    )
+            },
+        ))
         .into_element()
 }
 

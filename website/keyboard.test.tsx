@@ -137,16 +137,6 @@ test("Inspector shows Install above Code, playback controls, scrubber, and motio
   await app.press("label:Close icon details");
   await app.waitFor("id:detail", { state: "gone" });
 
-  await app.press("label:Select icon set Kubai Line (nsh-icons-kubai/line)");
-  await app.waitFor("label:Kubai Line icon, folder");
-  await app.press("label:Kubai Line icon, folder");
-  await app.waitFor("id:detail");
-  await app.press("text:Duo");
-  await app.press("label:Stroke width 1.5");
-  await app.waitFor("id:preview-timeline");
-  await app.press("label:Close icon details");
-  await app.waitFor("id:detail", { state: "gone" });
-
   // Verify non-Kubai animated publisher collections expose playback timeline & controls
   await app.press("label:Select icon set Lucide Animated (nsh-icons-lucide-animated · animated)");
   await app.waitFor("label:Lucide Animated icon, a-arrow-down");
@@ -170,6 +160,36 @@ test("Inspector shows Install above Code, playback controls, scrubber, and motio
   // Restore All icons filter
   await app.press("label:Filter icons: All");
   await app.waitFor("text:267 sets shown");
+});
+
+test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and Rust snippets", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Kubai icon, folder");
+  await app.press("label:Select icon set Kubai Line (nsh-icons-kubai/line)");
+  await app.waitFor("label:Kubai Line icon, folder");
+  await app.waitFor("id:masthead-line-style-bar");
+  await app.press("label:Kubai Line icon, folder");
+  await app.waitFor("id:detail");
+  await app.waitFor("id:masthead-line-style-bar", { state: "gone" });
+  await app.waitFor("id:line-shape-control");
+  await app.press("text:Duo");
+  await app.press("label:Stroke width 1.5");
+  await app.press("id:line-preset-crisp");
+  await app.waitFor("text:/shape=\"crisp\"/");
+  await app.press("label:Show Rust snippet");
+  await app.waitFor("text:/LineShape::CRISP/");
+  await app.press("id:line-shape-apart-toggle");
+  await app.waitFor("id:line-shape-axes");
+  await app.press("id:line-axis-cap-flat");
+  await app.waitFor("text:/LineShape::new\\(0\\.6, 0\\.0, 0\\.0, LineCap::Flat\\)/");
+  await app.press("label:Show TSX snippet");
+  await app.waitFor("text:/lineEnds=\"flat\"/");
+  await app.press("id:line-preset-round");
+  await app.press("text:Animation");
+  await app.waitFor("id:preview-timeline");
+  await app.press("label:Close icon details");
+  await app.waitFor("id:detail", { state: "gone" });
+  await app.waitFor("id:masthead-line-style-bar");
 });
 
 test("Editing the search dismisses the stale Undo toast", async () => {

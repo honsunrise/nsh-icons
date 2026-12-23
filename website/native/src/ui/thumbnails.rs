@@ -9,9 +9,10 @@ use std::collections::HashMap;
 use nsh_core::element::ImageSrc;
 
 use crate::{
-    model::{Item, PreviewStyle},
+    model::{Item, KubaiLineVariant, PreviewStyle},
     store::{CollectionKind, StoreSignals},
 };
+use nsh_icons_kubai::line::{LineCap, LineShape};
 
 const MAX_THUMBNAILS: usize = 2048;
 const EVICT_BATCH: usize = 512;
@@ -39,7 +40,7 @@ impl Thumbnail {
     }
 }
 
-type CacheKey = (Item, [u8; 3], bool);
+type CacheKey = (Item, [u8; 3], bool, u64);
 
 #[derive(Default)]
 pub struct Thumbnails {
@@ -47,17 +48,45 @@ pub struct Thumbnails {
     tick: u64,
 }
 
+fn pack_line_key(variant: KubaiLineVariant, shape: LineShape) -> u64 {
+    let v = match variant {
+        KubaiLineVariant::Outline => 0u64,
+        KubaiLineVariant::LineDuo => 1u64,
+        KubaiLineVariant::Fill => 2u64,
+        KubaiLineVariant::SolidTint => 3u64,
+    };
+    let q = |x: f32| (x.clamp(0.0, 1.0) * 1000.0).round() as u64;
+    let cap = u64::from(shape.cap == LineCap::Flat);
+    v | (cap << 2) | (q(shape.corner) << 4) | (q(shape.smooth) << 16) | (q(shape.space) << 28)
+}
+
 impl Thumbnails {
-    fn key(item: Item, ink: [u8; 3], dark_mode: bool) -> CacheKey {
-        let uses_ink = matches!(
-            item.library.kind(),
-            CollectionKind::KubaiLine | CollectionKind::Publisher
-        );
-        (item, if uses_ink { ink } else { [0; 3] }, dark_mode)
+    fn key(
+        item: Item,
+        ink: [u8; 3],
+        dark_mode: bool,
+        line_variant: KubaiLineVariant,
+        line_shape: LineShape,
+    ) -> CacheKey {
+        let kind = item.library.kind();
+        let uses_ink = matches!(kind, CollectionKind::KubaiLine | CollectionKind::Publisher);
+        let lkey = if kind == CollectionKind::KubaiLine {
+            pack_line_key(line_variant, line_shape)
+        } else {
+            0
+        };
+        (item, if uses_ink { ink } else { [0; 3] }, dark_mode, lkey)
     }
 
-    pub fn get_cached(&mut self, item: Item, ink: [u8; 3], dark_mode: bool) -> Option<Thumbnail> {
-        let key = Self::key(item, ink, dark_mode);
+    pub fn get_cached(
+        &mut self,
+        item: Item,
+        ink: [u8; 3],
+        dark_mode: bool,
+        line_variant: KubaiLineVariant,
+        line_shape: LineShape,
+    ) -> Option<Thumbnail> {
+        let key = Self::key(item, ink, dark_mode, line_variant, line_shape);
         self.tick = self.tick.wrapping_add(1);
         let tick = self.tick;
         let entry = self.sources.get_mut(&key)?;
@@ -71,11 +100,13 @@ impl Thumbnails {
         item: Item,
         ink: [u8; 3],
         dark_mode: bool,
+        line_variant: KubaiLineVariant,
+        line_shape: LineShape,
     ) -> Thumbnail {
-        if let Some(cached) = self.get_cached(item, ink, dark_mode) {
+        if let Some(cached) = self.get_cached(item, ink, dark_mode, line_variant, line_shape) {
             return cached;
         }
-        let style = PreviewStyle::grid(ink, dark_mode);
+        let style = PreviewStyle::grid_with_line(ink, dark_mode, line_variant, line_shape);
         let Some((markup, supports_color)) = item.render_static(store, style) else {
             return Thumbnail::pending();
         };
@@ -91,7 +122,10 @@ impl Thumbnails {
             supersample: nsh_icons_core::needs_raster_supersample(&markup),
             ready: true,
         };
-        self.insert(Self::key(item, ink, dark_mode), thumb.clone());
+        self.insert(
+            Self::key(item, ink, dark_mode, line_variant, line_shape),
+            thumb.clone(),
+        );
         thumb
     }
 
@@ -140,7 +174,10 @@ mod tests {
             supersample: false,
             ready: true,
         };
-        cache.insert(Thumbnails::key(hot, [0; 3], false), dummy.clone());
+        cache.insert(
+            Thumbnails::key(hot, [0; 3], false, KubaiLineVariant::Outline, LineShape::ROUND),
+            dummy.clone(),
+        );
         for idx in 1..MAX_THUMBNAILS as u32 {
             cache.insert(
                 Thumbnails::key(
@@ -150,12 +187,18 @@ mod tests {
                     },
                     [0; 3],
                     false,
+                    KubaiLineVariant::Outline,
+                    LineShape::ROUND,
                 ),
                 dummy.clone(),
             );
         }
         // Touch index 0 right before triggering eviction so it survives.
-        assert!(cache.get_cached(hot, [0; 3], false).is_some());
+        assert!(
+            cache
+                .get_cached(hot, [0; 3], false, KubaiLineVariant::Outline, LineShape::ROUND)
+                .is_some()
+        );
         cache.insert(
             Thumbnails::key(
                 Item {
@@ -164,10 +207,16 @@ mod tests {
                 },
                 [0; 3],
                 false,
+                KubaiLineVariant::Outline,
+                LineShape::ROUND,
             ),
             dummy,
         );
-        assert!(cache.get_cached(hot, [0; 3], false).is_some());
+        assert!(
+            cache
+                .get_cached(hot, [0; 3], false, KubaiLineVariant::Outline, LineShape::ROUND)
+                .is_some()
+        );
         assert_eq!(cache.sources.len(), MAX_THUMBNAILS - EVICT_BATCH + 1);
     }
 }

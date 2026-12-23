@@ -374,6 +374,7 @@ fn browse_set_list(
             "nav.select_set",
             &[("name", &library.name()), ("detail", &detail)],
         );
+        let row_id = format!("set-row-{}", library.key());
         navigation = navigation.child(
             ui::set_row(
                 library.name(),
@@ -381,6 +382,7 @@ fn browse_set_list(
                 model::count(shown_count),
                 move || state.library.get() == library || state.loading.get() == Some(library),
             )
+            .test_id(row_id.as_str())
             .accessibility_label(a11y)
             .on_press(move |_: &()| {
                 state.set_library(library);
@@ -432,10 +434,12 @@ fn search_set_list(
                 ),
             ),
         };
+        let row_id = format!("set-row-{}", library.key());
         navigation = navigation.child(
             ui::set_row(library.name(), detail, badge, move || {
                 state.library.get() == library || state.loading.get() == Some(library)
             })
+            .test_id(row_id.as_str())
             .accessibility_label(label)
             .on_press(move |_: &()| {
                 state.set_library_from_search(library, entry.icon_matches, entry.name_matched);

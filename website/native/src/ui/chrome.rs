@@ -1,5 +1,5 @@
 //! Seamless 56px top bar with centered spotlight search and ghost controls,
-//! fixed-38px single-row cross-set switcher, and borderless category filter.
+//! narrow-viewport match-count menu pill, and borderless category filter.
 use super::{chrome_icons::Lucide, components as ui, content_horizontal_pad};
 use crate::{
     i18n, model,
@@ -8,8 +8,6 @@ use crate::{
 };
 use nsh_base::{SelectItem, SelectValue};
 use nsh_core::prelude::*;
-
-const MAX_QUICK_SET_CHIPS: usize = 12;
 
 /// Seamless top bar on canvas background: single centered 56px row on desktop/tablet,
 /// clean two-row stack below 520px so mobile search always has full input width.
@@ -23,16 +21,86 @@ pub fn global_bar(
     let menu_button = move || {
         view()
             .tooltip(ui::text_tooltip_reactive(
-                || i18n::tr("nav.icon_sets"),
+                move || {
+                    if has_query.get() {
+                        let count = model::count(state.search_set_matches.with(Vec::len));
+                        format!(
+                            "{} · {}",
+                            i18n::tr("nav.icon_sets"),
+                            i18n::tr_args("search.sets_count", &[("count", &count)])
+                        )
+                    } else {
+                        i18n::tr("nav.icon_sets")
+                    }
+                },
                 Placement::Bottom,
             ))
             .child(
-                ui::icon_button_reactive(Lucide::Menu, || i18n::tr("nav.open_icon_sets"))
+                nsh_base::button()
                     .test_id("open-icon-sets")
-                    .w(px(32.0))
                     .h(px(32.0))
                     .rounded(px(ui::RADIUS_MD))
-                    .on_press(move |_: &()| navigation_open.set(true)),
+                    .flex_row()
+                    .items_center()
+                    .justify_center()
+                    .gap(px(6.0))
+                    .bg(transparent_black())
+                    .hover(|s| s.bg(theme::inset()))
+                    .active(|s| s.opacity(0.76))
+                    .focus_visible(|s| {
+                        s.outline(px(2.0))
+                            .outline_color(theme::focus_ring())
+                            .outline_offset(px(2.0))
+                    })
+                    .style_with(move |s| {
+                        if has_query.get() {
+                            s.px(px(8.0))
+                        } else {
+                            s.w(px(32.0)).px(px(0.0))
+                        }
+                    })
+                    .accessibility_label(move || {
+                        if has_query.get() {
+                            let count = model::count(state.search_set_matches.with(Vec::len));
+                            SharedString::from(format!(
+                                "{} ({})",
+                                i18n::tr("nav.open_icon_sets"),
+                                i18n::tr_args("search.sets_count", &[("count", &count)])
+                            ))
+                        } else {
+                            SharedString::from(i18n::tr("nav.open_icon_sets"))
+                        }
+                    })
+                    .on_press(move |_: &()| navigation_open.set(true))
+                    .child(ui::glyph(Lucide::Menu, 18.0, theme::ink))
+                    .child(when(
+                        move || has_query.get(),
+                        move || {
+                            view()
+                                .test_id("search-sets-count")
+                                .h(px(20.0))
+                                .px(px(6.0))
+                                .rounded(px(999.0))
+                                .bg(theme::inset())
+                                .items_center()
+                                .justify_center()
+                                .child(
+                                    text(move || {
+                                        if state.global_search_loading.get() {
+                                            "…".to_owned()
+                                        } else {
+                                            model::count(state.search_set_matches.with(Vec::len))
+                                        }
+                                    })
+                                    .font_family(theme::sans())
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .tabular_nums()
+                                    .text_size(px(11.0))
+                                    .line_height(px(14.0))
+                                    .text_color(theme::secondary_ink()),
+                                )
+                        },
+                    )),
             )
     };
     view()
@@ -113,8 +181,8 @@ pub fn global_bar(
                 ),
         )
         .child(when(
-            move || has_query.get(),
-            move || matching_sets_bar(state),
+            move || has_query.get() && state.global_search_failed.get(),
+            move || search_index_error_bar(state),
         ))
         .into_element()
 }
@@ -167,11 +235,11 @@ pub fn set_controls_split(state: SiteState) -> AnyElement {
         .into_element()
 }
 
-fn matching_sets_bar(state: SiteState) -> AnyElement {
+fn search_index_error_bar(state: SiteState) -> AnyElement {
     view()
-        .test_id("search-sets-bar")
+        .test_id("search-index-error")
         .w_full()
-        .h(px(38.0))
+        .h(px(34.0))
         .border_b_1()
         .border_color(theme::line())
         .flex_row()
@@ -185,203 +253,19 @@ fn matching_sets_bar(state: SiteState) -> AnyElement {
                 .h_full()
                 .flex_row()
                 .items_center()
-                .child(dynamic(move || {
-                    let _lang = i18n::active_locale();
-                    let matches = state.search_set_matches.get();
-                    if matches.is_empty() {
-                        if state.global_search_failed.get() {
-                            return view()
-                                .w_full()
-                                .flex_row()
-                                .items_center()
-                                .gap(px(8.0))
-                                .child(
-                                    text(i18n::tr("search.index_failed"))
-                                        .font_family(theme::sans())
-                                        .text_size(px(12.0))
-                                        .line_height(px(18.0))
-                                        .text_color(theme::quiet()),
-                                )
-                                .child(
-                                    ui::small_action_reactive(|| i18n::tr("search.retry"))
-                                        .test_id("retry-global-search")
-                                        .on_press(move |_: &()| state.retry_global_search()),
-                                )
-                                .into_element();
-                        }
-                        if state.global_search_loading.get() {
-                            let count = model::count(model::total_set_count());
-                            return text(i18n::tr_args(
-                                "search.searching_all",
-                                &[("count", &count)],
-                            ))
-                            .font_family(theme::sans())
-                            .text_size(px(12.0))
-                            .line_height(px(18.0))
-                            .text_color(theme::quiet())
-                            .into_element();
-                        }
-                        return text(i18n::tr("search.no_matching_sets"))
-                            .font_family(theme::sans())
-                            .text_size(px(12.0))
-                            .line_height(px(18.0))
-                            .text_color(theme::quiet())
-                            .into_element();
-                    }
-                    let total_sets = matches.len();
-                    let active_lib = state.loading.get().unwrap_or_else(|| state.library.get());
-                    let mut featured = Vec::with_capacity(MAX_QUICK_SET_CHIPS);
-                    if let Some(active_entry) =
-                        matches.iter().copied().find(|m| m.library == active_lib)
-                    {
-                        featured.push(active_entry);
-                    }
-                    for entry in matches.iter().copied() {
-                        if featured.len() >= MAX_QUICK_SET_CHIPS {
-                            break;
-                        }
-                        if !featured.iter().any(|f| f.library == entry.library) {
-                            featured.push(entry);
-                        }
-                    }
-
-                    let mut tabs = view().h_full().flex_row().items_center().gap(px(2.0));
-                    for entry in featured {
-                        let library = entry.library;
-                        let selected = active_lib == library;
-                        let badge = match entry.icon_matches {
-                            Some(n) if n > 0 => model::count(n),
-                            Some(_) => i18n::tr("nav.set_badge"),
-                            None => "…".to_owned(),
-                        };
-                        let chip_id = format!("search-set-chip-{}", library.key());
-                        let a11y = i18n::tr_args(
-                            "search.switch_set_a11y",
-                            &[("name", &library.name()), ("badge", &badge)],
-                        );
-                        tabs = tabs.child(
-                            nsh_base::button()
-                                .test_id(chip_id.as_str())
-                                .selected(selected)
-                                .relative()
-                                .h_full()
-                                .flex_shrink_0()
-                                .px(px(10.0))
-                                .flex_row()
-                                .items_center()
-                                .gap(px(6.0))
-                                .hover(|s| s.bg(theme::raised()))
-                                .active(|s| s.opacity(0.82))
-                                .accessibility_label(a11y)
-                                .on_press(move |_: &()| {
-                                    state.set_library_from_search(
-                                        library,
-                                        entry.icon_matches,
-                                        entry.name_matched,
-                                    );
-                                })
-                                .child(
-                                    text(library.name())
-                                        .font_family(theme::sans())
-                                        .font_weight(if selected {
-                                            FontWeight::MEDIUM
-                                        } else {
-                                            FontWeight::NORMAL
-                                        })
-                                        .text_size(px(12.0))
-                                        .line_height(px(18.0))
-                                        .number_of_lines(1)
-                                        .text_color(if selected {
-                                            theme::ink()
-                                        } else {
-                                            theme::secondary_ink()
-                                        }),
-                                )
-                                .child(
-                                    text(badge)
-                                        .font_family(theme::sans())
-                                        .tabular_nums()
-                                        .text_size(px(11.0))
-                                        .line_height(px(16.0))
-                                        .text_color(if selected {
-                                            theme::secondary_ink()
-                                        } else {
-                                            theme::quiet()
-                                        }),
-                                )
-                                .when(selected, |v| {
-                                    v.child(
-                                        view()
-                                            .absolute()
-                                            .left(px(8.0))
-                                            .right(px(8.0))
-                                            .bottom_0()
-                                            .h(px(2.0))
-                                            .rounded(px(1.0))
-                                            .bg(theme::ink()),
-                                    )
-                                }),
-                        );
-                    }
-
-                    let total_label = model::count(total_sets);
-                    view()
-                        .w_full()
-                        .h_full()
-                        .flex_row()
-                        .items_center()
-                        .gap(px(12.0))
-                        .child(
-                            text(i18n::tr_args(
-                                "search.sets_count",
-                                &[("count", &total_label)],
-                            ))
-                            .flex_shrink_0()
-                            .font_family(theme::sans())
-                            .tabular_nums()
-                            .text_size(px(12.0))
-                            .line_height(px(18.0))
-                            .text_color(theme::quiet()),
-                        )
-                        .child(
-                            view()
-                                .w(px(1.0))
-                                .h(px(12.0))
-                                .flex_shrink_0()
-                                .bg(theme::line()),
-                        )
-                        .child(
-                            scroll()
-                                .horizontal()
-                                .scrollbar(false)
-                                .flex_1()
-                                .min_w(px(0.0))
-                                .h_full()
-                                .child(tabs),
-                        )
-                        .when(state.global_search_failed.get(), |v| {
-                            v.child(
-                                view()
-                                    .flex_shrink_0()
-                                    .flex_row()
-                                    .items_center()
-                                    .gap(px(8.0))
-                                    .child(
-                                        text(i18n::tr("nav.status.global_unavailable"))
-                                            .font_family(theme::sans())
-                                            .text_size(px(11.0))
-                                            .line_height(px(16.0))
-                                            .text_color(theme::quiet()),
-                                    )
-                                    .child(
-                                        ui::small_action_reactive(|| i18n::tr("search.retry"))
-                                            .test_id("retry-global-search")
-                                            .on_press(move |_: &()| state.retry_global_search()),
-                                    ),
-                            )
-                        })
-                        .into_element()
-                })),
+                .gap(px(8.0))
+                .child(
+                    text(move || i18n::tr("search.index_failed"))
+                        .font_family(theme::sans())
+                        .text_size(px(12.0))
+                        .line_height(px(18.0))
+                        .text_color(theme::quiet()),
+                )
+                .child(
+                    ui::small_action_reactive(|| i18n::tr("search.retry"))
+                        .test_id("retry-global-search")
+                        .on_press(move |_: &()| state.retry_global_search()),
+                ),
         )
         .into_element()
 }

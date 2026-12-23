@@ -20,15 +20,16 @@ test("Single global search finds icons across sets and lets users switch sets", 
   // Global search box is the only search input (no redundant sidebar set-search input)
   await app.waitFor("id:set-search-input", { state: "gone" });
   await app.type("id:search-input", "folder");
-  await app.waitFor("id:search-sets-bar");
-  await app.waitFor("id:search-set-chip-vscode-icons");
-  // Switching to the top matching set from search results preserves the active search query
-  await app.press("id:search-set-chip-vscode-icons");
+  // Desktop uses the left sidebar for matching sets rather than a duplicate top bar
+  await app.waitFor("id:search-sets-bar", { state: "gone" });
+  await app.waitFor("id:set-row-vscode-icons");
+  // Switching to a matching set from sidebar search results preserves the active search query
+  await app.press("id:set-row-vscode-icons");
   await app.waitFor("label:VSCode Icons icon, default-folder");
-  await app.waitFor("id:search-sets-bar");
+  await app.waitFor("id:search-sets-bar", { state: "gone" });
   // Clear search restores full set navigation
   await app.press("id:search-clear");
-  await app.waitFor("id:search-sets-bar", { state: "gone" });
+  await app.waitFor("text:Recommended");
 });
 
 test("Inspector shows Install above Code, playback controls, scrubber, and motion filtering", async () => {
@@ -208,18 +209,22 @@ test("Narrow viewport falls back to modal inspector sheet and mobile top bar sta
   await dockedNarrow.waitFor("id:detail");
   await dockedNarrow.type("id:search-input", "arrow");
   await dockedNarrow.waitFor("id:inspector-dock");
-  await dockedNarrow.waitFor("id:search-sets-bar");
+  await dockedNarrow.waitFor("id:search-sets-bar", { state: "gone" });
   await dockedNarrow.waitFor("id:search-clear");
   await dockedNarrow.press("id:search-clear");
-  await dockedNarrow.waitFor("id:search-sets-bar", { state: "gone" });
   await dockedNarrow.waitFor("id:inspector-dock");
 
   const mobile = await open(".", { platform: "macos", width: 375, height: 812 });
   await mobile.waitFor("id:global-bar");
   await mobile.waitFor("id:open-icon-sets");
   await mobile.waitFor("id:search-input");
+  await mobile.type("id:search-input", "folder");
+  await mobile.waitFor("id:search-sets-bar", { state: "gone" });
+  await mobile.waitFor("id:search-sets-count");
   await mobile.press("id:open-icon-sets");
-  await mobile.waitFor("text:Recommended");
+  await mobile.waitFor("id:set-row-vscode-icons");
+  await mobile.press("id:set-row-vscode-icons");
+  await mobile.waitFor("label:VSCode Icons icon, default-folder");
 });
 
 test("Language selector switches UI copy reactively across locales and preserves inspector state", async () => {

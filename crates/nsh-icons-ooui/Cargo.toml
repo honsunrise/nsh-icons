@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-ooui"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "OOUI Icons for NSH: publisher SVG documents and static poses"
 license = "MIT"

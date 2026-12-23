@@ -303,7 +303,7 @@
         "State significant modifications (SVG extraction and normalisation) as required by section 4(b).",
         "Trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "7c516e8730331e8b85d4405a10b086a1b46737ebb2dca1867da142cc8210b341"
+      "source_recipe_sha256": "2c3438bf951fe8c28d6d4f4d5d5b3612a6914770d200b4562f841a50107076e4"
     },
     "catppuccin": {
       "status": "include",
@@ -2051,7 +2051,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "44e96d00ff2dad7eba37d9fa9973448fe480f07c8762ac90b3d846fcfd0b3d1e"
+      "source_recipe_sha256": "be9bef2d3facb52df28196d2863c5020a89ef4989b43691d15c132a6996fd00b"
     },
     "la": {
       "status": "include",
@@ -2168,7 +2168,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "5c1056f831ba3a55b20262478f47de20dd9311e96b3c7a60f5c6664dee2470a0"
+      "source_recipe_sha256": "8b41cd7f8cb868b388ab14af719e866587a86cb338f030acdada0d4afff12f47"
     },
     "lucide-animated": {
       "status": "include",
@@ -2297,7 +2297,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "ab45e238ffb8c8c150d8375d60b3232cd7fa455fe569482c49a81472ac09bcbe"
+      "source_recipe_sha256": "99c62f410c1d7b9a7b11c51618e5975046bbb2d8c3fef0427dd3f32f8c3ecc1e"
     },
     "material-symbols": {
       "status": "include",
@@ -2439,7 +2439,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "8db5f511247841833395d67f356193f0817321fc029b8b401d9adaf64a6ae735"
+      "source_recipe_sha256": "0735674bada65d6510efdb1aa4d3bbc510d1d4333931e2bb0aa566a3478b818b"
     },
     "mi": {
       "status": "include",
@@ -2515,7 +2515,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "f924b10472bcb0cba47f930c7692f937d844d9b62f71d63a15229fd4ab3a96fd"
+      "source_recipe_sha256": "7c4cda276774565fd25b3e6e5e398a998af065cccf7ddebee88bcbda8ff130be"
     },
     "nonicons": {
       "status": "include",
@@ -2619,7 +2619,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "25acf6e4fa5a07a49ad316da47d9d3c2b623cfa790e95fe72688f6896a82a869"
+      "source_recipe_sha256": "89b208a24a781ec5e2a321088785c76b95be26dd45a2eb83e7a517debc3c1cb1"
     },
     "openmoji": {
       "status": "include",
@@ -2683,7 +2683,7 @@
         "Do not use the publisher name to endorse a derived product without written permission.",
         "Third-party artwork bundled elsewhere in the monorepo keeps its own license and is not included."
       ],
-      "source_recipe_sha256": "6e6dc3128c3f7f0bf5268bce08021ffa00d442a3271fd83cbbcb184fdff215e6"
+      "source_recipe_sha256": "9222e7beac04ea2afda9cef74071d35e8a7320bac848ed49ec5bed0e5118cd88"
     },
     "pepicons": {
       "status": "exclude",
@@ -3932,7 +3932,7 @@
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
         "The Apache-2.0 licence text is retained for the upstream source code; it does not replace the CC BY 4.0 icon grant."
       ],
-      "source_recipe_sha256": "18a3ce850cd74048e65bf5a829bd710af7df1ff469f014161a7592126d6d0163"
+      "source_recipe_sha256": "660b9c302d348997f7633fe40b488893e4bdc34c9f70a8f5ad430238a032bc2c"
     },
     "vadivam": {
       "status": "include",

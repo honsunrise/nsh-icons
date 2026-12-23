@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-keyline-icons-part1"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Keyline Icons for NSH: publisher SVG documents and static poses (part 1/2)"
 license = "MIT"

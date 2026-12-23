@@ -11,7 +11,7 @@ export const meta = {
   name: "Keyline Icons",
   author: "Keyline Icons",
   license: "MIT",
-  count: 21616,
+  count: 21848,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

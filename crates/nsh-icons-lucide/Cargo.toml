@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-lucide"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Lucide for NSH: publisher SVG documents and static poses"
 license = "MIT AND (ISC AND MIT)"

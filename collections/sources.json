@@ -579,7 +579,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/carbon-design-system/carbon",
-        "revision": "759b4a5c24469a3167d41cd50f464b6b93a2b83a"
+        "revision": "a081f33188529819c2d3c2b47dbba4a3350e6cac"
       },
       "assets": [
         {
@@ -6305,7 +6305,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/keyline-icons/keyline-icons",
-        "revision": "27ee701951019fb6d876265d748f9a92c7467ec7"
+        "revision": "66e0f78eaff361db7d118c36d36c6364c4b98021"
       },
       "assets": [
         {
@@ -6537,7 +6537,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/lucide-icons/lucide",
-        "revision": "4b22f8baf30548409000fb1ce59d00d634ccd4b6"
+        "revision": "92e9f3192b35c5ef10375626234e68bf29afde52"
       },
       "assets": [
         {
@@ -6556,7 +6556,8 @@
         "tags": [
           "interface",
           "stroke"
-        ]
+        ],
+        "version": "1.96.0"
       }
     },
     "lucide-animated": {
@@ -6784,7 +6785,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/material-extensions/vscode-material-icon-theme",
-        "revision": "a13e818f353cf02ba5349ee7b371693e202781e8"
+        "revision": "3e550c665ce08b510622051ddb00c847a271be45"
       },
       "assets": [
         {
@@ -7174,7 +7175,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/zkreations/meteor",
-        "revision": "e8d5535eb19004b573f9a16dd7ecafb5667619b1"
+        "revision": "1c264db15d0185d9e7d24576fd360b02dae682ef"
       },
       "assets": [
         {
@@ -7193,7 +7194,7 @@
         "tags": [
           "interface"
         ],
-        "version": "5.0.1"
+        "version": "5.1.0"
       }
     },
     "mi": {
@@ -7314,7 +7315,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/TiendaNube/nimbus-design-system",
-        "revision": "7f9e88cf56546f51282fac8a3042aece28c72a8d"
+        "revision": "f32a4501b8e570ebb156ec06baf6182567400c0e"
       },
       "assets": [
         {
@@ -7476,7 +7477,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/wikimedia/oojs-ui",
-        "revision": "0fa1c68791e61a8e9cb8e54c10159bc15f634364"
+        "revision": "27352cd6705a8e3bc353124e6c52948fc35de0b6"
       },
       "assets": [
         {
@@ -7615,7 +7616,7 @@
       "source": {
         "type": "git",
         "repository": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
-        "revision": "aa58b49263db543c72882a94d1fefa317175ad19"
+        "revision": "13b108a5b9525cf6a9d9424719f258fc625e6733"
       },
       "assets": [
         {
@@ -9842,7 +9843,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/vaadin/web-components",
-        "revision": "32438c786ba5740694566ececb576a8a72506ff6"
+        "revision": "13a063d1bafd53c777d2bae4802949108023aa68"
       },
       "assets": [
         {

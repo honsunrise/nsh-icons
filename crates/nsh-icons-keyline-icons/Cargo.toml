@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-keyline-icons"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Keyline Icons for NSH: publisher SVG documents and static poses"
 license = "MIT"
@@ -15,8 +15,8 @@ nsh = ["dep:nsh-core", "nsh-icons-core/nsh"]
 [dependencies]
 nsh-icons-core = { path = "../nsh-icons-core", version = "0.2.0", default-features = false }
 nsh-core = { version = "0.10.0", features = ["svg"], optional = true }
-nsh-icons-keyline-icons-part1 = { path = "../nsh-icons-keyline-icons-part1", version = "0.2.0", default-features = false }
-nsh-icons-keyline-icons-part2 = { path = "../nsh-icons-keyline-icons-part2", version = "0.2.0", default-features = false }
+nsh-icons-keyline-icons-part1 = { path = "../nsh-icons-keyline-icons-part1", version = "0.2.1", default-features = false }
+nsh-icons-keyline-icons-part2 = { path = "../nsh-icons-keyline-icons-part2", version = "0.2.1", default-features = false }
 
 [dev-dependencies]
 nsh-core = { version = "0.10.0", features = ["svg"] }

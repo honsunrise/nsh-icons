@@ -122,9 +122,9 @@
     },
     "carbon": {
       "repository": "https://github.com/carbon-design-system/carbon",
-      "revision": "a081f33188529819c2d3c2b47dbba4a3350e6cac",
-      "recipeSha256": "2c3438bf951fe8c28d6d4f4d5d5b3612a6914770d200b4562f841a50107076e4",
-      "snapshotSha256": "27e8f9b29a77d9ab509c200eb41b30c26433190de7086a2452d7ce039f12ccac",
+      "revision": "b676983f4e0ae6be892301676ffdafae900d7f9f",
+      "recipeSha256": "6689e471c28c60d8897ed423e096059424fb774aa9eeb144287b266d4fbcd07f",
+      "snapshotSha256": "13f481d48b555096b05b7e9c9277d69f46f6c116203e8adfcfd33b67c689ed3d",
       "icons": 2781
     },
     "catppuccin": {
@@ -710,9 +710,9 @@
     },
     "heroicons-animated": {
       "repository": "https://github.com/Aniket-508/heroicons-animated",
-      "revision": "01faa651f1f74533a410a080849826669872c540",
-      "recipeSha256": "96dda8a5c5550a0b75ae4378705c3b1f9adb7365f53a32c36b8b8f0dae35b0df",
-      "snapshotSha256": "b2e31a8fa4e08fe12b2dca8dfcba5279f54e464a79c0a219d7b1f43b2cb3cd06",
+      "revision": "9cd1582c91ebc7fa8a8ac18612ab376a4adca593",
+      "recipeSha256": "2aaa52244983f34660e6709fd7885497c1835ec6c50426a77c0e02d96b217eae",
+      "snapshotSha256": "49082ecd425809677c89d5328a830a61af3ec3be16cf6292a7f45846b28fb463",
       "icons": 316
     },
     "heroicons-outline": {
@@ -864,9 +864,9 @@
     },
     "la": {
       "repository": "https://github.com/icons8/line-awesome",
-      "revision": "a8ba5e283bfd8f5d078e5fd937c930d32a4efa6b",
-      "recipeSha256": "3e3d33a2faf3cd8362b2a0f21108c6d9c67b600c787f76faa266bb0733b929d4",
-      "snapshotSha256": "5e26192b1992b7a034ed2f0d50e5a144393c4a7ee06e3821ddf00e03bc6a5c39",
+      "revision": "e07cf1bd2631e14f7d0c56e75ebc4950351927e4",
+      "recipeSha256": "c7c4ac485bd81a68331b9edd90c3c054b9c9054f10ae90fadfce08e282934c6a",
+      "snapshotSha256": "f1c751316de4ac7358ace04836bc40cf0e10841d6c5cda82d98570d5157b022a",
       "icons": 1555
     },
     "line-md": {
@@ -962,9 +962,9 @@
     },
     "material-icon-theme": {
       "repository": "https://github.com/material-extensions/vscode-material-icon-theme",
-      "revision": "3e550c665ce08b510622051ddb00c847a271be45",
-      "recipeSha256": "99c62f410c1d7b9a7b11c51618e5975046bbb2d8c3fef0427dd3f32f8c3ecc1e",
-      "snapshotSha256": "36d6ff0a00fd161d3a4dd3f46e2aac47717814ca92df55181adc0ac80f3aba9b",
+      "revision": "1db3c7f4a0fa17b3b7ab7af45e483209afe6a6a7",
+      "recipeSha256": "305b6b9ae5b79cd8957ae7b8e43c2f0f5ae2ca9d8217dfc4b097a3431dd96cf9",
+      "snapshotSha256": "195dbe26c2cbe8b848dc1092c6a6e9442885207888fac2ff463409f3c8c98a41",
       "icons": 912
     },
     "material-symbols": {
@@ -1130,9 +1130,9 @@
     },
     "pajamas": {
       "repository": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
-      "revision": "13b108a5b9525cf6a9d9424719f258fc625e6733",
-      "recipeSha256": "9222e7beac04ea2afda9cef74071d35e8a7320bac848ed49ec5bed0e5118cd88",
-      "snapshotSha256": "b2391a905fc5d2664591c9b8c54ba1162e1b730d162bc6b6f631260ecd17b93b",
+      "revision": "5785786c77b475d142628f2e6bb3cd141ec747ce",
+      "recipeSha256": "2c859210f15ed1f50ba37c6d0c6f5e789a7a9faac0fdb1f91a6b6417b42e8f70",
+      "snapshotSha256": "a5da76ac595fac0b55bfdb9f198df1e73a7d9e7618af82c49d4364aeab4839a2",
       "icons": 515
     },
     "pepicons-pencil": {
@@ -1172,10 +1172,10 @@
     },
     "pinhead": {
       "repository": "https://github.com/waysidemapping/pinhead",
-      "revision": "3efba4bd3b2603b5bae88a049eff004b1d44ee1a",
-      "recipeSha256": "44b7ee6b9f21531db7582cc1653a1fcea15ac7e82e8aefc1969fedbcd869f6e0",
-      "snapshotSha256": "41f1df7e5ddf4e78134221cf03831663c63c42f4b83e00113e5571c2c5dcf825",
-      "icons": 2957
+      "revision": "492a9fefac4d579f9e34a42b2d7a22e973ad4eee",
+      "recipeSha256": "816b1a386bf176e9b0c02c237eab10e2fa92ce27b4b6bca5374f466dd0a7c5b2",
+      "snapshotSha256": "5c9f627ba940ae91c47a5c799b3d76cd0676f5e23e3752f3311e3406255753a0",
+      "icons": 2962
     },
     "pixel": {
       "repository": "https://github.com/hackernoon/pixel-icon-library",
@@ -1592,9 +1592,9 @@
     },
     "vaadin": {
       "repository": "https://github.com/vaadin/web-components",
-      "revision": "13a063d1bafd53c777d2bae4802949108023aa68",
-      "recipeSha256": "660b9c302d348997f7633fe40b488893e4bdc34c9f70a8f5ad430238a032bc2c",
-      "snapshotSha256": "2839c78674d5ef303231d37a968ed647f22f6bcd2234dc6c729f9703bbd6d43a",
+      "revision": "69883f3993f1ac7e405e37ad6719adaa6b711c21",
+      "recipeSha256": "822a55d89e03a3f360c10c27d050280001018185294bce05158c8f68e50300f4",
+      "snapshotSha256": "21acd32ac1aec58847d46a6f52bfb99942ae23a1edf62e03149c337adc0c0031",
       "icons": 636
     },
     "vadivam": {

@@ -1,8 +1,8 @@
 Publisher icon collection: Pinhead (pinhead)
-Icons: 2957 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 2957 icons + 0 aliases; 2957 included, 0 excluded.
+Icons: 2962 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2962 icons + 0 aliases; 2962 included, 0 excluded.
 Source: https://github.com/waysidemapping/pinhead
-Upstream revision: 3efba4bd3b2603b5bae88a049eff004b1d44ee1a (16.27.0-dev)
+Upstream revision: 492a9fefac4d579f9e34a42b2d7a22e973ad4eee (16.27.0-dev)
 Author: Quincy Morgan
 License: CC0-1.0
 License URL: https://github.com/waysidemapping/pinhead/blob/11e2ebbdc2a2f29e1caceb07cdcdc98c57e089b3/LICENSE

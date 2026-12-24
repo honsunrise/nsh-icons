@@ -579,7 +579,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/carbon-design-system/carbon",
-        "revision": "a081f33188529819c2d3c2b47dbba4a3350e6cac"
+        "revision": "b676983f4e0ae6be892301676ffdafae900d7f9f"
       },
       "assets": [
         {
@@ -5231,7 +5231,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Aniket-508/heroicons-animated",
-        "revision": "01faa651f1f74533a410a080849826669872c540"
+        "revision": "9cd1582c91ebc7fa8a8ac18612ab376a4adca593"
       },
       "assets": [
         {
@@ -6374,7 +6374,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/icons8/line-awesome",
-        "revision": "a8ba5e283bfd8f5d078e5fd937c930d32a4efa6b"
+        "revision": "e07cf1bd2631e14f7d0c56e75ebc4950351927e4"
       },
       "assets": [
         {
@@ -6785,7 +6785,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/material-extensions/vscode-material-icon-theme",
-        "revision": "3e550c665ce08b510622051ddb00c847a271be45"
+        "revision": "1db3c7f4a0fa17b3b7ab7af45e483209afe6a6a7"
       },
       "assets": [
         {
@@ -7616,7 +7616,7 @@
       "source": {
         "type": "git",
         "repository": "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com",
-        "revision": "13b108a5b9525cf6a9d9424719f258fc625e6733"
+        "revision": "5785786c77b475d142628f2e6bb3cd141ec747ce"
       },
       "assets": [
         {
@@ -7837,7 +7837,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/waysidemapping/pinhead",
-        "revision": "3efba4bd3b2603b5bae88a049eff004b1d44ee1a"
+        "revision": "492a9fefac4d579f9e34a42b2d7a22e973ad4eee"
       },
       "assets": [
         {
@@ -9843,7 +9843,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/vaadin/web-components",
-        "revision": "13a063d1bafd53c777d2bae4802949108023aa68"
+        "revision": "69883f3993f1ac7e405e37ad6719adaa6b711c21"
       },
       "assets": [
         {

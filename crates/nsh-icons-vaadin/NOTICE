@@ -2,7 +2,7 @@ Publisher icon collection: Vaadin Icons (vaadin)
 Icons: 636 icons (aliases and hidden icons included; 0 with a static pose).
 Upstream inventory: 636 icons + 0 aliases; 636 included, 0 excluded.
 Source: https://github.com/vaadin/web-components
-Upstream revision: 13a063d1bafd53c777d2bae4802949108023aa68 (25.4.0-alpha6)
+Upstream revision: 69883f3993f1ac7e405e37ad6719adaa6b711c21 (25.4.0-alpha6)
 Author: Vaadin Ltd
 License: CC-BY-4.0
 License URL: https://github.com/vaadin/web-components/blob/d0153f53a6d938b7ae4e6fb8ab76d3c5ad010be3/packages/icons/README.md

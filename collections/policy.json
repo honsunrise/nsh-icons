@@ -303,7 +303,7 @@
         "State significant modifications (SVG extraction and normalisation) as required by section 4(b).",
         "Trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "2c3438bf951fe8c28d6d4f4d5d5b3612a6914770d200b4562f841a50107076e4"
+      "source_recipe_sha256": "6689e471c28c60d8897ed423e096059424fb774aa9eeb144287b266d4fbcd07f"
     },
     "catppuccin": {
       "status": "include",
@@ -1700,7 +1700,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "96dda8a5c5550a0b75ae4378705c3b1f9adb7365f53a32c36b8b8f0dae35b0df"
+      "source_recipe_sha256": "2aaa52244983f34660e6709fd7885497c1835ec6c50426a77c0e02d96b217eae"
     },
     "heroicons-outline": {
       "status": "include",
@@ -2066,7 +2066,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "3e3d33a2faf3cd8362b2a0f21108c6d9c67b600c787f76faa266bb0733b929d4"
+      "source_recipe_sha256": "c7c4ac485bd81a68331b9edd90c3c054b9c9054f10ae90fadfce08e282934c6a"
     },
     "lets-icons": {
       "status": "exclude",
@@ -2297,7 +2297,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "99c62f410c1d7b9a7b11c51618e5975046bbb2d8c3fef0427dd3f32f8c3ecc1e"
+      "source_recipe_sha256": "305b6b9ae5b79cd8957ae7b8e43c2f0f5ae2ca9d8217dfc4b097a3431dd96cf9"
     },
     "material-symbols": {
       "status": "include",
@@ -2683,7 +2683,7 @@
         "Do not use the publisher name to endorse a derived product without written permission.",
         "Third-party artwork bundled elsewhere in the monorepo keeps its own license and is not included."
       ],
-      "source_recipe_sha256": "9222e7beac04ea2afda9cef74071d35e8a7320bac848ed49ec5bed0e5118cd88"
+      "source_recipe_sha256": "2c859210f15ed1f50ba37c6d0c6f5e789a7a9faac0fdb1f91a6b6417b42e8f70"
     },
     "pepicons": {
       "status": "exclude",
@@ -2785,7 +2785,7 @@
         "No attribution is required by CC0; retain this notice and the author attribution as a courtesy.",
         "Trademark and publicity rights are not waived by CC0."
       ],
-      "source_recipe_sha256": "44b7ee6b9f21531db7582cc1653a1fcea15ac7e82e8aefc1969fedbcd869f6e0"
+      "source_recipe_sha256": "816b1a386bf176e9b0c02c237eab10e2fa92ce27b4b6bca5374f466dd0a7c5b2"
     },
     "pixel": {
       "status": "include",
@@ -3932,7 +3932,7 @@
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
         "The Apache-2.0 licence text is retained for the upstream source code; it does not replace the CC BY 4.0 icon grant."
       ],
-      "source_recipe_sha256": "660b9c302d348997f7633fe40b488893e4bdc34c9f70a8f5ad430238a032bc2c"
+      "source_recipe_sha256": "822a55d89e03a3f360c10c27d050280001018185294bce05158c8f68e50300f4"
     },
     "vadivam": {
       "status": "include",

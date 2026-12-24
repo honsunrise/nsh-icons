@@ -11,7 +11,7 @@ export const meta = {
   name: "Pinhead",
   author: "Quincy Morgan",
   license: "CC0-1.0",
-  count: 2957,
+  count: 2962,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

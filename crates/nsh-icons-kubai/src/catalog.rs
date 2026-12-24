@@ -1,6 +1,6 @@
 //! Icon catalog generated from Kubai Icons.
 //!
-//! Source: https://github.com/kubai087/kubai-icons at 06b39f26dc9a4586226909950d6a061dfbb87bf5 (version 0.33.0).
+//! Source: https://github.com/kubai087/kubai-icons at 83b14ac642f99a1df22e4da9b98542ab6012ec5d (version 0.33.1).
 //! Only icons/, badges/, icons-duotone/, icons-line/ and packages/ are MIT licensed; see LICENSE-ICONS.
 //! Regenerate from the repository root with `cargo xtask kubai generate <upstream checkout>`; do not edit by hand.
 

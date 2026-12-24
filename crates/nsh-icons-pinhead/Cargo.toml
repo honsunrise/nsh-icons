@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-pinhead"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "Pinhead for NSH: publisher SVG documents and static poses"
 license = "MIT AND CC0-1.0"

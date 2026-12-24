@@ -1400,6 +1400,7 @@ pub fn catalog_tile(
 /// Animated, AnimateIcons, Meteocons, SVG Spinners, Struq, EOS) plays natively on hover.
 pub fn catalog_image(
     state: SiteState,
+    item: Memo<Option<Item>>,
     source: Memo<Thumbnail>,
     animation: Memo<Option<Item>>,
     active: Memo<bool>,
@@ -1417,67 +1418,11 @@ pub fn catalog_image(
         false
     });
     let player_visible = hooks.visible;
-    let thumbnail = view()
-        .size(px(CATALOG_ICON_SIZE))
-        .relative()
-        .accessible(false)
-        .child({
-            #[cfg(target_arch = "wasm32")]
-            {
-                let factor = nsh_icons_core::animation::WEB_AA_SUPERSAMPLE;
-                let off = 0.5 - factor * 0.5;
-                svg(move || source.with(|thumbnail| thumbnail.source.clone()))
-                    .test_id(nsh_icons_core::animation::WEB_AA_SVG_TEST_ID)
-                    .absolute()
-                    .top(relative(off))
-                    .left(relative(off))
-                    .size(relative(factor))
-                    .scale(1.0 / factor)
-                    .accessible(false)
-                    .style_with(move |s| {
-                        let ready = source.with(|t| t.ready);
-                        let animating = player_visible.get();
-                        s.opacity(if ready && !animating { 1.0 } else { 0.0 })
-                    })
-                    .into_element()
-            }
-            #[cfg(not(target_arch = "wasm32"))]
-            {
-                let needs_raster = computed(move || source.with(|t| t.supersample));
-                dynamic(move || {
-                    if needs_raster.get() {
-                        image(move || source.with(|thumbnail| thumbnail.source.clone()))
-                            .object_fit(nsh_core::ResizeMode::Contain)
-                            .fade_duration(0.0)
-                            .absolute()
-                            .top(px(0.0))
-                            .left(px(0.0))
-                            .size(relative(1.0))
-                            .accessible(false)
-                            .style_with(move |s| {
-                                let ready = source.with(|t| t.ready);
-                                let animating = player_visible.get();
-                                s.opacity(if ready && !animating { 1.0 } else { 0.0 })
-                            })
-                            .into_element()
-                    } else {
-                        svg(move || source.with(|thumbnail| thumbnail.source.clone()))
-                            .absolute()
-                            .top(px(0.0))
-                            .left(px(0.0))
-                            .size(relative(1.0))
-                            .accessible(false)
-                            .style_with(move |s| {
-                                let ready = source.with(|t| t.ready);
-                                let animating = player_visible.get();
-                                s.opacity(if ready && !animating { 1.0 } else { 0.0 })
-                            })
-                            .into_element()
-                    }
-                })
-                .into_element()
-            }
-        });
+    let thumb_src = computed(move || source.with(|t| t.ready.then(|| t.source.clone())));
+    let thumb_raster = computed(move || source.with(|t| t.supersample));
+    let thumbnail =
+        nsh_icons_core::reactive_keyed_svg_view(item, thumb_src, thumb_raster, player_visible)
+            .size(px(CATALOG_ICON_SIZE));
     let placeholder = view()
         .size(px(28.0))
         .rounded(px(RADIUS_SM))

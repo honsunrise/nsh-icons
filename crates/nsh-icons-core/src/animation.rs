@@ -598,6 +598,17 @@ impl<T: Clone + PartialEq> StaticBufferState<T> {
         self.slot_failed[slot] = false;
     }
 
+    fn reset_for_key_change(&mut self) {
+        if let Some((p_slot, _, _)) = self.pending.take() {
+            // Park `front` on the in-flight slot so the next `LoadIntoBack`
+            // writes to the idle opposite slot without colliding with a pending load.
+            self.front = p_slot;
+        }
+        self.shown = None;
+        self.error_target = None;
+        self.timed_out_target = None;
+    }
+
     fn plan_update(
         &mut self,
         target: Option<&T>,
@@ -626,11 +637,20 @@ impl<T: Clone + PartialEq> StaticBufferState<T> {
         }
         let cur_front = self.front;
         let back = 1 - cur_front;
-        if front_same_uri {
+        if front_same_uri && self.ready[cur_front] {
             self.shown = Some(target.clone());
             return StaticBufferAction::SyncFrontInPlace {
                 front: cur_front,
-                ready: self.ready[cur_front],
+                ready: true,
+            };
+        }
+        if front_same_uri && !self.slot_failed[cur_front] {
+            let req_id = self.next_req_id;
+            self.next_req_id = self.next_req_id.wrapping_add(1).max(1);
+            self.pending = Some((cur_front, req_id, target.clone()));
+            return StaticBufferAction::AwaitInFlightBack {
+                slot: cur_front,
+                req_id,
             };
         }
         if back_same_uri && self.ready[back] {
@@ -1716,6 +1736,24 @@ pub fn reactive_svg_view(
     raster: impl IntoReactive<bool>,
     hidden: impl IntoReactive<bool>,
 ) -> View {
+    reactive_keyed_svg_view::<()>(|| (), source, raster, hidden)
+}
+
+/// Keyed variant of [`reactive_svg_view`] for virtualized icon grids.
+///
+/// Updates where `key` stays equal (such as style engine presets, continuous shape sliders,
+/// color/variant edits, or light/dark theme switches) keep the previous decoded SVG visible
+/// in the front `<img>` slot until the back slot finishes `on_load`, eliminating blank flashes.
+/// Updates where `key` changes (virtual-list slot recycling to a different icon) immediately
+/// hide the previous item's graphic before decoding the new item.
+#[cfg(feature = "nsh")]
+pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
+    key: impl IntoReactive<K>,
+    source: impl IntoReactive<Option<ImageSrc>>,
+    raster: impl IntoReactive<bool>,
+    hidden: impl IntoReactive<bool>,
+) -> View {
+    let key = key.into_reactive();
     let source = source.into_reactive();
     let raster = raster.into_reactive();
     let hidden = hidden.into_reactive();
@@ -1730,6 +1768,7 @@ pub fn reactive_svg_view(
         let has_loaded = signal(false);
         let draw_tick = signal(0_u64);
         let state = Rc::new(RefCell::new(StaticBufferState::<ImageSrc>::new()));
+        let last_key = Rc::new(RefCell::new(None::<K>));
         let timeout = DecodeTimeout::new();
 
         let arm_timeout = {
@@ -1749,12 +1788,25 @@ pub fn reactive_svg_view(
 
         {
             let state_draw = Rc::clone(&state);
+            let last_key_draw = Rc::clone(&last_key);
             let timeout_draw = timeout.clone();
             let arm_draw = arm_timeout.clone();
+            let key_draw = key.clone();
             let source_draw = source.clone();
             effect(move || {
                 let _tick = draw_tick.get();
+                let cur_key = key_draw.get();
                 let target = source_draw.get();
+                let key_changed = {
+                    let mut prev = last_key_draw.borrow_mut();
+                    let changed = prev.as_ref().is_some_and(|k| *k != cur_key);
+                    *prev = Some(cur_key);
+                    changed
+                };
+                if key_changed {
+                    timeout_draw.cancel();
+                    state_draw.borrow_mut().reset_for_key_change();
+                }
                 let (front_same, back_same) = match target.as_ref() {
                     Some(t) => {
                         let cur_front = state_draw.borrow().front;
@@ -1773,7 +1825,11 @@ pub fn reactive_svg_view(
                     .borrow_mut()
                     .plan_update(target.as_ref(), front_same, back_same);
                 match action {
-                    StaticBufferAction::Noop => {}
+                    StaticBufferAction::Noop => {
+                        if key_changed && has_loaded.get_untracked() {
+                            has_loaded.set(false);
+                        }
+                    }
                     StaticBufferAction::Clear => {
                         timeout_draw.cancel();
                         if has_loaded.get_untracked() {
@@ -1787,6 +1843,8 @@ pub fn reactive_svg_view(
                             }
                             if ready && !has_loaded.get_untracked() {
                                 has_loaded.set(true);
+                            } else if !ready && key_changed && has_loaded.get_untracked() {
+                                has_loaded.set(false);
                             }
                         });
                     }
@@ -1799,12 +1857,20 @@ pub fn reactive_svg_view(
                         });
                     }
                     StaticBufferAction::AwaitInFlightBack { req_id, .. } => {
+                        if key_changed && has_loaded.get_untracked() {
+                            has_loaded.set(false);
+                        }
                         arm_draw(req_id);
                     }
                     StaticBufferAction::LoadIntoBack { slot, req_id } => {
-                        if let Some(t) = target {
-                            sources[slot].set(t);
-                        }
+                        batch(|| {
+                            if key_changed && has_loaded.get_untracked() {
+                                has_loaded.set(false);
+                            }
+                            if let Some(t) = target {
+                                sources[slot].set(t);
+                            }
+                        });
                         arm_draw(req_id);
                     }
                 }
@@ -1886,6 +1952,7 @@ pub fn reactive_svg_view(
 
     #[cfg(not(target_arch = "wasm32"))]
     {
+        let _ = key;
         let source_for_has = source.clone();
         let has_src = computed(move || source_for_has.get().is_some());
         let needs_raster = computed(move || raster.get());
@@ -4947,6 +5014,61 @@ mod tests {
         assert_eq!(buf.front, 0);
         assert_eq!(buf.shown, Some("C"));
         assert_eq!(buf.pending, None);
+    }
+
+    #[test]
+    fn static_buffer_key_change_isolates_in_flight_slot_and_recovers_alias_uri() {
+        let mut buf = StaticBufferState::<&str>::new();
+        // Load A1 into slot 1 and commit.
+        let _ = buf.plan_update(Some(&"A1"), false, false);
+        assert_eq!(
+            buf.on_load(1, "A1", Some(&"A1")),
+            StaticLoadOutcome::Commit { slot: 1 }
+        );
+        assert_eq!(buf.front, 1);
+
+        // Start in-flight style update A2 into slot 0, then recycle cell key to item B ("B1").
+        let _ = buf.plan_update(Some(&"A2"), false, false);
+        buf.reset_for_key_change();
+        assert_eq!(buf.front, 0);
+        assert_eq!(buf.shown, None);
+        assert_eq!(buf.pending, None);
+
+        // B1 loads into idle slot 1 instead of colliding with in-flight slot 0.
+        match buf.plan_update(Some(&"B1"), false, false) {
+            StaticBufferAction::LoadIntoBack { slot: 1, .. } => {}
+            other => panic!("expected LoadIntoBack(1) on idle slot, got {other:?}"),
+        }
+        // Late completion of A2 on slot 0 is ignored and never commits onto item B.
+        assert_eq!(
+            buf.on_load(0, "A2", Some(&"B1")),
+            StaticLoadOutcome::ReadyOnly
+        );
+        assert_eq!(buf.shown, None);
+        assert_eq!(
+            buf.on_load(1, "B1", Some(&"B1")),
+            StaticLoadOutcome::Commit { slot: 1 }
+        );
+        assert_eq!(buf.front, 1);
+        assert_eq!(buf.shown, Some("B1"));
+
+        // Alias edge case: slot 0 is mid-load for "SHARED" when cell recycles to an item
+        // that also resolves to "SHARED" (`front_same_uri == true`, `ready[0] == false`).
+        let mut alias_buf = StaticBufferState::<&str>::new();
+        let _ = alias_buf.plan_update(Some(&"INIT"), false, false);
+        let _ = alias_buf.on_load(1, "INIT", Some(&"INIT"));
+        let _ = alias_buf.plan_update(Some(&"SHARED"), false, false);
+        alias_buf.reset_for_key_change();
+        assert_eq!(alias_buf.front, 0);
+        match alias_buf.plan_update(Some(&"SHARED"), true, false) {
+            StaticBufferAction::AwaitInFlightBack { slot: 0, .. } => {}
+            other => panic!("expected AwaitInFlightBack(0) for in-flight alias, got {other:?}"),
+        }
+        assert_eq!(
+            alias_buf.on_load(0, "SHARED", Some(&"SHARED")),
+            StaticLoadOutcome::Commit { slot: 0 }
+        );
+        assert_eq!(alias_buf.shown, Some("SHARED"));
     }
 
     #[test]

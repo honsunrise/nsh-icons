@@ -70,9 +70,9 @@ pub use animation::{
     PlaybackHooks, animated_compiled, animated_compiled_with_hooks, animated_frames,
     animated_frames_with_hooks, animated_frames_with_raster, animated_icon, animated_icon_with,
     apply_view_accessibility, hover_compiled, hover_compiled_with, hover_frames,
-    hover_frames_with_raster, hover_icon, hover_icon_with, reactive_svg_view, replay_compiled,
-    replay_frames, scrub_compiled_reactive, scrub_frames, scrub_frames_reactive,
-    scrub_frames_with_hooks, scrub_frames_with_raster,
+    hover_frames_with_raster, hover_icon, hover_icon_with, reactive_keyed_svg_view,
+    reactive_svg_view, replay_compiled, replay_frames, scrub_compiled_reactive, scrub_frames,
+    scrub_frames_reactive, scrub_frames_with_hooks, scrub_frames_with_raster,
 };
 
 #[cfg(all(feature = "nsh", feature = "compiler"))]

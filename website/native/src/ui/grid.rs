@@ -521,7 +521,7 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
                             .get()
                             .is_some_and(|current| state.current() == Some(current))
                 },
-                ui::catalog_image(state, source, animation_item, animation_active, hooks)
+                ui::catalog_image(state, item, source, animation_item, animation_active, hooks)
                     .into_element(),
             )
             .tooltip(ui::text_tooltip_reactive(

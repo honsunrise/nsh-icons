@@ -531,10 +531,10 @@ fn light_table(
                     }
                     let ready = preview_ready.get();
                     let motion = state.motion.get();
-                    // Only Kubai Line variant / cap switches change per-variant animation duration or clip-path supersampling;
-                    // all color, stroke-width, continuous shape slider, and soft/color edits refresh in-place via `bank_rev`.
-                    let _line_variant = (kind == CollectionKind::KubaiLine)
-                        .then(|| (state.line_variant.get(), state.line_shape.get().cap));
+                    // Only Kubai Line `Fill` transitions change per-variant animation duration (or native mask rasterization);
+                    // all presets (`Round`..`Sharp`), continuous shape slider, 4-axis/cap edits, color, and stroke-width refresh in-place via `bank_rev`.
+                    let _line_remount = (kind == CollectionKind::KubaiLine)
+                        .then(|| kubai_line_remount_token(state.line_variant.get()));
                     if !(ready && motion && supports_motion) {
                         return view().into_element();
                     }
@@ -568,6 +568,21 @@ fn light_table(
             move || timeline_scrubber_bar(state, anim_spec, frame_count),
         ))
         .into_element()
+}
+
+/// Remount token for Kubai Line Inspector animations.
+///
+/// On Web (`wasm32`), all SVGs use unified 4× vector supersampling and only `Fill` alters
+/// `record_duration_ms`, so `Outline` / `LineDuo` / `SolidTint` transitions and all Style Engine
+/// presets, sliders, and `LineCap` switches update in-place via `bank_rev` without remounting.
+#[cfg(target_arch = "wasm32")]
+fn kubai_line_remount_token(variant: KubaiLineVariant) -> bool {
+    variant == KubaiLineVariant::Fill
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn kubai_line_remount_token(variant: KubaiLineVariant) -> KubaiLineVariant {
+    variant
 }
 
 /// Coordinates live style updates between the static specimen layer and the in-place
@@ -633,11 +648,11 @@ fn attach_style_refresh_scheduler(
             static_style.set(style);
         }
 
-        // Kubai Line variant / cap switches remount the player via `dynamic`; skip bumping `bank_rev`
-        // so the outgoing player does not rebuild 61 frames twice.
+        // Only remount-triggering Kubai Line variant transitions recreate the player via `dynamic`;
+        // skip bumping `bank_rev` when remounting so the outgoing player does not rebuild 61 frames twice.
         if kind == CollectionKind::KubaiLine
-            && (style.line_variant != prev_style.line_variant
-                || style.line_shape.cap != prev_style.line_shape.cap)
+            && kubai_line_remount_token(style.line_variant)
+                != kubai_line_remount_token(prev_style.line_variant)
         {
             if let Some(prev) = trailing_task.borrow_mut().take() {
                 prev.cancel();

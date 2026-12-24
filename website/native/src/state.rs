@@ -245,6 +245,7 @@ pub struct SiteState {
     pub grid_line_shape: Signal<KubaiLineShape>,
     pub line_shape_apart: Signal<bool>,
     grid_shape_seq: Stored<u64>,
+    grid_shape_last: Stored<Option<nsh_core::time::Instant>>,
     pub motion: Signal<bool>,
     pub repeat_mode: Signal<RepeatMode>,
     pub speed: Signal<f32>,
@@ -302,6 +303,7 @@ impl SiteState {
         let grid_line_shape = signal(options.line_shape);
         let line_shape_apart = signal(false);
         let grid_shape_seq = stored(0_u64);
+        let grid_shape_last = stored(None::<nsh_core::time::Instant>);
         let motion = signal(options.motion);
         let repeat_mode = signal(options.playback.repeat);
         let speed = signal(options.playback.speed);
@@ -488,6 +490,7 @@ impl SiteState {
             grid_line_shape,
             line_shape_apart,
             grid_shape_seq,
+            grid_shape_last,
             motion,
             repeat_mode,
             speed,
@@ -827,6 +830,7 @@ impl SiteState {
 
     pub fn set_line_shape_immediate(self, shape: KubaiLineShape) {
         self.grid_shape_seq.with(|s| *s = s.wrapping_add(1));
+        self.grid_shape_last.replace(Some(nsh_core::time::now()));
         batch(|| {
             self.line_shape.set(shape);
             self.grid_line_shape.set(shape);
@@ -834,13 +838,32 @@ impl SiteState {
     }
 
     pub fn set_line_shape(self, shape: KubaiLineShape) {
+        const GRID_SHAPE_THROTTLE_MS: u64 = 80;
         self.line_shape.set(shape);
         let seq = self.grid_shape_seq.with(|s| {
             *s = s.wrapping_add(1);
             *s
         });
-        set_timeout(Duration::from_millis(65), move || {
-            if self.grid_shape_seq.with(|s| *s) == seq && self.grid_line_shape.get_untracked() != shape {
+        let now = nsh_core::time::now();
+        let throttle = Duration::from_millis(GRID_SHAPE_THROTTLE_MS);
+        let elapsed = self
+            .grid_shape_last
+            .with(|prev| prev.map(|t| now.saturating_duration_since(t)));
+        if elapsed.is_none_or(|d| d >= throttle) {
+            self.grid_shape_last.replace(Some(now));
+            if self.grid_line_shape.get_untracked() != shape {
+                self.grid_line_shape.set(shape);
+            }
+            return;
+        }
+        let remaining = throttle
+            .saturating_sub(elapsed.unwrap_or(Duration::ZERO))
+            .max(Duration::from_millis(16));
+        set_timeout(remaining, move || {
+            if self.grid_shape_seq.with(|s| *s) == seq
+                && self.grid_line_shape.get_untracked() != shape
+            {
+                self.grid_shape_last.replace(Some(nsh_core::time::now()));
                 self.grid_line_shape.set(shape);
             }
         });

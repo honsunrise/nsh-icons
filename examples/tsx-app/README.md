@@ -1,6 +1,6 @@
 # Standalone TSX `nshm` Example
 
-Independent NSH 0.10 TSX application consuming `nsh-icons-core` (`<Icon />`), `nsh-icons-lucide` (`icon("search")`), `nsh-icons-kubai` (`<KubaiIcon />`), and `nsh-icons-tabler` (`icon("home")`).
+Independent NSH 0.11 TSX application consuming `nsh-icons-core` (`<Icon />`), `nsh-icons-lucide` (`icon("search")`), `nsh-icons-kubai` (`<KubaiIcon />`), and `nsh-icons-tabler` (`icon("home")`).
 
 ## Run & Test
 

@@ -339,7 +339,7 @@ fn read_catalog_dep_versions(project_root: &Path) -> HashMap<String, String> {
 
 fn nshm_manifest_source(package_name: &str, core_req: &str) -> String {
     let val = json!({
-        "nsh": ">=0.10",
+        "nsh": ">=0.11",
         "exports": {
             package_name: "tsx/index.ts",
         },
@@ -1010,7 +1010,7 @@ pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, 
     let nsh_dep = if part.is_some() {
         ""
     } else {
-        "nsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }\n\n[dev-dependencies]\nnsh-core = { version = \"0.10.0\", features = [\"svg\"] }\n"
+        "nsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }\n\n[dev-dependencies]\nnsh-core = { version = \"0.11.0\", features = [\"svg\"] }\n"
     };
     let pkg_ver = read_package_version(project_root, package_name);
     let core_ver = read_package_version(project_root, "nsh-icons-core");
@@ -1204,10 +1204,10 @@ default = [\"nsh\"]\n\
 nsh = [\"dep:nsh-core\", \"nsh-icons-core/nsh\"]\n\n\
 [dependencies]\n\
 nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_dep_ver}\", default-features = false }}\n\
-nsh-core = {{ version = \"0.10.0\", features = [\"svg\"], optional = true }}\n\
+nsh-core = {{ version = \"0.11.0\", features = [\"svg\"], optional = true }}\n\
 {dependencies}\n\n\
 [dev-dependencies]\n\
-nsh-core = {{ version = \"0.10.0\", features = [\"svg\"] }}\n",
+nsh-core = {{ version = \"0.11.0\", features = [\"svg\"] }}\n",
         toml_string(package_name),
         toml_string(&format!(
             "{} for NSH: publisher SVG documents and static poses",

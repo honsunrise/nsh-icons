@@ -8,7 +8,7 @@ publish = false
 [workspace]
 
 [dependencies]
-nsh-core = "0.10.0"
+nsh-core = "0.11.0"
 # Inside this repository checkout, depend on the local crates directly.
 # External applications should use the published crates (e.g. `nsh-icons-lucide = "0.1.0"`).
 nsh-icons-core = { path = "../../../crates/nsh-icons-core" }

@@ -15,7 +15,7 @@
 
 ---
 
-**nsh-icons** is an offline, native icon library ecosystem for [Native Shell (NSH)](https://nsh.dev/) (`>=0.10`), shipping **267 audited open icon sets** (**475,609 icons**, including **11,108 animated icons across 13 sets**) as standalone Rust crates and `nshm` modules, paired with a lazy-loaded NSH WebAssembly catalog.
+**nsh-icons** is an offline, native icon library ecosystem for [Native Shell (NSH)](https://nsh.dev/) (`>=0.11`), shipping **267 audited open icon sets** (**475,609 icons**, including **11,108 animated icons across 13 sets**) as standalone Rust crates and `nshm` modules, paired with a lazy-loaded NSH WebAssembly catalog.
 
 - **Zero runtime dependencies** — Original upstream SVGs are embedded at compile time; no network fetches, asset registration, or JS icon bundles.
 - **Unified API across all 267 sets** — Every icon set supports the same `nsh-icons-core` `<Icon icon={icon("...")} />` interface in TSX and `COLLECTION.icon("...")` lookup across all 264 standard SVG collections.
@@ -70,7 +70,7 @@ Runnable standalone project: [`examples/tsx-app`](examples/tsx-app/README.md).
 
 ```toml
 [dependencies]
-nsh-core = "0.10.1"
+nsh-core = "0.11.0"
 nsh-icons-core = "0.2.1"
 nsh-icons-lucide = "0.2.0"
 nsh-icons-kubai = "0.2.0"
@@ -128,10 +128,10 @@ The [`website/`](website/) app is an NSH Rust/WebAssembly catalog showcasing all
 
 ### Run locally
 
-Requires NSH `0.10.0`, `wasm32-unknown-unknown`, and LLVM `clang` / `llvm-ar`:
+Requires NSH `0.11.0`, `wasm32-unknown-unknown`, and LLVM `clang` / `llvm-ar`:
 
 ```sh
-NSH_VERSION=v0.10.0 curl -fsSL https://nsh.dev/install.sh | sh
+NSH_VERSION=v0.11.0 curl -fsSL https://nsh.dev/install.sh | sh
 rustup target add wasm32-unknown-unknown
 
 export CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_RELEASE_DEBUG=0

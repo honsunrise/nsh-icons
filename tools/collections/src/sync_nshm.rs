@@ -1,4 +1,4 @@
-//! Syncs NSH 0.10 `nshm`, flattened `collections/licenses/<prefix>.txt`,
+//! Syncs NSH 0.11 `nshm`, flattened `collections/licenses/<prefix>.txt`,
 //! and simplified SPDX license upgrades across checked-in collection packages.
 
 use std::collections::HashMap;
@@ -40,7 +40,7 @@ fn nshm_module_source(package_name: &str) -> String {
 
 fn nshm_manifest_source(package_name: &str) -> String {
     let val = json!({
-        "nsh": ">=0.10",
+        "nsh": ">=0.11",
         "exports": {
             package_name: "tsx/index.ts",
         },
@@ -59,31 +59,36 @@ fn nshm_tsx_source(col: &Value, count: u64) -> String {
     let author = col["author"].as_str().unwrap_or("");
     let license = col["license"].as_str().unwrap_or("");
     format!(
-        "// Generated NSH module (nshm) entry for `{prefix}`.\n\
-// Usage:\n\
-//   import {{ Icon }} from \"nsh-icons-core\";\n\
-//   import {{ icon }} from \"nsh-icons-{prefix}\";\n\
-//   <Icon icon={{icon(\"home\")}} size={{20}} class=\"text-foreground\" />\n\
-\n\
-export const prefix = {} as const;\n\
-\n\
-export const meta = {{\n\
-  prefix: {},\n\
-  name: {},\n\
-  author: {},\n\
-  license: {},\n\
-  count: {count},\n\
-}} as const;\n\
-\n\
-/** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */\n\
-export function icon(name: string): string {{\n\
-  return `nsh-icon://${{prefix}}/${{name}}`;\n\
-}}\n",
+        concat!(
+            "// Generated NSH module (nshm) entry for `{}`.\n",
+            "// Usage:\n",
+            "//   import {{ Icon }} from \"nsh-icons-core\";\n",
+            "//   import {{ icon }} from \"nsh-icons-{}\";\n",
+            "//   <Icon icon={{icon(\"home\")}} size={{20}} class=\"text-foreground\" />\n",
+            "\n",
+            "export const prefix = {} as const;\n",
+            "\n",
+            "export const meta = {{\n",
+            "  prefix: {},\n",
+            "  name: {},\n",
+            "  author: {},\n",
+            "  license: {},\n",
+            "  count: {count},\n",
+            "}} as const;\n",
+            "\n",
+            "/** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */\n",
+            "export function icon(name: string): string {{\n",
+            "  return `nsh-icon://${{prefix}}/${{name}}`;\n",
+            "}}\n",
+        ),
+        prefix,
+        prefix,
         serde_json::to_string(prefix).unwrap(),
         serde_json::to_string(prefix).unwrap(),
         serde_json::to_string(name).unwrap(),
         serde_json::to_string(author).unwrap(),
         serde_json::to_string(license).unwrap(),
+        count = count,
     )
 }
 
@@ -245,21 +250,21 @@ pub fn run_cli(_args: &[String], project_root: &Path) -> Result<(), String> {
                 cargo = nsh_opt_re
                     .replace(
                         &cargo,
-                        "nsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }",
+                        "nsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }",
                     )
                     .into_owned();
                 if !cargo.contains(
-                    "nsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }",
+                    "nsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }",
                 ) {
                     cargo = cargo.replace(
                         "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\n",
-                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\nnsh-core = { version = \"0.10.0\", features = [\"svg\"], optional = true }\n",
+                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\nnsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }\n",
                     );
                 }
                 cargo = nsh_dev_re
                     .replace(
                         &cargo,
-                        "nsh-core = { version = \"0.10.0\", features = [\"svg\"] }",
+                        "nsh-core = { version = \"0.11.0\", features = [\"svg\"] }",
                     )
                     .into_owned();
             }

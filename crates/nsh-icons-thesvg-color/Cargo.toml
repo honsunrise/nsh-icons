@@ -14,7 +14,7 @@ nsh = ["dep:nsh-core", "nsh-icons-core/nsh"]
 
 [dependencies]
 nsh-icons-core = { path = "../nsh-icons-core", version = "0.2.0", default-features = false }
-nsh-core = { version = "0.10.0", features = ["svg"], optional = true }
+nsh-core = { version = "0.11.0", features = ["svg"], optional = true }
 nsh-icons-thesvg-color-part1 = { path = "../nsh-icons-thesvg-color-part1", version = "0.2.0", default-features = false }
 nsh-icons-thesvg-color-part2 = { path = "../nsh-icons-thesvg-color-part2", version = "0.2.0", default-features = false }
 nsh-icons-thesvg-color-part3 = { path = "../nsh-icons-thesvg-color-part3", version = "0.2.0", default-features = false }
@@ -22,4 +22,4 @@ nsh-icons-thesvg-color-part4 = { path = "../nsh-icons-thesvg-color-part4", versi
 nsh-icons-thesvg-color-part5 = { path = "../nsh-icons-thesvg-color-part5", version = "0.2.0", default-features = false }
 
 [dev-dependencies]
-nsh-core = { version = "0.10.0", features = ["svg"] }
+nsh-core = { version = "0.11.0", features = ["svg"] }

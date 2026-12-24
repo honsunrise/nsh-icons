@@ -989,6 +989,7 @@ pub struct PreviewStyle {
 }
 
 impl PreviewStyle {
+    #[cfg(test)]
     pub fn grid(ink: [u8; 3], dark_mode: bool) -> Self {
         Self::grid_with_line(
             ink,

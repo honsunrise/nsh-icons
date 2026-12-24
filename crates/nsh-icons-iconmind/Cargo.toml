@@ -14,9 +14,9 @@ nsh = ["dep:nsh-core", "nsh-icons-core/nsh"]
 
 [dependencies]
 nsh-icons-core = { path = "../nsh-icons-core", version = "0.2.0", default-features = false }
-nsh-core = { version = "0.10.0", features = ["svg"], optional = true }
+nsh-core = { version = "0.11.0", features = ["svg"], optional = true }
 nsh-icons-iconmind-part1 = { path = "../nsh-icons-iconmind-part1", version = "0.2.0", default-features = false }
 nsh-icons-iconmind-part2 = { path = "../nsh-icons-iconmind-part2", version = "0.2.0", default-features = false }
 
 [dev-dependencies]
-nsh-core = { version = "0.10.0", features = ["svg"] }
+nsh-core = { version = "0.11.0", features = ["svg"] }

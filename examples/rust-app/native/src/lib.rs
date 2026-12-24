@@ -1,4 +1,4 @@
-//! Standalone NSH 0.10 Rust example consuming `nsh-icons-core`,
+//! Standalone NSH 0.11 Rust example consuming `nsh-icons-core`,
 //! `nsh-icons-lucide`, `nsh-icons-kubai`, and `nsh-icons-tabler`.
 
 use nsh_core::prelude::*;

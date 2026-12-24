@@ -21,7 +21,7 @@ In TSX apps, every Kubai style works with both the unified `nsh-icons-core` `<Ic
 ```toml
 [dependencies]
 nsh-icons-kubai = "0.2.1"
-nsh-core = "0.10.1"
+nsh-core = "0.11.0"
 ```
 
 The adapter uses the crates.io release of `nsh-core`. Use the same Cargo source and compatible version in the consumer so both crates share the NSH element types. To target an incompatible NSH version, disable the `nsh` feature and pass `data_uri(&Icon::Folder.svg(style))` to that version's `image()` instead.

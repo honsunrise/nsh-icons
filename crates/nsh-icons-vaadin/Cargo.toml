@@ -1,6 +1,6 @@
 [package]
 name = "nsh-icons-vaadin"
-version = "0.2.2"
+version = "0.2.3"
 edition = "2024"
 description = "Vaadin Icons for NSH: publisher SVG documents and static poses"
 license = "MIT AND CC-BY-4.0"

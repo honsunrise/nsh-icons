@@ -122,9 +122,9 @@
     },
     "carbon": {
       "repository": "https://github.com/carbon-design-system/carbon",
-      "revision": "b676983f4e0ae6be892301676ffdafae900d7f9f",
-      "recipeSha256": "6689e471c28c60d8897ed423e096059424fb774aa9eeb144287b266d4fbcd07f",
-      "snapshotSha256": "13f481d48b555096b05b7e9c9277d69f46f6c116203e8adfcfd33b67c689ed3d",
+      "revision": "ea5518fc152ca5574fcbcf456fe51b35eb337faa",
+      "recipeSha256": "ca5911ba9804636006e0cf4ef0d9543af1370d981f7a8ea0184ef081436f52e1",
+      "snapshotSha256": "d13e7313c1f146d3b113fdfc67c8b2806b701b6f30d7c72c22490f610aa3dfad",
       "icons": 2781
     },
     "catppuccin": {
@@ -500,9 +500,9 @@
     },
     "flag": {
       "repository": "https://github.com/lipis/flag-icons",
-      "revision": "0b7f5e045459dcbe10dcfa81cd8d4a03d47f3499",
-      "recipeSha256": "24e9978c30bb3b355b9eeee46312918d6732512e6b6ab8f1f88c206960b285fe",
-      "snapshotSha256": "3b1516cfcbd52eef8aa660c96c581c4befeea381adccad82596db918e178b043",
+      "revision": "a5c42303493da4afb43613011795c7910e115e0e",
+      "recipeSha256": "3b3e660d38df720978c05fdd4c4cd4b4ff00d05a895c801ef088f5a64a83a5ba",
+      "snapshotSha256": "8ae2a79ef5c9b0e1f6c3adef14dfaf57fd0ad314fc69b1640f93d998bff71368",
       "icons": 278
     },
     "flagpack": {
@@ -710,9 +710,9 @@
     },
     "heroicons-animated": {
       "repository": "https://github.com/Aniket-508/heroicons-animated",
-      "revision": "9cd1582c91ebc7fa8a8ac18612ab376a4adca593",
-      "recipeSha256": "2aaa52244983f34660e6709fd7885497c1835ec6c50426a77c0e02d96b217eae",
-      "snapshotSha256": "49082ecd425809677c89d5328a830a61af3ec3be16cf6292a7f45846b28fb463",
+      "revision": "9530923ed7ba015d0e8eb270cf5a54c54f06eeb4",
+      "recipeSha256": "bf05a94b916f154022adc523d92061e0dae136dd4f09906324adee4bdc6b2bd7",
+      "snapshotSha256": "63f87639cff5262d7c5b6606e206eba91b1417fab9cf7a2f738f5bb775c7ab6f",
       "icons": 316
     },
     "heroicons-outline": {
@@ -906,9 +906,9 @@
     },
     "lucide": {
       "repository": "https://github.com/lucide-icons/lucide",
-      "revision": "92e9f3192b35c5ef10375626234e68bf29afde52",
-      "recipeSha256": "8b41cd7f8cb868b388ab14af719e866587a86cb338f030acdada0d4afff12f47",
-      "snapshotSha256": "4581349e689d7bc7feccce2521a531b334efb9a4b9cfb2ad8714bd1af3634fdf",
+      "revision": "d12716834ef2abe45c351e72f023ab69b6738fe2",
+      "recipeSha256": "bc37172e7443f9b917539ffcac1c796c3ed52bde8199a417160c5ddd6ceddab2",
+      "snapshotSha256": "f04702721403aeb4f9cdfd863af1126b63afb2d582b587d05ab2df85ac3b8c1b",
       "icons": 2212
     },
     "lucide-animated": {
@@ -1592,9 +1592,9 @@
     },
     "vaadin": {
       "repository": "https://github.com/vaadin/web-components",
-      "revision": "69883f3993f1ac7e405e37ad6719adaa6b711c21",
-      "recipeSha256": "822a55d89e03a3f360c10c27d050280001018185294bce05158c8f68e50300f4",
-      "snapshotSha256": "21acd32ac1aec58847d46a6f52bfb99942ae23a1edf62e03149c337adc0c0031",
+      "revision": "e1bba5bcb450a1eaa3865753d92ef520c47e07ad",
+      "recipeSha256": "ca15b0ac11be74abc364cbc7513331bd91ac0e85cfaf32fdf2fcf56b950b506e",
+      "snapshotSha256": "3dccb7c02829b4dadb0379d85098db80b8c5de4cdc8b7a3ef2eb0b003e6a969b",
       "icons": 636
     },
     "vadivam": {

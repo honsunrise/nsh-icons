@@ -579,7 +579,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/carbon-design-system/carbon",
-        "revision": "b676983f4e0ae6be892301676ffdafae900d7f9f"
+        "revision": "ea5518fc152ca5574fcbcf456fe51b35eb337faa"
       },
       "assets": [
         {
@@ -4193,7 +4193,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/lipis/flag-icons",
-        "revision": "0b7f5e045459dcbe10dcfa81cd8d4a03d47f3499"
+        "revision": "a5c42303493da4afb43613011795c7910e115e0e"
       },
       "assets": [
         {
@@ -4212,7 +4212,7 @@
         "tags": [
           "Uses Stroke"
         ],
-        "version": "7.9.0"
+        "version": "7.10.0"
       }
     },
     "flagpack": {
@@ -5231,7 +5231,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Aniket-508/heroicons-animated",
-        "revision": "9cd1582c91ebc7fa8a8ac18612ab376a4adca593"
+        "revision": "9530923ed7ba015d0e8eb270cf5a54c54f06eeb4"
       },
       "assets": [
         {
@@ -6537,7 +6537,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/lucide-icons/lucide",
-        "revision": "92e9f3192b35c5ef10375626234e68bf29afde52"
+        "revision": "d12716834ef2abe45c351e72f023ab69b6738fe2"
       },
       "assets": [
         {
@@ -9843,7 +9843,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/vaadin/web-components",
-        "revision": "69883f3993f1ac7e405e37ad6719adaa6b711c21"
+        "revision": "e1bba5bcb450a1eaa3865753d92ef520c47e07ad"
       },
       "assets": [
         {

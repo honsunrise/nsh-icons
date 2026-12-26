@@ -1,4 +1,5 @@
 //! Regression for clipped/nested highlight filters in the actual NSH SVG renderer.
+#![cfg(feature = "data")]
 use nsh_icons_kubai::{Icon, IconStyle, Variant};
 
 #[test]

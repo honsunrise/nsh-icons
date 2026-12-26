@@ -182,7 +182,7 @@ pub fn line_animated_icon(
     let spec = AnimationSpec::new(mode, 61);
     let rest_svg = name.svg(style);
     let raster =
-        nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask_for_variant(style.variant);
+        nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask_for_style(style);
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
     animated_frames_with_raster(
         initial,
@@ -213,7 +213,7 @@ pub fn line_hover_icon(name: line::Icon, style: line::IconStyle) -> View {
     let spec = AnimationSpec::new(mode, 61);
     let rest_svg = name.svg(style);
     let raster =
-        nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask_for_variant(style.variant);
+        nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask_for_style(style);
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
     hover_frames_with_raster(initial, raster, spec, move || {
         name.frames(style)
@@ -270,7 +270,12 @@ pub fn KubaiIcon(props: KubaiIconProps) -> impl IntoElement {
         }
         let markup = glyph.svg(style);
         let raster = nsh_icons_core::needs_raster_supersample(&markup);
-        nsh_icons_core::render_svg_view(ImageSrc::from(crate::data_uri(&markup)), raster, size, label)
+        nsh_icons_core::render_svg_view(
+            ImageSrc::from(crate::data_uri(&markup)),
+            raster,
+            size,
+            label,
+        )
     })
 }
 
@@ -324,7 +329,12 @@ pub fn KubaiDuotoneIcon(props: KubaiDuotoneIconProps) -> impl IntoElement {
         }
         let markup = glyph.svg(style);
         let raster = nsh_icons_core::needs_raster_supersample(&markup);
-        nsh_icons_core::render_svg_view(ImageSrc::from(crate::data_uri(&markup)), raster, size, label)
+        nsh_icons_core::render_svg_view(
+            ImageSrc::from(crate::data_uri(&markup)),
+            raster,
+            size,
+            label,
+        )
     })
 }
 
@@ -422,7 +432,8 @@ pub fn KubaiLineIcon(props: KubaiLineIconProps) -> impl IntoElement {
             axis_overridden = true;
         }
         if axis_overridden {
-            style.shape = line::LineShape::new(custom.corner, custom.smooth, custom.space, custom.cap);
+            style.shape =
+                line::LineShape::new(custom.corner, custom.smooth, custom.space, custom.cap);
         }
         let size = props.size.get();
         let label = props.label.get();
@@ -433,6 +444,11 @@ pub fn KubaiLineIcon(props: KubaiLineIconProps) -> impl IntoElement {
         }
         let markup = glyph.svg(style);
         let raster = nsh_icons_core::needs_raster_supersample(&markup);
-        nsh_icons_core::render_svg_view(ImageSrc::from(crate::data_uri(&markup)), raster, size, label)
+        nsh_icons_core::render_svg_view(
+            ImageSrc::from(crate::data_uri(&markup)),
+            raster,
+            size,
+            label,
+        )
     })
 }

@@ -1,4 +1,5 @@
 //! Catalog data and selection bindings for the application's continuous grid.
+use super::chrome_icons::Lucide;
 use super::components as ui;
 use super::thumbnails::{Thumbnail, Thumbnails};
 use crate::{
@@ -8,16 +9,18 @@ use crate::{
     store::CollectionKind,
     theme,
 };
-use nsh_icons_kubai::line::LineShape;
 use nsh_core::prelude::*;
-use super::chrome_icons::Lucide;
+use nsh_icons_kubai::line::LineShape;
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
     time::Duration,
 };
 
+const MAX_COLD_STYLE_TILES_PER_FRAME: usize = 10;
+
 pub fn grid(state: SiteState) -> AnyElement {
+    let grid_owner = Owner::current();
     let catalog = element_ref();
     let empty_seen = stored(false);
     let thumbnails = Rc::new(RefCell::new(Thumbnails::default()));
@@ -30,6 +33,36 @@ pub fn grid(state: SiteState) -> AnyElement {
         let byte = |channel: f32| (channel.clamp(0.0, 1.0) * 255.0).round() as u8;
         [byte(rgb.r), byte(rgb.g), byte(rgb.b)]
     });
+    let first_pos = Rc::new(Cell::new(None::<Position>));
+    let pos_for_feed = Rc::clone(&first_pos);
+    let feed_seq = Rc::new(Cell::new(0_u64));
+    let cell_feed_rev = computed(move || {
+        let _len = state.filtered.with(Vec::len);
+        // Bring VirtualList's row-move memo up to date under `grid`'s permanent owner
+        // so trailing `index >= count` cell owners are disposed before notifying live cells
+        // (avoiding `DisposedRun` unwind traps on `wasm32` `panic = "abort"`).
+        if let Some(pos) = pos_for_feed.get() {
+            let _ = untracked(|| pos.count());
+        }
+        let next = feed_seq.get().wrapping_add(1);
+        feed_seq.set(next);
+        next
+    });
+
+    let bake_tick = signal(0_u64);
+    let bake_budget = Rc::new(Cell::new(0_usize));
+    let bake_raf_armed = Rc::new(Cell::new(false));
+    let budget_for_epoch = Rc::clone(&bake_budget);
+    let style_epoch = computed(move || {
+        let env = (
+            dark(),
+            state.line_variant.get(),
+            state.grid_line_shape.get(),
+        );
+        budget_for_epoch.set(0);
+        env
+    });
+
     // Filter changes reset the list; opening/closing detail does not touch it.
     effect(move || {
         let _filters = (
@@ -69,22 +102,42 @@ pub fn grid(state: SiteState) -> AnyElement {
             ui::catalog_flow(
                 move || state.filtered.with(Vec::len),
                 move |at| {
+                    first_pos.set(Some(at));
+                    let row_owner = Owner::current();
                     let item = computed(move || {
-                        state.filtered.with(|items| items.get(at.index()).copied())
+                        let _rev = cell_feed_rev.get();
+                        if !row_owner.is_live() {
+                            return None;
+                        }
+                        let idx = at.index();
+                        if !row_owner.is_live() {
+                            return None;
+                        }
+                        untracked(|| state.filtered.with(|items| items.get(idx).copied()))
                     });
                     let thumbnails = Rc::clone(&thumbnails);
+                    let bake_budget = Rc::clone(&bake_budget);
+                    let bake_raf_armed = Rc::clone(&bake_raf_armed);
+                    let last_ready = Rc::new(RefCell::new(None::<(Item, Thumbnail)>));
                     let source = computed(move || {
-                        let Some(current) = item.get() else {
+                        if !row_owner.is_live() {
+                            return Thumbnail::pending();
+                        }
+                        let Some(current) = item.try_get().flatten() else {
+                            *last_ready.borrow_mut() = None;
                             return Thumbnail::pending();
                         };
+                        if !row_owner.is_live() {
+                            return Thumbnail::pending();
+                        }
                         let ink_rgb = ink.get();
-                        let dark_mode = dark();
-                        let (line_variant, line_shape) =
-                            if current.library.kind() == CollectionKind::KubaiLine {
-                                (state.line_variant.get(), state.grid_line_shape.get())
-                            } else {
-                                (KubaiLineVariant::Outline, LineShape::ROUND)
-                            };
+                        let (dark_mode, cur_line_variant, cur_line_shape) = style_epoch.get();
+                        let is_kubai_line = current.library.kind() == CollectionKind::KubaiLine;
+                        let (line_variant, line_shape) = if is_kubai_line {
+                            (cur_line_variant, cur_line_shape)
+                        } else {
+                            (KubaiLineVariant::Outline, LineShape::ROUND)
+                        };
                         // Cache hits skip fast-scroll deferral and avoid subscribing to `chunk_rev`.
                         if let Some(cached) = thumbnails.borrow_mut().get_cached(
                             current,
@@ -93,31 +146,67 @@ pub fn grid(state: SiteState) -> AnyElement {
                             line_variant,
                             line_shape,
                         ) {
+                            *last_ready.borrow_mut() = Some((current, cached.clone()));
                             return cached;
                         }
                         if fast_scrolling.get() {
-                            return Thumbnail::pending();
+                            return last_ready
+                                .borrow()
+                                .as_ref()
+                                .filter(|(prev_it, _)| *prev_it == current)
+                                .map(|(_, prev_th)| prev_th.clone())
+                                .unwrap_or_else(Thumbnail::pending);
+                        }
+                        // Budget cold in-place style transitions across VSync frames (~10 tiles/frame)
+                        // while keeping each tile's previous SVG crisp on screen.
+                        if is_kubai_line {
+                            let prev_same = last_ready
+                                .borrow()
+                                .as_ref()
+                                .filter(|(prev_it, _)| *prev_it == current)
+                                .map(|(_, prev_th)| prev_th.clone());
+                            if let Some(prev_thumb) = prev_same {
+                                let used = bake_budget.get();
+                                if used >= MAX_COLD_STYLE_TILES_PER_FRAME {
+                                    let _ = bake_tick.get();
+                                    if !bake_raf_armed.replace(true) {
+                                        let budget_cb = Rc::clone(&bake_budget);
+                                        let armed_cb = Rc::clone(&bake_raf_armed);
+                                        grid_owner.run(|| {
+                                            request_animation_frame(move |_| {
+                                                armed_cb.set(false);
+                                                budget_cb.set(0);
+                                                if let Some(cur) = untracked(|| bake_tick.try_get())
+                                                {
+                                                    let _ = bake_tick.try_set(cur.wrapping_add(1));
+                                                }
+                                            });
+                                        });
+                                    }
+                                    return prev_thumb;
+                                }
+                                bake_budget.set(used + 1);
+                            }
                         }
                         let _chk = state.store.chunk_rev.get();
-                        thumbnails.borrow_mut().render_or_fetch(
+                        let rendered = thumbnails.borrow_mut().render_or_fetch(
                             state.store,
                             current,
                             ink_rgb,
                             dark_mode,
                             line_variant,
                             line_shape,
-                        )
+                        );
+                        if rendered.ready {
+                            *last_ready.borrow_mut() = Some((current, rendered.clone()));
+                        }
+                        rendered
                     });
-                    tile(state, item, source)
+                    tile(state, row_owner, item, source)
                 },
             )
             .test_id("icon-grid")
             .element_ref(&catalog)
-            .keys(move || {
-                state
-                    .filtered
-                    .with(|items| items.iter().map(|item| item.key()).collect::<Vec<_>>())
-            })
             .on_scroll(move |event: &ScrollEvent| {
                 state.catalog_scroll.replace(event.offset);
                 let prev_y = last_scroll_y.with(|y| {
@@ -305,7 +394,12 @@ fn loading_state(library: Library) -> AnyElement {
 /// across dozens of cards do not trigger redundant `FrameBank` builds.
 const HOVER_INTENT_DELAY_MS: u64 = 45;
 
-fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> AnyElement {
+fn tile(
+    state: SiteState,
+    tile_owner: Owner,
+    item: Memo<Option<Item>>,
+    source: Memo<Thumbnail>,
+) -> AnyElement {
     // Separate pointer presence from mounted player identity so:
     // - Hover triggers animation after a short intent delay (or immediately if already mounted).
     // - Leaving while a ready animation is mounted lets it finish smoothly at 1× speed to its
@@ -316,10 +410,24 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
     let mounted = signal(None::<Item>);
     let player_visible = signal(false);
     let player_settled = signal(0_u64);
-    let last_item = Rc::new(Cell::new(item.get_untracked()));
-    let tile_owner = Owner::current();
+    let last_item = Rc::new(Cell::new(untracked(|| item.try_get()).flatten()));
     let hover_seq = Rc::new(Cell::new(0_u64));
     let hover_timer: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
+
+    let live_item = move || -> Option<Item> {
+        if !tile_owner.is_live() {
+            return None;
+        }
+        let cur = item.try_get().flatten();
+        if tile_owner.is_live() { cur } else { None }
+    };
+    let live_item_untracked = move || -> Option<Item> {
+        if !tile_owner.is_live() {
+            return None;
+        }
+        let cur = untracked(|| item.try_get()).flatten();
+        if tile_owner.is_live() { cur } else { None }
+    };
 
     let hooks = nsh_icons_core::animation::PlaybackHooks {
         visible: player_visible,
@@ -342,13 +450,16 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
         let hover_timer = Rc::clone(&hover_timer);
         let cancel_hover_timer = cancel_hover_timer.clone();
         move |it: Item| {
+            if !tile_owner.is_live() {
+                return;
+            }
             cancel_hover_timer();
-            pointer_inside.set(true);
+            let _ = pointer_inside.try_set(true);
             let modal_inspect = state.inspect.get_untracked() && !crate::state::docked_inspector();
             if reduce_motion() || modal_inspect {
                 return;
             }
-            if mounted.get_untracked() == Some(it) {
+            if untracked(|| mounted.try_get()).flatten() == Some(it) {
                 return;
             }
             let seq = hover_seq.get();
@@ -357,10 +468,13 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
             let handle = tile_owner.run(|| {
                 set_timeout(Duration::from_millis(HOVER_INTENT_DELAY_MS), move || {
                     let _ = timer_cb.borrow_mut().take();
-                    if seq_cb.get() != seq || !pointer_inside.get_untracked() {
+                    if !tile_owner.is_live()
+                        || seq_cb.get() != seq
+                        || untracked(|| pointer_inside.try_get()) != Some(true)
+                    {
                         return;
                     }
-                    if item.get_untracked() != Some(it) {
+                    if live_item_untracked() != Some(it) {
                         return;
                     }
                     let modal_inspect =
@@ -371,8 +485,8 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
                     if let Some(mcid) = it.kubai_motion_chunk_id() {
                         let _ = state.store.get_or_fetch_motion_chunk(it.library.0, mcid);
                     }
-                    if mounted.get_untracked() != Some(it) {
-                        mounted.set(Some(it));
+                    if untracked(|| mounted.try_get()).flatten() != Some(it) {
+                        let _ = mounted.try_set(Some(it));
                     }
                 })
             });
@@ -383,48 +497,64 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
     {
         let cancel_hover_timer = cancel_hover_timer.clone();
         effect(move || {
+            if !tile_owner.is_live() {
+                return;
+            }
             let modal_inspect = state.inspect.get() && !crate::state::docked_inspector();
             let suppressed = modal_inspect || reduce_motion();
-            if !suppressed {
+            if !suppressed || !tile_owner.is_live() {
                 return;
             }
             cancel_hover_timer();
-            let clear_pointer = modal_inspect && pointer_inside.get_untracked();
-            let clear_player = mounted.get_untracked().is_some() || player_visible.get_untracked();
+            let clear_pointer =
+                modal_inspect && untracked(|| pointer_inside.try_get()) == Some(true);
+            let clear_player = untracked(|| mounted.try_get()).flatten().is_some()
+                || untracked(|| player_visible.try_get()) == Some(true);
             if clear_pointer || clear_player {
                 batch(|| {
                     if clear_pointer {
-                        pointer_inside.set(false);
+                        let _ = pointer_inside.try_set(false);
                     }
-                    if player_visible.get_untracked() {
-                        player_visible.set(false);
+                    if untracked(|| player_visible.try_get()) == Some(true) {
+                        let _ = player_visible.try_set(false);
                     }
-                    if mounted.get_untracked().is_some() {
-                        mounted.set(None);
+                    if untracked(|| mounted.try_get()).flatten().is_some() {
+                        let _ = mounted.try_set(None);
                     }
                 });
             }
         });
     }
 
-    let last_dark = Rc::new(Cell::new(dark()));
+    let player_env = move || {
+        let is_kubai_line =
+            live_item().is_some_and(|it| it.library.kind() == CollectionKind::KubaiLine);
+        let line_env =
+            is_kubai_line.then(|| (state.line_variant.get(), state.grid_line_shape.get()));
+        (dark(), line_env)
+    };
+    let last_env = Rc::new(RefCell::new(untracked(&player_env)));
     effect(move || {
-        let cur_dark = dark();
-        if cur_dark == last_dark.get() {
+        if !tile_owner.is_live() {
             return;
         }
-        last_dark.set(cur_dark);
-        // Theme flips rebuild `catalog_image`'s dynamic player; clear `mounted` when the
-        // pointer already left so an interrupted settle never leaves an inactive player mounted.
-        if !pointer_inside.get_untracked()
-            && (mounted.get_untracked().is_some() || player_visible.get_untracked())
+        let cur_env = player_env();
+        if !tile_owner.is_live() || *last_env.borrow() == cur_env {
+            return;
+        }
+        *last_env.borrow_mut() = cur_env;
+        // Theme or Kubai Line style flips rebuild `catalog_image`'s dynamic player; clear `mounted`
+        // when the pointer already left so an interrupted settle never leaves an inactive player mounted.
+        if untracked(|| pointer_inside.try_get()) != Some(true)
+            && (untracked(|| mounted.try_get()).flatten().is_some()
+                || untracked(|| player_visible.try_get()) == Some(true))
         {
             batch(|| {
-                if player_visible.get_untracked() {
-                    player_visible.set(false);
+                if untracked(|| player_visible.try_get()) == Some(true) {
+                    let _ = player_visible.try_set(false);
                 }
-                if mounted.get_untracked().is_some() {
-                    mounted.set(None);
+                if untracked(|| mounted.try_get()).flatten().is_some() {
+                    let _ = mounted.try_set(None);
                 }
             });
         }
@@ -434,21 +564,24 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
         let cancel_hover_timer = cancel_hover_timer.clone();
         let trigger_hover = trigger_hover.clone();
         effect(move || {
-            let current = item.get();
-            if current == last_item.get() {
+            if !tile_owner.is_live() {
+                return;
+            }
+            let current = live_item();
+            if !tile_owner.is_live() || current == last_item.get() {
                 return;
             }
             last_item.set(current);
             cancel_hover_timer();
             batch(|| {
-                if player_visible.get_untracked() {
-                    player_visible.set(false);
+                if untracked(|| player_visible.try_get()) == Some(true) {
+                    let _ = player_visible.try_set(false);
                 }
-                if mounted.get_untracked().is_some() {
-                    mounted.set(None);
+                if untracked(|| mounted.try_get()).flatten().is_some() {
+                    let _ = mounted.try_set(None);
                 }
             });
-            if pointer_inside.get_untracked() {
+            if untracked(|| pointer_inside.try_get()) == Some(true) {
                 if let Some(it) = current.filter(|c| c.supports_motion()) {
                     trigger_hover(it);
                 }
@@ -457,32 +590,46 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
     }
 
     effect(move || {
-        if player_settled.get() == 0 {
+        if !tile_owner.is_live() || player_settled.try_get().unwrap_or(0) == 0 {
             return;
         }
-        if !pointer_inside.get_untracked() && mounted.get_untracked().is_some() {
+        if untracked(|| pointer_inside.try_get()) != Some(true)
+            && untracked(|| mounted.try_get()).flatten().is_some()
+        {
             batch(|| {
-                if player_visible.get_untracked() {
-                    player_visible.set(false);
+                if untracked(|| player_visible.try_get()) == Some(true) {
+                    let _ = player_visible.try_set(false);
                 }
-                mounted.set(None);
+                let _ = mounted.try_set(None);
             });
         }
     });
 
     let animation_item = computed(move || {
-        let current = item.get().filter(|c| c.supports_motion())?;
+        let current = live_item().filter(|c| c.supports_motion())?;
         let modal_inspect = state.inspect.get() && !crate::state::docked_inspector();
-        if reduce_motion() || modal_inspect || mounted.get() != Some(current) {
+        if !tile_owner.is_live()
+            || reduce_motion()
+            || modal_inspect
+            || mounted.try_get().flatten() != Some(current)
+        {
             return None;
         }
         Some(current)
     });
     let animation_active = computed(move || {
-        let Some(current) = animation_item.get() else {
+        if !tile_owner.is_live() {
+            return false;
+        }
+        let Some(current) = animation_item.try_get().flatten() else {
             return false;
         };
-        pointer_inside.get() && item.get() == Some(current)
+        tile_owner.is_live()
+            && pointer_inside.try_get() == Some(true)
+            && live_item() == Some(current)
+    });
+    let tile_selected = computed(move || {
+        state.inspect.get() && live_item().is_some_and(|current| state.current() == Some(current))
     });
 
     view()
@@ -491,41 +638,42 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
         .on_mouse_enter({
             let cancel_hover_timer = cancel_hover_timer.clone();
             move |_: &MouseEvent| {
-                let Some(it) = item.get_untracked().filter(|c| c.supports_motion()) else {
+                if !tile_owner.is_live() {
+                    return;
+                }
+                let Some(it) = live_item_untracked().filter(|c| c.supports_motion()) else {
                     cancel_hover_timer();
-                    pointer_inside.set(true);
+                    let _ = pointer_inside.try_set(true);
                     return;
                 };
                 trigger_hover(it);
             }
         })
         .on_mouse_leave(move |_: &MouseEvent| {
+            if !tile_owner.is_live() {
+                return;
+            }
             cancel_hover_timer();
-            if pointer_inside.get_untracked() {
-                pointer_inside.set(false);
+            if untracked(|| pointer_inside.try_get()) == Some(true) {
+                let _ = pointer_inside.try_set(false);
             }
             // Cancel mount only if payload/motion chunks had not finished downloading yet;
             // once ready, keep the player mounted until it finishes playing to the static pose.
-            if let Some(it) = mounted.get_untracked() {
+            if let Some(it) = untracked(|| mounted.try_get()).flatten() {
                 if !it.is_preview_ready(state.store, true) {
-                    mounted.set(None);
+                    let _ = mounted.try_set(None);
                 }
             }
         })
         .child(
             ui::catalog_tile(
-                move || item.get().map_or_else(String::new, Item::name),
-                move || {
-                    state.inspect.get()
-                        && item
-                            .get()
-                            .is_some_and(|current| state.current() == Some(current))
-                },
+                move || live_item().map_or_else(String::new, Item::name),
+                move || tile_owner.is_live() && tile_selected.try_get().unwrap_or(false),
                 ui::catalog_image(state, item, source, animation_item, animation_active, hooks)
                     .into_element(),
             )
             .tooltip(ui::text_tooltip_reactive(
-                move || match item.get() {
+                move || match live_item() {
                     Some(current) => format!(
                         "{}  ·  {}",
                         current.name(),
@@ -535,14 +683,14 @@ fn tile(state: SiteState, item: Memo<Option<Item>>, source: Memo<Thumbnail>) -> 
                 },
                 Placement::Bottom,
             ))
-            .disabled(move || item.get().is_none())
+            .disabled(move || live_item().is_none())
             .on_press(move |_: &()| {
-                if let Some(current) = item.get_untracked() {
+                if let Some(current) = live_item_untracked() {
                     state.select(current);
                 }
             })
             .accessibility_label(move || {
-                item.get().map(|current| {
+                live_item().map(|current| {
                     let lib = current.library().name();
                     let name = current.name();
                     SharedString::from(i18n::tr_args(
@@ -685,16 +833,16 @@ fn empty_state(state: SiteState, empty_seen: Stored<bool>) -> AnyElement {
                                 return view().into_element();
                             };
                             let other_name = other.library.name();
-                            let action_label = if let Some(n) = other.icon_matches.filter(|&n| n > 0)
-                            {
-                                let count = model::count(n);
-                                i18n::tr_args(
-                                    "empty.view_in_other",
-                                    &[("count", &count), ("other", &other_name)],
-                                )
-                            } else {
-                                i18n::tr_args("empty.open_other", &[("other", &other_name)])
-                            };
+                            let action_label =
+                                if let Some(n) = other.icon_matches.filter(|&n| n > 0) {
+                                    let count = model::count(n);
+                                    i18n::tr_args(
+                                        "empty.view_in_other",
+                                        &[("count", &count), ("other", &other_name)],
+                                    )
+                                } else {
+                                    i18n::tr_args("empty.open_other", &[("other", &other_name)])
+                                };
                             ui::primary_action(action_label, Lucide::ArrowUpRight)
                                 .on_press(move |_: &()| {
                                     state.set_library_from_search(

@@ -69,12 +69,9 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
             };
             if props.animated.get() && compiled.is_animated() {
                 let playback = crate::PlaybackOptions {
-                    repeat: props
-                        .repeat
-                        .get()
-                        .map_or(crate::RepeatMode::Auto, |r| {
-                            crate::RepeatMode::parse(r.as_str())
-                        }),
+                    repeat: props.repeat.get().map_or(crate::RepeatMode::Auto, |r| {
+                        crate::RepeatMode::parse(r.as_str())
+                    }),
                     speed: props.speed.get(),
                     start_frame: props.start_frame.get().unwrap_or(0.0),
                     end_frame: props.end_frame.get().unwrap_or(1.0),

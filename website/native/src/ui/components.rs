@@ -4,6 +4,7 @@
 //! virtualization; this module defines the gallery's archival paper surfaces,
 //! restrained terracotta signal, hairline borders and tactile micro-interactions.
 
+use super::chrome_icons::{Lucide, Remix};
 use super::thumbnails::Thumbnail;
 use crate::{clipboard::Outcome, i18n, model::Item, state::SiteState, theme};
 use nsh_base::{Anchor, SelectItem, SelectValue, toast, toast_stack, tooltip};
@@ -12,7 +13,6 @@ use nsh_core::{
     prelude::*,
 };
 use nsh_icons_core::Glyph;
-use super::chrome_icons::{Lucide, Remix};
 
 pub const HIT: f32 = 38.0;
 pub const PANEL_PAD: f32 = 20.0;
@@ -48,7 +48,11 @@ fn pressed(style: StyleRefinement) -> StyleRefinement {
 }
 
 fn feedback_duration() -> f32 {
-    if reduce_motion() { 0.0 } else { motion::PRESS_MS }
+    if reduce_motion() {
+        0.0
+    } else {
+        motion::PRESS_MS
+    }
 }
 
 fn press_scale() -> f32 {
@@ -366,11 +370,7 @@ pub fn install_pill(state: SiteState, narrow: bool) -> AnyElement {
         let outcome = crate::state::install_copy_outcome(copy.as_ref(), &cmd);
         let copied = outcome == Some(Outcome::Copied);
         let icon = if copied { Lucide::Check } else { Lucide::Copy };
-        let icon_color: fn() -> AdaptiveColor = if copied {
-            theme::success
-        } else {
-            theme::quiet
-        };
+        let icon_color: fn() -> AdaptiveColor = if copied { theme::success } else { theme::quiet };
         let hint = match outcome {
             Some(Outcome::Copied) => i18n::tr("install.copied_hint"),
             Some(Outcome::Requested) => i18n::tr("install.requested_hint"),
@@ -776,7 +776,11 @@ pub fn footer_github_icon_link() -> AnyElement {
                 .active(pressed)
                 .focus_visible(focus)
                 .accessibility_label(move || SharedString::from(i18n::tr("footer.github_a11y")))
-                .child(glyph(Remix::GithubFill, FOOTER_ICON_SIZE, theme::secondary_ink)),
+                .child(glyph(
+                    Remix::GithubFill,
+                    FOOTER_ICON_SIZE,
+                    theme::secondary_ink,
+                )),
         )
         .into_element()
 }
@@ -803,7 +807,11 @@ pub fn meta_chip(value: impl Into<SharedString>, accented: bool) -> AnyElement {
         .justify_center()
         .child(
             text(label_text)
-                .font_family(if accented { theme::mono() } else { theme::sans() })
+                .font_family(if accented {
+                    theme::mono()
+                } else {
+                    theme::sans()
+                })
                 .font_weight(if accented {
                     FontWeight::SEMIBOLD
                 } else {
@@ -1158,9 +1166,7 @@ pub fn option_tab(value: impl Into<SharedString>) -> nsh_base::TabElement {
         .child(control_label(value))
 }
 
-pub fn option_tab_reactive(
-    value: impl Fn() -> String + Copy + 'static,
-) -> nsh_base::TabElement {
+pub fn option_tab_reactive(value: impl Fn() -> String + Copy + 'static) -> nsh_base::TabElement {
     tab_base()
         .flex_1()
         .hover(|s| s.bg(transparent_black()).opacity(0.85))
@@ -1406,10 +1412,17 @@ pub fn catalog_image(
     active: Memo<bool>,
     hooks: nsh_icons_core::animation::PlaybackHooks,
 ) -> View {
+    let cell_owner = Owner::current();
     let hover_ready = computed(move || {
-        let Some(item) = animation.get() else {
+        if !cell_owner.is_live() {
+            return false;
+        }
+        let Some(item) = animation.try_get().flatten() else {
             return false;
         };
+        if !cell_owner.is_live() {
+            return false;
+        }
         // Short-circuit before reading global `chunk_rev` once payload chunks are resident.
         if item.is_preview_ready(state.store, true) {
             return true;
@@ -1418,11 +1431,29 @@ pub fn catalog_image(
         false
     });
     let player_visible = hooks.visible;
-    let thumb_src = computed(move || source.with(|t| t.ready.then(|| t.source.clone())));
-    let thumb_raster = computed(move || source.with(|t| t.supersample));
-    let thumbnail =
-        nsh_icons_core::reactive_keyed_svg_view(item, thumb_src, thumb_raster, player_visible)
-            .size(px(CATALOG_ICON_SIZE));
+    let thumb_key = move || {
+        if cell_owner.is_live() {
+            item.try_get().flatten()
+        } else {
+            None
+        }
+    };
+    let thumb_src = move || {
+        if !cell_owner.is_live() {
+            return None;
+        }
+        source.try_get().and_then(|t| t.ready.then_some(t.source))
+    };
+    let thumb_raster =
+        move || cell_owner.is_live() && source.try_get().is_some_and(|t| t.supersample);
+    let thumb_hidden = move || !cell_owner.is_live() || player_visible.try_get() == Some(true);
+    let thumbnail = nsh_icons_core::reactive_keyed_svg_view::<Option<Item>>(
+        thumb_key,
+        thumb_src,
+        thumb_raster,
+        thumb_hidden,
+    )
+    .size(px(CATALOG_ICON_SIZE));
     let placeholder = view()
         .size(px(28.0))
         .rounded(px(RADIUS_SM))
@@ -1430,14 +1461,23 @@ pub fn catalog_image(
         .absolute()
         .top(px(10.0))
         .left(px(10.0))
-        .style_with(move |s| s.opacity(if source.with(|t| t.ready) { 0.0 } else { 0.7 }));
+        .style_with(move |s| {
+            let ready = cell_owner.is_live() && source.try_get().is_some_and(|t| t.ready);
+            s.opacity(if ready { 0.0 } else { 0.7 })
+        });
     view()
         .size(px(48.0))
         .rounded(px(RADIUS_MD))
         .items_center()
         .justify_center()
         .bg(move || {
-            let (fixed, white) = source.with(|t| (t.fixed_paint, t.white_paint));
+            let (fixed, white) = if cell_owner.is_live() {
+                source
+                    .try_get()
+                    .map_or((false, false), |t| (t.fixed_paint, t.white_paint))
+            } else {
+                (false, false)
+            };
             if white {
                 if dark() {
                     rgba(0x00000000)
@@ -1456,13 +1496,16 @@ pub fn catalog_image(
         .child(placeholder)
         .child(thumbnail)
         .child(dynamic(move || {
-            if player_visible.get_untracked() {
-                player_visible.set(false);
+            if !cell_owner.is_live() {
+                return view().into_element();
             }
-            let Some(item) = animation.get() else {
+            if untracked(|| player_visible.try_get()) == Some(true) {
+                let _ = player_visible.try_set(false);
+            }
+            let Some(item) = animation.try_get().flatten() else {
                 return view().into_element();
             };
-            if !hover_ready.get() {
+            if !cell_owner.is_live() || hover_ready.try_get() != Some(true) {
                 return view().into_element();
             }
             let (line_variant, line_shape) =
@@ -1480,7 +1523,8 @@ pub fn catalog_image(
                 line_variant,
                 line_shape,
             );
-            let Some(player) = item.hover_animated_view(state.store, style, active, hooks)
+            let live_active = move || cell_owner.is_live() && active.try_get() == Some(true);
+            let Some(player) = item.hover_animated_view(state.store, style, live_active, hooks)
             else {
                 return view().into_element();
             };
@@ -1490,7 +1534,10 @@ pub fn catalog_image(
                 .absolute()
                 .top(px(CATALOG_ANIM_OFFSET))
                 .left(px(CATALOG_ANIM_OFFSET))
-                .style_with(move |s| s.opacity(if player_visible.get() { 1.0 } else { 0.0 }))
+                .style_with(move |s| {
+                    let show = cell_owner.is_live() && player_visible.try_get() == Some(true);
+                    s.opacity(if show { 1.0 } else { 0.0 })
+                })
                 .into_element()
         }))
 }

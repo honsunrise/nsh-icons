@@ -163,8 +163,7 @@ impl ToastState {
             *next += 1;
             id
         });
-        self.manager
-            .with(|m| push_filter_toast(m, id, data, now()));
+        self.manager.with(|m| push_filter_toast(m, id, data, now()));
         self.sync();
     }
 
@@ -244,8 +243,10 @@ pub struct SiteState {
     pub line_shape: Signal<KubaiLineShape>,
     pub grid_line_shape: Signal<KubaiLineShape>,
     pub line_shape_apart: Signal<bool>,
+    app_owner: Owner,
     grid_shape_seq: Stored<u64>,
     grid_shape_last: Stored<Option<nsh_core::time::Instant>>,
+    grid_shape_task: Stored<Option<Spawned<()>>>,
     pub motion: Signal<bool>,
     pub repeat_mode: Signal<RepeatMode>,
     pub speed: Signal<f32>,
@@ -254,6 +255,7 @@ pub struct SiteState {
     pub playing: Signal<bool>,
     pub current_frame: Signal<usize>,
     pub play_seq: Signal<u64>,
+    pub scrub_seq: Signal<u64>,
     play_counter: Stored<u64>,
     pub filtered: Memo<Vec<Item>>,
     /// Matching icon sets and hit counts for the active global query.
@@ -302,8 +304,10 @@ impl SiteState {
         let line_shape = signal(options.line_shape);
         let grid_line_shape = signal(options.line_shape);
         let line_shape_apart = signal(false);
+        let app_owner = Owner::current();
         let grid_shape_seq = stored(0_u64);
         let grid_shape_last = stored(None::<nsh_core::time::Instant>);
+        let grid_shape_task = stored(None::<Spawned<()>>);
         let motion = signal(options.motion);
         let repeat_mode = signal(options.playback.repeat);
         let speed = signal(options.playback.speed);
@@ -312,6 +316,7 @@ impl SiteState {
         let playing = signal(false);
         let current_frame = signal(0_usize);
         let play_seq = signal(0_u64);
+        let scrub_seq = signal(0_u64);
         let play_counter = stored(0_u64);
 
         // Clear the loading overlay and populate opening selection as soon as `index.pack` arrives.
@@ -412,7 +417,11 @@ impl SiteState {
             results.sort_by(|a, b| {
                 b.name_matched
                     .cmp(&a.name_matched)
-                    .then_with(|| b.icon_matches.unwrap_or(0).cmp(&a.icon_matches.unwrap_or(0)))
+                    .then_with(|| {
+                        b.icon_matches
+                            .unwrap_or(0)
+                            .cmp(&a.icon_matches.unwrap_or(0))
+                    })
                     .then_with(|| a.library.name().cmp(b.library.name()))
             });
             results
@@ -489,8 +498,10 @@ impl SiteState {
             line_shape,
             grid_line_shape,
             line_shape_apart,
+            app_owner,
             grid_shape_seq,
             grid_shape_last,
+            grid_shape_task,
             motion,
             repeat_mode,
             speed,
@@ -499,6 +510,7 @@ impl SiteState {
             playing,
             current_frame,
             play_seq,
+            scrub_seq,
             play_counter,
             filtered,
             search_set_matches,
@@ -570,7 +582,9 @@ impl SiteState {
         let should_play = !reduce_motion() && self.motion.get_untracked() && item.supports_motion();
         let next_seq = if should_play { self.next_play_seq() } else { 0 };
         let initial_frame = if let Some(spec) = item.animation_spec(self.store) {
-            let (lo, _) = self.playback_options_untracked().frame_bounds(spec.frame_count);
+            let (lo, _) = self
+                .playback_options_untracked()
+                .frame_bounds(spec.frame_count);
             lo
         } else {
             0
@@ -676,7 +690,6 @@ impl SiteState {
         if self.library.get_untracked() == next && next.indexed() {
             self.store.retry_failed_chunks(next.0);
             self.loading.set(None);
-            self.inspect.set(false);
             return;
         }
         self.store.retry_failed_chunks(next.0);
@@ -701,7 +714,6 @@ impl SiteState {
                 });
             }
             self.category.set(None);
-            self.inspect.set(false);
         });
         if !ready {
             announce_for_accessibility(crate::i18n::tr_args(
@@ -811,7 +823,8 @@ impl SiteState {
             if self.install_copy_seq.with(|current| *current) != sequence {
                 return;
             }
-            self.install_copy.set(Some(InstallCopy { command, outcome }));
+            self.install_copy
+                .set(Some(InstallCopy { command, outcome }));
             set_timeout(Duration::from_millis(1800), move || {
                 if self.install_copy_seq.with(|current| *current) == sequence {
                     self.install_copy.set(None);
@@ -829,7 +842,11 @@ impl SiteState {
     }
 
     pub fn set_line_shape_immediate(self, shape: KubaiLineShape) {
+        let shape = shape.normalized();
         self.grid_shape_seq.with(|s| *s = s.wrapping_add(1));
+        if let Some(prev) = self.grid_shape_task.replace(None) {
+            prev.cancel();
+        }
         self.grid_shape_last.replace(Some(nsh_core::time::now()));
         batch(|| {
             self.line_shape.set(shape);
@@ -838,35 +855,53 @@ impl SiteState {
     }
 
     pub fn set_line_shape(self, shape: KubaiLineShape) {
-        const GRID_SHAPE_THROTTLE_MS: u64 = 80;
+        const GRID_INSPECT_SETTLE_MS: u64 = 110;
+        const GRID_MASTHEAD_THROTTLE_MS: u64 = 90;
+        let shape = shape.normalized();
         self.line_shape.set(shape);
         let seq = self.grid_shape_seq.with(|s| {
             *s = s.wrapping_add(1);
             *s
         });
-        let now = nsh_core::time::now();
-        let throttle = Duration::from_millis(GRID_SHAPE_THROTTLE_MS);
-        let elapsed = self
-            .grid_shape_last
-            .with(|prev| prev.map(|t| now.saturating_duration_since(t)));
-        if elapsed.is_none_or(|d| d >= throttle) {
-            self.grid_shape_last.replace(Some(now));
-            if self.grid_line_shape.get_untracked() != shape {
-                self.grid_line_shape.set(shape);
-            }
-            return;
+        if let Some(prev) = self.grid_shape_task.replace(None) {
+            prev.cancel();
         }
-        let remaining = throttle
-            .saturating_sub(elapsed.unwrap_or(Duration::ZERO))
-            .max(Duration::from_millis(16));
-        set_timeout(remaining, move || {
-            if self.grid_shape_seq.with(|s| *s) == seq
-                && self.grid_line_shape.get_untracked() != shape
-            {
-                self.grid_shape_last.replace(Some(nsh_core::time::now()));
-                self.grid_line_shape.set(shape);
+        // When the specimen inspector is open, it updates live at 60fps on 1 SVG; settle-debounce
+        // the background ~100-tile grid so continuous slider dragging never stalls on bulk rasterization.
+        // When the inspector is closed (masthead slider), use a 90ms leading+trailing cadence paired
+        // with the grid's VSync tile budget so visible icons preview smoothly during drag.
+        let delay = if self.inspect.get_untracked() {
+            Duration::from_millis(GRID_INSPECT_SETTLE_MS)
+        } else {
+            let now = nsh_core::time::now();
+            let throttle = Duration::from_millis(GRID_MASTHEAD_THROTTLE_MS);
+            let elapsed = self
+                .grid_shape_last
+                .with(|prev| prev.map(|t| now.saturating_duration_since(t)));
+            if elapsed.is_none_or(|d| d >= throttle) {
+                self.grid_shape_last.replace(Some(now));
+                if self.grid_line_shape.get_untracked() != shape {
+                    self.grid_line_shape.set(shape);
+                }
+                return;
             }
+            throttle
+                .saturating_sub(elapsed.unwrap_or(Duration::ZERO))
+                .max(Duration::from_millis(16))
+        };
+        let owner = self.app_owner;
+        let handle = owner.run(|| {
+            set_timeout(delay, move || {
+                let _ = self.grid_shape_task.replace(None);
+                if self.grid_shape_seq.with(|s| *s) == seq
+                    && self.grid_line_shape.get_untracked() != shape
+                {
+                    self.grid_shape_last.replace(Some(nsh_core::time::now()));
+                    self.grid_line_shape.set(shape);
+                }
+            })
         });
+        self.grid_shape_task.replace(Some(handle));
     }
 
     pub fn set_motion(self, on: bool) {
@@ -916,6 +951,7 @@ impl SiteState {
             if let Some(frame) = preview_frame {
                 self.playing.set(false);
                 self.current_frame.set(frame);
+                self.scrub_seq.update(|v| *v = v.wrapping_add(1));
             }
         });
     }
@@ -924,6 +960,7 @@ impl SiteState {
         batch(|| {
             self.playing.set(false);
             self.current_frame.set(frame);
+            self.scrub_seq.update(|v| *v = v.wrapping_add(1));
         });
     }
 
@@ -1038,10 +1075,7 @@ mod tests {
         );
         let _ = manager.advance(start + Duration::from_millis(600), false);
         assert_eq!(
-            manager
-                .visible(1)
-                .map(|(id, _, _)| *id)
-                .collect::<Vec<_>>(),
+            manager.visible(1).map(|(id, _, _)| *id).collect::<Vec<_>>(),
             vec![2]
         );
         assert!(manager.dismiss(&2, start + Duration::from_millis(700)));

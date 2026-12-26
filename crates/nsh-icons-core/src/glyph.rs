@@ -403,10 +403,13 @@ mod tests {
 
     #[test]
     fn stroke_width_replaces_single_and_double_quoted_attributes() {
-        let single = "data:image/svg+xml,%3Csvg stroke-width='2'%3E%3Cpath stroke-width='2'/%3E%3C/svg%3E";
+        let single =
+            "data:image/svg+xml,%3Csvg stroke-width='2'%3E%3Cpath stroke-width='2'/%3E%3C/svg%3E";
         assert_eq!(
             with_stroke_width(single, 1.5).as_deref(),
-            Some("data:image/svg+xml,%3Csvg stroke-width='1.5'%3E%3Cpath stroke-width='1.5'/%3E%3C/svg%3E"),
+            Some(
+                "data:image/svg+xml,%3Csvg stroke-width='1.5'%3E%3Cpath stroke-width='1.5'/%3E%3C/svg%3E"
+            ),
         );
         assert_eq!(with_stroke_width(single, 2.0), None);
         assert_eq!(with_stroke_width(single, f32::NAN), None);
@@ -419,9 +422,12 @@ mod tests {
         );
 
         let mixed = "data:image/svg+xml,<svg stroke-width='2'><g stroke-width=\"1\"><path stroke-width=%222%22/><path stroke-width=%273%27/></g></svg>";
-        assert_eq!(with_stroke_width(mixed, 2.0).as_deref(), Some(
-            "data:image/svg+xml,<svg stroke-width='2'><g stroke-width=\"2\"><path stroke-width=%222%22/><path stroke-width=%272%27/></g></svg>"
-        ));
+        assert_eq!(
+            with_stroke_width(mixed, 2.0).as_deref(),
+            Some(
+                "data:image/svg+xml,<svg stroke-width='2'><g stroke-width=\"2\"><path stroke-width=%222%22/><path stroke-width=%272%27/></g></svg>"
+            )
+        );
     }
 
     #[test]
@@ -429,7 +435,9 @@ mod tests {
         let prefixed = "<svg data-stroke-width=\"9\" stroke-width = \"2\"><text>stroke-width=\"4\"</text><path aria-label=\"stroke-width='5'\" stroke-width\t=\n'1'/></svg>";
         assert_eq!(
             with_stroke_width(prefixed, 1.5).as_deref(),
-            Some("<svg data-stroke-width=\"9\" stroke-width = \"1.5\"><text>stroke-width=\"4\"</text><path aria-label=\"stroke-width='5'\" stroke-width\t=\n'1.5'/></svg>"),
+            Some(
+                "<svg data-stroke-width=\"9\" stroke-width = \"1.5\"><text>stroke-width=\"4\"</text><path aria-label=\"stroke-width='5'\" stroke-width\t=\n'1.5'/></svg>"
+            ),
         );
         assert_eq!(
             with_stroke_width("<svg data-stroke-width=\"9\"/>", 1.5),
@@ -438,7 +446,9 @@ mod tests {
         let pct_ws = "data:image/svg+xml,%3Csvg%20data-stroke-width=%229%22%20stroke-width%20=%20%222%22%3E%3C/svg%3E";
         assert_eq!(
             with_stroke_width(pct_ws, 1.25).as_deref(),
-            Some("data:image/svg+xml,%3Csvg%20data-stroke-width=%229%22%20stroke-width%20=%20%221.25%22%3E%3C/svg%3E"),
+            Some(
+                "data:image/svg+xml,%3Csvg%20data-stroke-width=%229%22%20stroke-width%20=%20%221.25%22%3E%3C/svg%3E"
+            ),
         );
 
         let comment_only = "<svg><!-- <path stroke-width=\"2\"/> --></svg>";
@@ -447,13 +457,15 @@ mod tests {
         let cdata_only = "<svg><desc><![CDATA[<path stroke-width=\"2\"/>]]></desc></svg>";
         assert_eq!(with_stroke_width(cdata_only, 1.5), None);
 
-        let mixed_comment = "<svg><!-- <path stroke-width=\"2\"/> --><path stroke-width=\"2\"/></svg>";
+        let mixed_comment =
+            "<svg><!-- <path stroke-width=\"2\"/> --><path stroke-width=\"2\"/></svg>";
         assert_eq!(
             with_stroke_width(mixed_comment, 1.5).as_deref(),
             Some("<svg><!-- <path stroke-width=\"2\"/> --><path stroke-width=\"1.5\"/></svg>"),
         );
 
-        let pct_comment = "data:image/svg+xml,%3Csvg%3E%3C!--%3Cpath%20stroke-width=%222%22/%3E--%3E%3C/svg%3E";
+        let pct_comment =
+            "data:image/svg+xml,%3Csvg%3E%3C!--%3Cpath%20stroke-width=%222%22/%3E--%3E%3C/svg%3E";
         assert_eq!(with_stroke_width(pct_comment, 1.5), None);
 
         let raw_xml_pct_text = r#"<svg><text>%3Cpath stroke-width="2"%3E</text></svg>"#;
@@ -463,7 +475,9 @@ mod tests {
         let mixed_delims = "data:image/svg+xml,%3Csvg%20stroke-width=%272'%3E%3Cpath%20stroke-width=\"3%22/%3E%3C/svg%3E";
         assert_eq!(
             with_stroke_width(mixed_delims, 1.5).as_deref(),
-            Some("data:image/svg+xml,%3Csvg%20stroke-width=%271.5'%3E%3Cpath%20stroke-width=\"1.5%22/%3E%3C/svg%3E"),
+            Some(
+                "data:image/svg+xml,%3Csvg%20stroke-width=%271.5'%3E%3Cpath%20stroke-width=\"1.5%22/%3E%3C/svg%3E"
+            ),
         );
     }
 }

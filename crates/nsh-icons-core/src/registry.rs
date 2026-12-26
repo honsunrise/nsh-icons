@@ -34,7 +34,10 @@ pub fn register_collection(collection: &'static Collection) {
     let mut guard = registry()
         .write()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    if !guard.iter().any(|existing| existing.prefix == collection.prefix) {
+    if !guard
+        .iter()
+        .any(|existing| existing.prefix == collection.prefix)
+    {
         guard.push(collection);
     }
 }

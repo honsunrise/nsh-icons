@@ -42,17 +42,17 @@ pub use animation::{AnimationSpec, Easing, PlaybackMode, PlaybackOptions, Repeat
 pub use collection::{Collection, CollectionMeta, Icons};
 pub use glyph::{Glyph, with_stroke_width};
 pub use icon::Icon;
-pub use vecanim;
-pub use vecanim_ir::{
-    self, AssetFlags as IconFlags, ColorError, CompiledAsset as CompiledIcon, IrAnimHeader,
-    IrError, IrPayload, IrScene, Rgb,
-};
 pub use registry::{
     COLLECTION_URI_SCHEME, CustomIconResolver, register_collection, register_custom_resolver,
     registered_collections, resolve_custom_svg, resolve_icon,
 };
 pub use render::{RenderOptions, emit_compiled_svg, rasterize_compiled_rgba};
 pub use svg_lite::{ensure_view_box, needs_raster_supersample};
+pub use vecanim;
+pub use vecanim_ir::{
+    self, AssetFlags as IconFlags, ColorError, CompiledAsset as CompiledIcon, IrAnimHeader,
+    IrError, IrPayload, IrScene, Rgb,
+};
 
 #[cfg(feature = "compiler")]
 pub use vecanim_compiler::{

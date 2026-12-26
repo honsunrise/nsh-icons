@@ -7,23 +7,27 @@ use std::{
     collections::{HashMap, HashSet},
     f64::consts::{PI, TAU},
     fmt::Write as _,
+    rc::Rc,
 };
 
 use crate::{
-    line::{LineFx, Variant, motion_poses_for_clips},
-    svg_path::{fmt_num, push_num},
+    line::{LineFx, LinePose, Variant, motion_poses_for_clips},
+    svg_path::{fmt_num, path_has_sub_milli_precision, push_exact_num, push_num},
 };
 
 use super::{
-    ActiveStyle, LineShape, band_cap, clear_of, counter_of, gap_of, js_round, round3, round4,
-    style_at,
+    ActiveStyle, LineShape, band_cap, clear_of, counter_of, gap_of,
     geom::{
-        AccelPolys, FitTransform, RawArea, RawCut, RawLayer, SvgCmd, away_from, circ_path,
-        distance, ends_with_z, fit_ends, flatten, heights_meet, ink_box_of, ink_middle, inside,
-        less_disc, level_ends_of_layer, mass_of, parse_path, placed, sample_of, scale_path_exact,
-        segments_of_strict, split_subpaths, trim_corners_of_layer, trim_for_badge,
+        AccelPolys, FitTransform, RawArea, RawCut, RawLayer, SvgCmd, away_from,
+        away_from_with_start_dec, circ_path, distance, ends_with_z, fit_ends, flatten,
+        flatten_grouped_strict, heights_meet, ink_box_of, ink_middle, inside,
+        is_dot_subpath_with_start_dec, less_disc, level_ends_of_layer, mass_of, parse_path, placed,
+        sample_of, scale_path_exact, scale_path_exact_with_precision, segments_of_strict,
+        trim_corners_of_layer, trim_for_badge,
     },
+    js_round,
     recipe::IconRecipe,
+    round3, round4, style_at,
     tidy::{HOOK, SCRAP, TidyOpts, tidy_layers},
 };
 
@@ -53,11 +57,21 @@ pub(crate) struct PreparedCut {
 }
 
 #[derive(Clone, Debug)]
+pub(crate) struct FlatArcMeta {
+    pub free_ends: Vec<[EndState; 2]>,
+    pub ink_box: Option<[f64; 4]>,
+}
+
+#[derive(Clone, Debug)]
 pub(crate) struct PreparedLayer {
     pub raw_d: String,
     pub d0: String,
     pub d: String,
-    pub d_band_cache: Vec<(usize, String, f64)>,
+    pub flat_arc_meta: Option<FlatArcMeta>,
+    pub default_band_extra: f64,
+    pub default_band_d: Option<String>,
+    pub default_band_clips: Vec<String>,
+    pub band_overrides: HashMap<usize, (Option<Rc<str>>, f64, Vec<String>)>,
     pub k: String,
     pub key: String,
     pub part: String,
@@ -77,7 +91,6 @@ pub(crate) struct PreparedLayer {
     pub cut: Option<PreparedCut>,
     pub fit_by: Option<FitTransform>,
     pub level_clips: Vec<String>,
-    pub band_level_clips: HashMap<usize, Vec<String>>,
     pub clip: Vec<[String; 3]>,
 }
 
@@ -104,62 +117,225 @@ pub(crate) struct PreparedSnap {
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 struct SnapCacheKey {
     record_hash: u64,
-    s_milli: u32,
-    geo_milli: u32,
+    s_bits: u64,
+    geo_bits: u64,
     variant: u8,
     shape_bits: u64,
 }
 
-const SNAP_CACHE_CAP: usize = 256;
-
-thread_local! {
-    static SNAP_CACHE: RefCell<(HashMap<SnapCacheKey, (PreparedSnap, u64)>, u64)> =
-        RefCell::new((HashMap::new(), 0));
+fn canonical_stroke_bits(v: f64) -> u64 {
+    if v.is_nan() {
+        f64::NAN.to_bits()
+    } else {
+        round3(v).to_bits()
+    }
 }
 
-pub(crate) fn prepare_snap_cached(
+const SNAP_CACHE_CAP: usize = 256;
+const SNAP_CACHE_MAX_ENTRY_BYTES: usize = 512 * 1024;
+const SNAP_CACHE_MAX_TOTAL_BYTES: usize = 16 * 1024 * 1024;
+
+fn approx_snap_bytes(snap: &PreparedSnap) -> usize {
+    let mut bytes = std::mem::size_of::<PreparedSnap>()
+        .saturating_add(
+            snap.layers
+                .capacity()
+                .saturating_mul(std::mem::size_of::<PreparedLayer>()),
+        )
+        .saturating_add(
+            snap.areas
+                .capacity()
+                .saturating_mul(std::mem::size_of::<PreparedArea>()),
+        );
+    let mut seen_band_ptrs = HashSet::<*const u8>::new();
+    for l in &snap.layers {
+        bytes = bytes
+            .saturating_add(l.raw_d.capacity())
+            .saturating_add(l.d0.capacity())
+            .saturating_add(l.d.capacity())
+            .saturating_add(l.flat_arc_meta.as_ref().map_or(0, |m| {
+                m.free_ends
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<[EndState; 2]>())
+            }))
+            .saturating_add(l.k.capacity())
+            .saturating_add(l.key.capacity())
+            .saturating_add(l.part.capacity())
+            .saturating_add(l.tint_d.capacity())
+            .saturating_add(l.on.as_ref().map_or(0, String::capacity))
+            .saturating_add(l.tf.as_ref().map_or(0, String::capacity))
+            .saturating_add(l.cut_d.as_ref().map_or(0, String::capacity))
+            .saturating_add(l.cut.as_ref().map_or(0, |c| c.d.capacity()))
+            .saturating_add(l.default_band_d.as_ref().map_or(0, String::capacity))
+            .saturating_add(
+                l.default_band_clips
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<String>()),
+            )
+            .saturating_add(
+                l.band_overrides
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<(
+                        usize,
+                        (Option<Rc<str>>, f64, Vec<String>),
+                    )>()),
+            )
+            .saturating_add(
+                l.level_clips
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<String>()),
+            )
+            .saturating_add(
+                l.clip
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<[String; 3]>()),
+            );
+        for lc in &l.default_band_clips {
+            bytes = bytes.saturating_add(lc.capacity());
+        }
+        for (bd, _, clips) in l.band_overrides.values() {
+            if let Some(rc_str) = bd
+                && seen_band_ptrs.insert(rc_str.as_ptr())
+            {
+                bytes = bytes.saturating_add(rc_str.len());
+            }
+            bytes = bytes.saturating_add(
+                clips
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<String>()),
+            );
+            for lc in clips {
+                bytes = bytes.saturating_add(lc.capacity());
+            }
+        }
+        for lc in &l.level_clips {
+            bytes = bytes.saturating_add(lc.capacity());
+        }
+        for [a, b, c] in &l.clip {
+            bytes = bytes
+                .saturating_add(a.capacity())
+                .saturating_add(b.capacity())
+                .saturating_add(c.capacity());
+        }
+    }
+    for a in &snap.areas {
+        bytes = bytes
+            .saturating_add(a.key.capacity())
+            .saturating_add(a.d.capacity())
+            .saturating_add(a.tf.as_ref().map_or(0, String::capacity));
+    }
+    bytes
+}
+
+struct SnapCacheState {
+    entries: HashMap<SnapCacheKey, (Rc<PreparedSnap>, u64, usize)>,
+    tick: u64,
+    total_bytes: usize,
+}
+
+thread_local! {
+    static SNAP_CACHE: RefCell<SnapCacheState> = RefCell::new(SnapCacheState {
+        entries: HashMap::new(),
+        tick: 0,
+        total_bytes: 0,
+    });
+}
+
+pub(crate) fn peek_snap_cached(
     record_hash: u64,
-    recipe: &IconRecipe,
-    fx: &[LineFx],
     s_stroke: f64,
     s_geo: f64,
     variant: Variant,
     shape: LineShape,
-) -> PreparedSnap {
+) -> Option<Rc<PreparedSnap>> {
+    let shape = shape.normalized();
     let key = SnapCacheKey {
         record_hash,
-        s_milli: (s_stroke * 1000.0).round() as u32,
-        geo_milli: (s_geo * 1000.0).round() as u32,
+        s_bits: canonical_stroke_bits(s_stroke),
+        geo_bits: canonical_stroke_bits(s_geo),
         variant: variant as u8,
         shape_bits: shape.cache_bits(),
     };
-    if let Some(hit) = SNAP_CACHE.with(|cell| {
+    SNAP_CACHE.with(|cell| {
         let mut guard = cell.borrow_mut();
-        guard.1 = guard.1.wrapping_add(1);
-        let tick = guard.1;
-        guard.0.get_mut(&key).map(|entry| {
+        guard.tick = guard.tick.wrapping_add(1);
+        let tick = guard.tick;
+        guard.entries.get_mut(&key).map(|entry| {
             entry.1 = tick;
-            entry.0.clone()
+            Rc::clone(&entry.0)
         })
-    }) {
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn prepare_snap_cached(
+    record_hash: u64,
+    recipe: &IconRecipe,
+    fx: &[LineFx],
+    geo_fx: &[LineFx],
+    s_stroke: f64,
+    s_geo: f64,
+    variant: Variant,
+    shape: LineShape,
+) -> Rc<PreparedSnap> {
+    if let Some(hit) = peek_snap_cached(record_hash, s_stroke, s_geo, variant, shape) {
         return hit;
     }
 
-    let snap = prepare_snap(recipe, fx, s_stroke, s_geo, variant, shape);
-    SNAP_CACHE.with(|cell| {
-        let mut guard = cell.borrow_mut();
-        if guard.0.len() >= SNAP_CACHE_CAP {
-            let mut entries: Vec<(u64, SnapCacheKey)> =
-                guard.0.iter().map(|(k, (_, ts))| (*ts, *k)).collect();
-            entries.select_nth_unstable_by_key(64, |(ts, _)| *ts);
-            for &(_, k) in &entries[..64] {
-                guard.0.remove(&k);
+    let shape = shape.normalized();
+    let key = SnapCacheKey {
+        record_hash,
+        s_bits: canonical_stroke_bits(s_stroke),
+        geo_bits: canonical_stroke_bits(s_geo),
+        variant: variant as u8,
+        shape_bits: shape.cache_bits(),
+    };
+    let snap = Rc::new(prepare_snap(
+        recipe, fx, geo_fx, s_stroke, s_geo, variant, shape,
+    ));
+    let entry_bytes = approx_snap_bytes(&snap);
+    if entry_bytes <= SNAP_CACHE_MAX_ENTRY_BYTES {
+        SNAP_CACHE.with(|cell| {
+            let mut guard = cell.borrow_mut();
+            if let Some((_, _, old_bytes)) = guard.entries.remove(&key) {
+                guard.total_bytes = guard.total_bytes.saturating_sub(old_bytes);
             }
-        }
-        guard.1 = guard.1.wrapping_add(1);
-        let tick = guard.1;
-        guard.0.insert(key, (snap.clone(), tick));
-    });
+            if guard.entries.len() >= SNAP_CACHE_CAP
+                || guard.total_bytes.saturating_add(entry_bytes) > SNAP_CACHE_MAX_TOTAL_BYTES
+            {
+                let mut order: Vec<(u64, SnapCacheKey)> = guard
+                    .entries
+                    .iter()
+                    .map(|(k, (_, ts, _))| (*ts, *k))
+                    .collect();
+                order.sort_unstable_by_key(|(ts, _)| *ts);
+                let cap_target = if guard.entries.len() >= SNAP_CACHE_CAP {
+                    64
+                } else {
+                    0
+                };
+                let mut evicted = 0usize;
+                for &(_, k) in &order {
+                    let over_cap = evicted < cap_target;
+                    let over_bytes =
+                        guard.total_bytes.saturating_add(entry_bytes) > SNAP_CACHE_MAX_TOTAL_BYTES;
+                    if !over_cap && !over_bytes {
+                        break;
+                    }
+                    if let Some((_, _, b)) = guard.entries.remove(&k) {
+                        guard.total_bytes = guard.total_bytes.saturating_sub(b);
+                        evicted += 1;
+                    }
+                }
+            }
+            guard.tick = guard.tick.wrapping_add(1);
+            let tick = guard.tick;
+            guard.total_bytes = guard.total_bytes.saturating_add(entry_bytes);
+            guard
+                .entries
+                .insert(key, (Rc::clone(&snap), tick, entry_bytes));
+        });
+    }
     snap
 }
 
@@ -189,7 +365,10 @@ pub(crate) fn apply_notched_fill(
     };
     let (Some([x, y]), Some(r)) = (
         layers[badge_idx].at,
-        layers[badge_idx].cut_d.as_deref().and_then(parse_disc_radius),
+        layers[badge_idx]
+            .cut_d
+            .as_deref()
+            .and_then(parse_disc_radius),
     ) else {
         return layers;
     };
@@ -210,11 +389,7 @@ pub(crate) fn apply_notched_fill(
 fn miter_tips_of(layers: &[RawLayer], s: f64, style: Option<&ActiveStyle>) -> Vec<[f64; 2]> {
     let mut tips = Vec::new();
     if style.is_some_and(|st| st.join_miter) {
-        let non_solid: Vec<RawLayer> = layers
-            .iter()
-            .filter(|l| l.k != "solid")
-            .cloned()
-            .collect();
+        let non_solid: Vec<RawLayer> = layers.iter().filter(|l| l.k != "solid").cloned().collect();
         ink_box_of(&non_solid, s, style, Some(&mut tips));
     }
     for t in &mut tips {
@@ -335,7 +510,7 @@ pub(crate) fn scale_raw_layer(mut l: RawLayer, f: FitTransform) -> RawLayer {
         l.sc = Some(l.sc.unwrap_or(1.0) * f.k);
     } else {
         if !l.d.is_empty() {
-            l.d = scale_path_exact(&l.d, f.k, f.dx, f.dy);
+            l.d = scale_path_exact_with_precision(&l.d, f.k, f.dx, f.dy, l.exact_d);
         }
         if let Some(w) = l.whole {
             l.whole = Some(scale_path_exact(&w, f.k, f.dx, f.dy));
@@ -372,12 +547,6 @@ struct Contact {
     n: [f64; 2],
 }
 
-struct SpaceEdge {
-    top_a: usize,
-    top_b: usize,
-    contacts: Vec<Contact>,
-}
-
 struct SpaceGroup {
     ms: Vec<SpaceSample>,
     tips: Vec<SpaceSample>,
@@ -388,26 +557,51 @@ struct SpaceGroup {
 struct SpaceParts {
     groups: Vec<SpaceGroup>,
     tops: Vec<usize>,
-    edges: Vec<SpaceEdge>,
     marks: Vec<RawLayer>,
 }
 
-fn sampled_half_unit(polys: &[Vec<[f64; 2]>]) -> Vec<[f64; 2]> {
-    let mut out = Vec::new();
-    for p in polys {
-        for (i, &a) in p.iter().enumerate() {
-            let Some(&b) = p.get(i + 1) else {
-                out.push(a);
-                continue;
-            };
-            let k = ((b[0] - a[0]).hypot(b[1] - a[1]) / 0.5).ceil().max(1.0) as usize;
-            for j in 0..k {
-                let f = j as f64 / k as f64;
-                out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+impl SpaceParts {
+    /// Streams all close pairs of top-level groups to tighten the shared move scale `f`
+    /// without materializing an `O(T^2)` `SpaceEdge` vector in memory.
+    fn tighten_move_scale(&self, top_moves: &[[f64; 2]], f: &mut f64) {
+        if self.tops.len() != top_moves.len() || !(*f > 0.0) {
+            return;
+        }
+        let mut a_refs = Vec::<&SpaceSample>::new();
+        let mut b_refs = Vec::<&SpaceSample>::new();
+        for ti in 0..self.tops.len() {
+            let p = top_moves[ti];
+            let gi = &self.groups[self.tops[ti]];
+            a_refs.clear();
+            a_refs.extend(gi.ms.iter().chain(gi.tips.iter()));
+            for tj in (ti + 1)..self.tops.len() {
+                if !(*f > 0.0) {
+                    return;
+                }
+                let q = top_moves[tj];
+                let dvx = p[0] - q[0];
+                let dvy = p[1] - q[1];
+                if dvx.hypot(dvy) <= 1e-6 {
+                    continue;
+                }
+                let gj = &self.groups[self.tops[tj]];
+                if apart_by(gi.box4, gj.box4) >= SPACING_FAR {
+                    continue;
+                }
+                b_refs.clear();
+                b_refs.extend(gj.ms.iter().chain(gj.tips.iter()));
+                let (g, contacts) = gap_between_samples(&a_refs, &b_refs);
+                if g < SPACING_FAR + SPACING_EPS {
+                    for c in &contacts {
+                        let d = dvx * c.n[0] + dvy * c.n[1];
+                        if d > 1e-6 {
+                            *f = f.min(((c.g - SPACING_LEAST) / d).max(0.0));
+                        }
+                    }
+                }
             }
         }
     }
-    out
 }
 
 fn apart_by(a: [f64; 4], b: [f64; 4]) -> f64 {
@@ -417,62 +611,337 @@ fn apart_by(a: [f64; 4], b: [f64; 4]) -> f64 {
         .max(b[1] - a[3])
 }
 
+#[derive(Clone, Copy, PartialEq, PartialOrd)]
+struct ContactTieKey {
+    pass: u8,
+    sp_idx: usize,
+    poly_idx: usize,
+    seg_idx: usize,
+    j_ord: f64,
+    sq_idx: usize,
+    sq_seg_idx: usize,
+}
+
+#[allow(clippy::too_many_arguments)]
+#[inline]
+fn record_sample_contact_against_seg(
+    pt: [f64; 2],
+    q0: [f64; 2],
+    q1: [f64; 2],
+    r_sum: f64,
+    sign: f64,
+    tie_key: ContactTieKey,
+    g_min: &mut f64,
+    seen: &mut [Option<(Contact, ContactTieKey)>; 8],
+) {
+    let [x0, y0] = q0;
+    let ux = q1[0] - x0;
+    let uy = q1[1] - y0;
+    let l2 = ux * ux + uy * uy;
+    let t = if l2 != 0.0 {
+        (((pt[0] - x0) * ux + (pt[1] - y0) * uy) / l2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let vx = sign * (x0 + t * ux - pt[0]);
+    let vy = sign * (y0 + t * uy - pt[1]);
+    let d = vx.hypot(vy);
+    let w = d - r_sum;
+    if w > *g_min + 0.5 {
+        return;
+    }
+    let sector = (js_round(vy.atan2(vx) / (PI * 0.25)) as isize).rem_euclid(8) as usize;
+    *g_min = (*g_min).min(w);
+    if seen[sector]
+        .as_ref()
+        .is_none_or(|(prev, prev_key)| w < prev.g || (w == prev.g && tie_key < *prev_key))
+    {
+        seen[sector] = Some((
+            Contact {
+                g: w,
+                n: if d > 1e-6 {
+                    [vx / d, vy / d]
+                } else {
+                    [0.0, 0.0]
+                },
+            },
+            tie_key,
+        ));
+    }
+}
+
+/// Evaluates all critical `0.5`-unit grid samples on long segment `pa -> pb` (`k_f > 64`)
+/// against `q0 -> q1` in `O(1)` time while preserving exact forward tie-breaking order.
+#[allow(clippy::too_many_arguments)]
+fn eval_long_seg_half_unit_against_seg(
+    pa: [f64; 2],
+    pb: [f64; 2],
+    k_f: f64,
+    q0: [f64; 2],
+    q1: [f64; 2],
+    r_sum: f64,
+    sign: f64,
+    base_key: ContactTieKey,
+    g_min: &mut f64,
+    seen: &mut [Option<(Contact, ContactTieKey)>; 8],
+) {
+    if g_min.is_finite() && seg_to_seg_dist(pa, pb, q0, q1) - r_sum > *g_min + 0.5 {
+        return;
+    }
+    let dpx = pb[0] - pa[0];
+    let dpy = pb[1] - pa[1];
+    let dp_len = dpx.hypot(dpy);
+    if !(dp_len > 0.0) {
+        record_sample_contact_against_seg(pa, q0, q1, r_sum, sign, base_key, g_min, seen);
+        return;
+    }
+    let upx = dpx / dp_len;
+    let upy = dpy / dp_len;
+
+    let mut ts = [0.0_f64; 32];
+    let mut tn = 2usize;
+    ts[0] = 0.0;
+    ts[1] = 1.0;
+    let mut push_t = |t: f64| {
+        if t.is_finite() && t > 0.0 && t < 1.0 && tn < ts.len() {
+            ts[tn] = t;
+            tn += 1;
+        }
+    };
+
+    // Projections of `q0` and `q1` onto line `pa -> pb`.
+    for q in [q0, q1] {
+        push_t(((q[0] - pa[0]) * upx + (q[1] - pa[1]) * upy) / dp_len);
+    }
+
+    let dqx = q1[0] - q0[0];
+    let dqy = q1[1] - q0[1];
+    let dq_len = dqx.hypot(dqy);
+    if dq_len > 0.0 {
+        let uqx = dqx / dq_len;
+        let uqy = dqy / dq_len;
+        // Line-line intersection of `pa -> pb` and `q0 -> q1`.
+        let cross = upx * uqy - upy * uqx;
+        if cross != 0.0 {
+            let rx = q0[0] - pa[0];
+            let ry = q0[1] - pa[1];
+            push_t((rx * uqy - ry * uqx) / (cross * dp_len));
+        }
+        // Perpendicular strip boundaries through `q0` and `q1` (clamped vs interior transitions).
+        let dot = upx * uqx + upy * uqy;
+        if dot.abs() > 1e-12 {
+            for q in [q0, q1] {
+                push_t(((q[0] - pa[0]) * uqx + (q[1] - pa[1]) * uqy) / (dot * dp_len));
+            }
+        }
+    }
+
+    // Octant-boundary lines (`22.5°`, `67.5°`, `112.5°`, `157.5°`) through `q0` and `q1`
+    // where `js_round(atan2(vy, vx) / (PI/4))` transitions between sectors.
+    const OCTANT_NORMALS: [[f64; 2]; 4] = [
+        [-0.382_683_432_365_089_8, 0.923_879_532_511_286_7],
+        [-0.923_879_532_511_286_7, 0.382_683_432_365_089_8],
+        [-0.923_879_532_511_286_7, -0.382_683_432_365_089_8],
+        [-0.382_683_432_365_089_8, -0.923_879_532_511_286_7],
+    ];
+    for q in [q0, q1] {
+        for [nx, ny] in OCTANT_NORMALS {
+            let den = upx * nx + upy * ny;
+            if den.abs() > 1e-12 {
+                let num = (q[0] - pa[0]) * nx + (q[1] - pa[1]) * ny;
+                push_t(num / (den * dp_len));
+            }
+        }
+    }
+
+    let max_j = prev_grid_f64(k_f).max(0.0);
+    ts[..tn].sort_by(|u, v| u.total_cmp(v));
+    let mut prev_j = f64::NEG_INFINITY;
+    for &t in &ts[..tn] {
+        let jf = (t * k_f).clamp(0.0, max_j);
+        let j0 = jf.floor().clamp(0.0, max_j);
+        let j1 = jf.ceil().clamp(0.0, max_j);
+        let cands = [
+            prev_grid_f64(j0).clamp(0.0, max_j),
+            j0,
+            j1,
+            next_grid_f64(j1).clamp(0.0, max_j),
+        ];
+        for j in cands {
+            if j <= prev_j {
+                continue;
+            }
+            prev_j = j;
+            let f = j / k_f;
+            let pt = [pa[0] + dpx * f, pa[1] + dpy * f];
+            let key = ContactTieKey {
+                j_ord: j,
+                ..base_key
+            };
+            record_sample_contact_against_seg(pt, q0, q1, r_sum, sign, key, g_min, seen);
+        }
+    }
+}
+
 fn gap_between_samples(a: &[&SpaceSample], b: &[&SpaceSample]) -> (f64, Vec<Contact>) {
-    let mut seen: [Option<Contact>; 8] = std::array::from_fn(|_| None);
+    let mut seen: [Option<(Contact, ContactTieKey)>; 8] = std::array::from_fn(|_| None);
     let mut g_min = f64::INFINITY;
-    let mut sweep = |p_set: &[&SpaceSample], q_set: &[&SpaceSample], sign: f64| {
-        for sp in p_set {
-            for &pt in &sp.pts {
-                for sq in q_set {
-                    if sq.polys.is_empty() {
-                        continue;
+    let mut sweep = |p_set: &[&SpaceSample], q_set: &[&SpaceSample], sign: f64, pass: u8| {
+        let eval_pt_against_sq =
+            |pt: [f64; 2],
+             sp_r: f64,
+             sq: &SpaceSample,
+             base_key: ContactTieKey,
+             g_min: &mut f64,
+             seen: &mut [Option<(Contact, ContactTieKey)>; 8]| {
+                if sq.polys.is_empty() {
+                    return;
+                }
+                let r_sum = sp_r + sq.r;
+                if sq.accel.distance(pt) - r_sum > *g_min + 0.5 {
+                    return;
+                }
+                let mut sq_seg_idx = 0usize;
+                for s_poly in &sq.polys {
+                    for i in 1..s_poly.len() {
+                        let key = ContactTieKey {
+                            sq_seg_idx,
+                            ..base_key
+                        };
+                        record_sample_contact_against_seg(
+                            pt,
+                            s_poly[i - 1],
+                            s_poly[i],
+                            r_sum,
+                            sign,
+                            key,
+                            g_min,
+                            seen,
+                        );
+                        sq_seg_idx += 1;
                     }
-                    if sq.accel.distance(pt) - sp.r - sq.r > g_min + 0.5 {
-                        continue;
+                }
+            };
+
+        for (sp_idx, sp) in p_set.iter().enumerate() {
+            if sp.polys.is_empty() {
+                for (pt_idx, &pt) in sp.pts.iter().enumerate() {
+                    for (sq_idx, sq) in q_set.iter().enumerate() {
+                        let key = ContactTieKey {
+                            pass,
+                            sp_idx,
+                            poly_idx: 0,
+                            seg_idx: pt_idx,
+                            j_ord: 0.0,
+                            sq_idx,
+                            sq_seg_idx: 0,
+                        };
+                        eval_pt_against_sq(pt, sp.r, sq, key, &mut g_min, &mut seen);
                     }
-                    for s_poly in &sq.polys {
-                        for i in 1..s_poly.len() {
-                            let [x0, y0] = s_poly[i - 1];
-                            let ux = s_poly[i][0] - x0;
-                            let uy = s_poly[i][1] - y0;
-                            let l2 = ux * ux + uy * uy;
-                            let t = if l2 != 0.0 {
-                                (((pt[0] - x0) * ux + (pt[1] - y0) * uy) / l2).clamp(0.0, 1.0)
-                            } else {
-                                0.0
-                            };
-                            let vx = sign * (x0 + t * ux - pt[0]);
-                            let vy = sign * (y0 + t * uy - pt[1]);
-                            let d = vx.hypot(vy);
-                            let w = d - sp.r - sq.r;
-                            if w > g_min + 0.5 {
-                                continue;
-                            }
-                            let sector =
-                                (js_round(vy.atan2(vx) / (PI * 0.25)) as isize).rem_euclid(8)
-                                    as usize;
-                            g_min = g_min.min(w);
-                            if seen[sector].as_ref().is_none_or(|prev| w < prev.g) {
-                                seen[sector] = Some(Contact {
-                                    g: w,
-                                    n: if d > 1e-6 {
-                                        [vx / d, vy / d]
-                                    } else {
-                                        [0.0, 0.0]
-                                    },
-                                });
+                }
+                continue;
+            }
+            for (poly_idx, p_poly) in sp.polys.iter().enumerate() {
+                for (seg_idx, w) in p_poly.windows(2).enumerate() {
+                    let pa = w[0];
+                    let pb = w[1];
+                    let len = (pb[0] - pa[0]).hypot(pb[1] - pa[1]);
+                    let k_f = if len.is_finite() {
+                        (len / 0.5).ceil().max(1.0)
+                    } else {
+                        1.0
+                    };
+                    if k_f <= 64.0 {
+                        let k = k_f as usize;
+                        for j in 0..k {
+                            let f = j as f64 / k_f;
+                            let pt = [pa[0] + (pb[0] - pa[0]) * f, pa[1] + (pb[1] - pa[1]) * f];
+                            for (sq_idx, sq) in q_set.iter().enumerate() {
+                                let key = ContactTieKey {
+                                    pass,
+                                    sp_idx,
+                                    poly_idx,
+                                    seg_idx,
+                                    j_ord: j as f64,
+                                    sq_idx,
+                                    sq_seg_idx: 0,
+                                };
+                                eval_pt_against_sq(pt, sp.r, sq, key, &mut g_min, &mut seen);
                             }
                         }
+                    } else {
+                        let seg_box = [
+                            pa[0].min(pb[0]),
+                            pa[1].min(pb[1]),
+                            pa[0].max(pb[0]),
+                            pa[1].max(pb[1]),
+                        ];
+                        for (sq_idx, sq) in q_set.iter().enumerate() {
+                            if sq.polys.is_empty() {
+                                continue;
+                            }
+                            let r_sum = sp.r + sq.r;
+                            if g_min.is_finite()
+                                && sq
+                                    .accel
+                                    .bounds()
+                                    .is_some_and(|sb| apart_by(seg_box, sb) - r_sum > g_min + 0.5)
+                            {
+                                continue;
+                            }
+                            let mut sq_seg_idx = 0usize;
+                            for s_poly in &sq.polys {
+                                for i in 1..s_poly.len() {
+                                    let base_key = ContactTieKey {
+                                        pass,
+                                        sp_idx,
+                                        poly_idx,
+                                        seg_idx,
+                                        j_ord: 0.0,
+                                        sq_idx,
+                                        sq_seg_idx,
+                                    };
+                                    eval_long_seg_half_unit_against_seg(
+                                        pa,
+                                        pb,
+                                        k_f,
+                                        s_poly[i - 1],
+                                        s_poly[i],
+                                        r_sum,
+                                        sign,
+                                        base_key,
+                                        &mut g_min,
+                                        &mut seen,
+                                    );
+                                    sq_seg_idx += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+                if let Some(&last_pt) = p_poly.last() {
+                    for (sq_idx, sq) in q_set.iter().enumerate() {
+                        let key = ContactTieKey {
+                            pass,
+                            sp_idx,
+                            poly_idx,
+                            seg_idx: p_poly.len(),
+                            j_ord: 0.0,
+                            sq_idx,
+                            sq_seg_idx: 0,
+                        };
+                        eval_pt_against_sq(last_pt, sp.r, sq, key, &mut g_min, &mut seen);
                     }
                 }
             }
         }
     };
-    sweep(a, b, 1.0);
-    sweep(b, a, -1.0);
+    sweep(a, b, 1.0, 0);
+    sweep(b, a, -1.0, 1);
     let contacts = seen
         .into_iter()
         .flatten()
+        .map(|(c, _)| c)
         .filter(|c| c.g <= g_min + 0.5)
         .collect();
     (g_min, contacts)
@@ -509,7 +978,6 @@ fn parts_of_known(
         if polys.is_empty() {
             continue;
         }
-        let pts = sampled_half_unit(&polys);
         let accel = AccelPolys::new(&polys);
         let r = if l.k == "solid" { 0.0 } else { h };
         let box4 = ink_box_of(std::slice::from_ref(l), s, None, None);
@@ -520,14 +988,18 @@ fn parts_of_known(
                 ink_box_of(std::slice::from_ref(l), s, style, Some(&mut tip_pts));
             }
             if style.is_some_and(|st| st.cap_flat) && l.k == "line" && !l.cap_butt {
-                for sub in split_subpaths(&l.d) {
+                crate::svg_path::for_each_subpath_abs(&l.d, true, |sub_slice| {
+                    let sub = sub_slice.abs.as_ref();
                     if ends_with_z(sub) {
-                        continue;
+                        return true;
                     }
                     let fp = flatten(sub);
                     if let Some(p0) = fp.first()
                         && p0.len() > 1
-                        && let Some(away) = away_from(sub)
+                        && let Some(away) = away_from_with_start_dec(
+                            sub,
+                            sub_slice.start_dec.as_ref().map(|(x, y)| (x, y)),
+                        )
                     {
                         for (end_pt, u) in [(p0[0], away[0]), (*p0.last().unwrap(), away[1])] {
                             for c in [-h, h] {
@@ -538,14 +1010,15 @@ fn parts_of_known(
                             }
                         }
                     }
-                }
+                    true
+                });
             }
         }
         m_list.push((
             SpaceSample {
                 polys,
                 accel,
-                pts,
+                pts: Vec::new(),
                 r,
                 box4,
                 name: l.n.clone(),
@@ -559,8 +1032,34 @@ fn parts_of_known(
         }
         i
     };
-    let root: Vec<usize> = if m_list.len() == known_roots.len() {
-        (0..m_list.len()).map(|i| find_top(i, known_roots)).collect()
+    let resolve_known_roots = |r: &[usize], len: usize| -> Option<Vec<usize>> {
+        if r.len() != len {
+            return None;
+        }
+        let mut out = Vec::with_capacity(len);
+        for start in 0..len {
+            let mut cur = start;
+            let mut steps = 0usize;
+            loop {
+                let &next = r.get(cur)?;
+                if next >= len {
+                    return None;
+                }
+                if next == cur {
+                    out.push(cur);
+                    break;
+                }
+                steps += 1;
+                if steps >= len {
+                    return None;
+                }
+                cur = next;
+            }
+        }
+        Some(out)
+    };
+    let root: Vec<usize> = if let Some(valid) = resolve_known_roots(known_roots, m_list.len()) {
+        valid
     } else {
         let mut r: Vec<usize> = (0..m_list.len()).collect();
         for names in &recipe.parts {
@@ -645,17 +1144,14 @@ fn parts_of_known(
         .collect();
 
     let is_inside_box = |a: [f64; 4], b: [f64; 4]| {
-        b[0] <= a[0] + 0.05
-            && b[1] <= a[1] + 0.05
-            && b[2] >= a[2] - 0.05
-            && b[3] >= a[3] - 0.05
+        b[0] <= a[0] + 0.05 && b[1] <= a[1] + 0.05 && b[2] >= a[2] - 0.05 && b[3] >= a[3] - 0.05
     };
     for i in 0..groups.len() {
         let mut best_host: Option<(usize, f64)> = None;
         for j in 0..groups.len() {
             if i != j && is_inside_box(groups[i].box4, groups[j].box4) {
-                let area =
-                    (groups[j].box4[2] - groups[j].box4[0]) * (groups[j].box4[3] - groups[j].box4[1]);
+                let area = (groups[j].box4[2] - groups[j].box4[0])
+                    * (groups[j].box4[3] - groups[j].box4[1]);
                 if best_host.is_none_or(|(_, ba)| area < ba) {
                     best_host = Some((j, area));
                 }
@@ -667,25 +1163,6 @@ fn parts_of_known(
     let tops: Vec<usize> = (0..groups.len())
         .filter(|&i| groups[i].host.is_none())
         .collect();
-    let mut edges = Vec::<SpaceEdge>::new();
-    for ti in 0..tops.len() {
-        for tj in (ti + 1)..tops.len() {
-            let gi = &groups[tops[ti]];
-            let gj = &groups[tops[tj]];
-            if apart_by(gi.box4, gj.box4) < SPACING_FAR {
-                let a_refs: Vec<&SpaceSample> = gi.ms.iter().chain(gi.tips.iter()).collect();
-                let b_refs: Vec<&SpaceSample> = gj.ms.iter().chain(gj.tips.iter()).collect();
-                let (g, contacts) = gap_between_samples(&a_refs, &b_refs);
-                if g < SPACING_FAR + SPACING_EPS {
-                    edges.push(SpaceEdge {
-                        top_a: ti,
-                        top_b: tj,
-                        contacts,
-                    });
-                }
-            }
-        }
-    }
 
     let marks = all
         .into_iter()
@@ -695,7 +1172,6 @@ fn parts_of_known(
     Some(SpaceParts {
         groups,
         tops,
-        edges,
         marks,
     })
 }
@@ -712,11 +1188,10 @@ impl SpacedShift {
         if polys.is_empty() {
             return None;
         }
-        let pts = sampled_half_unit(&polys);
         let q = SpaceSample {
             accel: AccelPolys::new(&polys),
             polys,
-            pts,
+            pts: Vec::new(),
             r: 0.0,
             box4: [0.0; 4],
             name: None,
@@ -805,18 +1280,7 @@ fn compute_spaced_shift(
     );
     let mut f = near;
     for p_set in [Some(&designed), drawn.as_ref()].into_iter().flatten() {
-        if p_set.tops.len() == moves.tops.len() {
-            for e in &p_set.edges {
-                let p = moves.tops[e.top_a];
-                let q = moves.tops[e.top_b];
-                for c in &e.contacts {
-                    let d = (p[0] - q[0]) * c.n[0] + (p[1] - q[1]) * c.n[1];
-                    if d > 1e-6 {
-                        f = f.min(((c.g - SPACING_LEAST) / d).max(0.0));
-                    }
-                }
-            }
-        }
+        p_set.tighten_move_scale(&moves.tops, &mut f);
     }
 
     let mut by_name = HashMap::new();
@@ -913,9 +1377,9 @@ fn layers_raw_with_space(
             .into_iter()
             .map(|mut l| {
                 if l.k == "shell"
-                    && let Some(r) = raw.iter().find(|x| {
-                        x.k == l.k && x.n == l.n && x.part == l.part && x.role == l.role
-                    })
+                    && let Some(r) = raw
+                        .iter()
+                        .find(|x| x.k == l.k && x.n == l.n && x.part == l.part && x.role == l.role)
                     && r.d != l.d
                     && l.whole.is_none()
                 {
@@ -1090,6 +1554,7 @@ fn layers_raw_with_space(
             && let Some(on_name) = l.on.as_deref()
             && let Some(host) = snapshot.iter().find(|h| h.n.as_deref() == Some(on_name))
         {
+            let had_arc = l.d.as_bytes().iter().any(|&b| b == b'A' || b == b'a');
             l.d = fit_ends(
                 &l.d,
                 &host.d,
@@ -1097,6 +1562,9 @@ fn layers_raw_with_space(
                 s / l.sc.unwrap_or(1.0),
                 mode == "in",
             );
+            if had_arc && !l.d.as_bytes().iter().any(|&b| b == b'A' || b == b'a') {
+                l.exact_d = true;
+            }
             if mode == "out" {
                 l.through = true;
             }
@@ -1173,9 +1641,8 @@ fn part_fits(
             &b_owned
         }
     };
-    let key_of = |l: &RawLayer, i: usize| -> String {
-        l.n.clone().unwrap_or_else(|| format!("#{i}"))
-    };
+    let key_of =
+        |l: &RawLayer, i: usize| -> String { l.n.clone().unwrap_or_else(|| format!("#{i}")) };
     if a_layers.len() != b_layers.len()
         || a_layers.len() < 2
         || a_layers
@@ -1186,7 +1653,10 @@ fn part_fits(
         return None;
     }
 
-    let seen: Vec<bool> = a_layers.iter().map(|l| !l.ghost && !l.d.is_empty()).collect();
+    let seen: Vec<bool> = a_layers
+        .iter()
+        .map(|l| !l.ghost && !l.d.is_empty())
+        .collect();
     let h = s * 0.5;
     let reach_of = |l: &RawLayer| if l.k == "solid" { 0.0 } else { h };
 
@@ -1318,8 +1788,14 @@ fn part_fits(
         .filter(|&gi| !(0..groups.len()).any(|oi| is_inside(gi, oi)))
         .collect();
     let all_box = [
-        groups.iter().map(|g| g.was[0]).fold(f64::INFINITY, f64::min),
-        groups.iter().map(|g| g.was[1]).fold(f64::INFINITY, f64::min),
+        groups
+            .iter()
+            .map(|g| g.was[0])
+            .fold(f64::INFINITY, f64::min),
+        groups
+            .iter()
+            .map(|g| g.was[1])
+            .fold(f64::INFINITY, f64::min),
         groups
             .iter()
             .map(|g| g.was[2])
@@ -1408,9 +1884,7 @@ fn part_fits(
             continue;
         };
 
-        let hosts: Vec<usize> = (0..groups.len())
-            .filter(|&oi| is_inside(gi, oi))
-            .collect();
+        let hosts: Vec<usize> = (0..groups.len()).filter(|&oi| is_inside(gi, oi)).collect();
 
         let mut k_val = 1.0_f64;
         let final_shift: [f64; 2];
@@ -1452,8 +1926,10 @@ fn part_fits(
                 }
             };
 
-            let host_layers: Vec<usize> =
-                hosts.iter().flat_map(|&oi| groups[oi].ix.iter().copied()).collect();
+            let host_layers: Vec<usize> = hosts
+                .iter()
+                .flat_map(|&oi| groups[oi].ix.iter().copied())
+                .collect();
             let gap_to = |q: [f64; 2], r: f64| -> f64 {
                 host_layers
                     .iter()
@@ -1480,10 +1956,7 @@ fn part_fits(
                 let mut d = f64::INFINITY;
                 for pt in &ink_pts {
                     d = d.min(gap_to(
-                        [
-                            f * pt.q[0] + sx + pt.off[0],
-                            f * pt.q[1] + sy + pt.off[1],
-                        ],
+                        [f * pt.q[0] + sx + pt.off[0], f * pt.q[1] + sy + pt.off[1]],
                         pt.r,
                     ));
                 }
@@ -1518,9 +1991,7 @@ fn part_fits(
                 }
             }
         } else {
-            if tops.len() < 2
-                || (0..4).all(|side| (g.now[side] - g.was[side]).abs() < 0.1)
-            {
+            if tops.len() < 2 || (0..4).all(|side| (g.now[side] - g.was[side]).abs() < 0.1) {
                 continue;
             }
             let self_ink = ink_of_group(gi);
@@ -1532,11 +2003,10 @@ fn part_fits(
                         f * pt.q[0] + sh[0] + pt.off[0],
                         f * pt.q[1] + sh[1] + pt.off[1],
                     ];
-                    let min_t = o
-                        .ix
-                        .iter()
-                        .map(|&ti| polys_b[ti].distance(p_mov) - reach_of(&b_layers[ti]))
-                        .fold(f64::INFINITY, f64::min);
+                    let min_t =
+                        o.ix.iter()
+                            .map(|&ti| polys_b[ti].distance(p_mov) - reach_of(&b_layers[ti]))
+                            .fold(f64::INFINITY, f64::min);
                     d = d.min(min_t - pt.r);
                 }
                 for pt in ink_of_group(oi) {
@@ -1544,11 +2014,10 @@ fn part_fits(
                         (pt.q[0] + pt.off[0] - sh[0]) / f,
                         (pt.q[1] + pt.off[1] - sh[1]) / f,
                     ];
-                    let min_m = g
-                        .ix
-                        .iter()
-                        .map(|&mi| f * polys_b[mi].distance(at_pt) - reach_of(&b_layers[mi]))
-                        .fold(f64::INFINITY, f64::min);
+                    let min_m =
+                        g.ix.iter()
+                            .map(|&mi| f * polys_b[mi].distance(at_pt) - reach_of(&b_layers[mi]))
+                            .fold(f64::INFINITY, f64::min);
                     d = d.min(min_m - pt.r);
                 }
                 d
@@ -1577,21 +2046,19 @@ fn part_fits(
                 let mut d0 = f64::INFINITY;
                 for &i in &g.ix {
                     for &q in &pts_a[i] {
-                        let min_o = o
-                            .ix
-                            .iter()
-                            .map(|&ni| polys_a[ni].distance(q) - reach_of(&a_layers[ni]))
-                            .fold(f64::INFINITY, f64::min);
+                        let min_o =
+                            o.ix.iter()
+                                .map(|&ni| polys_a[ni].distance(q) - reach_of(&a_layers[ni]))
+                                .fold(f64::INFINITY, f64::min);
                         d0 = d0.min(min_o - reach_of(&a_layers[i]));
                     }
                 }
                 for &ni in &o.ix {
                     for &q in &pts_a[ni] {
-                        let min_g = g
-                            .ix
-                            .iter()
-                            .map(|&i| polys_a[i].distance(q) - reach_of(&a_layers[i]))
-                            .fold(f64::INFINITY, f64::min);
+                        let min_g =
+                            g.ix.iter()
+                                .map(|&i| polys_a[i].distance(q) - reach_of(&a_layers[i]))
+                                .fold(f64::INFINITY, f64::min);
                         d0 = d0.min(min_g - reach_of(&a_layers[ni]));
                     }
                 }
@@ -1617,10 +2084,7 @@ fn part_fits(
                     way,
                 });
             }
-            let bad: Vec<&NearInfo> = near_list
-                .iter()
-                .filter(|v| v.had < v.least - 0.1)
-                .collect();
+            let bad: Vec<&NearInfo> = near_list.iter().filter(|v| v.had < v.least - 0.1).collect();
             let room = [
                 all_box[0].min(1.0),
                 all_box[1].min(1.0),
@@ -1805,7 +2269,11 @@ fn layers_of_unfitted_with_space(
     let parts = part_fits(
         recipe,
         s,
-        if !variant_is_fill { Some(&layers) } else { None },
+        if !variant_is_fill {
+            Some(&layers)
+        } else {
+            None
+        },
         style,
     );
     let Some(parts_map) = parts else {
@@ -1856,11 +2324,7 @@ fn layers_of_unfitted(
 }
 
 /// Direct port of `kit.mjs::fitOf` (on `icon = spaced(icon)` wrapped under `style`).
-fn fit_of_whole(
-    recipe: &IconRecipe,
-    s: f64,
-    style: Option<&ActiveStyle>,
-) -> Option<FitTransform> {
+fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Option<FitTransform> {
     if !recipe.fit_w {
         return None;
     }
@@ -1905,9 +2369,7 @@ fn fit_of_whole(
             v > lim + FIT_OVER
         }
     };
-    let is_past = |b: [f64; 4], want_ref: &[f64; 4]| {
-        (0..4).any(|i| is_out(b[i], i, want_ref))
-    };
+    let is_past = |b: [f64; 4], want_ref: &[f64; 4]| (0..4).any(|i| is_out(b[i], i, want_ref));
 
     let fill_box_cache = RefCell::new(HashMap::<(u64, bool), Option<[f64; 4]>>::new());
     let fill_box = |q: f64, styled: bool| -> Option<[f64; 4]> {
@@ -2177,7 +2639,7 @@ fn fit_of_whole(
 // ---- kit.mjs::freeEnds, coverCorners, holdEnds, flatEnds, cutPoints, levelClips ---------------
 
 #[derive(Clone, Copy, Debug)]
-enum EndState {
+pub(crate) enum EndState {
     Joined,
     Free,
     Corner(f64),
@@ -2259,16 +2721,20 @@ fn compute_free_and_hold_ends(
         .iter()
         .map(|&li| {
             let l = &layers[li];
-            let subs = split_subpaths(&l.d)
-                .into_iter()
-                .filter_map(|sub| {
-                    let pts = flatten(sub).into_iter().next().unwrap_or_default();
-                    (!pts.is_empty()).then(|| SubPoly {
-                        pts,
-                        oval: has_oval_arc(sub),
-                    })
-                })
-                .collect();
+            // Preserve 1-to-1 indexing with `split_subpaths_abs(&l.d)` (splitting
+            // on both `M` and embedded relative `m`) even when an earlier subpath
+            // flattens empty (e.g. a coincident arc or bare `M`/`m`), so
+            // `free_override`, `level_ends_of_layer`, `hold_subs`, and
+            // `flat_ends_with_scale` never shift subsequent subpath states.
+            let mut subs = Vec::new();
+            crate::svg_path::for_each_subpath_abs(&l.d, false, |sub| {
+                let pts = flatten(&sub.abs).into_iter().next().unwrap_or_default();
+                subs.push(SubPoly {
+                    pts,
+                    oval: has_oval_arc(&sub.abs),
+                });
+                true
+            });
             (li, subs)
         })
         .collect();
@@ -2358,7 +2824,7 @@ fn compute_free_and_hold_ends(
             }
             if m.k == "solid" {
                 for sp in other_subs {
-                    if inside(p, std::slice::from_ref(&sp.pts)) {
+                    if !sp.pts.is_empty() && inside(p, std::slice::from_ref(&sp.pts)) {
                         res.push((mi, None));
                     }
                 }
@@ -2424,7 +2890,11 @@ fn compute_free_and_hold_ends(
                 {
                     return false;
                 }
-                let raw_polys: Vec<Vec<[f64; 2]>> = osubs.iter().map(|s| s.pts.clone()).collect();
+                let raw_polys: Vec<Vec<[f64; 2]>> = osubs
+                    .iter()
+                    .filter(|s| !s.pts.is_empty())
+                    .map(|s| s.pts.clone())
+                    .collect();
                 ((m.occ || m.k == "solid") && inside(p, &raw_polys))
                     || distance(p, &raw_polys)
                         < (if m.k == "solid" { 0.0 } else { h }) + gap - h * 0.5
@@ -2432,7 +2902,14 @@ fn compute_free_and_hold_ends(
         };
 
         let eval_end = |sub_i: usize, sp: &SubPoly, last: bool| -> EndState {
-            let p = if last { *sp.pts.last().unwrap() } else { sp.pts[0] };
+            if sp.pts.is_empty() {
+                return EndState::Joined;
+            }
+            let p = if last {
+                *sp.pts.last().unwrap()
+            } else {
+                sp.pts[0]
+            };
             let a = away_poly(&sp.pts, last);
             if is_cut(p) || is_behind(p) {
                 return EndState::Joined;
@@ -2469,7 +2946,10 @@ fn compute_free_and_hold_ends(
             let closed_q = (q.pts[0][0] - q.pts.last().unwrap()[0])
                 .hypot(q.pts[0][1] - q.pts.last().unwrap()[1])
                 < 1e-6;
-            let Some(bv) = at_end.filter(|_| !closed_q).and_then(|e| away_poly(&q.pts, e)) else {
+            let Some(bv) = at_end
+                .filter(|_| !closed_q)
+                .and_then(|e| away_poly(&q.pts, e))
+            else {
                 return EndState::Joined;
             };
             let half = (av[0] * bv[0] + av[1] * bv[1]).clamp(-1.0, 1.0).acos() * 0.5;
@@ -2492,8 +2972,15 @@ fn compute_free_and_hold_ends(
 
         if limit > 0.0 && !l.cap_butt && l.part.as_deref() != Some("slash") {
             for (si, sp) in subs.iter().enumerate() {
+                if sp.pts.is_empty() {
+                    continue;
+                }
                 for last in [false, true] {
-                    let p = if last { *sp.pts.last().unwrap() } else { sp.pts[0] };
+                    let p = if last {
+                        *sp.pts.last().unwrap()
+                    } else {
+                        sp.pts[0]
+                    };
                     if matches!(out[li][si][usize::from(last)], EndState::Joined)
                         && let Some(av) = away_poly(&sp.pts, last)
                         && !is_cut(p)
@@ -2612,7 +3099,8 @@ fn compute_free_and_hold_ends(
             let seg_k = (1..n).find(|&j| {
                 let d1 = (p_dedup[j][0] - c[0]).hypot(p_dedup[j][1] - c[1]);
                 let d2 = (p_dedup[j - 1][0] - c[0]).hypot(p_dedup[j - 1][1] - c[1]);
-                let ds = (p_dedup[j][0] - p_dedup[j - 1][0]).hypot(p_dedup[j][1] - p_dedup[j - 1][1]);
+                let ds =
+                    (p_dedup[j][0] - p_dedup[j - 1][0]).hypot(p_dedup[j][1] - p_dedup[j - 1][1]);
                 (d1 + d2 - ds).abs() < 1e-6
             });
             if let Some(k) = seg_k {
@@ -2622,7 +3110,9 @@ fn compute_free_and_hold_ends(
                     return false;
                 }
             }
-            turns.into_iter().all(|v| (v[0] - c[0]).hypot(v[1] - c[1]) > r)
+            turns
+                .into_iter()
+                .all(|v| (v[0] - c[0]).hypot(v[1] - c[1]) > r)
         };
 
         for cand in corners {
@@ -2668,8 +3158,11 @@ fn compute_free_and_hold_ends(
                         return false;
                     }
                     if m.k == "solid" || (fill && m.k == "shell") {
-                        let raw_polys: Vec<Vec<[f64; 2]>> =
-                            osubs.iter().map(|s| s.pts.clone()).collect();
+                        let raw_polys: Vec<Vec<[f64; 2]>> = osubs
+                            .iter()
+                            .filter(|s| !s.pts.is_empty())
+                            .map(|s| s.pts.clone())
+                            .collect();
                         if inside(q, &raw_polys) {
                             return true;
                         }
@@ -2677,6 +3170,9 @@ fn compute_free_and_hold_ends(
                     if m.k != "solid" {
                         let mr = h / m.sc.unwrap_or(1.0);
                         for (j, o) in osubs.iter().enumerate() {
+                            if o.pts.is_empty() {
+                                continue;
+                            }
                             let f = out[mi]
                                 .get(j)
                                 .copied()
@@ -2734,17 +3230,20 @@ fn compute_free_and_hold_ends(
         if l.ghost || l.d.is_empty() || l.tf.is_some() {
             continue;
         }
-        for (si, sub) in split_subpaths(&l.d).into_iter().enumerate() {
-            let fp = flatten(sub);
+        let mut si = 0usize;
+        crate::svg_path::for_each_subpath_abs(&l.d, true, |sub| {
+            let cur_si = si;
+            si += 1;
+            let fp = flatten(&sub.abs);
             let Some(p0) = fp.into_iter().next() else {
-                continue;
+                return true;
             };
             if p0.is_empty() {
-                continue;
+                return true;
             }
-            let is_open = l.k == "line" && !ends_with_z(sub) && !l.cap_butt;
+            let is_open = l.k == "line" && !ends_with_z(&sub.abs) && !l.cap_butt;
             let away = if is_open && p0.len() > 1 {
-                away_from(sub)
+                away_from_with_start_dec(&sub.abs, sub.start_dec.as_ref().map(|(x, y)| (x, y)))
             } else {
                 None
             };
@@ -2752,15 +3251,16 @@ fn compute_free_and_hold_ends(
             let accel = AccelPolys::new(std::slice::from_ref(&p0));
             hold_subs.push(HoldSub {
                 li,
-                si,
-                sub_str: sub.to_string(),
+                si: cur_si,
+                sub_str: sub.abs.into_owned(),
                 accel,
                 r: if l.k == "solid" { 0.0 } else { h },
                 away,
                 ends,
                 tips: None,
             });
-        }
+            true
+        });
     }
 
     let face_pts = |ends: [[f64; 2]; 2], away: [[f64; 2]; 2], e: usize, k: f64| -> [[f64; 2]; 5] {
@@ -2967,21 +3467,36 @@ fn compute_free_and_hold_ends(
     out
 }
 
-/// Direct port of `kit.mjs::dropEmpty`.
-fn drop_empty(d: &str) -> String {
-    if d.is_empty()
-        || !d.bytes().any(|b| matches!(b, b'L' | b'H' | b'V'))
-        || d.bytes().any(|b| b.is_ascii_lowercase() && b != b'z' && b != b'e')
-    {
+/// Direct port of `kit.mjs::dropEmpty`, preserving non-zero positioning segments
+/// whenever the subpath contains arcs, sub-milli precision, or degraded arcs,
+/// and preserving positioning lines after non-zero-radius arcs when the layer
+/// participates in `gx`/`gy` animation scaling.
+fn drop_empty(d: &str, preserve_nonzero: bool, has_geo_scale: bool) -> String {
+    if d.is_empty() || !d.bytes().any(|b| matches!(b, b'L' | b'H' | b'V')) {
         return d.to_string();
     }
     let mut out = String::with_capacity(d.len());
-    for sub in split_subpaths(d) {
+    crate::svg_path::for_each_subpath_abs(d, false, |sub_slice| {
+        let sub = sub_slice.raw;
+        if sub_slice.is_rel_m
+            || sub_slice.is_implicit_after_z
+            || !sub.starts_with('M')
+            || !sub.bytes().any(|b| matches!(b, b'L' | b'H' | b'V'))
+            || sub
+                .bytes()
+                .any(|b| b.is_ascii_lowercase() && b != b'z' && b != b'e')
+            || crate::svg_path::has_interior_z(sub)
+        {
+            out.push_str(sub);
+            return true;
+        }
+        let strict_zero =
+            preserve_nonzero || sub.as_bytes().contains(&b'A') || path_has_sub_milli_precision(sub);
         let mut cmds = Vec::<&str>::new();
         let bytes = sub.as_bytes();
         let mut start = 0usize;
         for i in 1..bytes.len() {
-            if bytes[i].is_ascii_uppercase() {
+            if (bytes[i].is_ascii_uppercase() && bytes[i] != b'E') || bytes[i] == b'z' {
                 cmds.push(&sub[start..i]);
                 start = i;
             }
@@ -2993,41 +3508,196 @@ fn drop_empty(d: &str) -> String {
         let mut keep = Vec::<&str>::with_capacity(cmds.len());
         let mut x = f64::NAN;
         let mut y = f64::NAN;
+        let mut nom_x = f64::NAN;
+        let mut nom_y = f64::NAN;
+        let mut sx = f64::NAN;
+        let mut sy = f64::NAN;
+        let mut dec_x = crate::svg_path::AxisCoord::default();
+        let mut dec_y = crate::svg_path::AxisCoord::default();
+        let mut dec_valid = false;
         let mut gone = false;
-        for &c_str in &cmds {
+        for (idx, &c_str) in cmds.iter().enumerate() {
             let k = c_str.as_bytes()[0];
-            let nums: Vec<f64> = parse_numbers(c_str);
-            let to = match k {
-                b'H' => [*nums.last().unwrap_or(&x), y],
-                b'V' => [x, *nums.last().unwrap_or(&y)],
-                b'Z' => [x, y],
-                _ if nums.len() >= 2 => [nums[nums.len() - 2], nums[nums.len() - 1]],
-                _ => [x, y],
+            if k == b'A' {
+                keep.push(c_str);
+                let (end, nom_end) =
+                    crate::svg_path::advance_arc_cmd_cursor(x, y, c_str, has_geo_scale);
+                x = end[0];
+                y = end[1];
+                nom_x = nom_end[0];
+                nom_y = nom_end[1];
+                let toks = parse_number_tokens(c_str);
+                if end[0].is_finite()
+                    && end[1].is_finite()
+                    && toks.len() >= 7
+                    && toks.len().is_multiple_of(7)
+                {
+                    let lx = toks[toks.len() - 2];
+                    let ly = toks[toks.len() - 1];
+                    dec_x.set_abs(lx.0, lx.1);
+                    dec_y.set_abs(ly.0, ly.1);
+                } else {
+                    dec_valid = false;
+                }
+                continue;
+            }
+            let toks = parse_number_tokens(c_str);
+            let nums: Vec<f64> = toks.iter().map(|&(_, v)| v).collect();
+            let (to, to_nom) = match k {
+                b'M' if nums.len() >= 2 && nums.len().is_multiple_of(2) => {
+                    sx = nums[0];
+                    sy = nums[1];
+                    let pt = [nums[nums.len() - 2], nums[nums.len() - 1]];
+                    (pt, pt)
+                }
+                b'H' if !nums.is_empty() => {
+                    let nx = *nums.last().unwrap();
+                    ([nx, y], [nx, nom_y])
+                }
+                b'V' if !nums.is_empty() => {
+                    let ny = *nums.last().unwrap();
+                    ([x, ny], [nom_x, ny])
+                }
+                b'Z' | b'z' => {
+                    if nums.is_empty() {
+                        ([sx, sy], [sx, sy])
+                    } else {
+                        ([f64::NAN, f64::NAN], [f64::NAN, f64::NAN])
+                    }
+                }
+                b'L' | b'T' if nums.len() >= 2 && nums.len().is_multiple_of(2) => {
+                    let pt = [nums[nums.len() - 2], nums[nums.len() - 1]];
+                    (pt, pt)
+                }
+                b'Q' | b'S' if nums.len() >= 4 && nums.len().is_multiple_of(4) => {
+                    let pt = [nums[nums.len() - 2], nums[nums.len() - 1]];
+                    (pt, pt)
+                }
+                b'C' if nums.len() >= 6 && nums.len().is_multiple_of(6) => {
+                    let pt = [nums[nums.len() - 2], nums[nums.len() - 1]];
+                    (pt, pt)
+                }
+                _ => ([f64::NAN, f64::NAN], [f64::NAN, f64::NAN]),
             };
-            if matches!(k, b'L' | b'H' | b'V')
-                && nums.len() <= 2
-                && (to[0] - x).abs() < 1e-6
-                && (to[1] - y).abs() < 1e-6
-            {
+            let is_single_line = match k {
+                b'L' => nums.len() == 2,
+                b'H' | b'V' => nums.len() == 1,
+                _ => false,
+            };
+            let coords_finite = x.is_finite()
+                && y.is_finite()
+                && nom_x.is_finite()
+                && nom_y.is_finite()
+                && to[0].is_finite()
+                && to[1].is_finite()
+                && to_nom[0].is_finite()
+                && to_nom[1].is_finite();
+            let dec_unchanged = if !dec_valid {
+                false
+            } else {
+                match k {
+                    b'H' if toks.len() == 1 => {
+                        dec_x.exact_dec_eq(toks[0].0, toks[0].1) == Some(true)
+                    }
+                    b'V' if toks.len() == 1 => {
+                        dec_y.exact_dec_eq(toks[0].0, toks[0].1) == Some(true)
+                    }
+                    b'L' if toks.len() == 2 => {
+                        dec_x.exact_dec_eq(toks[0].0, toks[0].1) == Some(true)
+                            && dec_y.exact_dec_eq(toks[1].0, toks[1].1) == Some(true)
+                    }
+                    _ => false,
+                }
+            };
+            let is_empty_line = if !coords_finite || !dec_unchanged {
+                false
+            } else if strict_zero {
+                to[0].to_bits() == x.to_bits()
+                    && to[1].to_bits() == y.to_bits()
+                    && to_nom[0].to_bits() == nom_x.to_bits()
+                    && to_nom[1].to_bits() == nom_y.to_bits()
+            } else {
+                (to[0] - x).abs() < 1e-6
+                    && (to[1] - y).abs() < 1e-6
+                    && (to_nom[0] - nom_x).abs() < 1e-6
+                    && (to_nom[1] - nom_y).abs() < 1e-6
+            };
+            let next_is_shorthand = cmds
+                .get(idx + 1)
+                .is_some_and(|next| matches!(next.as_bytes()[0], b'S' | b'T'));
+            if is_single_line && is_empty_line && !next_is_shorthand {
                 gone = true;
                 continue;
             }
             keep.push(c_str);
             x = to[0];
             y = to[1];
+            nom_x = to_nom[0];
+            nom_y = to_nom[1];
+            match k {
+                b'M' if toks.len() >= 2 && toks.len().is_multiple_of(2) => {
+                    dec_x.move_abs(toks[0].0, toks[0].1);
+                    dec_y.move_abs(toks[1].0, toks[1].1);
+                    if toks.len() > 2 {
+                        let lx = toks[toks.len() - 2];
+                        let ly = toks[toks.len() - 1];
+                        dec_x.set_abs(lx.0, lx.1);
+                        dec_y.set_abs(ly.0, ly.1);
+                    }
+                    dec_valid = true;
+                }
+                b'H' if !toks.is_empty() => {
+                    let lx = *toks.last().unwrap();
+                    dec_x.set_abs(lx.0, lx.1);
+                }
+                b'V' if !toks.is_empty() => {
+                    let ly = *toks.last().unwrap();
+                    dec_y.set_abs(ly.0, ly.1);
+                }
+                b'Z' | b'z' if toks.is_empty() => {
+                    dec_x.close_subpath();
+                    dec_y.close_subpath();
+                }
+                b'L' | b'T' if toks.len() >= 2 && toks.len().is_multiple_of(2) => {
+                    let lx = toks[toks.len() - 2];
+                    let ly = toks[toks.len() - 1];
+                    dec_x.set_abs(lx.0, lx.1);
+                    dec_y.set_abs(ly.0, ly.1);
+                }
+                b'Q' | b'S' if toks.len() >= 4 && toks.len().is_multiple_of(4) => {
+                    let lx = toks[toks.len() - 2];
+                    let ly = toks[toks.len() - 1];
+                    dec_x.set_abs(lx.0, lx.1);
+                    dec_y.set_abs(ly.0, ly.1);
+                }
+                b'C' if toks.len() >= 6 && toks.len().is_multiple_of(6) => {
+                    let lx = toks[toks.len() - 2];
+                    let ly = toks[toks.len() - 1];
+                    dec_x.set_abs(lx.0, lx.1);
+                    dec_y.set_abs(ly.0, ly.1);
+                }
+                _ => {
+                    dec_valid = false;
+                }
+            }
         }
-        if gone && keep.iter().any(|c| !matches!(c.as_bytes()[0], b'M' | b'Z')) {
+        if gone
+            && keep
+                .iter()
+                .any(|c| !matches!(c.as_bytes()[0], b'M' | b'Z' | b'z'))
+        {
             for s in keep {
                 out.push_str(s);
             }
         } else {
             out.push_str(sub);
         }
-    }
+        true
+    });
     out
 }
 
-fn parse_numbers(s: &str) -> Vec<f64> {
+fn parse_number_tokens(s: &str) -> Vec<(&str, f64)> {
     let mut out = Vec::new();
     let bytes = s.as_bytes();
     let mut i = 0usize;
@@ -3059,8 +3729,9 @@ fn parse_numbers(s: &str) -> Vec<f64> {
                     _ => break,
                 }
             }
-            if let Ok(v) = s[start..i].parse::<f64>() {
-                out.push(v);
+            let tok = &s[start..i];
+            if let Ok(v) = tok.parse::<f64>() {
+                out.push((tok, v));
                 continue;
             }
         }
@@ -3069,23 +3740,67 @@ fn parse_numbers(s: &str) -> Vec<f64> {
     out
 }
 
+fn sub_has_lossy_token(sub: &str, emit_exact: bool) -> bool {
+    let mut formatted = String::with_capacity(32);
+    for (tok, v) in parse_number_tokens(sub) {
+        if !v.is_finite() {
+            return true;
+        }
+        formatted.clear();
+        if emit_exact {
+            push_exact_num(&mut formatted, v);
+        } else {
+            push_num(&mut formatted, v);
+        }
+        if tok != formatted {
+            let mut ac = crate::svg_path::AxisCoord::default();
+            ac.move_abs(tok, v);
+            let f_val = formatted.parse::<f64>().unwrap_or(f64::NAN);
+            if ac.exact_dec_eq(&formatted, f_val) != Some(true) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
 /// Direct port of `kit.mjs::cutPoints`.
-fn cut_points(d: &str, point_deg: f64) -> String {
-    if d.is_empty()
-        || !(point_deg > 0.0)
-        || d.bytes().any(|b| b.is_ascii_lowercase() && b != b'z' && b != b'e')
-    {
+fn cut_points(d: &str, point_deg: f64, preserve_exact: bool, has_geo_scale: bool) -> String {
+    if d.is_empty() || !(point_deg > 0.0) {
         return d.to_string();
     }
     let cos_lim = ((point_deg * PI) / 180.0).cos();
     let cusp_lim = ((CUSP_DEG * PI) / 180.0).cos();
     let mut result = String::with_capacity(d.len() + 32);
 
-    for sub in split_subpaths(d) {
-        let cmds = parse_path(sub);
-        if cmds.is_empty() {
+    crate::svg_path::for_each_subpath_abs(d, false, |sub_slice| {
+        let sub = sub_slice.raw;
+        if sub_slice.is_rel_m
+            || sub_slice.is_implicit_after_z
+            || !sub.starts_with('M')
+            || sub
+                .bytes()
+                .any(|b| b.is_ascii_lowercase() && b != b'z' && b != b'e')
+        {
             result.push_str(sub);
-            continue;
+            return true;
+        }
+        let sub_has_sub_milli = path_has_sub_milli_precision(sub);
+        let emit_exact = preserve_exact || sub_has_sub_milli;
+        if sub_has_lossy_token(sub, emit_exact) {
+            result.push_str(sub);
+            return true;
+        }
+        let sub_preserve_short_l =
+            preserve_exact || sub.as_bytes().contains(&b'A') || sub_has_sub_milli;
+        let cmds = parse_path(sub);
+        if cmds.is_empty()
+            || cmds[..cmds.len().saturating_sub(1)]
+                .iter()
+                .any(|c| c.c == b'Z')
+        {
+            result.push_str(sub);
+            return true;
         }
         let shut = cmds.last().is_some_and(|c| c.c == b'Z');
         struct SegPiece {
@@ -3100,7 +3815,29 @@ fn cut_points(d: &str, point_deg: f64) -> String {
         let mut segs = Vec::<SegPiece>::new();
         let mut at = [cmds[0].a[0], cmds[0].a[1]];
         let mut bail = false;
+        let mut preserve_zero_l = false;
         for cmd in &cmds[1..] {
+            if cmd.c == b'A' {
+                let a = cmd.args();
+                match crate::svg_path::kurbo_arc_step(
+                    at[0],
+                    at[1],
+                    a[0],
+                    a[1],
+                    a[2],
+                    a[3] != 0.0,
+                    a[4] != 0.0,
+                    a[5],
+                    a[6],
+                ) {
+                    crate::svg_path::KurboArcStep::KeepAdvance(end)
+                        if (end[0] - a[5]).abs() <= 1e-9 && (end[1] - a[6]).abs() <= 1e-9 => {}
+                    _ => {
+                        bail = true;
+                        break;
+                    }
+                }
+            }
             let to = if cmd.c == b'Z' {
                 [cmds[0].a[0], cmds[0].a[1]]
             } else {
@@ -3133,7 +3870,9 @@ fn cut_points(d: &str, point_deg: f64) -> String {
                     on: u[1],
                     z: cmd.c == b'Z',
                 });
-            } else if cmd.c != b'Z' && cmd.c != b'L' {
+                preserve_zero_l =
+                    has_geo_scale && cmd.c == b'A' && cmd.a[0] != 0.0 && cmd.a[1] != 0.0;
+            } else if cmd.c != b'Z' && (cmd.c != b'L' || preserve_zero_l || sub_preserve_short_l) {
                 bail = true;
                 break;
             }
@@ -3141,7 +3880,7 @@ fn cut_points(d: &str, point_deg: f64) -> String {
         }
         if bail || segs.is_empty() {
             result.push_str(sub);
-            continue;
+            return true;
         }
         let across = |p: &SegPiece, q: &SegPiece| -> Option<[f64; 2]> {
             let back = [-p.on[0], -p.on[1]];
@@ -3180,10 +3919,19 @@ fn cut_points(d: &str, point_deg: f64) -> String {
             .collect();
         if !w_list.iter().any(Option::is_some) {
             result.push_str(sub);
-            continue;
+            return true;
         }
+        let emit_coord = |out: &mut String, v: f64| {
+            if emit_exact {
+                push_exact_num(out, v);
+            } else {
+                push_num(out, v);
+            }
+        };
         result.push('M');
-        push_pt(&mut result, cmds[0].a[0], cmds[0].a[1]);
+        emit_coord(&mut result, cmds[0].a[0]);
+        result.push(' ');
+        emit_coord(&mut result, cmds[0].a[1]);
         for (i, p) in segs.iter().enumerate() {
             let last = i + 1 == segs.len();
             let v = w_list[i];
@@ -3199,20 +3947,23 @@ fn cut_points(d: &str, point_deg: f64) -> String {
                     if j > 0 {
                         result.push(' ');
                     }
-                    push_num(&mut result, val);
+                    emit_coord(&mut result, val);
                 }
             }
             if let Some(vv) = v
                 && !last
             {
                 result.push('L');
-                push_pt(&mut result, p.to[0] + vv[0], p.to[1] + vv[1]);
+                emit_coord(&mut result, p.to[0] + vv[0]);
+                result.push(' ');
+                emit_coord(&mut result, p.to[1] + vv[1]);
             }
         }
         if shut {
             result.push('Z');
         }
-    }
+        true
+    });
     result
 }
 
@@ -3224,10 +3975,18 @@ fn flat_ends(
     more: f64,
     box_opt: Option<[f64; 4]>,
 ) -> String {
-    if d.is_empty() {
-        return String::new();
-    }
-    let part = |p: [f64; 2], u: [f64; 2]| -> f64 {
+    flat_ends_with_scale(d, free, reach, more, box_opt, None)
+}
+
+fn flat_end_ext(
+    f: EndState,
+    p: [f64; 2],
+    u: [f64; 2],
+    reach: f64,
+    more: f64,
+    box_opt: Option<[f64; 4]>,
+) -> f64 {
+    let part = || -> f64 {
         let mut k = 1.0_f64;
         for i in [0usize, 1usize] {
             let along = u[i].abs();
@@ -3249,81 +4008,302 @@ fn flat_ends(
         }
         k.max(0.0)
     };
-    let fits_box = |f: f64, p: [f64; 2], u: [f64; 2]| -> bool {
+    let fits_box = |f_val: f64| -> bool {
         let Some(b) = box_opt else {
             return true;
         };
         [-1.0, 1.0].into_iter().all(|k| {
-            let cx = p[0] + u[0] * reach * f - k * u[1] * reach;
-            let cy = p[1] + u[1] * reach * f + k * u[0] * reach;
+            let cx = p[0] + u[0] * reach * f_val - k * u[1] * reach;
+            let cy = p[1] + u[1] * reach * f_val + k * u[0] * reach;
             cx >= b[0] - 0.05 && cy >= b[1] - 0.05 && cx <= b[2] + 0.05 && cy <= b[3] + 0.05
         })
     };
-    let ext = |f: EndState, p: [f64; 2], u: [f64; 2]| -> f64 {
-        match f {
-            EndState::Level => {
-                let min_u = u[0].abs().min(u[1].abs());
-                let max_u = u[0].abs().max(u[1].abs()).max(1e-12);
-                ((reach + more) * (1.0 + min_u)) / max_u + 0.05
-            }
-            EndState::Corner(f_val) => {
-                if fits_box(f_val, p, u) {
-                    (reach + more) * f_val
-                } else {
-                    more
-                }
-            }
-            EndState::Free => reach * part(p, u) + more,
-            EndState::Hold(k_val) => reach * part(p, u).min(k_val) + more,
-            EndState::Joined => more * 0.5,
+    match f {
+        EndState::Level => {
+            let min_u = u[0].abs().min(u[1].abs());
+            let max_u = u[0].abs().max(u[1].abs()).max(1e-12);
+            ((reach + more) * (1.0 + min_u)) / max_u + 0.05
         }
+        EndState::Corner(f_val) => {
+            if fits_box(f_val) {
+                (reach + more) * f_val
+            } else {
+                more
+            }
+        }
+        EndState::Free => reach * part() + more,
+        EndState::Hold(k_val) => reach * part().min(k_val) + more,
+        EndState::Joined => more * 0.5,
+    }
+}
+
+/// Computes per-subpath Flat endcap coordinates for scaled emission, sharing
+/// `FlatRelState` across subpaths so `scale_path_with_arcs_and_caps` can
+/// inject caps directly on unmutated `d0`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn flat_end_caps_for_scale(
+    d: &str,
+    free: &[[EndState; 2]],
+    reach: f64,
+    more: f64,
+    box_opt: Option<[f64; 4]>,
+    scale: (f64, f64, [f64; 2]),
+) -> Vec<crate::svg_path::SubpathCapPlan> {
+    if d.is_empty() {
+        return Vec::new();
+    }
+    let round_pt = |x: f64, y: f64| -> [f64; 2] {
+        [
+            crate::svg_path::round_svg_num(x),
+            crate::svg_path::round_svg_num(y),
+        ]
+    };
+    let fmt_cap_pt = |p: [f64; 2], dir: [f64; 2], e: f64| -> Option<[f64; 2]> {
+        if e <= 0.0 || e.is_nan() {
+            return None;
+        }
+        Some(round_pt(p[0] + dir[0] * e, p[1] + dir[1] * e))
     };
 
-    let mut out = String::with_capacity(d.len() + 32);
-    for (i, sub) in split_subpaths(d).into_iter().enumerate() {
-        if ends_with_z(sub) {
-            out.push_str(sub);
-            continue;
+    let mut rel_state = crate::svg_path::FlatRelState::new(Some(scale));
+    let mut plans = Vec::new();
+    let mut i = 0usize;
+
+    crate::svg_path::for_each_subpath_abs(d, true, |sub| {
+        let cur_i = i;
+        i += 1;
+        if ends_with_z(&sub.abs) {
+            if let Some(st) = rel_state.as_mut() {
+                st.advance_only(sub.raw);
+            }
+            plans.push(crate::svg_path::SubpathCapPlan::default());
+            return true;
         }
-        let fp = flatten(sub);
+        let fp = flatten(&sub.abs);
         let Some(pts) = fp.first() else {
-            out.push_str(sub);
-            continue;
+            if let Some(st) = rel_state.as_mut() {
+                st.advance_only(sub.raw);
+            }
+            plans.push(crate::svg_path::SubpathCapPlan::default());
+            return true;
         };
         if pts.is_empty() || pts.iter().any(|q| !q[0].is_finite() || !q[1].is_finite()) {
-            out.push_str(sub);
-            continue;
+            if let Some(st) = rel_state.as_mut() {
+                st.advance_only(sub.raw);
+            }
+            plans.push(crate::svg_path::SubpathCapPlan::default());
+            return true;
         }
         let a = pts[0];
         let b = *pts.last().unwrap();
-        let Some([u, v]) = away_from(sub) else {
+        let Some([u, v]) =
+            away_from_with_start_dec(&sub.abs, sub.start_dec.as_ref().map(|(x, y)| (x, y)))
+        else {
             let e = reach + more;
-            if e > 0.0 {
+            let is_dot = is_dot_subpath_with_start_dec(
+                &sub.abs,
+                sub.start_dec.as_ref().map(|(x, y)| (x, y)),
+                pts,
+            );
+            let dot_ok = rel_state
+                .as_mut()
+                .is_some_and(|st| st.eval_dot_subpath(sub.raw));
+            if e > 0.0 && is_dot && dot_ok {
+                plans.push(crate::svg_path::SubpathCapPlan {
+                    start_cap: None,
+                    end_cap: None,
+                    dot_span: Some((round_pt(a[0] - e, a[1]), round_pt(a[0] + e, a[1]))),
+                });
+            } else {
+                plans.push(crate::svg_path::SubpathCapPlan::default());
+            }
+            return true;
+        };
+        let [f0, f1] = free
+            .get(cur_i)
+            .copied()
+            .unwrap_or([EndState::Free, EndState::Free]);
+        let e0_raw = flat_end_ext(f0, a, u, reach, more, box_opt);
+        let e1_raw = flat_end_ext(f1, b, v, reach, more, box_opt);
+        let cap0 = fmt_cap_pt(a, u, e0_raw);
+        let cap1 = fmt_cap_pt(b, v, e1_raw);
+        let [start_ok, end_ok] = match rel_state.as_mut() {
+            Some(st) => st.eval_subpath(sub.raw, u, v, cap0, cap1),
+            None => [false, false],
+        };
+        plans.push(crate::svg_path::SubpathCapPlan {
+            start_cap: start_ok.then_some(cap0).flatten(),
+            end_cap: end_ok.then_some(cap1).flatten(),
+            dot_span: None,
+        });
+        true
+    });
+    plans
+}
+
+/// Evaluates Flat free-endcap extensions with optional active geometric scale
+/// `(gx, gy, [ox, oy])` so arcs whose consumer classification flips across
+/// animation frames (e.g. zero-segment <-> degraded line) recompute endpoint
+/// reliability for that frame while preserving the exact pre-bend extension geometry.
+pub(crate) fn flat_ends_with_scale(
+    d: &str,
+    free: &[[EndState; 2]],
+    reach: f64,
+    more: f64,
+    box_opt: Option<[f64; 4]>,
+    scale: Option<(f64, f64, [f64; 2])>,
+) -> String {
+    if d.is_empty() {
+        return String::new();
+    }
+    let ext = |f: EndState, p: [f64; 2], u: [f64; 2]| flat_end_ext(f, p, u, reach, more, box_opt);
+
+    let mut rel_state = crate::svg_path::FlatRelState::new(scale);
+    let mut prev_added_end_cap = false;
+
+    let mut out = String::with_capacity(d.len() + 32);
+    let mut i = 0usize;
+    crate::svg_path::for_each_subpath_abs(d, true, |sub| {
+        let cur_i = i;
+        i += 1;
+        let pre_m_pos = if sub.is_rel_m || sub.is_implicit_after_z {
+            rel_state
+                .as_ref()
+                .map(crate::svg_path::FlatRelState::eff_raw_pos)
+        } else {
+            None
+        };
+        let abs_for_emit = || -> std::borrow::Cow<'_, str> {
+            if let Some(pos) = pre_m_pos {
+                if sub.is_rel_m
+                    && let Some(mat) = crate::svg_path::materialize_rel_m_at(sub.raw, pos)
+                {
+                    return std::borrow::Cow::Owned(mat);
+                }
+                if sub.is_implicit_after_z && pos[0].is_finite() && pos[1].is_finite() {
+                    let mut mat = String::with_capacity(sub.raw.len() + 24);
+                    mat.push('M');
+                    crate::svg_path::push_exact_num(&mut mat, pos[0]);
+                    mat.push(' ');
+                    crate::svg_path::push_exact_num(&mut mat, pos[1]);
+                    mat.push_str(sub.raw);
+                    return std::borrow::Cow::Owned(mat);
+                }
+            }
+            std::borrow::Cow::Borrowed(sub.abs.as_ref())
+        };
+        let emit_piece = |prev_cap: bool| -> std::borrow::Cow<'_, str> {
+            if prev_cap && sub.is_rel_m {
+                abs_for_emit()
+            } else {
+                std::borrow::Cow::Borrowed(sub.raw)
+            }
+        };
+        if ends_with_z(&sub.abs) {
+            if let Some(st) = rel_state.as_mut() {
+                st.advance_only(sub.raw);
+            }
+            out.push_str(&emit_piece(prev_added_end_cap));
+            prev_added_end_cap = false;
+            return true;
+        }
+        let fp = flatten(&sub.abs);
+        let Some(pts) = fp.first() else {
+            if let Some(st) = rel_state.as_mut() {
+                st.advance_only(sub.raw);
+            }
+            out.push_str(&emit_piece(prev_added_end_cap));
+            prev_added_end_cap = false;
+            return true;
+        };
+        if pts.is_empty() || pts.iter().any(|q| !q[0].is_finite() || !q[1].is_finite()) {
+            if let Some(st) = rel_state.as_mut() {
+                st.advance_only(sub.raw);
+            }
+            out.push_str(&emit_piece(prev_added_end_cap));
+            prev_added_end_cap = false;
+            return true;
+        }
+        let a = pts[0];
+        let b = *pts.last().unwrap();
+        let Some([u, v]) =
+            away_from_with_start_dec(&sub.abs, sub.start_dec.as_ref().map(|(x, y)| (x, y)))
+        else {
+            let e = reach + more;
+            let is_dot = is_dot_subpath_with_start_dec(
+                &sub.abs,
+                sub.start_dec.as_ref().map(|(x, y)| (x, y)),
+                pts,
+            );
+            let dot_ok = rel_state
+                .as_mut()
+                .is_some_and(|st| st.eval_dot_subpath(sub.raw));
+            if e > 0.0 && is_dot && dot_ok {
                 out.push('M');
                 push_pt(&mut out, a[0] - e, a[1]);
                 out.push('L');
                 push_pt(&mut out, a[0] + e, a[1]);
+                prev_added_end_cap = true;
             } else {
-                out.push_str(sub);
+                out.push_str(&emit_piece(prev_added_end_cap));
+                prev_added_end_cap = false;
             }
-            continue;
+            return true;
         };
-        let [f0, f1] = free.get(i).copied().unwrap_or([EndState::Free, EndState::Free]);
-        let e0 = ext(f0, a, u);
-        let e1 = ext(f1, b, v);
-        if e0 > 0.0 {
+        let [f0, f1] = free
+            .get(cur_i)
+            .copied()
+            .unwrap_or([EndState::Free, EndState::Free]);
+        let e0_raw = ext(f0, a, u);
+        let e1_raw = ext(f1, b, v);
+        let fmt_cap = |p: [f64; 2], dir: [f64; 2], e: f64| -> Option<(String, [f64; 2])> {
+            if e <= 0.0 || e.is_nan() {
+                return None;
+            }
+            let rx = crate::svg_path::round_svg_num(p[0] + dir[0] * e);
+            let ry = crate::svg_path::round_svg_num(p[1] + dir[1] * e);
+            let mut sx = String::with_capacity(24);
+            crate::svg_path::push_num(&mut sx, rx);
+            sx.push(' ');
+            crate::svg_path::push_num(&mut sx, ry);
+            Some((sx, [rx, ry]))
+        };
+        let cap0 = fmt_cap(a, u, e0_raw);
+        let cap1 = fmt_cap(b, v, e1_raw);
+        let [start_ok, end_ok] = match rel_state.as_mut() {
+            Some(st) => st.eval_subpath(
+                sub.raw,
+                u,
+                v,
+                cap0.as_ref().map(|(_, pt)| *pt),
+                cap1.as_ref().map(|(_, pt)| *pt),
+            ),
+            None => [false, false],
+        };
+        let mut emitted_start = false;
+        if start_ok && let Some((ref cap_s, _)) = cap0 {
+            let mark = out.len();
             out.push('M');
-            push_pt(&mut out, a[0] + u[0] * e0, a[1] + u[1] * e0);
+            out.push_str(cap_s);
+            let start_sub = abs_for_emit();
+            if crate::svg_path::push_subpath_after_start_cap(&mut out, &start_sub) {
+                emitted_start = true;
+            } else {
+                out.truncate(mark);
+            }
+        }
+        if !emitted_start {
+            out.push_str(&emit_piece(prev_added_end_cap));
+        }
+        if end_ok && let Some((ref cap_s, _)) = cap1 {
             out.push('L');
-            out.push_str(sub.strip_prefix('M').unwrap_or(sub).trim_start());
+            out.push_str(cap_s);
+            prev_added_end_cap = true;
         } else {
-            out.push_str(sub);
+            prev_added_end_cap = false;
         }
-        if e1 > 0.0 {
-            out.push('L');
-            push_pt(&mut out, b[0] + v[0] * e1, b[1] + v[1] * e1);
-        }
-    }
+        true
+    });
     out
 }
 
@@ -3361,9 +4341,8 @@ fn level_clips(
         d.push('Z');
         let item = ClipItem { box2, d };
         if let Some(grp) = groups.iter_mut().find(|g| {
-            g.iter().all(|o| {
-                (0..2).any(|k| o.box2[k][1] < box2[k][0] || box2[k][1] < o.box2[k][0])
-            })
+            g.iter()
+                .all(|o| (0..2).any(|k| o.box2[k][1] < box2[k][0] || box2[k][1] < o.box2[k][0]))
         }) {
             grp.push(item);
         } else {
@@ -3398,12 +4377,7 @@ fn level_clips(
         let out_line = q.line + q.side * (q.past_cut() + 0.1);
         let b0 = q.b - q.t * (q.r + 0.1);
         let b1 = q.b - q.t * q.r + q.t * (q.past_cut() * q.slope + 0.1);
-        let raw_pts = [
-            [q.line, b0],
-            [out_line, b0],
-            [out_line, b1],
-            [q.line, b1],
-        ];
+        let raw_pts = [[q.line, b0], [out_line, b0], [out_line, b1], [q.line, b1]];
         add(raw_pts.map(|[x, y]| if q.a != 0 { [y, x] } else { [x, y] }));
     }
 
@@ -3475,8 +4449,7 @@ fn tint_of(recipe: &IconRecipe, layers: &[RawLayer]) -> HashSet<usize> {
             .iter()
             .enumerate()
             .filter_map(|(i, l)| {
-                (l.k == "shell" && l.n.as_ref().is_some_and(|n| explicit.contains(n)))
-                    .then_some(i)
+                (l.k == "shell" && l.n.as_ref().is_some_and(|n| explicit.contains(n))).then_some(i)
             })
             .collect();
     }
@@ -3490,116 +4463,1739 @@ fn tint_of(recipe: &IconRecipe, layers: &[RawLayer]) -> HashSet<usize> {
         .collect()
 }
 
-struct GridNear {
-    cells: HashMap<(i32, i32), Vec<[f64; 4]>>,
+const MAX_GRID_NEAR_CELL_INSERTIONS: usize = 16_384;
+const GRID_NEAR_COORD_LIMIT: f64 = 1_000_000.0;
+const GRID_BLOCK_SEGMENTS: usize = 32;
+
+#[derive(Clone, Copy)]
+struct PolyBlock {
+    start: u32,
+    end: u32,
+    bbox: [f64; 4],
+}
+
+#[derive(Clone, Copy)]
+struct BlockBvhNode {
+    bbox: [f64; 4],
+    left: u32,
+    right: u32,
+    is_leaf: bool,
+}
+
+enum GridNear {
+    Cells(HashMap<(i32, i32), Vec<[f64; 4]>>),
+    Blocks {
+        segs: Vec<[f64; 4]>,
+        blocks: Vec<PolyBlock>,
+        nodes: Vec<BlockBvhNode>,
+        last_hit: std::cell::Cell<usize>,
+    },
+}
+
+#[inline]
+fn block_near_pad(px: f64, py: f64, bbox: [f64; 4], thr: f64) -> f64 {
+    let bx = bbox[0].abs().max(bbox[2].abs());
+    let by = bbox[1].abs().max(bbox[3].abs());
+    thr + 8.0 * f64::EPSILON * (1.0 + px.abs() + py.abs() + 3.0 * (bx + by) + thr)
+}
+
+#[inline]
+fn segment_within_threshold(&[ax, ay, bx, by]: &[f64; 4], px: f64, py: f64, thr: f64) -> bool {
+    if ax.max(bx).floor() < (px - thr).floor()
+        || ax.min(bx).floor() > (px + thr).floor()
+        || ay.max(by).floor() < (py - thr).floor()
+        || ay.min(by).floor() > (py + thr).floor()
+    {
+        return false;
+    }
+    let dx = bx - ax;
+    let dy = by - ay;
+    let ll = dx * dx + dy * dy;
+    let denom = if ll != 0.0 { ll } else { 1.0 };
+    let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
+    (px - ax - t * dx).hypot(py - ay - t * dy) <= thr
+}
+
+fn build_block_bvh(
+    blocks: &[PolyBlock],
+    lo: usize,
+    hi: usize,
+    nodes: &mut Vec<BlockBvhNode>,
+) -> u32 {
+    let idx = nodes.len() as u32;
+    if hi - lo <= 8 {
+        let mut bbox = [
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        for b in &blocks[lo..hi] {
+            bbox[0] = bbox[0].min(b.bbox[0]);
+            bbox[1] = bbox[1].min(b.bbox[1]);
+            bbox[2] = bbox[2].max(b.bbox[2]);
+            bbox[3] = bbox[3].max(b.bbox[3]);
+        }
+        nodes.push(BlockBvhNode {
+            bbox,
+            left: lo as u32,
+            right: hi as u32,
+            is_leaf: true,
+        });
+        return idx;
+    }
+    nodes.push(BlockBvhNode {
+        bbox: [0.0; 4],
+        left: 0,
+        right: 0,
+        is_leaf: false,
+    });
+    let mid = lo + (hi - lo) / 2;
+    let l = build_block_bvh(blocks, lo, mid, nodes);
+    let r = build_block_bvh(blocks, mid, hi, nodes);
+    let lb = nodes[l as usize].bbox;
+    let rb = nodes[r as usize].bbox;
+    nodes[idx as usize] = BlockBvhNode {
+        bbox: [
+            lb[0].min(rb[0]),
+            lb[1].min(rb[1]),
+            lb[2].max(rb[2]),
+            lb[3].max(rb[3]),
+        ],
+        left: l,
+        right: r,
+        is_leaf: false,
+    };
+    idx
 }
 
 impl GridNear {
     fn new(polys: &[Vec<[f64; 2]>]) -> Self {
-        let mut cells = HashMap::<(i32, i32), Vec<[f64; 4]>>::new();
-        for q in polys {
+        let mut total_cells = 0usize;
+        let mut use_grid = true;
+        'scan: for q in polys {
             for k in 1..q.len() {
                 let [ax, ay] = q[k - 1];
                 let [bx, by] = q[k];
-                let sg = [ax, ay, bx - ax, by - ay];
-                let i0 = ax.min(bx).floor() as i32;
-                let i1 = ax.max(bx).floor() as i32;
-                let j0 = ay.min(by).floor() as i32;
-                let j1 = ay.max(by).floor() as i32;
-                for i in i0..=i1 {
-                    for j in j0..=j1 {
-                        cells.entry((i, j)).or_default().push(sg);
+                if !ax.is_finite()
+                    || !ay.is_finite()
+                    || !bx.is_finite()
+                    || !by.is_finite()
+                    || ax.abs() > GRID_NEAR_COORD_LIMIT
+                    || ay.abs() > GRID_NEAR_COORD_LIMIT
+                    || bx.abs() > GRID_NEAR_COORD_LIMIT
+                    || by.abs() > GRID_NEAR_COORD_LIMIT
+                {
+                    use_grid = false;
+                    break 'scan;
+                }
+                let i0 = ax.min(bx).floor() as i64;
+                let i1 = ax.max(bx).floor() as i64;
+                let j0 = ay.min(by).floor() as i64;
+                let j1 = ay.max(by).floor() as i64;
+                let nx = (i1 - i0 + 1) as usize;
+                let ny = (j1 - j0 + 1) as usize;
+                let Some(span) = nx.checked_mul(ny) else {
+                    use_grid = false;
+                    break 'scan;
+                };
+                let Some(next) = total_cells.checked_add(span) else {
+                    use_grid = false;
+                    break 'scan;
+                };
+                if next > MAX_GRID_NEAR_CELL_INSERTIONS {
+                    use_grid = false;
+                    break 'scan;
+                }
+                total_cells = next;
+            }
+        }
+        if use_grid {
+            let mut cells = HashMap::<(i32, i32), Vec<[f64; 4]>>::new();
+            for q in polys {
+                for k in 1..q.len() {
+                    let [ax, ay] = q[k - 1];
+                    let [bx, by] = q[k];
+                    let sg = [ax, ay, bx, by];
+                    let i0 = ax.min(bx).floor() as i32;
+                    let i1 = ax.max(bx).floor() as i32;
+                    let j0 = ay.min(by).floor() as i32;
+                    let j1 = ay.max(by).floor() as i32;
+                    for i in i0..=i1 {
+                        for j in j0..=j1 {
+                            cells.entry((i, j)).or_default().push(sg);
+                        }
+                    }
+                }
+            }
+            Self::Cells(cells)
+        } else {
+            const MAX_DEDUP_KEYS: usize = 262_144;
+            let canon = |v: f64| -> u64 {
+                if v == 0.0 {
+                    0.0_f64.to_bits()
+                } else {
+                    v.to_bits()
+                }
+            };
+            let mut seen = HashSet::<[u64; 4]>::new();
+            let mut segs = Vec::<[f64; 4]>::new();
+            for q in polys {
+                for k in 1..q.len() {
+                    let [ax, ay] = q[k - 1];
+                    let [bx, by] = q[k];
+                    if !(ax.is_finite() && ay.is_finite() && bx.is_finite() && by.is_finite()) {
+                        continue;
+                    }
+                    let key = [canon(ax), canon(ay), canon(bx), canon(by)];
+                    if seen.len() < MAX_DEDUP_KEYS {
+                        if !seen.insert(key) {
+                            continue;
+                        }
+                    } else if seen.contains(&key) {
+                        continue;
+                    }
+                    segs.push([ax, ay, bx, by]);
+                }
+            }
+            drop(seen);
+            let mut blocks = Vec::<PolyBlock>::new();
+            let mut idx = 0usize;
+            while idx < segs.len() {
+                let end = (idx + GRID_BLOCK_SEGMENTS).min(segs.len());
+                let mut bbox = [
+                    f64::INFINITY,
+                    f64::INFINITY,
+                    f64::NEG_INFINITY,
+                    f64::NEG_INFINITY,
+                ];
+                for &[ax, ay, bx, by] in &segs[idx..end] {
+                    bbox[0] = bbox[0].min(ax.min(bx));
+                    bbox[1] = bbox[1].min(ay.min(by));
+                    bbox[2] = bbox[2].max(ax.max(bx));
+                    bbox[3] = bbox[3].max(ay.max(by));
+                }
+                if bbox[0] <= bbox[2] && end <= u32::MAX as usize {
+                    blocks.push(PolyBlock {
+                        start: idx as u32,
+                        end: end as u32,
+                        bbox,
+                    });
+                }
+                idx = end;
+            }
+            let mut nodes = Vec::new();
+            if !blocks.is_empty() {
+                nodes.reserve((blocks.len() / 4).max(1));
+                build_block_bvh(&blocks, 0, blocks.len(), &mut nodes);
+            }
+            Self::Blocks {
+                segs,
+                blocks,
+                nodes,
+                last_hit: std::cell::Cell::new(0),
+            }
+        }
+    }
+
+    fn is_near(&self, [px, py]: [f64; 2], thr: f64) -> bool {
+        if !(px.is_finite() && py.is_finite() && thr.is_finite() && thr >= 0.0) {
+            return false;
+        }
+        match self {
+            Self::Cells(cells) => {
+                if cells.is_empty() {
+                    return false;
+                }
+                let min_x = px - thr;
+                let max_x = px + thr;
+                let min_y = py - thr;
+                let max_y = py + thr;
+                let use_window = min_x >= -GRID_NEAR_COORD_LIMIT
+                    && max_x <= GRID_NEAR_COORD_LIMIT
+                    && min_y >= -GRID_NEAR_COORD_LIMIT
+                    && max_y <= GRID_NEAR_COORD_LIMIT
+                    && {
+                        let i0 = min_x.floor() as i64;
+                        let i1 = max_x.floor() as i64;
+                        let j0 = min_y.floor() as i64;
+                        let j1 = max_y.floor() as i64;
+                        let probes = ((i1 - i0 + 1) as u64).saturating_mul((j1 - j0 + 1) as u64);
+                        probes <= cells.len() as u64
+                    };
+                if use_window {
+                    let i0 = min_x.floor() as i32;
+                    let i1 = max_x.floor() as i32;
+                    let j0 = min_y.floor() as i32;
+                    let j1 = max_y.floor() as i32;
+                    for i in i0..=i1 {
+                        for j in j0..=j1 {
+                            if let Some(list) = cells.get(&(i, j))
+                                && list
+                                    .iter()
+                                    .any(|sg| segment_within_threshold(sg, px, py, thr))
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                    false
+                } else {
+                    cells.values().any(|list| {
+                        list.iter()
+                            .any(|sg| segment_within_threshold(sg, px, py, thr))
+                    })
+                }
+            }
+            Self::Blocks {
+                segs,
+                blocks,
+                nodes,
+                last_hit,
+            } => {
+                if nodes.is_empty() {
+                    return false;
+                }
+                let hint = last_hit.get();
+                if let Some(sg) = segs.get(hint)
+                    && segment_within_threshold(sg, px, py, thr)
+                {
+                    return true;
+                }
+                let mut stack = [0u32; 64];
+                let mut sp = 1usize;
+                while sp > 0 {
+                    sp -= 1;
+                    let node = nodes[stack[sp] as usize];
+                    let node_pad = block_near_pad(px, py, node.bbox, thr);
+                    if px < node.bbox[0] - node_pad
+                        || px > node.bbox[2] + node_pad
+                        || py < node.bbox[1] - node_pad
+                        || py > node.bbox[3] + node_pad
+                    {
+                        continue;
+                    }
+                    if node.is_leaf {
+                        for blk in &blocks[node.left as usize..node.right as usize] {
+                            let blk_pad = block_near_pad(px, py, blk.bbox, thr);
+                            if px < blk.bbox[0] - blk_pad
+                                || px > blk.bbox[2] + blk_pad
+                                || py < blk.bbox[1] - blk_pad
+                                || py > blk.bbox[3] + blk_pad
+                            {
+                                continue;
+                            }
+                            for (off, sg) in segs[blk.start as usize..blk.end as usize]
+                                .iter()
+                                .enumerate()
+                            {
+                                if segment_within_threshold(sg, px, py, thr) {
+                                    last_hit.set(blk.start as usize + off);
+                                    return true;
+                                }
+                            }
+                        }
+                    } else if sp + 2 <= stack.len() {
+                        stack[sp] = node.right;
+                        stack[sp + 1] = node.left;
+                        sp += 2;
+                    }
+                }
+                false
+            }
+        }
+    }
+}
+
+#[inline]
+fn point_to_seg_dist([px, py]: [f64; 2], [cx, cy]: [f64; 2], [dx, dy]: [f64; 2]) -> f64 {
+    let ux = dx - cx;
+    let uy = dy - cy;
+    let ll = ux * ux + uy * uy;
+    let denom = if ll != 0.0 { ll } else { 1.0 };
+    let u = (((px - cx) * ux + (py - cy) * uy) / denom).clamp(0.0, 1.0);
+    (px - cx - u * ux).hypot(py - cy - u * uy)
+}
+
+/// Minimum Euclidean distance between segment `a -> b` and segment `c -> d`.
+fn seg_to_seg_dist(a: [f64; 2], b: [f64; 2], c: [f64; 2], d: [f64; 2]) -> f64 {
+    let d1x = b[0] - a[0];
+    let d1y = b[1] - a[1];
+    let d2x = d[0] - c[0];
+    let d2y = d[1] - c[1];
+    let len1 = d1x.hypot(d1y);
+    let len2 = d2x.hypot(d2y);
+    let (u1x, u1y) = if len1 > 0.0 {
+        (d1x / len1, d1y / len1)
+    } else {
+        (0.0, 0.0)
+    };
+    let proj_ab = |p: [f64; 2]| -> f64 {
+        if len1 > 0.0 {
+            (((p[0] - a[0]) * u1x + (p[1] - a[1]) * u1y) / len1).clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    };
+    let mut cands = [0.0_f64, 1.0, proj_ab(c), proj_ab(d), 0.5];
+    if len1 > 0.0 && len2 > 0.0 {
+        let u2x = d2x / len2;
+        let u2y = d2y / len2;
+        let cross = u1x * u2y - u1y * u2x;
+        if cross != 0.0 {
+            let rx = c[0] - a[0];
+            let ry = c[1] - a[1];
+            let t = (rx * u2y - ry * u2x) / (cross * len1);
+            if t.is_finite() {
+                cands[4] = t.clamp(0.0, 1.0);
+            }
+        }
+    }
+    let mut best = f64::INFINITY;
+    for t in cands {
+        let dist = point_to_seg_dist([a[0] + d1x * t, a[1] + d1y * t], c, d);
+        if dist < best {
+            best = dist;
+        }
+    }
+    best
+}
+
+#[inline]
+fn lerp_pt(a: [f64; 2], b: [f64; 2], t: f64) -> [f64; 2] {
+    [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+}
+
+fn clip_seg_to_box(a: [f64; 2], b: [f64; 2], bbox: [f64; 4]) -> Option<[f64; 2]> {
+    let dx = b[0] - a[0];
+    let dy = b[1] - a[1];
+    let mut t0 = 0.0_f64;
+    let mut t1 = 1.0_f64;
+    for (p, q) in [
+        (-dx, a[0] - bbox[0]),
+        (dx, bbox[2] - a[0]),
+        (-dy, a[1] - bbox[1]),
+        (dy, bbox[3] - a[1]),
+    ] {
+        if p == 0.0 {
+            if q < 0.0 {
+                return None;
+            }
+        } else {
+            let r = q / p;
+            if p < 0.0 {
+                if r > t1 {
+                    return None;
+                }
+                if r > t0 {
+                    t0 = r;
+                }
+            } else {
+                if r < t0 {
+                    return None;
+                }
+                if r < t1 {
+                    t1 = r;
+                }
+            }
+        }
+    }
+    (t0 <= t1).then_some([t0, t1])
+}
+
+/// Maximum absolute coordinate (in SVG user units, where icons live in a `24×24` viewBox) and
+/// maximum discrete fine-grid sampling steps allowed per layer in `eval_lit_clips`.
+///
+/// Layers outside these bounds are skipped uniformly by both `compute_lit_clips` (rendering) and
+/// `has_any_lit_clip` (mask probing) so untrusted huge-coordinate JSON cannot cause unbounded CPU
+/// or memory consumption, while every in-bounds layer is evaluated with exact `O(1)`-memory
+/// streaming discrete-grid semantics (zero heuristic sampling).
+const MAX_LIT_CLIP_COORD: f64 = 16_384.0;
+const MAX_LIT_CLIP_LAYER_STEPS: usize = 65_536;
+
+fn polys_within_lit_clip_bounds(polys: &[Vec<[f64; 2]>], step_e: f64) -> bool {
+    if !(step_e.is_finite() && step_e > 0.0) {
+        return false;
+    }
+    let mut total_steps = 0usize;
+    for poly in polys {
+        for (k, &[x, y]) in poly.iter().enumerate() {
+            if !(x.is_finite()
+                && y.is_finite()
+                && x.abs() <= MAX_LIT_CLIP_COORD
+                && y.abs() <= MAX_LIT_CLIP_COORD)
+            {
+                return false;
+            }
+            if k == 0 {
+                total_steps = total_steps.saturating_add(1);
+            } else {
+                let a = poly[k - 1];
+                let len = (x - a[0]).hypot(y - a[1]);
+                if !len.is_finite() {
+                    return false;
+                }
+                let m_f = (len / step_e).ceil().max(1.0);
+                if m_f > MAX_LIT_CLIP_LAYER_STEPS as f64 {
+                    return false;
+                }
+                total_steps = total_steps.saturating_add(m_f as usize);
+            }
+            if total_steps > MAX_LIT_CLIP_LAYER_STEPS {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+fn any_fine_grid_near(
+    polys: &[Vec<[f64; 2]>],
+    e: f64,
+    ref_polys: &[Vec<[f64; 2]>],
+    grid: &GridNear,
+    thr: f64,
+) -> bool {
+    if !(e.is_finite() && e > 0.0 && thr.is_finite() && thr >= 0.0) {
+        return false;
+    }
+    let mut r_box = [
+        f64::INFINITY,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    for rp in ref_polys {
+        for &[x, y] in rp {
+            if x.is_finite() && y.is_finite() {
+                r_box[0] = r_box[0].min(x);
+                r_box[1] = r_box[1].min(y);
+                r_box[2] = r_box[2].max(x);
+                r_box[3] = r_box[3].max(y);
+            }
+        }
+    }
+    if r_box[0] > r_box[2] {
+        return false;
+    }
+    let ref_span = 3.0 * (r_box[0].abs().max(r_box[2].abs()) + r_box[1].abs().max(r_box[3].abs()));
+    for p in polys {
+        if p.is_empty() {
+            continue;
+        }
+        if grid.is_near(p[0], thr) {
+            return true;
+        }
+        for k in 1..p.len() {
+            let a = p[k - 1];
+            let b = p[k];
+            if !(a[0].is_finite() && a[1].is_finite() && b[0].is_finite() && b[1].is_finite()) {
+                continue;
+            }
+            let pad = thr
+                + 1e-6
+                + 32.0
+                    * f64::EPSILON
+                    * (1.0
+                        + a[0].abs().max(b[0].abs())
+                        + a[1].abs().max(b[1].abs())
+                        + ref_span
+                        + thr);
+            let padded_box = [
+                r_box[0] - pad,
+                r_box[1] - pad,
+                r_box[2] + pad,
+                r_box[3] + pad,
+            ];
+            let Some([t0, t1]) = clip_seg_to_box(a, b, padded_box) else {
+                continue;
+            };
+            let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+            if !len.is_finite() {
+                continue;
+            }
+            let m = (len / e).ceil().max(1.0) as usize;
+            let m_f = m as f64;
+            let j_lo = ((t0 * m_f).floor() as i64 - 1).clamp(1, m as i64) as usize;
+            let j_hi = ((t1 * m_f).ceil() as i64 + 1).clamp(1, m as i64) as usize;
+            for j in j_lo..=j_hi {
+                if grid.is_near(lerp_pt(a, b, j as f64 / m_f), thr) {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+#[derive(Clone, Copy)]
+struct OpenSeg {
+    ax: f64,
+    ay: f64,
+    dx: f64,
+    dy: f64,
+    flags: u8,
+}
+
+impl OpenSeg {
+    #[inline]
+    fn end_pt(&self) -> [f64; 2] {
+        [self.ax + self.dx, self.ay + self.dy]
+    }
+
+    #[inline]
+    fn bbox(&self) -> [f64; 4] {
+        let [bx, by] = self.end_pt();
+        [
+            self.ax.min(bx),
+            self.ay.min(by),
+            self.ax.max(bx),
+            self.ay.max(by),
+        ]
+    }
+
+    #[inline]
+    fn dist_at(&self, [px, py]: [f64; 2]) -> f64 {
+        let ll = self.dx * self.dx + self.dy * self.dy;
+        let denom = if ll != 0.0 { ll } else { 1.0 };
+        let tc = (((px - self.ax) * self.dx + (py - self.ay) * self.dy) / denom).clamp(0.0, 1.0);
+        (px - self.ax - tc * self.dx).hypot(py - self.ay - tc * self.dy)
+    }
+
+    #[inline]
+    fn eval(&self, [px, py]: [f64; 2]) -> (f64, i8) {
+        let ll = self.dx * self.dx + self.dy * self.dy;
+        let denom = if ll != 0.0 { ll } else { 1.0 };
+        let t = ((px - self.ax) * self.dx + (py - self.ay) * self.dy) / denom;
+        let tc = t.clamp(0.0, 1.0);
+        let dist = (px - self.ax - tc * self.dx).hypot(py - self.ay - tc * self.dy);
+        let at_end = (t < 0.0 && (self.flags & 1) != 0) || (t > 1.0 && (self.flags & 2) != 0);
+        let cross = self.dx * (py - self.ay) - self.dy * (px - self.ax);
+        let sg = if at_end || cross == 0.0 {
+            0
+        } else if cross > 0.0 {
+            1
+        } else {
+            -1
+        };
+        (dist, sg)
+    }
+}
+
+#[derive(Clone, Copy)]
+struct OpenBvhNode {
+    bbox: [f64; 4],
+    max_span: f64,
+    left: u32,
+    right: u32,
+    is_leaf: bool,
+}
+
+#[inline]
+fn point_to_aabb_dist([px, py]: [f64; 2], bbox: [f64; 4]) -> f64 {
+    let dx = if px < bbox[0] {
+        bbox[0] - px
+    } else if px > bbox[2] {
+        px - bbox[2]
+    } else {
+        0.0
+    };
+    let dy = if py < bbox[1] {
+        bbox[1] - py
+    } else if py > bbox[3] {
+        py - bbox[3]
+    } else {
+        0.0
+    };
+    dx.hypot(dy)
+}
+
+/// Conservative lower bound on `OpenSeg::dist_at(pt)` across every segment stored in `node`,
+/// subtracting the worst-case `f64` two-step evaluation error (`(px - ax - tc * dx)`) so BVH
+/// pruning never drops a clamped large-span segment whose rounded distance is smaller than its
+/// geometric AABB distance.
+#[inline]
+fn point_to_aabb_dist_lb(pt: [f64; 2], node: OpenBvhNode) -> f64 {
+    let d_box = point_to_aabb_dist(pt, node.bbox);
+    let err = 8.0 * f64::EPSILON * (1.0 + pt[0].abs() + pt[1].abs() + node.max_span + d_box);
+    (d_box - err).max(0.0)
+}
+
+struct OpenSideIndex {
+    segs: Vec<OpenSeg>,
+    perm: Vec<u32>,
+    nodes: Vec<OpenBvhNode>,
+}
+
+impl OpenSideIndex {
+    fn new(mm: &[Vec<[f64; 2]>]) -> Self {
+        const MAX_DEDUP_KEYS: usize = 262_144;
+        let canon = |v: f64| -> u64 {
+            if v == 0.0 {
+                0.0_f64.to_bits()
+            } else {
+                v.to_bits()
+            }
+        };
+        let mut seen = HashSet::<([u64; 4], u8)>::new();
+        let mut segs = Vec::<OpenSeg>::new();
+        for q in mm {
+            if q.len() < 2 {
+                continue;
+            }
+            let open_poly = (q[0][0] - q[q.len() - 1][0]).hypot(q[0][1] - q[q.len() - 1][1]) > 1e-6;
+            for k in 1..q.len() {
+                let [ax, ay] = q[k - 1];
+                let [bx, by] = q[k];
+                if !(ax.is_finite() && ay.is_finite() && bx.is_finite() && by.is_finite()) {
+                    continue;
+                }
+                let mut flags = 0u8;
+                if open_poly && k == 1 {
+                    flags |= 1;
+                }
+                if open_poly && k + 1 == q.len() {
+                    flags |= 2;
+                }
+                let key = ([canon(ax), canon(ay), canon(bx), canon(by)], flags);
+                if seen.len() < MAX_DEDUP_KEYS {
+                    if !seen.insert(key) {
+                        continue;
+                    }
+                } else if seen.contains(&key) {
+                    continue;
+                }
+                segs.push(OpenSeg {
+                    ax,
+                    ay,
+                    dx: bx - ax,
+                    dy: by - ay,
+                    flags,
+                });
+            }
+        }
+        drop(seen);
+
+        let mut perm: Vec<u32> = (0..segs.len() as u32).collect();
+        let mut nodes = Vec::<OpenBvhNode>::new();
+        if segs.len() > 32 {
+            nodes.reserve((segs.len() / 8).max(1));
+            Self::build_bvh(&segs, &mut perm, 0, segs.len(), &mut nodes);
+        }
+        Self { segs, perm, nodes }
+    }
+
+    fn build_bvh(
+        segs: &[OpenSeg],
+        perm: &mut [u32],
+        lo: usize,
+        hi: usize,
+        nodes: &mut Vec<OpenBvhNode>,
+    ) -> u32 {
+        let idx = nodes.len() as u32;
+        let mut bbox = [
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        let mut max_span = 0.0_f64;
+        for &si in &perm[lo..hi] {
+            let s = &segs[si as usize];
+            let sb = s.bbox();
+            bbox[0] = bbox[0].min(sb[0]);
+            bbox[1] = bbox[1].min(sb[1]);
+            bbox[2] = bbox[2].max(sb[2]);
+            bbox[3] = bbox[3].max(sb[3]);
+            max_span = max_span.max(s.ax.abs() + s.ay.abs() + s.dx.abs() + s.dy.abs());
+        }
+        if hi - lo <= 16 {
+            perm[lo..hi].sort_unstable();
+            nodes.push(OpenBvhNode {
+                bbox,
+                max_span,
+                left: lo as u32,
+                right: hi as u32,
+                is_leaf: true,
+            });
+            return idx;
+        }
+        nodes.push(OpenBvhNode {
+            bbox,
+            max_span,
+            left: 0,
+            right: 0,
+            is_leaf: false,
+        });
+        let axis = usize::from((bbox[3] - bbox[1]) > (bbox[2] - bbox[0]));
+        let mid = lo + (hi - lo) / 2;
+        perm[lo..hi].select_nth_unstable_by(mid - lo, |&u, &v| {
+            let su = &segs[u as usize];
+            let sv = &segs[v as usize];
+            let cu = if axis == 0 {
+                2.0 * su.ax + su.dx
+            } else {
+                2.0 * su.ay + su.dy
+            };
+            let cv = if axis == 0 {
+                2.0 * sv.ax + sv.dx
+            } else {
+                2.0 * sv.ay + sv.dy
+            };
+            cu.total_cmp(&cv)
+        });
+        let l = Self::build_bvh(segs, perm, lo, mid, nodes);
+        let r = Self::build_bvh(segs, perm, mid, hi, nodes);
+        nodes[idx as usize].left = l;
+        nodes[idx as usize].right = r;
+        idx
+    }
+
+    fn min_dist(&self, pt: [f64; 2]) -> f64 {
+        if self.segs.is_empty() {
+            return f64::INFINITY;
+        }
+        if self.nodes.is_empty() {
+            return self
+                .segs
+                .iter()
+                .map(|s| s.dist_at(pt))
+                .fold(f64::INFINITY, f64::min);
+        }
+        let mut best = f64::INFINITY;
+        let mut stack = [0u32; 64];
+        let mut sp = 1usize;
+        while sp > 0 {
+            sp -= 1;
+            let node = self.nodes[stack[sp] as usize];
+            if point_to_aabb_dist_lb(pt, node) > best {
+                continue;
+            }
+            if node.is_leaf {
+                for &si in &self.perm[node.left as usize..node.right as usize] {
+                    let d = self.segs[si as usize].dist_at(pt);
+                    if d < best {
+                        best = d;
+                    }
+                }
+            } else if sp + 2 <= stack.len() {
+                let dl = point_to_aabb_dist_lb(pt, self.nodes[node.left as usize]);
+                let dr = point_to_aabb_dist_lb(pt, self.nodes[node.right as usize]);
+                if dl <= dr {
+                    if dr <= best {
+                        stack[sp] = node.right;
+                        sp += 1;
+                    }
+                    if dl <= best {
+                        stack[sp] = node.left;
+                        sp += 1;
+                    }
+                } else {
+                    if dl <= best {
+                        stack[sp] = node.left;
+                        sp += 1;
+                    }
+                    if dr <= best {
+                        stack[sp] = node.right;
+                        sp += 1;
                     }
                 }
             }
         }
-        Self { cells }
+        best
     }
 
-    fn is_near(&self, [px, py]: [f64; 2], thr: f64) -> bool {
-        let i0 = (px - thr).floor() as i32;
-        let i1 = (px + thr).floor() as i32;
-        let j0 = (py - thr).floor() as i32;
-        let j1 = (py + thr).floor() as i32;
-        for i in i0..=i1 {
-            for j in j0..=j1 {
-                if let Some(list) = self.cells.get(&(i, j)) {
-                    for &[ax, ay, dx, dy] in list {
-                        let ll = dx * dx + dy * dy;
-                        let denom = if ll != 0.0 { ll } else { 1.0 };
-                        let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
-                        if (px - ax - t * dx).hypot(py - ay - t * dy) <= thr {
-                            return true;
+    fn side_at_linear(&self, pt: [f64; 2]) -> i8 {
+        let mut best = f64::INFINITY;
+        let mut sg = 0i8;
+        for s in &self.segs {
+            let (e, v) = s.eval(pt);
+            if e < best - 1e-9 {
+                best = e;
+                sg = v;
+            }
+        }
+        sg
+    }
+
+    fn side_at(&self, pt: [f64; 2]) -> i8 {
+        if self.segs.is_empty() {
+            return 0;
+        }
+        if self.nodes.is_empty() {
+            return self.side_at_linear(pt);
+        }
+        let d_min = self.min_dist(pt);
+        if !d_min.is_finite() {
+            return 0;
+        }
+        // Any final winner of `side_at_linear` must lie within `d_min + 2e-9` (otherwise the
+        // segment achieving `d_min` unconditionally beats it). When all segments in that radius
+        // agree on sign, that sign is exact; when multiple signs compete within `2e-9`, fall back
+        // to exact linear order so non-transitive `1e-9` tie chains are preserved bit-for-bit.
+        let rad = d_min + 2e-9;
+        let mut unique_sg: Option<i8> = None;
+        let mut stack = [0u32; 64];
+        let mut sp = 1usize;
+        while sp > 0 {
+            sp -= 1;
+            let node = self.nodes[stack[sp] as usize];
+            if point_to_aabb_dist_lb(pt, node) > rad {
+                continue;
+            }
+            if node.is_leaf {
+                for &si in &self.perm[node.left as usize..node.right as usize] {
+                    let (e, v) = self.segs[si as usize].eval(pt);
+                    if e <= rad {
+                        match unique_sg {
+                            None => unique_sg = Some(v),
+                            Some(prev) if prev == v => {}
+                            Some(_) => return self.side_at_linear(pt),
                         }
                     }
                 }
+            } else if sp + 2 <= stack.len() {
+                stack[sp] = node.right;
+                stack[sp + 1] = node.left;
+                sp += 2;
+            }
+        }
+        unique_sg.unwrap_or(0)
+    }
+}
+
+#[inline]
+fn next_grid_f64(j: f64) -> f64 {
+    let next = j + 1.0;
+    if next > j { next } else { j.next_up() }
+}
+
+#[inline]
+fn prev_grid_f64(j: f64) -> f64 {
+    let prev = j - 1.0;
+    if prev < j { prev } else { j.next_down() }
+}
+
+fn eval_side_on_posed_fine_grid(
+    polys: &[Vec<[f64; 2]>],
+    e: f64,
+    pose: Option<(LinePose, Option<FitTransform>)>,
+    mm: &[Vec<[f64; 2]>],
+    h: f64,
+    shut: bool,
+) -> HashSet<i8> {
+    let mut set = HashSet::new();
+    if !(e.is_finite() && e > 0.0 && h.is_finite()) {
+        return set;
+    }
+    let thr = h + 0.05;
+    let dm_grid = GridNear::new(mm);
+    let accel = shut.then(|| AccelPolys::new(mm));
+    let open_idx = (!shut).then(|| OpenSideIndex::new(mm));
+    let map_pt = |pt: [f64; 2]| -> [f64; 2] {
+        match pose {
+            Some((qp, fit)) => qp.transform_point(pt, fit),
+            None => pt,
+        }
+    };
+    let record_pt = |set: &mut HashSet<i8>, pt: [f64; 2]| -> bool {
+        if !(pt[0].is_finite() && pt[1].is_finite()) || dm_grid.is_near(pt, thr) {
+            return false;
+        }
+        let v = if let Some(ref a) = accel {
+            if a.inside(pt) { 1 } else { -1 }
+        } else {
+            open_idx.as_ref().map_or(0, |idx| idx.side_at(pt))
+        };
+        if v != 0 {
+            set.insert(v);
+        }
+        set.len() >= 2
+    };
+
+    for p in polys {
+        if p.is_empty() {
+            continue;
+        }
+        if record_pt(&mut set, map_pt(p[0])) {
+            return set;
+        }
+        for k in 1..p.len() {
+            let a_raw = p[k - 1];
+            let b_raw = p[k];
+            if !(a_raw[0].is_finite()
+                && a_raw[1].is_finite()
+                && b_raw[0].is_finite()
+                && b_raw[1].is_finite())
+            {
+                continue;
+            }
+            let raw_len = (b_raw[0] - a_raw[0]).hypot(b_raw[1] - a_raw[1]);
+            if !raw_len.is_finite() {
+                continue;
+            }
+            let m = (raw_len / e).ceil().max(1.0) as usize;
+            let m_f = m as f64;
+            for j in 1..=m {
+                if record_pt(&mut set, map_pt(lerp_pt(a_raw, b_raw, j as f64 / m_f))) {
+                    return set;
+                }
+            }
+        }
+    }
+    set
+}
+
+/// Exact on-demand query structure over `flat_map(|p| fine_poly(p, e))` for one `M`-group of
+/// polylines, storing only `O(original_vertices)` parent segments instead of materializing
+/// `O(discrete_samples)` subdivided points or grid cells.
+struct FineParentSeg {
+    prev_end: [f64; 2],
+    a: [f64; 2],
+    b: [f64; 2],
+    m: usize,
+    is_bridge: bool,
+}
+
+impl FineParentSeg {
+    #[inline]
+    fn bbox(&self) -> [f64; 4] {
+        let end = if self.is_bridge {
+            self.b
+        } else {
+            lerp_pt(self.a, self.b, 1.0)
+        };
+        [
+            self.prev_end[0].min(self.a[0]).min(self.b[0]).min(end[0]),
+            self.prev_end[1].min(self.a[1]).min(self.b[1]).min(end[1]),
+            self.prev_end[0].max(self.a[0]).max(self.b[0]).max(end[0]),
+            self.prev_end[1].max(self.a[1]).max(self.b[1]).max(end[1]),
+        ]
+    }
+
+    #[inline]
+    fn is_near(&self, px: f64, py: f64, thr: f64) -> bool {
+        if self.is_bridge {
+            let sg = [self.prev_end[0], self.prev_end[1], self.b[0], self.b[1]];
+            return segment_within_threshold(&sg, px, py, thr);
+        }
+        if self.m <= 1 {
+            let p1 = lerp_pt(self.a, self.b, 1.0);
+            let sg = [self.prev_end[0], self.prev_end[1], p1[0], p1[1]];
+            return segment_within_threshold(&sg, px, py, thr);
+        }
+        let dx = self.b[0] - self.a[0];
+        let dy = self.b[1] - self.a[1];
+        let ll = dx * dx + dy * dy;
+        let t_proj = if ll > 0.0 {
+            (((px - self.a[0]) * dx + (py - self.a[1]) * dy) / ll).clamp(0.0, 1.0)
+        } else {
+            0.0
+        };
+        let m_f = self.m as f64;
+        let j_center = (t_proj * m_f).round() as i64;
+        let j_lo = (j_center - 4).max(1) as usize;
+        let j_hi = (j_center + 4).min(self.m as i64) as usize;
+        for j in j_lo..=j_hi {
+            let p0 = if j == 1 {
+                self.prev_end
+            } else {
+                lerp_pt(self.a, self.b, (j - 1) as f64 / m_f)
+            };
+            let p1 = lerp_pt(self.a, self.b, j as f64 / m_f);
+            let sg = [p0[0], p0[1], p1[0], p1[1]];
+            if segment_within_threshold(&sg, px, py, thr) {
+                return true;
             }
         }
         false
     }
 }
 
-fn fine_poly(p: &[[f64; 2]], e: f64) -> Vec<[f64; 2]> {
-    let mut out = Vec::new();
-    for (k, &q) in p.iter().enumerate() {
-        if k == 0 {
-            out.push(q);
-            continue;
-        }
-        let a = p[k - 1];
-        let m = ((q[0] - a[0]).hypot(q[1] - a[1]) / e).ceil().max(1.0) as usize;
-        for j in 1..=m {
-            let f = j as f64 / m as f64;
-            out.push([a[0] + (q[0] - a[0]) * f, a[1] + (q[1] - a[1]) * f]);
-        }
-    }
-    out
+struct FineQGroup {
+    segs: Vec<FineParentSeg>,
+    blocks: Vec<PolyBlock>,
+    nodes: Vec<BlockBvhNode>,
+    bbox: [f64; 4],
+    last_hit: std::cell::Cell<usize>,
 }
 
-fn side_of_polys([px, py]: [f64; 2], polys: &[Vec<[f64; 2]>]) -> i8 {
-    let mut best = f64::INFINITY;
-    let mut sg = 0i8;
-    for q in polys {
-        if q.len() < 2 {
+impl FineQGroup {
+    fn new(q_polys: &[Vec<[f64; 2]>], e: f64) -> Self {
+        let mut segs = Vec::<FineParentSeg>::new();
+        let mut bbox = [
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        let mut prev_poly_end: Option<[f64; 2]> = None;
+        for p in q_polys {
+            if p.is_empty() {
+                continue;
+            }
+            if let Some(last) = prev_poly_end {
+                let b_seg = FineParentSeg {
+                    prev_end: last,
+                    a: last,
+                    b: p[0],
+                    m: 1,
+                    is_bridge: true,
+                };
+                let sb = b_seg.bbox();
+                bbox[0] = bbox[0].min(sb[0]);
+                bbox[1] = bbox[1].min(sb[1]);
+                bbox[2] = bbox[2].max(sb[2]);
+                bbox[3] = bbox[3].max(sb[3]);
+                segs.push(b_seg);
+            }
+            let mut prev_seg_end = p[0];
+            for k in 1..p.len() {
+                let a = p[k - 1];
+                let b = p[k];
+                let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+                let m = (len / e).ceil().max(1.0) as usize;
+                let seg = FineParentSeg {
+                    prev_end: prev_seg_end,
+                    a,
+                    b,
+                    m,
+                    is_bridge: false,
+                };
+                let sb = seg.bbox();
+                bbox[0] = bbox[0].min(sb[0]);
+                bbox[1] = bbox[1].min(sb[1]);
+                bbox[2] = bbox[2].max(sb[2]);
+                bbox[3] = bbox[3].max(sb[3]);
+                prev_seg_end = lerp_pt(a, b, 1.0);
+                segs.push(seg);
+            }
+            prev_poly_end = Some(prev_seg_end);
+        }
+        let mut blocks = Vec::<PolyBlock>::new();
+        let mut idx = 0usize;
+        while idx < segs.len() {
+            let end = (idx + GRID_BLOCK_SEGMENTS).min(segs.len());
+            let mut bb = [
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ];
+            for s in &segs[idx..end] {
+                let sb = s.bbox();
+                bb[0] = bb[0].min(sb[0]);
+                bb[1] = bb[1].min(sb[1]);
+                bb[2] = bb[2].max(sb[2]);
+                bb[3] = bb[3].max(sb[3]);
+            }
+            if bb[0] <= bb[2] && end <= u32::MAX as usize {
+                blocks.push(PolyBlock {
+                    start: idx as u32,
+                    end: end as u32,
+                    bbox: bb,
+                });
+            }
+            idx = end;
+        }
+        let mut nodes = Vec::new();
+        if !blocks.is_empty() {
+            nodes.reserve((blocks.len() / 4).max(1));
+            build_block_bvh(&blocks, 0, blocks.len(), &mut nodes);
+        }
+        Self {
+            segs,
+            blocks,
+            nodes,
+            bbox,
+            last_hit: std::cell::Cell::new(0),
+        }
+    }
+
+    fn is_near(&self, [px, py]: [f64; 2], thr: f64) -> bool {
+        if self.nodes.is_empty()
+            || !(px.is_finite() && py.is_finite() && thr.is_finite() && thr >= 0.0)
+        {
+            return false;
+        }
+        let hint = self.last_hit.get();
+        if let Some(seg) = self.segs.get(hint)
+            && seg.is_near(px, py, thr)
+        {
+            return true;
+        }
+        let mut stack = [0u32; 64];
+        let mut sp = 1usize;
+        while sp > 0 {
+            sp -= 1;
+            let node = self.nodes[stack[sp] as usize];
+            let node_pad = block_near_pad(px, py, node.bbox, thr);
+            if px < node.bbox[0] - node_pad
+                || px > node.bbox[2] + node_pad
+                || py < node.bbox[1] - node_pad
+                || py > node.bbox[3] + node_pad
+            {
+                continue;
+            }
+            if node.is_leaf {
+                for blk in &self.blocks[node.left as usize..node.right as usize] {
+                    let blk_pad = block_near_pad(px, py, blk.bbox, thr);
+                    if px < blk.bbox[0] - blk_pad
+                        || px > blk.bbox[2] + blk_pad
+                        || py < blk.bbox[1] - blk_pad
+                        || py > blk.bbox[3] + blk_pad
+                    {
+                        continue;
+                    }
+                    for (off, seg) in self.segs[blk.start as usize..blk.end as usize]
+                        .iter()
+                        .enumerate()
+                    {
+                        if seg.is_near(px, py, thr) {
+                            self.last_hit.set(blk.start as usize + off);
+                            return true;
+                        }
+                    }
+                }
+            } else if sp + 2 <= stack.len() {
+                stack[sp] = node.right;
+                stack[sp + 1] = node.left;
+                sp += 2;
+            }
+        }
+        false
+    }
+}
+
+/// Zero-allocation indexed view of one contiguous strip run `d_fine[start_idx..=end_idx]` and its
+/// offset polygon, storing only `O(raw.len())` segment index offsets instead of materializing
+/// `run_pts`, `off`, `poly_pts`, `ring_closed`, `ring_accel`, or `ring_grid`.
+struct StripRunView<'a> {
+    raw: &'a [[f64; 2]],
+    seg_ends: &'a [usize],
+    start_idx: usize,
+    run_len: usize,
+    v: f64,
+    w_strip: f64,
+    rev: bool,
+    ring_box: [f64; 4],
+}
+
+impl<'a> StripRunView<'a> {
+    fn new(
+        raw: &'a [[f64; 2]],
+        seg_ends: &'a [usize],
+        start_idx: usize,
+        end_idx: usize,
+        v: i8,
+        w_strip: f64,
+    ) -> Self {
+        let run_len = end_idx - start_idx + 1;
+        let mut view = Self {
+            raw,
+            seg_ends,
+            start_idx,
+            run_len,
+            v: v as f64,
+            w_strip,
+            rev: false,
+            ring_box: [
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ],
+        };
+        let mut area = 0.0_f64;
+        if run_len >= 2 {
+            for r in 0..(run_len - 1) {
+                let q0 = view.run_pt(r);
+                let r0 = view.run_pt(r + 1);
+                area += q0[0] * r0[1] - r0[0] * q0[1];
+            }
+            let r_last = view.run_pt(run_len - 1);
+            let o_last = view.off_pt(run_len - 1);
+            area += r_last[0] * o_last[1] - o_last[0] * r_last[1];
+            for r in (0..(run_len - 1)).rev() {
+                let q0 = view.off_pt(r + 1);
+                let r0 = view.off_pt(r);
+                area += q0[0] * r0[1] - r0[0] * q0[1];
+            }
+            let o0 = view.off_pt(0);
+            let r0 = view.run_pt(0);
+            area += o0[0] * r0[1] - r0[0] * o0[1];
+        }
+        view.rev = area < 0.0;
+        let mut bb = [
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ];
+        let mut include = |p: [f64; 2]| {
+            if p[0].is_finite() && p[1].is_finite() {
+                bb[0] = bb[0].min(p[0]);
+                bb[1] = bb[1].min(p[1]);
+                bb[2] = bb[2].max(p[0]);
+                bb[3] = bb[3].max(p[1]);
+            }
+        };
+        for (r_lo, r_hi) in view.seg_slices() {
+            include(view.run_pt(r_lo));
+            include(view.run_pt(r_hi));
+            for d in 0..=2usize {
+                if r_lo + d <= r_hi {
+                    include(view.off_pt(r_lo + d));
+                }
+                if r_hi >= r_lo + d {
+                    include(view.off_pt(r_hi - d));
+                }
+            }
+        }
+        if bb[0] <= bb[2] {
+            let pad = 1e-4;
+            view.ring_box = [bb[0] - pad, bb[1] - pad, bb[2] + pad, bb[3] + pad];
+        }
+        view
+    }
+
+    #[inline]
+    fn d_fine_pt(&self, idx: usize) -> [f64; 2] {
+        if idx == 0 {
+            return self.raw[0];
+        }
+        let k = self.seg_ends.partition_point(|&end| end < idx);
+        let seg_start = self.seg_ends[k - 1];
+        let m = self.seg_ends[k] - seg_start;
+        let j = idx - seg_start;
+        lerp_pt(self.raw[k - 1], self.raw[k], j as f64 / m as f64)
+    }
+
+    #[inline]
+    fn run_pt(&self, r: usize) -> [f64; 2] {
+        self.d_fine_pt(self.start_idx + r)
+    }
+
+    #[inline]
+    fn off_pt(&self, r: usize) -> [f64; 2] {
+        let p0 = self.run_pt(r.saturating_sub(1));
+        let p = self.run_pt(r);
+        let p1 = self.run_pt((self.run_len - 1).min(r + 1));
+        let tl = (p1[0] - p0[0]).hypot(p1[1] - p0[1]).max(1e-12);
+        [
+            p[0] - ((-(p1[1] - p0[1]) / tl) * self.v * self.w_strip),
+            p[1] - (((p1[0] - p0[0]) / tl) * self.v * self.w_strip),
+        ]
+    }
+
+    fn seg_slices(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        let start = self.start_idx;
+        let end = self.start_idx + self.run_len - 1;
+        let k_first = self.seg_ends.partition_point(|&e| e <= start).max(1);
+        let k_last = self
+            .seg_ends
+            .partition_point(|&e| e < end)
+            .min(self.seg_ends.len().saturating_sub(1));
+        (k_first..=k_last).filter_map(move |k| {
+            let s_lo = self.seg_ends[k - 1];
+            let s_hi = self.seg_ends[k];
+            let lo = s_lo.max(start);
+            let hi = s_hi.min(end);
+            (hi > lo).then_some((lo - start, hi - start))
+        })
+    }
+
+    #[inline]
+    fn orient(&self, p0: [f64; 2], p1: [f64; 2]) -> ([f64; 2], [f64; 2]) {
+        if self.rev { (p1, p0) } else { (p0, p1) }
+    }
+
+    #[inline]
+    fn edge_near(&self, p0: [f64; 2], p1: [f64; 2], px: f64, py: f64, thr: f64) -> bool {
+        let (a, b) = self.orient(p0, p1);
+        let sg = [a[0], a[1], b[0], b[1]];
+        segment_within_threshold(&sg, px, py, thr)
+    }
+
+    #[inline]
+    fn edge_ray(&self, p0: [f64; 2], p1: [f64; 2], px: f64, py: f64) -> bool {
+        let ([ax, ay], [bx, by]) = self.orient(p0, p1);
+        (ay > py) != (by > py) && px < ax + ((py - ay) * (bx - ax)) / (by - ay)
+    }
+
+    fn ring_is_near(&self, [px, py]: [f64; 2], thr: f64) -> bool {
+        if self.run_len < 2 {
+            return false;
+        }
+        let r_last = self.run_len - 1;
+        if self.edge_near(self.run_pt(r_last), self.off_pt(r_last), px, py, thr)
+            || self.edge_near(self.off_pt(0), self.run_pt(0), px, py, thr)
+        {
+            return true;
+        }
+        let check_interior_near = |i_lo: usize, i_hi: usize, is_off: bool| -> bool {
+            let eval = |r: usize| {
+                if is_off {
+                    self.off_pt(r)
+                } else {
+                    self.run_pt(r)
+                }
+            };
+            let p_lo = eval(i_lo);
+            let p_hi = eval(i_hi);
+            let span = (i_hi - i_lo) as f64;
+            let bb = [
+                p_lo[0].min(p_hi[0]),
+                p_lo[1].min(p_hi[1]),
+                p_lo[0].max(p_hi[0]),
+                p_lo[1].max(p_hi[1]),
+            ];
+            let pad = thr + 1e-4 + block_near_pad(px, py, bb, thr);
+            if px < bb[0] - pad || px > bb[2] + pad || py < bb[1] - pad || py > bb[3] + pad {
+                return false;
+            }
+            let dx = p_hi[0] - p_lo[0];
+            let dy = p_hi[1] - p_lo[1];
+            let ll = dx * dx + dy * dy;
+            let t_proj = if ll > 0.0 {
+                (((px - p_lo[0]) * dx + (py - p_lo[1]) * dy) / ll).clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            let r_center = i_lo as i64 + (t_proj * span).round() as i64;
+            let w_lo = (r_center - 4).max(i_lo as i64) as usize;
+            let w_hi = (r_center + 4).min(i_hi as i64) as usize;
+            for r in w_lo..w_hi {
+                let hit = if is_off {
+                    self.edge_near(self.off_pt(r + 1), self.off_pt(r), px, py, thr)
+                } else {
+                    self.edge_near(self.run_pt(r), self.run_pt(r + 1), px, py, thr)
+                };
+                if hit {
+                    return true;
+                }
+            }
+            false
+        };
+        for (r_lo, r_hi) in self.seg_slices() {
+            if r_hi - r_lo <= 10 {
+                for r in r_lo..r_hi {
+                    if self.edge_near(self.run_pt(r), self.run_pt(r + 1), px, py, thr)
+                        || self.edge_near(self.off_pt(r + 1), self.off_pt(r), px, py, thr)
+                    {
+                        return true;
+                    }
+                }
+                continue;
+            }
+            // Boundary edges where tangent or previous segment endpoint may differ.
+            for r in [r_lo, r_lo + 1, r_hi - 2, r_hi - 1] {
+                if self.edge_near(self.run_pt(r), self.run_pt(r + 1), px, py, thr)
+                    || self.edge_near(self.off_pt(r + 1), self.off_pt(r), px, py, thr)
+                {
+                    return true;
+                }
+            }
+            let i_lo = r_lo + 2;
+            let i_hi = r_hi - 2;
+            if i_hi > i_lo
+                && (check_interior_near(i_lo, i_hi, false) || check_interior_near(i_lo, i_hi, true))
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn ring_inside(&self, [px, py]: [f64; 2]) -> bool {
+        if self.run_len < 2
+            || px < self.ring_box[0]
+            || px > self.ring_box[2]
+            || py < self.ring_box[1]
+            || py > self.ring_box[3]
+        {
+            return false;
+        }
+        let r_last = self.run_len - 1;
+        let mut inside = self.edge_ray(self.run_pt(r_last), self.off_pt(r_last), px, py)
+            ^ self.edge_ray(self.off_pt(0), self.run_pt(0), px, py);
+        let xor_interior = |i_lo: usize, i_hi: usize, is_off: bool| -> bool {
+            let eval = |r: usize| {
+                if is_off {
+                    self.off_pt(r)
+                } else {
+                    self.run_pt(r)
+                }
+            };
+            let p_lo = eval(i_lo);
+            let p_hi = eval(i_hi);
+            let pad = 1e-4;
+            let x_min = p_lo[0].min(p_hi[0]);
+            let x_max = p_lo[0].max(p_hi[0]);
+            let y_min = p_lo[1].min(p_hi[1]);
+            let y_max = p_lo[1].max(p_hi[1]);
+            if px > x_max + pad || py < y_min - pad || py > y_max + pad {
+                return false;
+            }
+            if px < x_min - pad {
+                // Entire slice lies strictly to the right of `px`: XOR parity telescopes exactly.
+                return (p_lo[1] > py) != (p_hi[1] > py);
+            }
+            let span = (i_hi - i_lo) as f64;
+            let y_step = (y_max - y_min) / span;
+            if y_step > 1e-12 {
+                let lo_above = p_lo[1] > py;
+                let hi_above = p_hi[1] > py;
+                if lo_above == hi_above {
+                    return false;
+                }
+                let mut lo = i_lo;
+                let mut hi = i_hi;
+                while hi - lo > 1 {
+                    let mid = lo + (hi - lo) / 2;
+                    if (eval(mid)[1] > py) == lo_above {
+                        lo = mid;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                let w_lo = lo.saturating_sub(4).max(i_lo);
+                let w_hi = (hi + 4).min(i_hi);
+                let mut acc = false;
+                for r in w_lo..w_hi {
+                    acc ^= if is_off {
+                        self.edge_ray(self.off_pt(r + 1), self.off_pt(r), px, py)
+                    } else {
+                        self.edge_ray(self.run_pt(r), self.run_pt(r + 1), px, py)
+                    };
+                }
+                return acc;
+            }
+            let mut acc = false;
+            for r in i_lo..i_hi {
+                acc ^= if is_off {
+                    self.edge_ray(self.off_pt(r + 1), self.off_pt(r), px, py)
+                } else {
+                    self.edge_ray(self.run_pt(r), self.run_pt(r + 1), px, py)
+                };
+            }
+            acc
+        };
+        for (r_lo, r_hi) in self.seg_slices() {
+            if r_hi - r_lo <= 10 {
+                for r in r_lo..r_hi {
+                    inside ^= self.edge_ray(self.run_pt(r), self.run_pt(r + 1), px, py);
+                    inside ^= self.edge_ray(self.off_pt(r + 1), self.off_pt(r), px, py);
+                }
+                continue;
+            }
+            for r in [r_lo, r_lo + 1, r_hi - 2, r_hi - 1] {
+                inside ^= self.edge_ray(self.run_pt(r), self.run_pt(r + 1), px, py);
+                inside ^= self.edge_ray(self.off_pt(r + 1), self.off_pt(r), px, py);
+            }
+            let i_lo = r_lo + 2;
+            let i_hi = r_hi - 2;
+            if i_hi > i_lo {
+                inside ^= xor_interior(i_lo, i_hi, false);
+                inside ^= xor_interior(i_lo, i_hi, true);
+            }
+        }
+        inside
+    }
+
+    fn write_svg_ring(&self, out: &mut String) {
+        let mut first = true;
+        let mut emit = |[px, py]: [f64; 2]| {
+            out.push(if first { 'M' } else { 'L' });
+            first = false;
+            push_pt(out, px, py);
+        };
+        if !self.rev {
+            for r in 0..self.run_len {
+                emit(self.run_pt(r));
+            }
+            for r in (0..self.run_len).rev() {
+                emit(self.off_pt(r));
+            }
+        } else {
+            for r in 0..self.run_len {
+                emit(self.off_pt(r));
+            }
+            for r in (0..self.run_len).rev() {
+                emit(self.run_pt(r));
+            }
+        }
+        out.push('Z');
+    }
+}
+
+fn for_each_strip_run(
+    raw: &[[f64; 2]],
+    e: f64,
+    q_group: &FineQGroup,
+    hit_thr: f64,
+    mut on_run: impl FnMut(&[usize], usize, usize) -> bool,
+) -> bool {
+    if raw.len() < 2
+        || !(e.is_finite() && e > 0.0 && hit_thr.is_finite() && hit_thr >= 0.0)
+        || q_group.bbox[0] > q_group.bbox[2]
+    {
+        return false;
+    }
+    let mut seg_ends = Vec::<usize>::with_capacity(raw.len());
+    seg_ends.push(0);
+    let mut total_steps = 0usize;
+    for k in 1..raw.len() {
+        let a = raw[k - 1];
+        let b = raw[k];
+        let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+        let m = (len / e).ceil().max(1.0) as usize;
+        total_steps += m;
+        seg_ends.push(total_steps);
+    }
+
+    let q_box = q_group.bbox;
+    let q_span = 3.0 * (q_box[0].abs().max(q_box[2].abs()) + q_box[1].abs().max(q_box[3].abs()));
+    let mut prev1 = raw[0];
+    let mut in_run = false;
+    let mut run_start = 0usize;
+
+    for k in 1..raw.len() {
+        let a = raw[k - 1];
+        let b = raw[k];
+        let seg_start = seg_ends[k - 1];
+        let seg_end = seg_ends[k];
+        let m = seg_end - seg_start;
+        let m_f = m as f64;
+
+        let q_pad = hit_thr
+            + 1e-6
+            + 32.0
+                * f64::EPSILON
+                * (1.0
+                    + a[0].abs().max(b[0].abs())
+                    + a[1].abs().max(b[1].abs())
+                    + q_span
+                    + hit_thr);
+        let seg_disjoint = a[0].max(b[0]) < q_box[0] - q_pad
+            || a[0].min(b[0]) > q_box[2] + q_pad
+            || a[1].max(b[1]) < q_box[1] - q_pad
+            || a[1].min(b[1]) > q_box[3] + q_pad;
+        if seg_disjoint {
+            if in_run {
+                in_run = false;
+                if on_run(&seg_ends, run_start, seg_start + 1) {
+                    return true;
+                }
+            }
+            prev1 = lerp_pt(a, b, 1.0);
             continue;
         }
-        let open_poly =
-            (q[0][0] - q[q.len() - 1][0]).hypot(q[0][1] - q[q.len() - 1][1]) > 1e-6;
-        for k in 1..q.len() {
-            let [ax, ay] = q[k - 1];
-            let [bx, by] = q[k];
-            let dx = bx - ax;
-            let dy = by - ay;
-            let ll = dx * dx + dy * dy;
-            let denom = if ll != 0.0 { ll } else { 1.0 };
-            let t = ((px - ax) * dx + (py - ay) * dy) / denom;
-            let tc = t.clamp(0.0, 1.0);
-            let e = (px - ax - tc * dx).hypot(py - ay - tc * dy);
-            if e < best - 1e-9 {
-                best = e;
-                let at_end = ((t < 0.0 && k == 1) || (t > 1.0 && k + 1 == q.len())) && open_poly;
-                let cross = dx * (py - ay) - dy * (px - ax);
-                sg = if at_end || cross == 0.0 {
-                    0
-                } else if cross > 0.0 {
-                    1
-                } else {
-                    -1
-                };
+
+        for j in 1..=m {
+            let idx = seg_start + j;
+            let pt = lerp_pt(a, b, j as f64 / m_f);
+            let mid = [0.5 * (prev1[0] + pt[0]), 0.5 * (prev1[1] + pt[1])];
+            let is_hit = q_group.is_near(mid, hit_thr);
+            if !in_run {
+                if is_hit {
+                    run_start = idx.saturating_sub(2);
+                    in_run = true;
+                }
+            } else if !is_hit {
+                in_run = false;
+                if on_run(&seg_ends, run_start, idx) {
+                    return true;
+                }
+            }
+            prev1 = pt;
+        }
+    }
+    if in_run && on_run(&seg_ends, run_start, total_steps) {
+        return true;
+    }
+    false
+}
+
+fn any_fine_grid_overlaps_strip_run(
+    polys: &[Vec<[f64; 2]>],
+    e: f64,
+    r1_grid: &GridNear,
+    h: f64,
+    ring: &StripRunView<'_>,
+) -> bool {
+    if !(e.is_finite() && e > 0.0 && h.is_finite()) || ring.ring_box[0] > ring.ring_box[2] {
+        return false;
+    }
+    let ring_box = ring.ring_box;
+    let ring_span =
+        3.0 * (ring_box[0].abs().max(ring_box[2].abs()) + ring_box[1].abs().max(ring_box[3].abs()));
+    let h_near = h.max(0.0);
+    let r1_thr = h + 0.05;
+    let test_pt = |pt: [f64; 2]| -> bool {
+        pt[0].is_finite()
+            && pt[1].is_finite()
+            && !r1_grid.is_near(pt, r1_thr)
+            && (ring.ring_inside(pt) || ring.ring_is_near(pt, h_near))
+    };
+
+    for p in polys {
+        if p.is_empty() {
+            continue;
+        }
+        if test_pt(p[0]) {
+            return true;
+        }
+        for k in 1..p.len() {
+            let a = p[k - 1];
+            let b = p[k];
+            if !(a[0].is_finite() && a[1].is_finite() && b[0].is_finite() && b[1].is_finite()) {
+                continue;
+            }
+            let pad = h_near
+                + 1e-6
+                + 32.0
+                    * f64::EPSILON
+                    * (1.0
+                        + a[0].abs().max(b[0].abs())
+                        + a[1].abs().max(b[1].abs())
+                        + ring_span
+                        + h_near);
+            let padded_box = [
+                ring_box[0] - pad,
+                ring_box[1] - pad,
+                ring_box[2] + pad,
+                ring_box[3] + pad,
+            ];
+            let Some([t0, t1]) = clip_seg_to_box(a, b, padded_box) else {
+                continue;
+            };
+            let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+            if !len.is_finite() {
+                continue;
+            }
+            let m = (len / e).ceil().max(1.0) as usize;
+            let m_f = m as f64;
+            let j_lo = ((t0 * m_f).floor() as i64 - 1).clamp(1, m as i64) as usize;
+            let j_hi = ((t1 * m_f).ceil() as i64 + 1).clamp(1, m as i64) as usize;
+            for j in j_lo..=j_hi {
+                if test_pt(lerp_pt(a, b, j as f64 / m_f)) {
+                    return true;
+                }
             }
         }
     }
-    sg
+    false
 }
 
-/// Direct port of `kit.mjs::litClips`.
-fn compute_lit_clips(
+fn eval_lit_clips(
     layers: &[RawLayer],
     keys: &[String],
     lit: &HashSet<usize>,
     s_at: f64,
     fx: &[LineFx],
-) -> HashMap<usize, Vec<[String; 3]>> {
+    stop_on_first: bool,
+) -> (bool, HashMap<usize, Vec<[String; 3]>>) {
     let mut out = HashMap::<usize, Vec<[String; 3]>>::new();
     let dark_indices: Vec<usize> = layers
         .iter()
@@ -3607,7 +6203,7 @@ fn compute_lit_clips(
         .filter_map(|(i, m)| (!lit.contains(&i) && !m.ghost && m.k != "solid").then_some(i))
         .collect();
     if lit.is_empty() || dark_indices.is_empty() {
-        return out;
+        return (false, out);
     }
 
     let poses = motion_poses_for_clips(fx);
@@ -3629,37 +6225,14 @@ fn compute_lit_clips(
         b
     };
 
-    let side_through = |p_pts: &[[f64; 2]],
+    let side_through = |p_polys: &[Vec<[f64; 2]>],
                         m_polys: &[Vec<[f64; 2]>],
                         h: f64,
                         li: usize,
                         mi: usize,
                         shut: bool|
      -> Option<i8> {
-        let eval_at = |pp: &[[f64; 2]], mm: &[Vec<[f64; 2]>]| -> HashSet<i8> {
-            let gn = GridNear::new(mm);
-            let accel = if shut {
-                Some(AccelPolys::new(mm))
-            } else {
-                None
-            };
-            let mut set = HashSet::new();
-            for &p in pp {
-                if gn.is_near(p, h + 0.05) {
-                    continue;
-                }
-                let v = if let Some(ref ac) = accel {
-                    if ac.inside(p) { 1 } else { -1 }
-                } else {
-                    side_of_polys(p, mm)
-                };
-                if v != 0 {
-                    set.insert(v);
-                }
-            }
-            set
-        };
-        let side = eval_at(p_pts, m_polys);
+        let side = eval_side_on_posed_fine_grid(p_polys, 0.1, None, m_polys, h, shut);
         if side.len() != 1 {
             return None;
         }
@@ -3689,13 +6262,12 @@ fn compute_lit_clips(
             {
                 continue;
             }
-            let p_moved: Vec<[f64; 2]> =
-                p_pts.iter().map(|&p| ql.transform_point(p, l_fit)).collect();
             let m_moved: Vec<Vec<[f64; 2]>> = m_polys
                 .iter()
                 .map(|q| q.iter().map(|&p| qm.transform_point(p, m_fit)).collect())
                 .collect();
-            let now = eval_at(&p_moved, &m_moved);
+            let now =
+                eval_side_on_posed_fine_grid(p_polys, 0.1, Some((ql, l_fit)), &m_moved, h, shut);
             if now.len() > 1 || (now.len() == 1 && !now.contains(&v)) {
                 return None;
             }
@@ -3713,61 +6285,153 @@ fn compute_lit_clips(
         (cmds.len() == 2 && cmds[0].c == b'M' && cmds[1].c == b'L')
             .then(|| [[cmds[0].a[0], cmds[0].a[1]], [cmds[1].a[0], cmds[1].a[1]]])
     };
+    let bboxes_overlap = |lb: [f64; 4], mb: [f64; 4], pad: f64| -> bool {
+        if !pad.is_finite() {
+            return true;
+        }
+        !(lb[0] > mb[2] + pad || mb[0] > lb[2] + pad || lb[1] > mb[3] + pad || mb[1] > lb[3] + pad)
+    };
 
-    let mut sorted_lit: Vec<usize> = lit.iter().copied().collect();
+    let mut sorted_lit: Vec<usize> = lit
+        .iter()
+        .copied()
+        .filter(|&li| {
+            let l = &layers[li];
+            l.k != "solid" && !l.d.is_empty()
+        })
+        .collect();
+    if sorted_lit.is_empty() {
+        return (false, out);
+    }
     sorted_lit.sort_unstable();
 
-    for li in sorted_lit {
-        let l = &layers[li];
-        if l.k == "solid" || l.d.is_empty() {
-            continue;
-        }
-        let h = s_at / l.sc.unwrap_or(1.0) * 0.5;
-        let p_samples: Vec<[f64; 2]> = flatten(&l.d)
-            .into_iter()
-            .flat_map(|p| fine_poly(&p, 0.1))
-            .collect();
-        if p_samples.is_empty() {
-            continue;
-        }
-        let lb = poly_box(std::slice::from_ref(&p_samples));
-        let mut list = Vec::<[String; 3]>::new();
-        let l_tf = l.tf.as_deref().unwrap_or("");
+    const MAX_CACHED_LIT_VERTICES: usize = 32_768;
+    struct PreparedLitMeta<'a> {
+        li: usize,
+        tf: &'a str,
+        h: f64,
+        lb: [f64; 4],
+        cached_polys: Option<(Vec<Vec<[f64; 2]>>, Vec<std::ops::Range<usize>>)>,
+    }
 
-        for &mi in &dark_indices {
-            let m = &layers[mi];
-            if m.tf.as_deref().unwrap_or("") != l_tf || m.d.is_empty() {
-                continue;
+    let mut lit_tfs = HashSet::<&str>::new();
+    let mut cached_lit_verts = 0usize;
+    let prepared_lit: Vec<PreparedLitMeta<'_>> = sorted_lit
+        .into_iter()
+        .filter_map(|li| {
+            let l = &layers[li];
+            let (polys, m_groups) = flatten_grouped_strict(&l.d)?;
+            if polys.is_empty() || !polys_within_lit_clip_bounds(&polys, 0.1) {
+                return None;
             }
-            let m_polys = flatten(&m.d);
-            if m_polys.is_empty() {
-                continue;
+            let lb = poly_box(&polys);
+            if lb[0] > lb[2] {
+                return None;
             }
-            let mb = poly_box(&m_polys);
-            if lb[0] > mb[2] + h + 0.05
-                || mb[0] > lb[2] + h + 0.05
-                || lb[1] > mb[3] + h + 0.05
-                || mb[1] > lb[3] + h + 0.05
+            let h = s_at / l.sc.unwrap_or(1.0) * 0.5;
+            if !(h.is_finite() && h >= 0.0 && h <= MAX_LIT_CLIP_COORD) {
+                return None;
+            }
+            let tf = l.tf.as_deref().unwrap_or("");
+            lit_tfs.insert(tf);
+            let verts: usize = polys.iter().map(Vec::len).sum();
+            let cached_polys = if cached_lit_verts.saturating_add(verts) <= MAX_CACHED_LIT_VERTICES
+            {
+                cached_lit_verts += verts;
+                Some((polys, m_groups))
+            } else {
+                None
+            };
+            Some(PreparedLitMeta {
+                li,
+                tf,
+                h,
+                lb,
+                cached_polys,
+            })
+        })
+        .collect();
+    if prepared_lit.is_empty() {
+        return (false, out);
+    }
+
+    // Stream one dark layer `mi` at a time so neither flattened dark polylines nor spatial grids
+    // accumulate across dark layers, while preserving ascending `mi` clip order per light layer.
+    let mut cand_lits = Vec::<usize>::new();
+    for mi in dark_indices {
+        let m = &layers[mi];
+        if m.d.is_empty() {
+            continue;
+        }
+        let m_tf = m.tf.as_deref().unwrap_or("");
+        if !lit_tfs.contains(m_tf) {
+            continue;
+        }
+        let w_strip = s_at / m.sc.unwrap_or(1.0) + 0.5;
+        if !(w_strip.is_finite() && w_strip >= 0.0 && w_strip <= MAX_LIT_CLIP_COORD) {
+            continue;
+        }
+        let Some((dm_polys, _)) = flatten_grouped_strict(&m.d) else {
+            continue;
+        };
+        if dm_polys.is_empty() || !polys_within_lit_clip_bounds(&dm_polys, 0.25) {
+            continue;
+        }
+        let mb = poly_box(&dm_polys);
+        if mb[0] > mb[2] {
+            continue;
+        }
+
+        cand_lits.clear();
+        for (idx, pl) in prepared_lit.iter().enumerate() {
+            if pl.tf == m_tf && bboxes_overlap(pl.lb, mb, pl.h + 0.05) {
+                cand_lits.push(idx);
+            }
+        }
+        if cand_lits.is_empty() {
+            continue;
+        }
+
+        let dm_grid = GridNear::new(&dm_polys);
+        let dm_shut = is_closed_path(&m.d);
+        let dm_seg = if dm_shut { None } else { straight_seg(&m.d) };
+
+        for &pl_idx in &cand_lits {
+            let pl = &prepared_lit[pl_idx];
+            let li = pl.li;
+            let l = &layers[li];
+            let h = pl.h;
+            let owned_grouped;
+            let (pl_polys, pl_groups): (&[Vec<[f64; 2]>], &[std::ops::Range<usize>]) =
+                if let Some((ref cached_p, ref cached_g)) = pl.cached_polys {
+                    (cached_p.as_slice(), cached_g.as_slice())
+                } else {
+                    let Some(g) = flatten_grouped_strict(&l.d) else {
+                        continue;
+                    };
+                    owned_grouped = g;
+                    (owned_grouped.0.as_slice(), owned_grouped.1.as_slice())
+                };
+            if pl_polys.is_empty()
+                || !any_fine_grid_near(pl_polys, 0.1, &dm_polys, &dm_grid, h + 0.02)
             {
                 continue;
             }
-            let m_grid = GridNear::new(&m_polys);
-            if !p_samples.iter().any(|&p| m_grid.is_near(p, h + 0.02)) {
-                continue;
-            }
-            let shut = is_closed_path(&m.d);
-            let seg = if shut { None } else { straight_seg(&m.d) };
-            if shut || seg.is_some() {
-                if let Some(v) = side_through(&p_samples, &m_polys, h, li, mi, shut) {
-                    if shut {
-                        list.push([
+
+            if dm_shut || dm_seg.is_some() {
+                if let Some(v) = side_through(pl_polys, &dm_polys, h, li, mi, dm_shut) {
+                    if stop_on_first {
+                        return (true, out);
+                    }
+                    if dm_shut {
+                        out.entry(li).or_default().push([
                             keys[mi].clone(),
                             if v > 0 { "in" } else { "out" }.to_string(),
                             String::new(),
                         ]);
                         continue;
                     }
-                    let [[ax, ay], [bx, by]] = seg.unwrap();
+                    let [[ax, ay], [bx, by]] = dm_seg.unwrap();
                     let len = (bx - ax).hypot(by - ay).max(1e-12);
                     let ux = (bx - ax) / len;
                     let uy = (by - ay) / len;
@@ -3786,126 +6450,128 @@ fn compute_lit_clips(
                     d_side.push('L');
                     pt(&mut d_side, -big_r, big_r);
                     d_side.push('Z');
-                    list.push([keys[mi].clone(), "side".to_string(), d_side]);
+                    out.entry(li)
+                        .or_default()
+                        .push([keys[mi].clone(), "side".to_string(), d_side]);
                     continue;
                 }
             }
 
             let mut strips = String::new();
-            let w_strip = s_at / m.sc.unwrap_or(1.0) + 0.5;
-            for piece in split_subpaths(&l.d) {
-                let q_samples: Vec<[f64; 2]> = flatten(piece)
-                    .into_iter()
-                    .flat_map(|p| fine_poly(&p, 0.1))
-                    .collect();
-                if q_samples.is_empty() || !q_samples.iter().any(|&p| m_grid.is_near(p, h + 0.02))
+            for group in pl_groups {
+                let q_polys = &pl_polys[group.clone()];
+                if q_polys.is_empty()
+                    || !any_fine_grid_near(q_polys, 0.1, &dm_polys, &dm_grid, h + 0.02)
                 {
                     continue;
                 }
-                let q_grid = GridNear::new(std::slice::from_ref(&q_samples));
-                for raw in &m_polys {
+                let q_group = FineQGroup::new(q_polys, 0.1);
+                let strip_hit_thr = 2.0 * h + 0.3;
+                for raw in &dm_polys {
                     let r1 = std::slice::from_ref(raw);
                     let r1_grid = GridNear::new(r1);
-                    if !q_samples.iter().any(|&p| r1_grid.is_near(p, h + 0.02)) {
+                    if !any_fine_grid_near(q_polys, 0.1, r1, &r1_grid, h + 0.02) {
                         continue;
                     }
-                    let Some(v) = side_through(&q_samples, r1, h, li, mi, false) else {
+                    let Some(v) = side_through(q_polys, r1, h, li, mi, false) else {
                         continue;
                     };
-                    let d_fine = fine_poly(raw, 0.25);
-                    let hit: Vec<bool> = (0..d_fine.len())
-                        .map(|k| {
-                            k > 0
-                                && q_grid.is_near(
-                                    [
-                                        (d_fine[k][0] + d_fine[k - 1][0]) * 0.5,
-                                        (d_fine[k][1] + d_fine[k - 1][1]) * 0.5,
-                                    ],
-                                    2.0 * h + 0.3,
-                                )
-                        })
-                        .collect();
-                    let mut k = 1usize;
-                    while k < d_fine.len() {
-                        if !hit[k] || hit[k - 1] {
-                            k += 1;
-                            continue;
-                        }
-                        let mut e = k;
-                        while e + 1 < d_fine.len() && hit[e + 1] {
-                            e += 1;
-                        }
-                        let a_idx = k.saturating_sub(2);
-                        let b_idx = (d_fine.len() - 1).min(e + 1);
-                        let run = &d_fine[a_idx..=b_idx];
-                        let mut off: Vec<[f64; 2]> = (0..run.len())
-                            .map(|j| {
-                                let p0 = run[j.saturating_sub(1)];
-                                let p1 = run[(run.len() - 1).min(j + 1)];
-                                let tl = (p1[0] - p0[0]).hypot(p1[1] - p0[1]).max(1e-12);
-                                [
-                                    run[j][0] - ((-(p1[1] - p0[1]) / tl) * (v as f64) * w_strip),
-                                    run[j][1] - (((p1[0] - p0[0]) / tl) * (v as f64) * w_strip),
-                                ]
-                            })
-                            .collect();
-                        off.reverse();
-                        let mut poly_pts: Vec<[f64; 2]> = run.to_vec();
-                        poly_pts.extend(off);
-                        let area: f64 = (0..poly_pts.len())
-                            .map(|j| {
-                                let q0 = poly_pts[j];
-                                let r0 = poly_pts[(j + 1) % poly_pts.len()];
-                                q0[0] * r0[1] - r0[0] * q0[1]
-                            })
-                            .sum();
-                        if area < 0.0 {
-                            poly_pts.reverse();
-                        }
-                        let mut ring_closed = poly_pts.clone();
-                        ring_closed.push(poly_pts[0]);
-                        let ring_slice = std::slice::from_ref(&ring_closed);
-                        let ring_accel = AccelPolys::new(ring_slice);
-                        let ring_grid = GridNear::new(ring_slice);
-                        let overlaps_other = p_samples.iter().any(|&p| {
-                            !r1_grid.is_near(p, h + 0.05)
-                                && (ring_accel.inside(p) || ring_grid.is_near(p, h))
-                        });
-                        if !overlaps_other {
-                            strips.push('M');
-                            for (idx, &[px, py]) in poly_pts.iter().enumerate() {
-                                if idx > 0 {
-                                    strips.push('L');
+                    let hit_first =
+                        for_each_strip_run(raw, 0.25, &q_group, strip_hit_thr, |seg_ends, s, e| {
+                            let ring = StripRunView::new(raw, seg_ends, s, e, v, w_strip);
+                            let overlaps_other =
+                                any_fine_grid_overlaps_strip_run(pl_polys, 0.1, &r1_grid, h, &ring);
+                            if !overlaps_other {
+                                if stop_on_first {
+                                    return true;
                                 }
-                                push_pt(&mut strips, px, py);
+                                ring.write_svg_ring(&mut strips);
                             }
-                            strips.push('Z');
-                        }
-                        k = e + 1;
+                            false
+                        });
+                    if hit_first {
+                        return (true, out);
                     }
                 }
             }
             if !strips.is_empty() {
-                list.push([keys[mi].clone(), "strip".to_string(), strips]);
+                out.entry(li)
+                    .or_default()
+                    .push([keys[mi].clone(), "strip".to_string(), strips]);
             }
         }
-        if !list.is_empty() {
-            out.insert(li, list);
-        }
     }
-    out
+    (!out.is_empty(), out)
+}
+
+/// Direct port of `kit.mjs::litClips`.
+fn compute_lit_clips(
+    layers: &[RawLayer],
+    keys: &[String],
+    lit: &HashSet<usize>,
+    s_at: f64,
+    fx: &[LineFx],
+) -> HashMap<usize, Vec<[String; 3]>> {
+    eval_lit_clips(layers, keys, lit, s_at, fx, false).1
+}
+
+fn has_any_lit_clip(
+    layers: &[RawLayer],
+    keys: &[String],
+    lit: &HashSet<usize>,
+    s_at: f64,
+    fx: &[LineFx],
+) -> bool {
+    eval_lit_clips(layers, keys, lit, s_at, fx, true).0
 }
 
 // ---- Top-level snapshot preparation (`kit.mjs::render`) ----------------------------------------
 
+fn fx_has_non_unit_scale(f: &LineFx) -> bool {
+    match f.t.as_str() {
+        "turn" | "leaf" => true,
+        "from" => {
+            f.gx.as_ref()
+                .and_then(|v| v.first())
+                .is_some_and(|&v| v != 1.0)
+                || f.gy
+                    .as_ref()
+                    .and_then(|v| v.first())
+                    .is_some_and(|&v| v != 1.0)
+        }
+        "keys" => {
+            f.gx.as_ref().is_some_and(|vs| vs.iter().any(|&v| v != 1.0))
+                || f.gy.as_ref().is_some_and(|vs| vs.iter().any(|&v| v != 1.0))
+        }
+        _ => false,
+    }
+}
+
+fn fx_scales_layer(fx: &[LineFx], key: &str) -> bool {
+    fx.iter().any(|f| {
+        if !fx_has_non_unit_scale(f) {
+            return false;
+        }
+        match &f.on {
+            None => true,
+            Some(groups) => groups
+                .iter()
+                .flat_map(|g| g.iter())
+                .any(|n| n == "all" || n == key),
+        }
+    })
+}
+
 pub(crate) fn prepare_snap(
     recipe: &IconRecipe,
     fx: &[LineFx],
+    geo_fx: &[LineFx],
     s_stroke: f64,
     s_geo: f64,
     variant: Variant,
     shape: LineShape,
 ) -> PreparedSnap {
+    let shape = shape.normalized();
     let style = style_at(shape);
     let style_ref = style.as_ref();
 
@@ -3946,30 +6612,25 @@ pub(crate) fn prepare_snap(
         Vec::new()
     };
 
-    let tinted_base: HashSet<usize> = if duo {
-        let mut combined = base_layers.clone();
-        combined.extend(extra_fill_shells.clone());
+    let (tinted_base, tinted_extra): (HashSet<usize>, Vec<RawLayer>) = if duo {
+        let base_len = base_layers.len();
+        let mut combined = Vec::with_capacity(base_len + extra_fill_shells.len());
+        combined.extend(base_layers.iter().cloned());
+        combined.extend(extra_fill_shells.iter().cloned());
         let all_tinted = tint_of(recipe, &combined);
-        all_tinted
-            .into_iter()
-            .filter(|&idx| idx < base_layers.len())
-            .collect()
-    } else {
-        HashSet::new()
-    };
-
-    let tinted_extra: Vec<RawLayer> = if duo {
-        let mut combined = base_layers.clone();
-        let base_len = combined.len();
-        combined.extend(extra_fill_shells.clone());
-        let all_tinted = tint_of(recipe, &combined);
-        extra_fill_shells
+        let base_set: HashSet<usize> = all_tinted
+            .iter()
+            .copied()
+            .filter(|&idx| idx < base_len)
+            .collect();
+        let extra_vec: Vec<RawLayer> = extra_fill_shells
             .into_iter()
             .enumerate()
             .filter_map(|(i, l)| all_tinted.contains(&(base_len + i)).then_some(l))
-            .collect()
+            .collect();
+        (base_set, extra_vec)
     } else {
-        Vec::new()
+        (HashSet::new(), Vec::new())
     };
 
     let clips_map = if two {
@@ -4014,7 +6675,11 @@ pub(crate) fn prepare_snap(
     };
     let ink_box_flat = if cap_flat {
         let for_box: Vec<RawLayer> = if fill {
-            base_layers.iter().filter(|l| l.on.is_none()).cloned().collect()
+            base_layers
+                .iter()
+                .filter(|l| l.on.is_none())
+                .cloned()
+                .collect()
         } else {
             base_layers.clone()
         };
@@ -4025,52 +6690,21 @@ pub(crate) fn prepare_snap(
 
     let gap_wide = gap_of(s_eff, style_ref);
     let has_near = style_ref.is_some_and(|st| st.space.near > 0.0);
-    let band_on = |li: usize, mi: usize| -> f64 {
-        let l = &base_layers[li];
-        let m = &base_layers[mi];
-        if !has_near || l.tf.is_some() || m.tf.is_some() || l.d.is_empty() || m.d.is_empty() {
-            return gap_wide;
-        }
-        let m_polys = flatten(&m.d);
-        let l_pts = sample_of(&l.d);
-        if m_polys.is_empty() || l_pts.is_empty() {
-            return gap_wide;
-        }
-        let m_accel = AccelPolys::new(&m_polys);
-        let r = (if l.k == "solid" { 0.0 } else { s_eff * 0.5 })
-            + (if m.k == "solid" { 0.0 } else { s_eff * 0.5 });
-        let clear = l_pts
-            .iter()
-            .map(|&p| m_accel.distance(p))
-            .fold(f64::INFINITY, f64::min)
-            - r;
-        if !(clear > 0.5 && clear < gap_wide) {
-            return gap_wide;
-        }
-        if m.occ {
-            let shut: Vec<Vec<[f64; 2]>> = m_polys
-                .iter()
-                .filter(|q| !q.is_empty())
-                .map(|q| {
-                    let mut c = q.clone();
-                    c.push(q[0]);
-                    c
-                })
-                .collect();
-            if inside(l_pts[0], &shut) {
-                return gap_wide;
-            }
-        }
-        clear - 0.01
-    };
 
     let solid_form = |l: &RawLayer| l.k == "solid" || (l.k == "shell" && fill);
 
     let d0_list: Vec<String> = base_layers
         .iter()
-        .map(|l| {
+        .enumerate()
+        .map(|(i, l)| {
             if join_miter && !l.trim {
-                cut_points(&drop_empty(&l.d), point_deg)
+                let has_geo_scale = fx_scales_layer(geo_fx, &keys[i]);
+                cut_points(
+                    &drop_empty(&l.d, l.exact_d, has_geo_scale),
+                    point_deg,
+                    l.exact_d,
+                    has_geo_scale,
+                )
             } else {
                 l.d.clone()
             }
@@ -4082,14 +6716,18 @@ pub(crate) fn prepare_snap(
         let filled = solid_form(l);
         let sc = l.sc.unwrap_or(1.0);
         let d0 = &d0_list[i];
+        let flat_box = if l.tf.is_some() { None } else { ink_box_flat };
+        let flat_arc_meta =
+            if cap_flat && !l.cap_butt && !filled && fx_scales_layer(geo_fx, &keys[i]) {
+                Some(FlatArcMeta {
+                    free_ends: free_ends[i].clone(),
+                    ink_box: flat_box,
+                })
+            } else {
+                None
+            };
         let d_main = if cap_flat && !l.cap_butt && !filled {
-            flat_ends(
-                d0,
-                &free_ends[i],
-                s_eff * 0.5 / sc,
-                0.0,
-                if l.tf.is_some() { None } else { ink_box_flat },
-            )
+            flat_ends(d0, &free_ends[i], s_eff * 0.5 / sc, 0.0, flat_box)
         } else {
             d0.clone()
         };
@@ -4099,34 +6737,97 @@ pub(crate) fn prepare_snap(
             Vec::new()
         };
 
-        // Precompute per-back-layer clear-band geometry for front layers `i` with `gap || occ`
-        let mut d_band_cache = Vec::<(usize, String, f64)>::new();
-        let mut band_level_clips = HashMap::<usize, Vec<String>>::new();
+        // Precompute default clear-band geometry and sparse per-back-layer overrides
+        // (overrides only exist when `space < 1.0` shifts `band_gap` below `gap_wide`).
+        let default_band_extra = 2.0 * gap_wide;
+        let mut default_band_d = None;
+        let mut default_band_clips = Vec::<String>::new();
+        let mut band_overrides = HashMap::<usize, (Option<Rc<str>>, f64, Vec<String>)>::new();
         if (l.gap || l.occ) && l.cut_d.is_none() && l.cut.is_none() {
             let band_filled = if l.occ { true } else { filled };
-            for back_i in 0..i {
-                if parts[back_i] == parts[i] {
-                    continue;
-                }
-                let extra = 2.0 * band_on(back_i, i);
-                let d_band = if cap_flat && !l.cap_butt && !band_filled {
-                    flat_ends(
-                        d0,
-                        &free_ends[i],
-                        s_eff * 0.5 / sc,
-                        extra * 0.5 / sc,
-                        if l.tf.is_some() { None } else { ink_box_flat },
-                    )
-                } else {
-                    d0.clone()
-                };
-                if !l.cap_butt && !band_filled {
-                    let b_clips = level_clips(l, s_eff, extra * 0.5, &free_ends[i], style_ref);
-                    if !b_clips.is_empty() {
-                        band_level_clips.insert(back_i, b_clips);
+            if cap_flat && !l.cap_butt && !band_filled {
+                default_band_d = Some(flat_ends(
+                    d0,
+                    &free_ends[i],
+                    s_eff * 0.5 / sc,
+                    gap_wide / sc,
+                    if l.tf.is_some() { None } else { ink_box_flat },
+                ));
+            }
+            if !l.cap_butt && !band_filled {
+                default_band_clips = level_clips(l, s_eff, gap_wide, &free_ends[i], style_ref);
+            }
+            if has_near && l.tf.is_none() && !l.d.is_empty() {
+                let m_polys = flatten(&l.d);
+                if !m_polys.is_empty() {
+                    let m_accel = AccelPolys::new(&m_polys);
+                    let m_shut = l.occ.then(|| {
+                        m_polys
+                            .iter()
+                            .filter(|q| !q.is_empty())
+                            .map(|q| {
+                                let mut c = q.clone();
+                                c.push(q[0]);
+                                c
+                            })
+                            .collect::<Vec<Vec<[f64; 2]>>>()
+                    });
+                    let mut flat_by_extra = HashMap::<u64, Rc<str>>::new();
+                    for back_i in 0..i {
+                        if parts[back_i] == parts[i] {
+                            continue;
+                        }
+                        let back_l = &base_layers[back_i];
+                        if back_l.tf.is_some() || back_l.d.is_empty() {
+                            continue;
+                        }
+                        let l_pts = sample_of(&back_l.d);
+                        if l_pts.is_empty() {
+                            continue;
+                        }
+                        let r = (if back_l.k == "solid" {
+                            0.0
+                        } else {
+                            s_eff * 0.5
+                        }) + (if l.k == "solid" { 0.0 } else { s_eff * 0.5 });
+                        let clear = l_pts
+                            .iter()
+                            .map(|&p| m_accel.distance(p))
+                            .fold(f64::INFINITY, f64::min)
+                            - r;
+                        if !(clear > 0.5 && clear < gap_wide) {
+                            continue;
+                        }
+                        if m_shut.as_ref().is_some_and(|shut| inside(l_pts[0], shut)) {
+                            continue;
+                        }
+                        let band_gap = clear - 0.01;
+                        if (band_gap - gap_wide).abs() <= 1e-12 {
+                            continue;
+                        }
+                        let extra = 2.0 * band_gap;
+                        let d_band = if cap_flat && !l.cap_butt && !band_filled {
+                            let entry = flat_by_extra.entry(extra.to_bits()).or_insert_with(|| {
+                                Rc::<str>::from(flat_ends(
+                                    d0,
+                                    &free_ends[i],
+                                    s_eff * 0.5 / sc,
+                                    extra * 0.5 / sc,
+                                    if l.tf.is_some() { None } else { ink_box_flat },
+                                ))
+                            });
+                            Some(Rc::clone(entry))
+                        } else {
+                            None
+                        };
+                        let b_clips = if !l.cap_butt && !band_filled {
+                            level_clips(l, s_eff, extra * 0.5, &free_ends[i], style_ref)
+                        } else {
+                            Vec::new()
+                        };
+                        band_overrides.insert(back_i, (d_band, extra, b_clips));
                     }
                 }
-                d_band_cache.push((back_i, d_band, extra));
             }
         }
 
@@ -4134,7 +6835,11 @@ pub(crate) fn prepare_snap(
             raw_d: l.d.clone(),
             d0: d0.clone(),
             d: d_main,
-            d_band_cache,
+            flat_arc_meta,
+            default_band_extra,
+            default_band_d,
+            default_band_clips,
+            band_overrides,
             k: l.k.clone(),
             key: keys[i].clone(),
             part: parts[i].clone(),
@@ -4157,7 +6862,6 @@ pub(crate) fn prepare_snap(
             }),
             fit_by: l.fit_by,
             level_clips: main_level_clips,
-            band_level_clips,
             clip: clips_map.get(&i).cloned().unwrap_or_default(),
         });
     }
@@ -4196,5 +6900,199 @@ pub(crate) fn prepare_snap(
         whole_fit,
         layers: prepared_layers,
         areas: prepared_areas,
+    }
+}
+
+/// Evaluates whether `(recipe, fx, s_stroke, s_geo, variant, shape)` emits an SVG `<mask>`
+/// without constructing render-only per-layer path buffers (`d0`, `flat_ends`, `level_clips`,
+/// `d_band_cache`, or `prepared_areas`).
+pub(crate) fn probe_snap_uses_mask(
+    recipe: &IconRecipe,
+    fx: &[LineFx],
+    _s_stroke: f64,
+    s_geo: f64,
+    variant: Variant,
+    shape: LineShape,
+    distinct_badge_ink: Option<bool>,
+) -> bool {
+    let shape = shape.normalized();
+    let style = style_at(shape);
+    let style_ref = style.as_ref();
+
+    let whole_fit = fit_of_whole(recipe, s_geo, style_ref);
+    let at_eff = match whole_fit {
+        Some(f) => s_geo / f.k,
+        None => s_geo,
+    };
+
+    let fill = variant == Variant::Fill;
+    let duo = variant == Variant::SolidTint;
+    let two = variant == Variant::LineDuo;
+
+    let base_layers = layers_of_unfitted(recipe, at_eff, fill, style_ref);
+    if base_layers.len() < 2 {
+        return false;
+    }
+    let keys: Vec<String> = base_layers
+        .iter()
+        .enumerate()
+        .map(|(i, l)| l.n.clone().unwrap_or_else(|| i.to_string()))
+        .collect();
+    let parts: Vec<String> = base_layers
+        .iter()
+        .enumerate()
+        .map(|(i, l)| l.part.clone().unwrap_or_else(|| format!("#{i}")))
+        .collect();
+    let by_name: HashMap<&str, usize> = keys
+        .iter()
+        .enumerate()
+        .filter(|(_, k)| !k.bytes().all(|b| b.is_ascii_digit()))
+        .map(|(i, k)| (k.as_str(), i))
+        .collect();
+
+    let raw_has_fill_depth = |j: usize, target_i: usize| -> bool {
+        let mut d = 0usize;
+        let mut cur = &base_layers[j];
+        while let Some(on) = cur.on.as_deref() {
+            if d >= 8 {
+                break;
+            }
+            d += 1;
+            let Some(&next_idx) = by_name.get(on) else {
+                break;
+            };
+            if next_idx == target_i {
+                return true;
+            }
+            cur = &base_layers[next_idx];
+        }
+        false
+    };
+    let is_skipped = |i: usize, l: &RawLayer| -> bool {
+        fill && (l.through
+            || l.on
+                .as_deref()
+                .and_then(|on| by_name.get(on))
+                .is_some_and(|&hi| {
+                    let crosses_badge = (keys[i] == "badge") != (keys[hi] == "badge");
+                    if !crosses_badge {
+                        true
+                    } else {
+                        distinct_badge_ink == Some(false)
+                    }
+                }))
+    };
+
+    for (i, l) in base_layers.iter().enumerate() {
+        if is_skipped(i, l) {
+            continue;
+        }
+        for (offset, m) in base_layers[i + 1..].iter().enumerate() {
+            let j = i + 1 + offset;
+            if fill && raw_has_fill_depth(j, i) {
+                return true;
+            }
+            if parts[j] != parts[i] && (m.cut_d.is_some() || m.cut.is_some() || m.gap || m.occ) {
+                return true;
+            }
+        }
+    }
+
+    if duo {
+        let extra_fill_shells: Vec<RawLayer> = layers_of_unfitted(recipe, at_eff, true, style_ref)
+            .into_iter()
+            .filter(|l| l.only.as_deref() == Some("fill") && l.k == "shell")
+            .collect();
+        let base_len = base_layers.len();
+        let mut combined = Vec::with_capacity(base_len + extra_fill_shells.len());
+        combined.extend(base_layers.iter().cloned());
+        combined.extend(extra_fill_shells);
+        let all_tinted = tint_of(recipe, &combined);
+        for (i, l) in base_layers.iter().enumerate() {
+            if is_skipped(i, l) || !all_tinted.contains(&i) {
+                continue;
+            }
+            if base_layers[i + 1..]
+                .iter()
+                .any(|m| m.on.as_deref() == Some(keys[i].as_str()) && m.k != "line")
+            {
+                return true;
+            }
+        }
+    }
+
+    if two {
+        let lit_set = light_of(recipe, &base_layers);
+        if !lit_set.is_empty() && has_any_lit_clip(&base_layers, &keys, &lit_set, at_eff, fx) {
+            return true;
+        }
+    }
+
+    false
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+    use crate::line::{IconStyle, render_record_json};
+
+    #[test]
+    fn snap_cache_evicts_full_batch_of_64_on_cap_overflow() {
+        SNAP_CACHE.with(|cell| {
+            let mut g = cell.borrow_mut();
+            g.entries.clear();
+            g.total_bytes = 0;
+            g.tick = 0;
+        });
+
+        let rec = r#"{
+            "recipe": {
+                "sk": [2.0],
+                "o_round": {
+                    "layers": [
+                        { "k": "line", "n": "main", "d": "M4 12H20" }
+                    ]
+                },
+                "f_round": { "layers": [] }
+            }
+        }"#;
+        let render_w = |w: f32| {
+            let style = IconStyle {
+                stroke_width: w,
+                ..IconStyle::default()
+            };
+            let svg = render_record_json(rec, style, None);
+            assert!(svg.contains("<svg"));
+        };
+
+        for i in 0..SNAP_CACHE_CAP {
+            render_w(1.0 + i as f32 * 0.001);
+        }
+        // Refresh the very first key so it becomes the most recently used entry.
+        render_w(1.0);
+        let len_at_cap = SNAP_CACHE.with(|cell| cell.borrow().entries.len());
+        assert_eq!(len_at_cap, SNAP_CACHE_CAP);
+
+        // One more distinct key triggers a batch eviction of 64 entries (`256 - 64 + 1 = 193`).
+        render_w(2.0);
+        let len_after_evict = SNAP_CACHE.with(|cell| cell.borrow().entries.len());
+        assert_eq!(len_after_evict, SNAP_CACHE_CAP - 64 + 1);
+
+        // Next 63 distinct inserts fill back up to `SNAP_CACHE_CAP` without re-evicting.
+        for i in 1..=63 {
+            render_w(2.0 + i as f32 * 0.001);
+        }
+        let len_after_refill = SNAP_CACHE.with(|cell| cell.borrow().entries.len());
+        assert_eq!(len_after_refill, SNAP_CACHE_CAP);
+
+        // Recently refreshed `1.0` entry must still be present in the cache.
+        let tick_before = SNAP_CACHE.with(|cell| cell.borrow().tick);
+        render_w(1.0);
+        let (len_after_hit, tick_after) = SNAP_CACHE.with(|cell| {
+            let g = cell.borrow();
+            (g.entries.len(), g.tick)
+        });
+        assert_eq!(len_after_hit, SNAP_CACHE_CAP);
+        assert_eq!(tick_after, tick_before + 1);
     }
 }

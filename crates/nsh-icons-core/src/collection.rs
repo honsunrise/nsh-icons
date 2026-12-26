@@ -178,9 +178,7 @@ impl Collection {
     pub fn icon(&'static self, name: &str) -> Option<Icon> {
         match &self.data {
             CollectionData::Leaf { .. } => self.leaf_icon(name),
-            CollectionData::Merged { parts } => {
-                parts.iter().find_map(|part| part.icon(name))
-            }
+            CollectionData::Merged { parts } => parts.iter().find_map(|part| part.icon(name)),
         }
     }
 
@@ -198,7 +196,14 @@ impl Collection {
         None
     }
 
-    fn leaf(&self) -> (&'static [u8], &'static [u8], &'static [u8], &'static [&'static [&'static str]]) {
+    fn leaf(
+        &self,
+    ) -> (
+        &'static [u8],
+        &'static [u8],
+        &'static [u8],
+        &'static [&'static [&'static str]],
+    ) {
         match &self.data {
             CollectionData::Leaf {
                 category_sets,
@@ -280,9 +285,7 @@ fn license_is_strictly_nd(license: &str) -> bool {
             continue;
         }
         saw_id = true;
-        let is_nd = raw
-            .split('-')
-            .any(|part| part.eq_ignore_ascii_case("ND"));
+        let is_nd = raw.split('-').any(|part| part.eq_ignore_ascii_case("ND"));
         if !is_nd {
             return false;
         }

@@ -99,20 +99,16 @@ pub(crate) fn render_svg_view_with_tint(
         let _ = (raster, tint_current_color);
         let factor = crate::animation::WEB_AA_SUPERSAMPLE;
         let off = 0.5 - factor * 0.5;
-        let container = view()
-            .size(px(size))
-            .flex_shrink_0()
-            .relative()
-            .child(
-                svg(src)
-                    .test_id(crate::animation::WEB_AA_SVG_TEST_ID)
-                    .absolute()
-                    .top(relative(off))
-                    .left(relative(off))
-                    .size(relative(factor))
-                    .scale(1.0 / factor)
-                    .accessible(false),
-            );
+        let container = view().size(px(size)).flex_shrink_0().relative().child(
+            svg(src)
+                .test_id(crate::animation::WEB_AA_SVG_TEST_ID)
+                .absolute()
+                .top(relative(off))
+                .left(relative(off))
+                .size(relative(factor))
+                .scale(1.0 / factor)
+                .accessible(false),
+        );
         crate::animation::apply_view_accessibility(container, label).into_element()
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -389,7 +385,10 @@ mod tests {
     fn with_stroke_width_updates_decimal_stroke_for_collection_markup() {
         let markup = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 12h20"/></svg>"#;
         let updated = crate::with_stroke_width(markup, 1.73).expect("stroke replaced");
-        assert!(updated.contains("stroke-width=\"1.73\""), "updated: {updated}");
+        assert!(
+            updated.contains("stroke-width=\"1.73\""),
+            "updated: {updated}"
+        );
     }
 
     #[test]
@@ -405,7 +404,10 @@ mod tests {
         let jpeg = col.icon("jpeg").expect("nd icon");
         assert!(!cc0.is_no_derivatives());
         assert!(cc0.supports_color());
-        assert!(cc0.static_svg_with(Rgb::new(0x25, 0x63, 0xeb)).contains("#2563eb"));
+        assert!(
+            cc0.static_svg_with(Rgb::new(0x25, 0x63, 0xeb))
+                .contains("#2563eb")
+        );
         assert!(cc0.static_svg().contains("currentColor"));
 
         assert!(jpeg.is_no_derivatives());

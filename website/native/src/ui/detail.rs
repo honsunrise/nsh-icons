@@ -1,6 +1,7 @@
 //! Specimen inspector sheet: 1:1 archival light-table preview, style controls,
 //! TSX / Rust / Install nshm snippets, and license provenance.
 
+use super::chrome_icons::Lucide;
 use super::components::{self as ui, label_reactive};
 use crate::{
     i18n,
@@ -11,16 +12,13 @@ use crate::{
     store::CollectionKind,
     theme,
 };
-use nsh_base::{
-    ColorChannel, ColorFormat, ColorPickerEvent, ColorSpace, SliderValue,
-};
+use nsh_base::{ColorChannel, ColorFormat, ColorPickerEvent, ColorSpace, SliderValue};
 use nsh_core::{
     element::{BoxShadow, ImageSrc, layout_rtl},
     prelude::*,
 };
 use nsh_icons_core::animation::{AnimationSpec, PlaybackHooks, RepeatMode};
 use nsh_icons_kubai::line::{LineCap, LinePreset, LineShape};
-use super::chrome_icons::Lucide;
 
 pub fn detail(state: SiteState) -> AnyElement {
     let reveal = animated_value(1.0);
@@ -423,17 +421,17 @@ fn light_table(
                         let (_, zoom) = preview_render_size(state.size.get());
                         format_zoom_badge(zoom)
                     })
-                        .font_family(theme::mono())
-                        .tabular_nums()
-                        .text_size(px(11.0))
-                        .line_height(px(14.0))
-                        .text_color(move || {
-                            if stage_dark.get() {
-                                rgba(0xa1a1aab8)
-                            } else {
-                                rgba(0x71717ab8)
-                            }
-                        }),
+                    .font_family(theme::mono())
+                    .tabular_nums()
+                    .text_size(px(11.0))
+                    .line_height(px(14.0))
+                    .text_color(move || {
+                        if stage_dark.get() {
+                            rgba(0xa1a1aab8)
+                        } else {
+                            rgba(0x71717ab8)
+                        }
+                    }),
                 ),
         )
         .child(
@@ -487,6 +485,12 @@ fn light_table(
                 style
             });
             let anim_visible = signal(false);
+            let wanted_style_rev = signal(0_u64);
+            let bank_style_rev = signal(0_u64);
+            let min_display_style_rev = signal(0_u64);
+            let show_anim = computed(move || {
+                anim_visible.get() && bank_style_rev.get() >= min_display_style_rev.get()
+            });
             let anim_settled = signal(0_u64);
             let anim_hooks = PlaybackHooks {
                 visible: anim_visible,
@@ -505,14 +509,28 @@ fn light_table(
                 })
             });
             let bank_rev = signal(0_u64);
+            let line_remount = computed(move || {
+                let ready = preview_ready.get();
+                (kind == CollectionKind::KubaiLine).then(|| {
+                    kubai_line_remount_token(item, state.store, ready, preview_style.get())
+                })
+            });
+            let mounted_remount_token =
+                std::rc::Rc::new(std::cell::Cell::new(None::<KubaiLineRemountToken>));
             attach_style_refresh_scheduler(
                 state,
                 kind,
                 supports_motion,
+                preview_ready,
                 preview_style,
                 static_style,
                 anim_visible,
+                wanted_style_rev,
+                bank_style_rev,
+                min_display_style_rev,
                 bank_rev,
+                line_remount,
+                std::rc::Rc::clone(&mounted_remount_token),
             );
             view()
                 .relative()
@@ -524,23 +542,35 @@ fn light_table(
                 .items_center()
                 .justify_center()
                 .pointer_events(nsh_core::PointerEvents::None)
-                .child(static_preview_layer(static_preview, anim_visible))
+                .child(static_preview_layer(static_preview, show_anim))
                 .child(dynamic(move || {
                     if anim_visible.get_untracked() {
                         anim_visible.set(false);
                     }
+                    let cur_wanted = wanted_style_rev.get_untracked();
+                    if min_display_style_rev.get_untracked() != cur_wanted {
+                        min_display_style_rev.set(cur_wanted);
+                    }
                     let ready = preview_ready.get();
                     let motion = state.motion.get();
-                    // Only Kubai Line `Fill` transitions change per-variant animation duration (or native mask rasterization);
-                    // all presets (`Round`..`Sharp`), continuous shape slider, 4-axis/cap edits, color, and stroke-width refresh in-place via `bank_rev`.
-                    let _line_remount = (kind == CollectionKind::KubaiLine)
-                        .then(|| kubai_line_remount_token(state.line_variant.get()));
+                    // Memoized remount token ensures Web (`wasm32`) `Outline` / `LineDuo` / `SolidTint`
+                    // switches and all Style Engine edits refresh in-place via `bank_rev` without remounting,
+                    // while Native (`not(wasm32)`) tracks async chunk readiness + per-style `<mask>` changes.
+                    let remount_token = line_remount.get();
                     if !(ready && motion && supports_motion) {
+                        mounted_remount_token.set(None);
                         return view().into_element();
                     }
+                    let sample_style = move || {
+                        let rev = wanted_style_rev.get_untracked();
+                        if bank_style_rev.get_untracked() != rev {
+                            bank_style_rev.set(rev);
+                        }
+                        preview_style.get_untracked()
+                    };
                     let Some(animated) = item.inspector_scrub_view(
                         state.store,
-                        preview_style,
+                        sample_style,
                         bank_rev,
                         state.playing,
                         state.current_frame,
@@ -548,13 +578,15 @@ fn light_table(
                         state.play_seq,
                         anim_hooks,
                     ) else {
+                        mounted_remount_token.set(None);
                         return view().into_element();
                     };
+                    mounted_remount_token.set(remount_token);
                     animated
                         .absolute()
                         .inset_0()
                         .size_full()
-                        .style_with(move |s| s.opacity(if anim_visible.get() { 1.0 } else { 0.0 }))
+                        .style_with(move |s| s.opacity(if show_anim.get() { 1.0 } else { 0.0 }))
                         .into_element()
                 }))
         });
@@ -576,25 +608,51 @@ fn light_table(
 /// `record_duration_ms`, so `Outline` / `LineDuo` / `SolidTint` transitions and all Style Engine
 /// presets, sliders, and `LineCap` switches update in-place via `bank_rev` without remounting.
 #[cfg(target_arch = "wasm32")]
-fn kubai_line_remount_token(variant: KubaiLineVariant) -> bool {
-    variant == KubaiLineVariant::Fill
+type KubaiLineRemountToken = bool;
+
+#[cfg(not(target_arch = "wasm32"))]
+type KubaiLineRemountToken = (bool, bool);
+
+#[cfg(target_arch = "wasm32")]
+fn kubai_line_remount_token(
+    _item: Item,
+    _store: crate::store::StoreSignals,
+    _ready: bool,
+    style: PreviewStyle,
+) -> KubaiLineRemountToken {
+    style.line_variant == KubaiLineVariant::Fill
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn kubai_line_remount_token(variant: KubaiLineVariant) -> KubaiLineVariant {
-    variant
+fn kubai_line_remount_token(
+    item: Item,
+    store: crate::store::StoreSignals,
+    ready: bool,
+    style: PreviewStyle,
+) -> KubaiLineRemountToken {
+    (
+        style.line_variant == KubaiLineVariant::Fill,
+        ready && item.kubai_line_uses_mask(store, style),
+    )
 }
 
 /// Coordinates live style updates between the static specimen layer and the in-place
 /// animated frame bank using a component-owner-scoped 90 ms leading+trailing throttle.
+#[allow(clippy::too_many_arguments)]
 fn attach_style_refresh_scheduler(
     state: SiteState,
     kind: CollectionKind,
     supports_motion: bool,
+    preview_ready: Memo<bool>,
     preview_style: Memo<PreviewStyle>,
     static_style: Signal<PreviewStyle>,
     anim_visible: Signal<bool>,
+    wanted_style_rev: Signal<u64>,
+    bank_style_rev: Signal<u64>,
+    min_display_style_rev: Signal<u64>,
     bank_rev: Signal<u64>,
+    line_remount: Memo<Option<KubaiLineRemountToken>>,
+    mounted_remount_token: std::rc::Rc<std::cell::Cell<Option<KubaiLineRemountToken>>>,
 ) {
     if !supports_motion {
         effect(move || {
@@ -611,30 +669,125 @@ fn attach_style_refresh_scheduler(
         rc::Rc,
         time::Duration,
     };
-    const STYLE_REFRESH_THROTTLE_MS: u64 = 90;
+    const STATIC_REFRESH_THROTTLE_MS: u64 = 24;
+    const ANIM_BANK_SETTLE_MS: u64 = 120;
     let owner = Owner::current();
     let last_style = Rc::new(RefCell::new(preview_style.get_untracked()));
-    let last_bump = Rc::new(Cell::new(None::<nsh_core::time::Instant>));
+    let last_static_bump = Rc::new(Cell::new(None::<nsh_core::time::Instant>));
+    let last_bank_bump = Rc::new(Cell::new(None::<nsh_core::time::Instant>));
+    let static_task: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
     let trailing_task: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
 
-    // Whenever the animated layer hides or motion turns off, cancel any pending trailing
-    // animation refresh and flush the latest static style immediately.
+    // Whenever the effective animated layer hides or motion turns off, flush the latest static style.
     let trailing_for_hide = Rc::clone(&trailing_task);
+    let static_for_hide = Rc::clone(&static_task);
     effect(move || {
         let motion_on = state.motion.get();
-        let visible = anim_visible.get();
+        let shown = anim_visible.get() && bank_style_rev.get() >= min_display_style_rev.get();
         if !motion_on {
             if let Some(prev) = trailing_for_hide.borrow_mut().take() {
                 prev.cancel();
             }
         }
-        if !visible {
+        if !shown {
+            if let Some(prev) = static_for_hide.borrow_mut().take() {
+                prev.cancel();
+            }
             let latest = preview_style.get_untracked();
             if static_style.get_untracked() != latest {
                 static_style.set(latest);
             }
         }
     });
+
+    // If the user explicitly starts playback or manually scrubs while a style revision is
+    // still waiting in `trailing_task`, flush `bank_rev` immediately; normal auto-playback
+    // `current_frame` ticks do not subscribe here and keep the 120 ms settle coalesce intact.
+    let trailing_for_transport = Rc::clone(&trailing_task);
+    let bank_bump_for_transport = Rc::clone(&last_bank_bump);
+    let static_bump_for_transport = Rc::clone(&last_static_bump);
+    let style_for_transport = Rc::clone(&last_style);
+    let prev_playing = Rc::new(Cell::new(state.playing.get_untracked()));
+    let prev_seq = Rc::new(Cell::new(state.play_seq.get_untracked()));
+    let prev_scrub = Rc::new(Cell::new(state.scrub_seq.get_untracked()));
+    effect(move || {
+        let is_playing = state.playing.get();
+        let seq = state.play_seq.get();
+        let scrub = state.scrub_seq.get();
+        let was_playing = prev_playing.replace(is_playing);
+        let old_seq = prev_seq.replace(seq);
+        let old_scrub = prev_scrub.replace(scrub);
+        let explicit_transport =
+            (is_playing && !was_playing) || seq != old_seq || scrub != old_scrub;
+        if !explicit_transport || trailing_for_transport.borrow().is_none() {
+            return;
+        }
+        if bank_style_rev.get_untracked() >= wanted_style_rev.get_untracked() {
+            return;
+        }
+        if let Some(prev) = trailing_for_transport.borrow_mut().take() {
+            prev.cancel();
+        }
+        let t = nsh_core::time::now();
+        bank_bump_for_transport.set(Some(t));
+        static_bump_for_transport.set(Some(t));
+        let latest = *style_for_transport.borrow();
+        let was_shown = anim_visible.get_untracked()
+            && bank_style_rev.get_untracked() >= min_display_style_rev.get_untracked();
+        batch(|| {
+            if !was_shown && anim_visible.get_untracked() {
+                anim_visible.set(false);
+            }
+            if static_style.get_untracked() != latest {
+                static_style.set(latest);
+            }
+            if bank_style_rev.get_untracked() < wanted_style_rev.get_untracked() {
+                bank_rev.update(|v| *v = v.wrapping_add(1));
+            }
+        });
+    });
+
+    let schedule_static_refresh = {
+        let last_static_bump = Rc::clone(&last_static_bump);
+        let static_task = Rc::clone(&static_task);
+        let last_style = Rc::clone(&last_style);
+        move |now: nsh_core::time::Instant, style: PreviewStyle| {
+            let static_throttle = Duration::from_millis(STATIC_REFRESH_THROTTLE_MS);
+            let can_lead_static = last_static_bump
+                .get()
+                .is_none_or(|prev| now.saturating_duration_since(prev) >= static_throttle);
+            if can_lead_static {
+                if let Some(prev) = static_task.borrow_mut().take() {
+                    prev.cancel();
+                }
+                last_static_bump.set(Some(now));
+                if static_style.get_untracked() != style {
+                    static_style.set(style);
+                }
+            } else if static_task.borrow().is_none() {
+                let elapsed = last_static_bump
+                    .get()
+                    .map_or(Duration::ZERO, |prev| now.saturating_duration_since(prev));
+                let rem = static_throttle
+                    .saturating_sub(elapsed)
+                    .max(Duration::from_millis(16));
+                let bump_cb = Rc::clone(&last_static_bump);
+                let style_cb = Rc::clone(&last_style);
+                let st_task_cb = Rc::clone(&static_task);
+                let handle = owner.run(|| {
+                    set_timeout(rem, move || {
+                        let _ = st_task_cb.borrow_mut().take();
+                        bump_cb.set(Some(nsh_core::time::now()));
+                        let latest = *style_cb.borrow();
+                        if untracked(|| static_style.try_get()) != Some(latest) {
+                            let _ = static_style.try_set(latest);
+                        }
+                    })
+                });
+                *static_task.borrow_mut() = Some(handle);
+            }
+        }
+    };
 
     effect(move || {
         let style = preview_style.get();
@@ -643,18 +796,35 @@ fn attach_style_refresh_scheduler(
             return;
         }
         *last_style.borrow_mut() = style;
+        let next_wanted = wanted_style_rev.get_untracked().wrapping_add(1);
+        let anim_on_screen = anim_visible.get_untracked()
+            && bank_style_rev.get_untracked() >= min_display_style_rev.get_untracked();
+        batch(|| {
+            wanted_style_rev.set(next_wanted);
+            // When no valid animated frame is currently shown on screen, immediately require
+            // any subsequently displayed animated frame to come from `>= next_wanted`; an idle
+            // player that later builds lazily on scrub/play automatically stamps `next_wanted`
+            // via `sample_style` and displays without waiting for `trailing_task`.
+            if !anim_on_screen {
+                min_display_style_rev.set(next_wanted);
+                if anim_visible.get_untracked() {
+                    anim_visible.set(false);
+                }
+            }
+        });
 
-        if !anim_visible.get_untracked() {
-            static_style.set(style);
-        }
-
-        // Only remount-triggering Kubai Line variant transitions recreate the player via `dynamic`;
-        // skip bumping `bank_rev` when remounting so the outgoing player does not rebuild 61 frames twice.
+        // Only remount-triggering Kubai Line transitions recreate the player via `dynamic`;
+        // compare `line_remount` directly against the currently mounted player's token so async
+        // chunk arrival and in-place `bank_rev` refreshes never desynchronize.
         if kind == CollectionKind::KubaiLine
-            && kubai_line_remount_token(style.line_variant)
-                != kubai_line_remount_token(prev_style.line_variant)
+            && mounted_remount_token
+                .get()
+                .is_some_and(|mounted| line_remount.get_untracked() != Some(mounted))
         {
             if let Some(prev) = trailing_task.borrow_mut().take() {
+                prev.cancel();
+            }
+            if let Some(prev) = static_task.borrow_mut().take() {
                 prev.cancel();
             }
             if static_style.get_untracked() != style {
@@ -663,47 +833,68 @@ fn attach_style_refresh_scheduler(
             return;
         }
 
-        if !state.motion.get_untracked() {
-            return;
-        }
-
         let now = nsh_core::time::now();
-        let throttle = Duration::from_millis(STYLE_REFRESH_THROTTLE_MS);
-        let can_lead = last_bump
-            .get()
-            .is_none_or(|prev| now.saturating_duration_since(prev) >= throttle);
-        if can_lead {
+        let player_mounted = state.motion.get_untracked() && preview_ready.get_untracked();
+        if !player_mounted {
             if let Some(prev) = trailing_task.borrow_mut().take() {
                 prev.cancel();
             }
-            last_bump.set(Some(now));
+            schedule_static_refresh(now, style);
+            return;
+        }
+
+        let settle = Duration::from_millis(ANIM_BANK_SETTLE_MS);
+        let can_lead_bank = last_bank_bump
+            .get()
+            .is_none_or(|prev| now.saturating_duration_since(prev) >= settle);
+        if let Some(prev) = trailing_task.borrow_mut().take() {
+            prev.cancel();
+        }
+        if can_lead_bank {
+            if let Some(prev) = static_task.borrow_mut().take() {
+                prev.cancel();
+            }
+            last_bank_bump.set(Some(now));
+            last_static_bump.set(Some(now));
             batch(|| {
                 if static_style.get_untracked() != style {
                     static_style.set(style);
                 }
                 bank_rev.update(|v| *v = v.wrapping_add(1));
             });
-        } else if trailing_task.borrow().is_none() {
-            let elapsed = last_bump
-                .get()
-                .map_or(Duration::ZERO, |prev| now.saturating_duration_since(prev));
-            let remaining = throttle
-                .saturating_sub(elapsed)
-                .max(Duration::from_millis(16));
-            let last_bump_cb = Rc::clone(&last_bump);
+        } else {
+            if !anim_on_screen {
+                schedule_static_refresh(now, style);
+            }
+            let last_bump_cb = Rc::clone(&last_bank_bump);
+            let last_static_cb = Rc::clone(&last_static_bump);
             let last_style_cb = Rc::clone(&last_style);
             let task_cb = Rc::clone(&trailing_task);
             let handle = owner.run(|| {
-                set_timeout(remaining, move || {
+                set_timeout(settle, move || {
                     let _ = task_cb.borrow_mut().take();
-                    last_bump_cb.set(Some(nsh_core::time::now()));
+                    let t = nsh_core::time::now();
+                    last_bump_cb.set(Some(t));
+                    last_static_cb.set(Some(t));
                     let latest = *last_style_cb.borrow();
-                    if untracked(|| static_style.try_get()) != Some(latest) {
-                        let _ = static_style.try_set(latest);
-                    }
-                    if let Some(cur) = untracked(|| bank_rev.try_get()) {
-                        let _ = bank_rev.try_set(cur.wrapping_add(1));
-                    }
+                    let cur_bank_rev = untracked(|| bank_style_rev.try_get()).unwrap_or(0);
+                    let cur_wanted_rev = untracked(|| wanted_style_rev.try_get()).unwrap_or(0);
+                    let cur_min_rev = untracked(|| min_display_style_rev.try_get()).unwrap_or(0);
+                    let was_shown = untracked(|| anim_visible.try_get()) == Some(true)
+                        && cur_bank_rev >= cur_min_rev;
+                    batch(|| {
+                        if !was_shown && untracked(|| anim_visible.try_get()) == Some(true) {
+                            let _ = anim_visible.try_set(false);
+                        }
+                        if untracked(|| static_style.try_get()) != Some(latest) {
+                            let _ = static_style.try_set(latest);
+                        }
+                        if cur_bank_rev < cur_wanted_rev
+                            && let Some(cur) = untracked(|| bank_rev.try_get())
+                        {
+                            let _ = bank_rev.try_set(cur.wrapping_add(1));
+                        }
+                    });
                 })
             });
             *trailing_task.borrow_mut() = Some(handle);
@@ -717,7 +908,7 @@ fn attach_style_refresh_scheduler(
 /// (`source` is `None`), preventing gray-box flashes when stepping between already-loaded icons.
 fn static_preview_layer(
     source: Memo<Option<(ImageSrc, bool)>>,
-    hidden_by_anim: Signal<bool>,
+    hidden_by_anim: Memo<bool>,
 ) -> AnyElement {
     let static_src = computed(move || source.with(|s| s.as_ref().map(|(src, _)| src.clone())));
     let static_raster = computed(move || source.with(|s| s.as_ref().is_some_and(|(_, r)| *r)));
@@ -826,7 +1017,7 @@ fn timeline_scrubber_bar(
                 .value(move || {
                     let max_idx = last_frame.get();
                     Some(SliderValue::Single(
-                        state.current_frame.get().min(max_idx) as f64,
+                        state.current_frame.get().min(max_idx) as f64
                     ))
                 })
                 .accessibility_label(move || {
@@ -1029,9 +1220,7 @@ fn license_info_inner(state: SiteState, item: Item) -> AnyElement {
                         .outline_color(theme::focus_ring())
                         .outline_offset(px(-2.0))
                 })
-                .accessibility_label(move || {
-                    SharedString::from(i18n::tr("inspector.license_a11y"))
-                })
+                .accessibility_label(move || SharedString::from(i18n::tr("inspector.license_a11y")))
                 .on_press(move |_: &()| state.open_license(library))
                 .child(ui::glyph(Lucide::Scale, 12.0, theme::quiet))
                 .child(
@@ -1693,7 +1882,10 @@ fn color_control(state: SiteState) -> AnyElement {
                 .text_color(theme::ink())
                 .value(move || {
                     draft.get().unwrap_or_else(|| {
-                        state.ink_color.get().map_or_else(String::new, InkColor::hex)
+                        state
+                            .ink_color
+                            .get()
+                            .map_or_else(String::new, InkColor::hex)
                     })
                 })
                 .placeholder(move || i18n::tr("inspector.color_original"))
@@ -1787,7 +1979,9 @@ fn variant_control(state: SiteState) -> AnyElement {
         .items_center()
         .justify_between()
         .gap(px(10.0))
-        .child(ui::field_label_reactive(|| i18n::tr("inspector.palette_style")))
+        .child(ui::field_label_reactive(|| {
+            i18n::tr("inspector.palette_style")
+        }))
         .child(tabs)
         .into_element()
 }
@@ -1808,16 +2002,19 @@ fn line_variant_control(state: SiteState) -> AnyElement {
         .items_center()
         .justify_between()
         .gap(px(10.0))
-        .child(ui::field_label_reactive(|| i18n::tr("inspector.line_style")))
+        .child(ui::field_label_reactive(|| {
+            i18n::tr("inspector.line_style")
+        }))
         .child(tabs)
         .into_element()
 }
 
 fn line_shape_slider_value(shape: LineShape) -> f64 {
-    shape
-        .slider_point()
-        .map(f64::from)
-        .unwrap_or_else(|| f64::from((1.0 - shape.corner) * 100.0).round().clamp(0.0, 100.0))
+    shape.slider_point().map(f64::from).unwrap_or_else(|| {
+        f64::from((1.0 - shape.corner) * 100.0)
+            .round()
+            .clamp(0.0, 100.0)
+    })
 }
 
 fn line_axis_row(
@@ -1859,7 +2056,11 @@ fn line_axis_row(
                 .min(0.0)
                 .max(100.0)
                 .step(1.0)
-                .value(move || Some(SliderValue::Single(f64::from(value_pct()).clamp(0.0, 100.0))))
+                .value(move || {
+                    Some(SliderValue::Single(
+                        f64::from(value_pct()).clamp(0.0, 100.0),
+                    ))
+                })
                 .accessibility_label(move || SharedString::from(i18n::tr(label_key)))
                 .track_style(|s| s.h(px(18.0)).justify_center())
                 .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
@@ -1940,7 +2141,9 @@ fn line_shape_control(state: SiteState) -> AnyElement {
                 .items_center()
                 .justify_between()
                 .gap(px(8.0))
-                .child(ui::field_label_reactive(|| i18n::tr("inspector.style_engine")))
+                .child(ui::field_label_reactive(|| {
+                    i18n::tr("inspector.style_engine")
+                }))
                 .child(
                     view()
                         .flex_row()
@@ -1993,8 +2196,16 @@ fn line_shape_control(state: SiteState) -> AnyElement {
             move || {
                 let mut cap_tabs = ui::compact_segmented_tabs();
                 for (cap, key, tid) in [
-                    (LineCap::Round, "inspector.shape_cap.round", "line-axis-cap-round"),
-                    (LineCap::Flat, "inspector.shape_cap.flat", "line-axis-cap-flat"),
+                    (
+                        LineCap::Round,
+                        "inspector.shape_cap.round",
+                        "line-axis-cap-round",
+                    ),
+                    (
+                        LineCap::Flat,
+                        "inspector.shape_cap.flat",
+                        "line-axis-cap-flat",
+                    ),
                 ] {
                     cap_tabs = cap_tabs.child(
                         ui::compact_option_tab_reactive(move || i18n::tr(key))
@@ -2003,10 +2214,7 @@ fn line_shape_control(state: SiteState) -> AnyElement {
                             .on_press(move |_: &()| {
                                 let cur = state.line_shape.get_untracked();
                                 state.set_line_shape_immediate(LineShape::new(
-                                    cur.corner,
-                                    cur.smooth,
-                                    cur.space,
-                                    cap,
+                                    cur.corner, cur.smooth, cur.space, cap,
                                 ));
                             }),
                     );
@@ -2045,12 +2253,8 @@ fn line_shape_control(state: SiteState) -> AnyElement {
                         move || state.line_shape.get().space * 100.0,
                         move |v| {
                             let cur = state.line_shape.get_untracked();
-                            state.set_line_shape(LineShape::new(
-                                cur.corner,
-                                cur.smooth,
-                                v,
-                                cur.cap,
-                            ));
+                            state
+                                .set_line_shape(LineShape::new(cur.corner, cur.smooth, v, cur.cap));
                         },
                     ))
                     .child(
@@ -2099,9 +2303,8 @@ fn motion_control(
             .is_some_and(|spec| state.playback_options().effective_loops(spec))
     });
     let last_frame = computed(move || frame_count.get().saturating_sub(1).max(1));
-    let range_clipped = computed(move || {
-        state.start_frame.get() > 0.001 || state.end_frame.get() < 0.999
-    });
+    let range_clipped =
+        computed(move || state.start_frame.get() > 0.001 || state.end_frame.get() < 0.999);
 
     view()
         .w_full()
@@ -2169,7 +2372,9 @@ fn motion_control(
                             .items_center()
                             .justify_between()
                             .gap(px(8.0))
-                            .child(ui::field_label_reactive(|| i18n::tr("inspector.frame_range")))
+                            .child(ui::field_label_reactive(|| {
+                                i18n::tr("inspector.frame_range")
+                            }))
                             .child(
                                 view()
                                     .flex_row()
@@ -2232,13 +2437,11 @@ fn motion_control(
                             })
                             .on_change(move |val: &SliderValue| {
                                 let max_idx = last_frame.get().max(1);
-                                let (prev_lo, prev_hi) = state
-                                    .playback_options()
-                                    .frame_bounds(max_idx + 1);
-                                let new_lo =
-                                    (val.start().round().max(0.0) as usize).min(max_idx);
-                                let new_hi = (val.end().round().max(0.0) as usize)
-                                    .clamp(new_lo, max_idx);
+                                let (prev_lo, prev_hi) =
+                                    state.playback_options().frame_bounds(max_idx + 1);
+                                let new_lo = (val.start().round().max(0.0) as usize).min(max_idx);
+                                let new_hi =
+                                    (val.end().round().max(0.0) as usize).clamp(new_lo, max_idx);
                                 let preview_target = if new_lo != prev_lo {
                                     Some(new_lo)
                                 } else if new_hi != prev_hi {

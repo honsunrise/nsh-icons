@@ -2,8 +2,8 @@
 //! rasterization directly against `resvg` reference renders across static shapes,
 //! gradients, clip paths, luminance/alpha masks, paint order, and animated mid-frames.
 
-use vecanim_compiler::{CompileOptions, compile_svg, svg_anim};
 use nsh_icons_core::{CompiledIcon, IrPayload, RenderOptions, Rgb, rasterize_compiled_rgba};
+use vecanim_compiler::{CompileOptions, compile_svg, svg_anim};
 
 fn rasterize_resvg_straight_rgba(svg: &str, size: u32) -> Vec<u8> {
     let opt = resvg::usvg::Options::default();
@@ -42,7 +42,8 @@ fn compare_rgba(actual_straight: &[u8], expected_straight: &[u8]) -> (f64, f64) 
         let o = i * 4;
         let a1 = f64::from(actual_straight[o + 3]) / 255.0;
         let a2 = f64::from(expected_straight[o + 3]) / 255.0;
-        let mut px_max = (f64::from(actual_straight[o + 3]) - f64::from(expected_straight[o + 3])).abs();
+        let mut px_max =
+            (f64::from(actual_straight[o + 3]) - f64::from(expected_straight[o + 3])).abs();
         sum_err += px_max;
         for c in 0..3 {
             let p1 = f64::from(actual_straight[o + c]) * a1;
@@ -60,7 +61,12 @@ fn compare_rgba(actual_straight: &[u8], expected_straight: &[u8]) -> (f64, f64) 
     (mae, mismatch_ratio)
 }
 
-fn assert_stage2_matches_resvg(label: &str, raw_svg: &str, color: Option<Rgb>, time_secs: Option<f32>) {
+fn assert_stage2_matches_resvg(
+    label: &str,
+    raw_svg: &str,
+    color: Option<Rgb>,
+    time_secs: Option<f32>,
+) {
     let compiled = compile_svg(raw_svg, CompileOptions::default())
         .unwrap_or_else(|e| panic!("{label}: compile failed: {e}"));
     assert!(
@@ -71,7 +77,10 @@ fn assert_stage2_matches_resvg(label: &str, raw_svg: &str, color: Option<Rgb>, t
     // Round-trip through deterministic VA01 binary format first!
     let encoded = compiled.encode();
     let decoded = CompiledIcon::decode(&encoded).expect("VA01 roundtrip decode");
-    assert_eq!(compiled, decoded, "{label}: VA01 binary round-trip mismatch");
+    assert_eq!(
+        compiled, decoded,
+        "{label}: VA01 binary round-trip mismatch"
+    );
 
     let actual = rasterize_compiled_rgba(
         &decoded,
@@ -194,7 +203,10 @@ fn stage2_white_tint_mask_produces_exact_alpha_for_live_theme_tinting() {
             opaque_count += 1;
         }
     }
-    assert!(opaque_count > 100, "expected visible circle pixels, got {opaque_count}");
+    assert!(
+        opaque_count > 100,
+        "expected visible circle pixels, got {opaque_count}"
+    );
 }
 
 #[test]
@@ -206,7 +218,8 @@ fn stage2_tight_quadratic_curve_obb_gradient_and_deep_nesting_match_resvg() {
     assert_stage2_matches_resvg("quad_tight_obb_grad", quad_grad, tint, None);
 
     // 26 nested `<g>` elements (> old depth-24 cap) must render identically to resvg.
-    let mut deep = String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">"##);
+    let mut deep =
+        String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">"##);
     for _ in 0..26 {
         deep.push_str("<g>");
     }
@@ -232,7 +245,10 @@ fn stage2_tight_quadratic_curve_obb_gradient_and_deep_nesting_match_resvg() {
     assert_stage2_matches_resvg("rect_rx5_ry0", single_axis, tint, None);
     let sa_compiled = compile_svg(single_axis, CompileOptions::default()).expect("sa");
     let sa_svg = nsh_icons_core::emit_compiled_svg(&sa_compiled, RenderOptions::default());
-    assert!(!sa_svg.contains("rx="), "ry=0 sharp rect must not emit bare rx=: {sa_svg}");
+    assert!(
+        !sa_svg.contains("rx="),
+        "ry=0 sharp rect must not emit bare rx=: {sa_svg}"
+    );
 
     // Very small positive viewBox dimensions (including < 1e-12) must not round down to zero.
     for dim in ["0.00001", "1e-13"] {

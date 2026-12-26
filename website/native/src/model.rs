@@ -381,10 +381,7 @@ pub fn short_license_str(license: &str) -> &str {
 }
 
 pub fn license_tier_for(license: &str) -> LicenseTier {
-    if license.len() > 48
-        || license_has_token(license, "NC")
-        || license_has_token(license, "ND")
-    {
+    if license.len() > 48 || license_has_token(license, "NC") || license_has_token(license, "ND") {
         LicenseTier::Restricted
     } else if gpl_family(license)
         || license_has_token(license, "SA")
@@ -405,8 +402,8 @@ pub fn license_facts(license: &str) -> LicenseFacts {
         || license_has_token(license, "SA")
         || license_has_token(license, "MPL");
     let trimmed = license.trim();
-    let attribution = !(trimmed.eq_ignore_ascii_case("CC0-1.0")
-        || trimmed.eq_ignore_ascii_case("Unlicense"));
+    let attribution =
+        !(trimmed.eq_ignore_ascii_case("CC0-1.0") || trimmed.eq_ignore_ascii_case("Unlicense"));
     LicenseFacts {
         commercial,
         editable,
@@ -449,8 +446,7 @@ pub fn total_set_count() -> usize {
 }
 
 pub fn total_icon_count() -> usize {
-    static TOTAL: LazyLock<usize> =
-        LazyLock::new(|| MANIFEST.iter().map(|c| c.count).sum());
+    static TOTAL: LazyLock<usize> = LazyLock::new(|| MANIFEST.iter().map(|c| c.count).sum());
     *TOTAL
 }
 
@@ -459,6 +455,81 @@ pub fn total_icon_count() -> usize {
 pub struct Item {
     pub library: Library,
     pub index: u32,
+}
+
+fn inflate_kubai_json_cached(
+    library_id: u16,
+    index: u32,
+    raw_slice: &[u8],
+) -> Option<std::rc::Rc<str>> {
+    use std::{cell::RefCell, collections::HashMap, rc::Rc};
+
+    const CAP: usize = 256;
+    const EVICT: usize = 64;
+    const MAX_ENTRY_BYTES: usize = 256 * 1024;
+    const MAX_TOTAL_BYTES: usize = 8 * 1024 * 1024;
+
+    struct State {
+        entries: HashMap<(u16, u32), (Rc<str>, u64, usize)>,
+        tick: u64,
+        total_bytes: usize,
+    }
+
+    thread_local! {
+        static CACHE: RefCell<State> = RefCell::new(State {
+            entries: HashMap::new(),
+            tick: 0,
+            total_bytes: 0,
+        });
+    }
+
+    let key = (library_id, index);
+    if let Some(hit) = CACHE.with(|cell| {
+        let mut g = cell.borrow_mut();
+        g.tick = g.tick.wrapping_add(1);
+        let tick = g.tick;
+        g.entries.get_mut(&key).map(|entry| {
+            entry.1 = tick;
+            Rc::clone(&entry.0)
+        })
+    }) {
+        return Some(hit);
+    }
+
+    let text = inflate_utf8(raw_slice).ok()?;
+    let bytes = text.len();
+    let rc = Rc::<str>::from(text);
+    if bytes <= MAX_ENTRY_BYTES {
+        CACHE.with(|cell| {
+            let mut g = cell.borrow_mut();
+            if let Some((_, _, old_b)) = g.entries.remove(&key) {
+                g.total_bytes = g.total_bytes.saturating_sub(old_b);
+            }
+            if g.entries.len() >= CAP || g.total_bytes.saturating_add(bytes) > MAX_TOTAL_BYTES {
+                let mut order: Vec<(u64, (u16, u32))> =
+                    g.entries.iter().map(|(&k, (_, ts, _))| (*ts, k)).collect();
+                order.sort_unstable_by_key(|(ts, _)| *ts);
+                let cap_target = if g.entries.len() >= CAP { EVICT } else { 0 };
+                let mut evicted = 0usize;
+                for &(_, k) in &order {
+                    let over_cap = evicted < cap_target;
+                    let over_bytes = g.total_bytes.saturating_add(bytes) > MAX_TOTAL_BYTES;
+                    if !over_cap && !over_bytes {
+                        break;
+                    }
+                    if let Some((_, _, b)) = g.entries.remove(&k) {
+                        g.total_bytes = g.total_bytes.saturating_sub(b);
+                        evicted += 1;
+                    }
+                }
+            }
+            g.tick = g.tick.wrapping_add(1);
+            let tick = g.tick;
+            g.total_bytes = g.total_bytes.saturating_add(bytes);
+            g.entries.insert(key, (Rc::clone(&rc), tick, bytes));
+        });
+    }
+    Some(rc)
 }
 
 impl Item {
@@ -485,10 +556,6 @@ impl Item {
                 }
             })
             .unwrap_or_else(|| "uncategorized".to_owned())
-    }
-
-    pub const fn key(self) -> (Library, u32) {
-        (self.library, self.index)
     }
 
     pub fn supports_motion(self) -> bool {
@@ -530,7 +597,10 @@ impl Item {
         let Some(&rec) = idx.records.get(self.index as usize) else {
             return false;
         };
-        if store.get_or_fetch_chunk(self.library.0, rec.chunk_id).is_none() {
+        if store
+            .get_or_fetch_chunk(self.library.0, rec.chunk_id)
+            .is_none()
+        {
             return false;
         }
         if motion && rec.is_animated() && self.library.kind() == CollectionKind::KubaiLayered {
@@ -546,11 +616,7 @@ impl Item {
 
     /// Returns `(static_svg, supports_color)` once the icon's payload chunk is resident.
     /// Triggers an async chunk fetch and returns `None` while the chunk is still loading.
-    pub fn render_static(
-        self,
-        store: StoreSignals,
-        style: PreviewStyle,
-    ) -> Option<(String, bool)> {
+    pub fn render_static(self, store: StoreSignals, style: PreviewStyle) -> Option<(String, bool)> {
         let idx = store.get_or_fetch_index(self.library.0)?;
         let rec = *idx.records.get(self.index as usize)?;
         let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
@@ -559,22 +625,31 @@ impl Item {
         match self.library.kind() {
             CollectionKind::KubaiLayered => {
                 let kubai_style = style.kubai_style();
-                let svg =
-                    nsh_icons_kubai::render_layered_template(raw_slice, kubai_style, idx.tone(self.index));
+                let svg = nsh_icons_kubai::render_layered_template(
+                    raw_slice,
+                    kubai_style,
+                    idx.tone(self.index),
+                );
                 Some((svg, true))
             }
             CollectionKind::KubaiDuotone => {
-                let json = inflate_utf8(raw_slice).ok()?;
+                let json = inflate_kubai_json_cached(self.library.0, self.index, raw_slice)?;
                 let duotone_style = style.kubai_duotone_style();
-                let svg =
-                    nsh_icons_kubai::duotone::render_record_json(&json, duotone_style, idx.tone(self.index));
+                let svg = nsh_icons_kubai::duotone::render_record_json(
+                    &json,
+                    duotone_style,
+                    idx.tone(self.index),
+                );
                 Some((svg, true))
             }
             CollectionKind::KubaiLine => {
-                let json = inflate_utf8(raw_slice).ok()?;
+                let json = inflate_kubai_json_cached(self.library.0, self.index, raw_slice)?;
                 let line_style = style.kubai_line_style();
-                let svg =
-                    nsh_icons_kubai::line::render_record_json(&json, line_style, idx.tone(self.index));
+                let svg = nsh_icons_kubai::line::render_record_json(
+                    &json,
+                    line_style,
+                    idx.tone(self.index),
+                );
                 Some((svg, true))
             }
             CollectionKind::Publisher => {
@@ -648,7 +723,7 @@ impl Item {
             CollectionKind::KubaiDuotone => {
                 let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
-                let json = inflate_utf8(raw_slice).ok()?;
+                let json = inflate_kubai_json_cached(self.library.0, self.index, raw_slice)?;
                 let forward_ms = nsh_icons_kubai::duotone::record_duration_ms(&json) as f32;
                 Some(AnimationSpec::new(
                     PlaybackMode::Reversible {
@@ -663,12 +738,11 @@ impl Item {
             CollectionKind::KubaiLine => {
                 let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
-                let json = inflate_utf8(raw_slice).ok()?;
+                let json = inflate_kubai_json_cached(self.library.0, self.index, raw_slice)?;
                 let loops = rec.loops();
-                let duration_ms = nsh_icons_kubai::line::record_duration_ms(
-                    &json,
-                    KubaiLineVariantReal::Outline,
-                ) as f32;
+                let duration_ms =
+                    nsh_icons_kubai::line::record_duration_ms(&json, KubaiLineVariantReal::Outline)
+                        as f32;
                 let mode = if loops {
                     PlaybackMode::Loop { duration_ms }
                 } else {
@@ -714,7 +788,7 @@ impl Item {
     pub fn inspector_scrub_view(
         self,
         store: StoreSignals,
-        style: Memo<PreviewStyle>,
+        sample_style: impl Fn() -> PreviewStyle + 'static,
         bank_rev: Signal<u64>,
         playing: Signal<bool>,
         current_frame: Signal<usize>,
@@ -724,7 +798,7 @@ impl Item {
     ) -> Option<View> {
         self.build_animated_view(
             store,
-            move || style.get_untracked(),
+            sample_style,
             PlaybackDriver::Scrub {
                 playing,
                 current_frame,
@@ -734,6 +808,27 @@ impl Item {
                 bank_rev,
             },
         )
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn kubai_line_uses_mask(self, store: StoreSignals, style: PreviewStyle) -> bool {
+        if self.library.kind() != CollectionKind::KubaiLine {
+            return false;
+        }
+        let Some(idx) = store.get_or_fetch_index(self.library.0) else {
+            return false;
+        };
+        let Some(&rec) = idx.records.get(self.index as usize) else {
+            return false;
+        };
+        let Some(chunk) = store.get_or_fetch_chunk(self.library.0, rec.chunk_id) else {
+            return false;
+        };
+        let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+        let Some(json) = inflate_kubai_json_cached(self.library.0, self.index, raw_slice) else {
+            return false;
+        };
+        nsh_icons_kubai::line::record_uses_mask_for_style(&json, style.kubai_line_style())
     }
 
     fn build_animated_view(
@@ -787,7 +882,7 @@ impl Item {
                 Some(driver.drive_frames(initial, raster, spec, build))
             }
             CollectionKind::KubaiDuotone => {
-                let json = inflate_utf8(raw_slice).ok()?;
+                let json = inflate_kubai_json_cached(self.library.0, self.index, raw_slice)?;
                 let duotone_style = initial_style.kubai_duotone_style();
                 let tone = idx.tone(self.index).map(str::to_owned);
                 let rest_svg = nsh_icons_kubai::duotone::render_record_json(
@@ -810,34 +905,24 @@ impl Item {
                 );
                 let build = move || {
                     let cur_style = style_src().kubai_duotone_style();
-                    nsh_icons_kubai::duotone::frames_record_json(
-                        &json,
-                        cur_style,
-                        tone.as_deref(),
-                    )
-                    .into_iter()
-                    .map(|svg| ImageSrc::svg_markup(&svg))
-                    .collect()
+                    nsh_icons_kubai::duotone::frames_record_json(&json, cur_style, tone.as_deref())
+                        .into_iter()
+                        .map(|svg| ImageSrc::svg_markup(&svg))
+                        .collect()
                 };
                 Some(driver.drive_frames(initial, raster, spec, build))
             }
             CollectionKind::KubaiLine => {
-                let json = inflate_utf8(raw_slice).ok()?;
+                let json = inflate_kubai_json_cached(self.library.0, self.index, raw_slice)?;
                 let line_style = initial_style.kubai_line_style();
                 let tone = idx.tone(self.index).map(str::to_owned);
                 let loops = rec.loops();
                 let duration_ms =
                     nsh_icons_kubai::line::record_duration_ms(&json, line_style.variant) as f32;
-                let rest_svg = nsh_icons_kubai::line::render_record_json(
-                    &json,
-                    line_style,
-                    tone.as_deref(),
-                );
+                let rest_svg =
+                    nsh_icons_kubai::line::render_record_json(&json, line_style, tone.as_deref());
                 let raster = nsh_icons_core::needs_raster_supersample(&rest_svg)
-                    || nsh_icons_kubai::line::record_uses_mask_for_variant(
-                        &json,
-                        line_style.variant,
-                    );
+                    || nsh_icons_kubai::line::record_uses_mask_for_style(&json, line_style);
                 let initial = ImageSrc::svg_markup(&rest_svg);
                 let mode = if loops {
                     PlaybackMode::Loop { duration_ms }
@@ -873,9 +958,7 @@ impl Item {
                 let style_for_stroke = style_src;
                 let color_fn = move || {
                     if allows_color {
-                        style_for_color()
-                            .ink
-                            .map(|[r, g, b]| CoreRgb::new(r, g, b))
+                        style_for_color().ink.map(|[r, g, b]| CoreRgb::new(r, g, b))
                     } else {
                         None
                     }
@@ -1132,14 +1215,54 @@ pub struct Accent {
 }
 
 pub const ACCENTS: [Accent; 8] = [
-    Accent { name: "Blue", name_key: "inspector.color.blue", hex: "#2563eb", rgb: [0x25, 0x63, 0xeb] },
-    Accent { name: "Ink", name_key: "inspector.color.ink", hex: "#18181b", rgb: [0x18, 0x18, 0x1b] },
-    Accent { name: "Indigo", name_key: "inspector.color.indigo", hex: "#4f46e5", rgb: [0x4f, 0x46, 0xe5] },
-    Accent { name: "Violet", name_key: "inspector.color.violet", hex: "#7c3aed", rgb: [0x7c, 0x3a, 0xed] },
-    Accent { name: "Emerald", name_key: "inspector.color.emerald", hex: "#059669", rgb: [0x05, 0x96, 0x69] },
-    Accent { name: "Amber", name_key: "inspector.color.amber", hex: "#d97706", rgb: [0xd9, 0x77, 0x06] },
-    Accent { name: "Rose", name_key: "inspector.color.rose", hex: "#e11d48", rgb: [0xe1, 0x1d, 0x48] },
-    Accent { name: "Slate", name_key: "inspector.color.slate", hex: "#64748b", rgb: [0x64, 0x74, 0x8b] },
+    Accent {
+        name: "Blue",
+        name_key: "inspector.color.blue",
+        hex: "#2563eb",
+        rgb: [0x25, 0x63, 0xeb],
+    },
+    Accent {
+        name: "Ink",
+        name_key: "inspector.color.ink",
+        hex: "#18181b",
+        rgb: [0x18, 0x18, 0x1b],
+    },
+    Accent {
+        name: "Indigo",
+        name_key: "inspector.color.indigo",
+        hex: "#4f46e5",
+        rgb: [0x4f, 0x46, 0xe5],
+    },
+    Accent {
+        name: "Violet",
+        name_key: "inspector.color.violet",
+        hex: "#7c3aed",
+        rgb: [0x7c, 0x3a, 0xed],
+    },
+    Accent {
+        name: "Emerald",
+        name_key: "inspector.color.emerald",
+        hex: "#059669",
+        rgb: [0x05, 0x96, 0x69],
+    },
+    Accent {
+        name: "Amber",
+        name_key: "inspector.color.amber",
+        hex: "#d97706",
+        rgb: [0xd9, 0x77, 0x06],
+    },
+    Accent {
+        name: "Rose",
+        name_key: "inspector.color.rose",
+        hex: "#e11d48",
+        rgb: [0xe1, 0x1d, 0x48],
+    },
+    Accent {
+        name: "Slate",
+        name_key: "inspector.color.slate",
+        hex: "#64748b",
+        rgb: [0x64, 0x74, 0x8b],
+    },
 ];
 
 /// Arbitrary RGB ink color selected in the inspector (either a preset or custom color).
@@ -1169,7 +1292,10 @@ impl InkColor {
     }
 
     pub fn preset(self) -> Option<Accent> {
-        ACCENTS.iter().copied().find(|accent| accent.rgb == self.rgb)
+        ACCENTS
+            .iter()
+            .copied()
+            .find(|accent| accent.rgb == self.rgb)
     }
 
     pub fn localized_name(self) -> String {
@@ -1240,11 +1366,7 @@ impl InkColor {
 
 /// Chooses whether the specimen light-table stage should use a dark backing so
 /// the rendered artwork always maintains strong contrast against its mat.
-pub fn preview_stage_is_dark(
-    color: Option<InkColor>,
-    ui_dark: bool,
-    supports_color: bool,
-) -> bool {
+pub fn preview_stage_is_dark(color: Option<InkColor>, ui_dark: bool, supports_color: bool) -> bool {
     if !supports_color {
         return false;
     }
@@ -1252,11 +1374,7 @@ pub fn preview_stage_is_dark(
         return ui_dark;
     };
     let lum = color.relative_luminance();
-    if ui_dark {
-        lum >= 0.08
-    } else {
-        lum > 0.78
-    }
+    if ui_dark { lum >= 0.08 } else { lum > 0.78 }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -1404,6 +1522,18 @@ pub fn format_rust_f32(value: f32) -> String {
         format!("{:.2}", hundredths as f32 / 100.0)
     } else {
         format!("{:.1}", hundredths as f32 / 100.0)
+    }
+}
+
+/// Formats a normalized `[0.0, 1.0]` shape axis as a Rust `f32` literal preserving milli-precision (`1.0`, `0.35`, `0.939`).
+pub fn format_rust_f32_3(value: f32) -> String {
+    let millis = (value * 1000.0).round() as i32;
+    if millis % 10 != 0 {
+        format!("{:.3}", millis as f64 / 1000.0)
+    } else if millis % 100 != 0 {
+        format!("{:.2}", millis as f64 / 1000.0)
+    } else {
+        format!("{:.1}", millis as f64 / 1000.0)
     }
 }
 
@@ -1614,9 +1744,9 @@ pub fn can_color(item: Item, store: StoreSignals) -> bool {
         return false;
     }
     match item.library.kind() {
-        CollectionKind::KubaiLayered
-        | CollectionKind::KubaiDuotone
-        | CollectionKind::KubaiLine => true,
+        CollectionKind::KubaiLayered | CollectionKind::KubaiDuotone | CollectionKind::KubaiLine => {
+            true
+        }
         CollectionKind::Publisher => item
             .render_static(store, PreviewStyle::probe())
             .map_or(!item.library.entry().palette, |(_, supports)| supports),
@@ -1675,7 +1805,11 @@ fn tsx_playback_attrs(playback: PlaybackOptions) -> String {
         out.push_str(&format!(" repeat=\"{}\"", playback.repeat.as_str()));
     }
     if (playback.speed - 1.0).abs() >= 0.01 {
-        out.push_str(&format!(" speed={{{:.2}}}", playback.speed).replace(".00}", "}").replace("0}", "}"));
+        out.push_str(
+            &format!(" speed={{{:.2}}}", playback.speed)
+                .replace(".00}", "}")
+                .replace("0}", "}"),
+        );
     }
     if playback.start_frame > 0.001 {
         out.push_str(&format!(" startFrame={{{:.2}}}", playback.start_frame));
@@ -1694,7 +1828,11 @@ pub fn snippet(
     needs_raster: bool,
     kind: SnippetKind,
 ) -> String {
-    let explicit_color = if supports_color { options.color() } else { None };
+    let explicit_color = if supports_color {
+        options.color()
+    } else {
+        None
+    };
     let size = normalize_size(options.size);
     let size_tsx = format_decimal_attr(size);
     let size_rust = format_rust_f32(size);
@@ -1756,12 +1894,13 @@ pub fn snippet(
                 } else if let Some(pt) = options.line_shape.slider_point() {
                     format!("\n  shape=\"{}\"", format_decimal_attr(pt as f32))
                 } else {
+                    let shape = options.line_shape.normalized();
                     format!(
                         "\n  corners={{{}}}\n  curves={{{}}}\n  spacing={{{}}}\n  lineEnds=\"{}\"",
-                        format_decimal_attr(options.line_shape.corner as f32),
-                        format_decimal_attr(options.line_shape.smooth as f32),
-                        format_decimal_attr(options.line_shape.space as f32),
-                        options.line_shape.cap.as_str(),
+                        format_decimal_attr(shape.corner * 100.0),
+                        format_decimal_attr(shape.smooth * 100.0),
+                        format_decimal_attr(shape.space * 100.0),
+                        shape.cap.as_str(),
                     )
                 };
                 let color_line = explicit_color
@@ -1779,16 +1918,15 @@ pub fn snippet(
                 )
             }
             CollectionKind::Publisher => {
-                let stroke_attr = if lib.supports_stroke_width()
-                    && (options.stroke_width - 2.0).abs() > 0.005
-                {
-                    format!(
-                        " strokeWidth={{{}}}",
-                        format_stroke_attr(options.stroke_width)
-                    )
-                } else {
-                    String::new()
-                };
+                let stroke_attr =
+                    if lib.supports_stroke_width() && (options.stroke_width - 2.0).abs() > 0.005 {
+                        format!(
+                            " strokeWidth={{{}}}",
+                            format_stroke_attr(options.stroke_width)
+                        )
+                    } else {
+                        String::new()
+                    };
                 let color_attr = explicit_color
                     .map(|c| format!(" color=\"{}\"", c.hex()))
                     .unwrap_or_default();
@@ -1820,7 +1958,11 @@ pub fn snippet(
                     }
                     None => "None".to_owned(),
                 };
-                let rgb_import = if explicit_color.is_some() { ", Rgb" } else { "" };
+                let rgb_import = if explicit_color.is_some() {
+                    ", Rgb"
+                } else {
+                    ""
+                };
                 if !options.playback.is_default() {
                     let p = options.playback;
                     let repeat_variant = match p.repeat {
@@ -1865,7 +2007,11 @@ pub fn snippet(
                     }
                     None => "None".to_owned(),
                 };
-                let rgb_import = if explicit_color.is_some() { ", Rgb" } else { "" };
+                let rgb_import = if explicit_color.is_some() {
+                    ", Rgb"
+                } else {
+                    ""
+                };
                 let stroke_rust = format_stroke_display(options.stroke_width);
                 let use_core = if explicit_color.is_some() {
                     "use nsh_icons_core::{Rgb, render_icon_with_stroke};"
@@ -1933,8 +2079,16 @@ pub fn snippet(
         CollectionKind::KubaiLayered => {
             let glyph = pascal_ident(&name);
             let variant = options.variant;
-            let fn_name = if options.motion { "hover_icon" } else { "icon_with" };
-            let rgb_import = if explicit_color.is_some() { ", Rgb" } else { "" };
+            let fn_name = if options.motion {
+                "hover_icon"
+            } else {
+                "icon_with"
+            };
+            let rgb_import = if explicit_color.is_some() {
+                ", Rgb"
+            } else {
+                ""
+            };
             let accent_line = explicit_color
                 .map(|c| {
                     let [r, g, b] = c.rgb;
@@ -1954,7 +2108,11 @@ pub fn snippet(
         }
         CollectionKind::KubaiDuotone => {
             let glyph = pascal_ident(&name);
-            let fn_name = if options.motion { "hover_icon" } else { "icon_with" };
+            let fn_name = if options.motion {
+                "hover_icon"
+            } else {
+                "icon_with"
+            };
             match explicit_color {
                 Some(c) => {
                     let [r, g, b] = c.rgb;
@@ -1980,7 +2138,11 @@ pub fn snippet(
         CollectionKind::KubaiLine => {
             let glyph = pascal_ident(&name);
             let line_variant = options.line_variant.real();
-            let fn_name = if options.motion { "hover_icon" } else { "icon_with" };
+            let fn_name = if options.motion {
+                "hover_icon"
+            } else {
+                "icon_with"
+            };
             let (shape_imports, shape_line) = if options.line_shape.is_round() {
                 ("", String::new())
             } else if let Some(preset) = options.line_shape.preset() {
@@ -2003,7 +2165,8 @@ pub fn snippet(
                     ),
                 )
             } else {
-                let cap_variant = match options.line_shape.cap {
+                let shape = options.line_shape.normalized();
+                let cap_variant = match shape.cap {
                     KubaiLineCap::Round => "Round",
                     KubaiLineCap::Flat => "Flat",
                 };
@@ -2011,9 +2174,9 @@ pub fn snippet(
                     ", LineCap, LineShape",
                     format!(
                         "\n    shape: LineShape::new({}, {}, {}, LineCap::{cap_variant}),",
-                        format_rust_f32(options.line_shape.corner as f32),
-                        format_rust_f32(options.line_shape.smooth as f32),
-                        format_rust_f32(options.line_shape.space as f32),
+                        format_rust_f32_3(shape.corner),
+                        format_rust_f32_3(shape.smooth),
+                        format_rust_f32_3(shape.space),
                     ),
                 )
             };
@@ -2113,13 +2276,16 @@ mod tests {
                     .find(|(_, r)| r.is_animated())
                 {
                     let c = load_chunk_sync(lib.0, false, rec.chunk_id);
-                    let bytes = inflate_bytes(&c[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                        .expect("valid ni01 bytes");
-                    let compiled = CompiledIcon::decode(&bytes)
-                        .unwrap_or_else(|e| panic!("{key}/{} invalid NI01: {e}", idx.name(i as u32)));
-                    let anim = compiled
-                        .anim
-                        .unwrap_or_else(|| panic!("{key}/{} should have animation spec", idx.name(i as u32)));
+                    let bytes = inflate_bytes(
+                        &c[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize],
+                    )
+                    .expect("valid ni01 bytes");
+                    let compiled = CompiledIcon::decode(&bytes).unwrap_or_else(|e| {
+                        panic!("{key}/{} invalid NI01: {e}", idx.name(i as u32))
+                    });
+                    let anim = compiled.anim.unwrap_or_else(|| {
+                        panic!("{key}/{} should have animation spec", idx.name(i as u32))
+                    });
                     let t_mid = anim.sample_time_for_frame(2, 4);
                     let mid = nsh_icons_core::emit_compiled_svg(
                         &compiled,
@@ -2135,7 +2301,12 @@ mod tests {
                         &resvg::usvg::Options::default(),
                         &resvg::usvg::Resolvers::default(),
                     )
-                        .unwrap_or_else(|e| panic!("{key}/{} frame failed resvg parse: {e}\n{mid}", idx.name(i as u32)));
+                    .unwrap_or_else(|e| {
+                        panic!(
+                            "{key}/{} frame failed resvg parse: {e}\n{mid}",
+                            idx.name(i as u32)
+                        )
+                    });
                     assert!(tree.size().width() > 0.0 && tree.size().height() > 0.0);
                     assert!(anim.spec.duration_ms() >= 100.0);
                 }
@@ -2166,8 +2337,14 @@ mod tests {
     fn grid_preview_style_keeps_kubai_default_accent_identical_for_static_and_motion() {
         let grid_style = PreviewStyle::grid([0x1c, 0x19, 0x17], false);
         assert_eq!(grid_style.kubai_style(), KubaiStyle::default());
-        assert_eq!(grid_style.kubai_duotone_style(), KubaiDuotoneStyle::default());
-        assert_eq!(grid_style.kubai_line_style().color, KubaiRgb::new(0x1c, 0x19, 0x17));
+        assert_eq!(
+            grid_style.kubai_duotone_style(),
+            KubaiDuotoneStyle::default()
+        );
+        assert_eq!(
+            grid_style.kubai_line_style().color,
+            KubaiRgb::new(0x1c, 0x19, 0x17)
+        );
 
         // Verify actual Kubai Layered arrow-right rest & frame[0] share the exact same default accent.
         let kubai = Library::all().find(|l| l.key() == "kubai").expect("kubai");
@@ -2215,7 +2392,7 @@ mod tests {
                 &resvg::usvg::Options::default(),
                 &resvg::usvg::Resolvers::default(),
             )
-                .unwrap_or_else(|e| panic!("failed resvg parse: {e}\n{svg}"));
+            .unwrap_or_else(|e| panic!("failed resvg parse: {e}\n{svg}"));
             let mut pixmap = resvg::tiny_skia::Pixmap::new(24, 24).expect("pixmap");
             let sx = 24.0 / tree.size().width().max(1.0);
             let sy = 24.0 / tree.size().height().max(1.0);
@@ -2262,7 +2439,10 @@ mod tests {
                 .find(|&i| idx.name(i as u32) == icon_name)
                 .unwrap_or_else(|| panic!("missing {set_key}/{icon_name}"));
             let rec = idx.records[pos];
-            assert!(rec.is_animated(), "{set_key}/{icon_name} must be flagged animated");
+            assert!(
+                rec.is_animated(),
+                "{set_key}/{icon_name} must be flagged animated"
+            );
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
             let bytes =
                 inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
@@ -2301,7 +2481,9 @@ mod tests {
                 .unwrap();
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize]).unwrap();
+            let bytes =
+                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                    .unwrap();
             CompiledIcon::decode(&bytes).unwrap()
         };
 
@@ -2322,7 +2504,10 @@ mod tests {
         ] {
             let compiled = load_compiled("svg-spinners", spinner);
             let spec = compiled.animation_spec().unwrap();
-            assert!(spec.loops(), "svg-spinners/{spinner} must be classified as Loop");
+            assert!(
+                spec.loops(),
+                "svg-spinners/{spinner} must be classified as Loop"
+            );
         }
 
         // R4: Delayed `both` accent strokes in struq/adjust-draw must stay hidden at t=0.0.
@@ -2343,7 +2528,11 @@ mod tests {
                 ..RenderOptions::default()
             },
         );
-        assert_ne!(struq_t0_px, raster_hash(&struq_t1), "struq/adjust-draw must reveal strokes over time");
+        assert_ne!(
+            struq_t0_px,
+            raster_hash(&struq_t1),
+            "struq/adjust-draw must reveal strokes over time"
+        );
 
         // R5: animateicons/activity static pose must stay solid while animated frames use dasharray.
         let act = load_compiled("animateicons", "activity");
@@ -2360,7 +2549,10 @@ mod tests {
                 ..RenderOptions::default()
             },
         );
-        assert!(act_mid.contains("stroke-dasharray=\"60 120\""), "activity mid: {act_mid}");
+        assert!(
+            act_mid.contains("stroke-dasharray=\"60 120\""),
+            "activity mid: {act_mid}"
+        );
 
         // R6: lucide-animated/battery-full fades all 3 bars out together by t=0.4s.
         let bat = load_compiled("lucide-animated", "battery-full");
@@ -2378,11 +2570,18 @@ mod tests {
                 ..RenderOptions::default()
             },
         );
-        assert_ne!(raster_hash(&bat_t0), raster_hash(&bat_t04), "battery-full must fade bars by t=0.4s");
+        assert_ne!(
+            raster_hash(&bat_t0),
+            raster_hash(&bat_t04),
+            "battery-full must fade bars by t=0.4s"
+        );
 
         // R7: lucide-animated/construction stripes must loop indefinitely.
         let con = load_compiled("lucide-animated", "construction");
-        assert!(con.animation_spec().unwrap().loops(), "lucide-animated/construction must loop");
+        assert!(
+            con.animation_spec().unwrap().loops(),
+            "lucide-animated/construction must loop"
+        );
     }
 
     #[test]
@@ -2467,12 +2666,24 @@ mod tests {
             .expect("kubai library");
         let _ = load_index_sync(kubai.0);
         let kubai_item = kubai.opening_icon().expect("kubai opening icon");
-        let kubai_tsx = snippet(kubai_item, Options::default(), true, false, SnippetKind::Tsx);
+        let kubai_tsx = snippet(
+            kubai_item,
+            Options::default(),
+            true,
+            false,
+            SnippetKind::Tsx,
+        );
         assert!(
             !kubai_tsx.contains("accent="),
             "Original Kubai TSX snippet must omit accent override: {kubai_tsx}"
         );
-        let kubai_rust = snippet(kubai_item, Options::default(), true, false, SnippetKind::Rust);
+        let kubai_rust = snippet(
+            kubai_item,
+            Options::default(),
+            true,
+            false,
+            SnippetKind::Rust,
+        );
         assert!(
             !kubai_rust.contains("Rgb::new"),
             "Original Kubai Rust snippet must omit Rgb override: {kubai_rust}"
@@ -2543,8 +2754,9 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing svg-spinners/{name}"));
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                .expect("ni01 bytes");
+            let bytes =
+                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                    .expect("ni01 bytes");
             CompiledIcon::decode(&bytes).expect("decode ni01")
         };
 
@@ -2562,7 +2774,10 @@ mod tests {
                 !frame.contains("transform-origin"),
                 "svg-spinners/{name} leaked CSS transform-origin: {frame}"
             );
-            assert!(frame.contains("transform="), "svg-spinners/{name} should animate transform: {frame}");
+            assert!(
+                frame.contains("transform="),
+                "svg-spinners/{name} should animate transform: {frame}"
+            );
         }
         let rr = load_compiled("ring-resize");
         let rr_frame = nsh_icons_core::emit_compiled_svg(
@@ -2586,7 +2801,10 @@ mod tests {
                 ..RenderOptions::default()
             },
         );
-        assert!(!pulse_mid.contains("px"), "pulse leaked px unit: {pulse_mid}");
+        assert!(
+            !pulse_mid.contains("px"),
+            "pulse leaked px unit: {pulse_mid}"
+        );
         assert!(
             !pulse_mid.contains("r=\"0\"") && !pulse_mid.contains("r=\"11\""),
             "pulse must interpolate intermediate radius: {pulse_mid}"
@@ -2602,13 +2820,19 @@ mod tests {
             },
         );
         assert!(!bounce.contains("animation-timing-function"), "{bounce}");
-        assert!(bounce.contains("transform="), "3-dots-bounce must animate transform: {bounce}");
+        assert!(
+            bounce.contains("transform="),
+            "3-dots-bounce must animate transform: {bounce}"
+        );
 
         // 4. ring-resize combines 2s + 1.5s into seamless 6000ms loop.
         assert!((rr.animation_spec().unwrap().duration_ms() - 6000.0).abs() < 1.0);
 
         // 5. Looping spinners produce representative non-degenerate still poses for grid thumbnails.
-        let move_pose = nsh_icons_core::emit_compiled_svg(&load_compiled("3-dots-move"), RenderOptions::default());
+        let move_pose = nsh_icons_core::emit_compiled_svg(
+            &load_compiled("3-dots-move"),
+            RenderOptions::default(),
+        );
         assert!(
             move_pose.matches("cx=\"").count() >= 3 && move_pose.matches("cx=\"4\"").count() < 4,
             "3-dots-move still pose should spread dots across viewBox: {move_pose}"
@@ -2618,7 +2842,10 @@ mod tests {
             rr_pose.contains("stroke-dasharray=") && !rr_pose.contains("transform-origin"),
             "ring-resize still pose must show arc gap without CSS transform-origin: {rr_pose}"
         );
-        let wave_pose = nsh_icons_core::emit_compiled_svg(&load_compiled("blocks-wave"), RenderOptions::default());
+        let wave_pose = nsh_icons_core::emit_compiled_svg(
+            &load_compiled("blocks-wave"),
+            RenderOptions::default(),
+        );
         assert!(
             wave_pose.matches("width=\"7.33\"").count() < 9,
             "blocks-wave still pose should show shrinking wave blocks, not a solid square: {wave_pose}"
@@ -2635,8 +2862,9 @@ mod tests {
                 .expect(icon_name);
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                .expect("ni01 bytes");
+            let bytes =
+                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                    .expect("ni01 bytes");
             CompiledIcon::decode(&bytes).expect("decode ni01")
         };
 
@@ -2666,7 +2894,10 @@ mod tests {
         // 3. svg-loaders/rings static pose keeps visible stroke-width (not 0).
         let rings = load_compiled("svg-loaders", "rings");
         let st = nsh_icons_core::emit_compiled_svg(&rings, RenderOptions::default());
-        assert!(!st.contains("stroke-width=\"0\""), "svg-loaders/rings hid stroke: {st}");
+        assert!(
+            !st.contains("stroke-width=\"0\""),
+            "svg-loaders/rings hid stroke: {st}"
+        );
     }
 
     #[test]
@@ -2691,8 +2922,9 @@ mod tests {
                     .or_insert_with(|| load_chunk_sync(lib.0, false, rec.chunk_id));
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
                 let bytes = inflate_bytes(raw_slice).expect("ni01 bytes");
-                let compiled = CompiledIcon::decode(&bytes)
-                    .unwrap_or_else(|e| panic!("{}/{} invalid NI01: {e}", lib.key(), idx.name(i as u32)));
+                let compiled = CompiledIcon::decode(&bytes).unwrap_or_else(|e| {
+                    panic!("{}/{} invalid NI01: {e}", lib.key(), idx.name(i as u32))
+                });
                 let raster_px = |time_secs: Option<f32>| -> Option<usize> {
                     if let Some(pixels) = nsh_icons_core::rasterize_compiled_rgba(
                         &compiled,
@@ -2731,7 +2963,14 @@ mod tests {
                     Some(pixmap.data().chunks_exact(4).filter(|p| p[3] >= 16).count())
                 };
                 let Some(visible_px) = raster_px(None) else {
-                    blank.push((lib.key().to_owned(), idx.name(i as u32).to_owned(), false, 0usize, 0usize, "parse_err"));
+                    blank.push((
+                        lib.key().to_owned(),
+                        idx.name(i as u32).to_owned(),
+                        false,
+                        0usize,
+                        0usize,
+                        "parse_err",
+                    ));
                     continue;
                 };
                 if visible_px == 0 {
@@ -2758,7 +2997,9 @@ mod tests {
                     }
                     continue;
                 }
-                if visible_px < 160 && let Some(anim) = compiled.anim {
+                if visible_px < 160
+                    && let Some(anim) = compiled.anim
+                {
                     let max_frame_px = (0..6)
                         .filter_map(|fi| raster_px(Some(anim.sample_time_for_frame(fi, 6))))
                         .max()
@@ -2768,7 +3009,10 @@ mod tests {
                         || (lib.key() == "svg-spinners"
                             && idx.name(i as u32) == "3-dots-scale-smil"
                             && visible_px >= 20);
-                    if !known_rest_hidden_accent && max_frame_px > 0 && visible_px * 3 < max_frame_px {
+                    if !known_rest_hidden_accent
+                        && max_frame_px > 0
+                        && visible_px * 3 < max_frame_px
+                    {
                         blank.push((
                             lib.key().to_owned(),
                             idx.name(i as u32).to_owned(),
@@ -2781,7 +3025,10 @@ mod tests {
                 }
             }
         }
-        eprintln!("Checked {total_checked} animated publisher icons; blank count = {}", blank.len());
+        eprintln!(
+            "Checked {total_checked} animated publisher icons; blank count = {}",
+            blank.len()
+        );
         for item in blank.iter().take(60) {
             eprintln!("  BLANK: {:?}", item);
         }
@@ -2805,10 +3052,9 @@ mod tests {
                 .unwrap_or_else(|| panic!("{prefix}/{icon_name} missing"));
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes = inflate_bytes(
-                &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize],
-            )
-            .expect("ni01 bytes");
+            let bytes =
+                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                    .expect("ni01 bytes");
             CompiledIcon::decode(&bytes).expect("decode ni01")
         };
 
@@ -2834,7 +3080,10 @@ mod tests {
                 ..RenderOptions::default()
             },
         );
-        assert_ne!(plane_t0, plane_mid, "airplane must reveal speed lines during flight");
+        assert_ne!(
+            plane_t0, plane_mid,
+            "airplane must reveal speed lines during flight"
+        );
 
         let cloud = load("line-md", "cloud-alt-off-filled");
         assert!(cloud.needs_raster());
@@ -2846,15 +3095,19 @@ mod tests {
             .find(|l| l.key() == "lucide-animated")
             .expect("lucide-animated pack missing");
         let idx = load_index_sync(lib.0);
-        assert!(idx.records.len() >= 469, "expected at least 469 lucide-animated icons");
+        assert!(
+            idx.records.len() >= 469,
+            "expected at least 469 lucide-animated icons"
+        );
 
         let mut compiled_by_name = std::collections::HashMap::with_capacity(idx.records.len());
         for i in 0..idx.records.len() {
             let name = idx.name(i as u32).to_owned();
             let rec = idx.records[i];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes = inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                .unwrap_or_else(|e| panic!("lucide-animated/{name} ni01 inflate: {e}"));
+            let bytes =
+                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
+                    .unwrap_or_else(|e| panic!("lucide-animated/{name} ni01 inflate: {e}"));
             let compiled = CompiledIcon::decode(&bytes)
                 .unwrap_or_else(|e| panic!("lucide-animated/{name} ni01 decode: {e}"));
             let anim = compiled
@@ -2883,7 +3136,10 @@ mod tests {
 
         let gh = &compiled_by_name["github"];
         let gh_anim = gh.anim.unwrap();
-        assert!(gh_anim.spec.loops(), "github tail wag must loop indefinitely");
+        assert!(
+            gh_anim.spec.loops(),
+            "github tail wag must loop indefinitely"
+        );
         assert!(matches!(gh_anim.spec.mode, PlaybackMode::IntroLoop { .. }));
 
         let rocket = &compiled_by_name["rocket"];
@@ -2986,7 +3242,11 @@ mod tests {
             Some("https://github.com/jpswalsh")
         );
         assert_eq!(
-            author_homepage("GitLab Inc.", "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com").as_deref(),
+            author_homepage(
+                "GitLab Inc.",
+                "https://gitlab.com/gitlab-org/gitlab-services/design.gitlab.com"
+            )
+            .as_deref(),
             Some("https://gitlab.com/gitlab-org")
         );
         assert_eq!(
@@ -2994,7 +3254,10 @@ mod tests {
             Some("https://struq.nl")
         );
         assert_eq!(
-            author_homepage("ByteDance", "https://www.npmjs.com/package/@icon-park/svg/v/1.4.2"),
+            author_homepage(
+                "ByteDance",
+                "https://www.npmjs.com/package/@icon-park/svg/v/1.4.2"
+            ),
             None
         );
         assert_eq!(
@@ -3049,7 +3312,11 @@ mod tests {
         }
         let mut seen = std::collections::HashSet::new();
         for &lib in order {
-            assert!(seen.insert(lib), "duplicate library in browse_order: {}", lib.key());
+            assert!(
+                seen.insert(lib),
+                "duplicate library in browse_order: {}",
+                lib.key()
+            );
         }
     }
 
@@ -3109,14 +3376,22 @@ mod tests {
         };
         let lucide_tsx = snippet(lucide_item, lucide_opts, true, false, SnippetKind::Tsx);
         let lucide_rust = snippet(lucide_item, lucide_opts, true, false, SnippetKind::Rust);
-        assert!(lucide_tsx.contains("size={37.25}"), "lucide tsx: {lucide_tsx}");
-        assert!(lucide_tsx.contains("strokeWidth={1.73}"), "lucide tsx: {lucide_tsx}");
+        assert!(
+            lucide_tsx.contains("size={37.25}"),
+            "lucide tsx: {lucide_tsx}"
+        );
+        assert!(
+            lucide_tsx.contains("strokeWidth={1.73}"),
+            "lucide tsx: {lucide_tsx}"
+        );
         assert!(
             lucide_rust.contains("use nsh_icons_core::{icon_with_stroke, Rgb};"),
             "lucide rust: {lucide_rust}"
         );
         assert!(
-            lucide_rust.contains("icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73).size(px(37.25))"),
+            lucide_rust.contains(
+                "icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73).size(px(37.25))"
+            ),
             "lucide rust: {lucide_rust}"
         );
 
@@ -3140,7 +3415,9 @@ mod tests {
         let masked_stroke = snippet(lucide_item, lucide_opts, true, true, SnippetKind::Rust);
         assert!(
             masked_stroke.contains("use nsh_icons_core::{Rgb, render_icon_with_stroke};")
-                && masked_stroke.contains("render_icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73, 37.25)"),
+                && masked_stroke.contains(
+                    "render_icon_with_stroke(glyph, Some(Rgb::new(37, 99, 235)), 1.73, 37.25)"
+                ),
             "masked custom stroke rust: {masked_stroke}"
         );
 
@@ -3151,7 +3428,10 @@ mod tests {
         };
         let crisp_tsx = snippet(item, crisp_opts, true, false, SnippetKind::Tsx);
         let crisp_rust = snippet(item, crisp_opts, true, false, SnippetKind::Rust);
-        assert!(crisp_tsx.contains("shape=\"crisp\""), "crisp tsx: {crisp_tsx}");
+        assert!(
+            crisp_tsx.contains("shape=\"crisp\""),
+            "crisp tsx: {crisp_tsx}"
+        );
         assert!(
             crisp_rust.contains("shape: LineShape::CRISP,") && crisp_rust.contains("LineShape"),
             "crisp rust: {crisp_rust}"
@@ -3176,15 +3456,37 @@ mod tests {
         let custom_tsx = snippet(item, custom_opts, true, false, SnippetKind::Tsx);
         let custom_rust = snippet(item, custom_opts, true, false, SnippetKind::Rust);
         assert!(
-            custom_tsx.contains("corners={0.35}")
-                && custom_tsx.contains("curves={0.75}")
-                && custom_tsx.contains("spacing={0.25}")
+            custom_tsx.contains("corners={35}")
+                && custom_tsx.contains("curves={75}")
+                && custom_tsx.contains("spacing={25}")
                 && custom_tsx.contains("lineEnds=\"flat\""),
             "custom tsx: {custom_tsx}"
         );
         assert!(
             custom_rust.contains("shape: LineShape::new(0.35, 0.75, 0.25, LineCap::Flat),"),
             "custom rust: {custom_rust}"
+        );
+
+        let milli_shape = KubaiLineShape {
+            cap: KubaiLineCap::Flat,
+            ..KubaiLineShape::from_slider(10.0)
+        };
+        let milli_opts = Options {
+            line_shape: milli_shape,
+            ..Options::default()
+        };
+        let milli_tsx = snippet(item, milli_opts, true, false, SnippetKind::Tsx);
+        let milli_rust = snippet(item, milli_opts, true, false, SnippetKind::Rust);
+        assert!(
+            milli_tsx.contains("corners={93.9}")
+                && milli_tsx.contains("curves={84.8}")
+                && milli_tsx.contains("spacing={100}")
+                && milli_tsx.contains("lineEnds=\"flat\""),
+            "milli tsx: {milli_tsx}"
+        );
+        assert!(
+            milli_rust.contains("shape: LineShape::new(0.939, 0.848, 1.0, LineCap::Flat),"),
+            "milli rust: {milli_rust}"
         );
     }
 }

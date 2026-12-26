@@ -3,7 +3,7 @@
 
 use std::f64::consts::{PI, TAU};
 
-use crate::svg_path::{fmt_num, push_num};
+use crate::svg_path::{AxisCoord, DecVal, dist_gt_exact_pow10, fmt_num, push_exact_num, push_num};
 
 use super::{ActiveStyle, round3};
 
@@ -46,6 +46,7 @@ pub(crate) struct RawLayer {
     pub cut: Option<RawCut>,
     pub at: Option<[f64; 2]>,
     pub fit_by: Option<FitTransform>,
+    pub exact_d: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -99,28 +100,6 @@ pub(crate) fn circ_path(cx: f64, cy: f64, r: f64) -> String {
     out
 }
 
-pub(crate) fn split_subpaths(d: &str) -> Vec<&str> {
-    let bytes = d.as_bytes();
-    let mut out = Vec::new();
-    let mut start = 0usize;
-    for i in 1..bytes.len() {
-        if bytes[i] == b'M' {
-            let s = &d[start..i];
-            if !s.trim().is_empty() {
-                out.push(s);
-            }
-            start = i;
-        }
-    }
-    if start < bytes.len() {
-        let s = &d[start..];
-        if !s.trim().is_empty() {
-            out.push(s);
-        }
-    }
-    out
-}
-
 pub(crate) fn ends_with_z(d: &str) -> bool {
     d.trim_end()
         .as_bytes()
@@ -132,14 +111,25 @@ pub(crate) fn ends_with_z(d: &str) -> bool {
 enum RawTok<'a> {
     Cmd(u8),
     Num(&'a str),
+    Comma,
 }
 
-fn lex_svg(d: &str) -> Vec<RawTok<'_>> {
+fn lex_svg_inner(d: &str) -> (Vec<RawTok<'_>>, bool) {
     let bytes = d.as_bytes();
     let mut out = Vec::new();
     let mut i = 0usize;
+    let mut lex_ok = true;
     while i < bytes.len() {
         let b = bytes[i];
+        if matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0c) {
+            i += 1;
+            continue;
+        }
+        if b == b',' {
+            out.push(RawTok::Comma);
+            i += 1;
+            continue;
+        }
         if b.is_ascii_alphabetic() {
             out.push(RawTok::Cmd(b));
             i += 1;
@@ -151,53 +141,97 @@ fn lex_svg(d: &str) -> Vec<RawTok<'_>> {
                 i += 1;
             }
             let mut has_dot = false;
+            let mut has_digit = false;
+            let mut exp_bad = false;
             while i < bytes.len() {
                 match bytes[i] {
-                    b'0'..=b'9' => i += 1,
+                    b'0'..=b'9' => {
+                        has_digit = true;
+                        i += 1;
+                    }
                     b'.' if !has_dot => {
                         has_dot = true;
                         i += 1;
                     }
-                    b'e' | b'E' => {
+                    b'e' | b'E' if has_digit => {
                         i += 1;
                         if i < bytes.len() && (bytes[i] == b'+' || bytes[i] == b'-') {
                             i += 1;
                         }
+                        let exp_start = i;
                         while i < bytes.len() && bytes[i].is_ascii_digit() {
                             i += 1;
+                        }
+                        if i == exp_start {
+                            exp_bad = true;
                         }
                         break;
                     }
                     _ => break,
                 }
             }
-            if i > start && !(i == start + 1 && matches!(bytes[start], b'-' | b'+' | b'.')) {
+            if has_digit && !exp_bad {
                 out.push(RawTok::Num(&d[start..i]));
-                continue;
+            } else {
+                lex_ok = false;
+                if i == start {
+                    i += 1;
+                }
             }
+            continue;
         }
+        lex_ok = false;
         i += 1;
     }
-    out
+    (out, lex_ok)
 }
 
-fn cmd_arity(c: u8) -> usize {
+fn lex_svg(d: &str) -> Vec<RawTok<'_>> {
+    let mut toks = lex_svg_inner(d).0;
+    toks.retain(|t| !matches!(t, RawTok::Comma));
+    toks
+}
+
+fn cmd_arity(c: u8) -> Option<usize> {
     match c {
-        b'M' | b'L' | b'T' => 2,
-        b'H' | b'V' => 1,
-        b'C' => 6,
-        b'Q' | b'S' => 4,
-        b'A' => 7,
-        b'Z' => 0,
-        _ => 0,
+        b'M' | b'L' | b'T' => Some(2),
+        b'H' | b'V' => Some(1),
+        b'C' => Some(6),
+        b'Q' | b'S' => Some(4),
+        b'A' => Some(7),
+        b'Z' => Some(0),
+        _ => None,
     }
 }
 
-/// Direct port of `ends.mjs::parse`: normalizes SVG path data into absolute `M L C Q A Z` commands.
-pub(crate) fn parse_path(d: &str) -> Vec<SvgCmd> {
-    let toks = lex_svg(d);
+fn parse_path_inner(d: &str, strict: bool) -> (Vec<(SvgCmd, bool)>, bool) {
+    let (mut toks, lex_ok) = lex_svg_inner(d);
+    let mut complete = lex_ok;
+    if strict {
+        if !complete {
+            return (Vec::new(), false);
+        }
+        for (k, tok) in toks.iter().enumerate() {
+            if matches!(tok, RawTok::Comma)
+                && !(k > 0
+                    && k + 1 < toks.len()
+                    && matches!(toks[k - 1], RawTok::Num(_))
+                    && matches!(toks[k + 1], RawTok::Num(_)))
+            {
+                return (Vec::new(), false);
+            }
+        }
+    }
+    toks.retain(|t| !matches!(t, RawTok::Comma));
+    if strict
+        && let Some(first) = toks.first()
+        && !matches!(first, RawTok::Cmd(b'M' | b'm'))
+    {
+        return (Vec::new(), false);
+    }
     let mut out = Vec::new();
     let mut i = 0usize;
+    let mut pending: Option<&str> = None;
     let mut x = 0.0_f64;
     let mut y = 0.0_f64;
     let mut x0 = 0.0_f64;
@@ -205,27 +239,69 @@ pub(crate) fn parse_path(d: &str) -> Vec<SvgCmd> {
     let mut c = 0u8;
     let mut ctl: Option<(u8, f64, f64)> = None;
 
-    while i < toks.len() {
-        if let RawTok::Cmd(ch) = toks[i] {
+    while i < toks.len() || pending.is_some() {
+        let mut explicit_upper_m = false;
+        if pending.is_none()
+            && let RawTok::Cmd(ch) = toks[i]
+        {
             c = ch;
+            explicit_upper_m = ch == b'M';
             i += 1;
         }
         if c == 0 {
+            complete = false;
             break;
         }
         let upper = c.to_ascii_uppercase();
         let rel = c != upper;
-        let arity = cmd_arity(upper);
-        if i + arity > toks.len() {
+        let Some(arity) = cmd_arity(upper) else {
+            complete = false;
+            break;
+        };
+        if arity == 0 && pending.is_some() {
+            complete = false;
             break;
         }
         let mut a = [0.0_f64; 7];
-        for slot in a.iter_mut().take(arity) {
-            *slot = match toks[i] {
-                RawTok::Num(s) => s.parse::<f64>().unwrap_or(0.0),
-                RawTok::Cmd(_) => 0.0,
+        let mut valid_args = true;
+        for (slot_idx, slot) in a.iter_mut().take(arity).enumerate() {
+            let s = if let Some(rest) = pending.take() {
+                rest
+            } else if i < toks.len() {
+                match toks[i] {
+                    RawTok::Num(num_s) => {
+                        i += 1;
+                        num_s
+                    }
+                    RawTok::Cmd(_) | RawTok::Comma => {
+                        valid_args = false;
+                        break;
+                    }
+                }
+            } else {
+                valid_args = false;
+                break;
             };
-            i += 1;
+            if upper == b'A' && (slot_idx == 3 || slot_idx == 4) {
+                let bytes = s.as_bytes();
+                if bytes.is_empty() || !matches!(bytes[0], b'0' | b'1') {
+                    valid_args = false;
+                    break;
+                }
+                *slot = if bytes[0] == b'1' { 1.0 } else { 0.0 };
+                if bytes.len() > 1 {
+                    pending = Some(&s[1..]);
+                }
+            } else if let Ok(v) = s.parse::<f64>() {
+                *slot = v;
+            } else {
+                valid_args = false;
+                break;
+            }
+        }
+        if !valid_args {
+            complete = false;
+            break;
         }
         if rel {
             match upper {
@@ -245,34 +321,44 @@ pub(crate) fn parse_path(d: &str) -> Vec<SvgCmd> {
         }
         match upper {
             b'H' => {
-                out.push(SvgCmd {
-                    c: b'L',
-                    a: [a[0], y, 0.0, 0.0, 0.0, 0.0, 0.0],
-                    len: 2,
-                });
+                out.push((
+                    SvgCmd {
+                        c: b'L',
+                        a: [a[0], y, 0.0, 0.0, 0.0, 0.0, 0.0],
+                        len: 2,
+                    },
+                    false,
+                ));
                 x = a[0];
                 ctl = None;
             }
             b'V' => {
-                out.push(SvgCmd {
-                    c: b'L',
-                    a: [x, a[0], 0.0, 0.0, 0.0, 0.0, 0.0],
-                    len: 2,
-                });
+                out.push((
+                    SvgCmd {
+                        c: b'L',
+                        a: [x, a[0], 0.0, 0.0, 0.0, 0.0, 0.0],
+                        len: 2,
+                    },
+                    false,
+                ));
                 y = a[0];
                 ctl = None;
             }
             b'Z' => {
-                out.push(SvgCmd {
-                    c: b'Z',
-                    a: [0.0; 7],
-                    len: 0,
-                });
+                out.push((
+                    SvgCmd {
+                        c: b'Z',
+                        a: [0.0; 7],
+                        len: 0,
+                    },
+                    false,
+                ));
                 x = x0;
                 y = y0;
                 ctl = None;
                 if i < toks.len() && matches!(toks[i], RawTok::Num(_)) {
-                    c = b'L';
+                    complete = false;
+                    break;
                 }
             }
             b'S' | b'T' => {
@@ -282,31 +368,64 @@ pub(crate) fn parse_path(d: &str) -> Vec<SvgCmd> {
                     _ => (x, y),
                 };
                 if upper == b'S' {
-                    out.push(SvgCmd {
-                        c: b'C',
-                        a: [mx, my, a[0], a[1], a[2], a[3], 0.0],
-                        len: 6,
-                    });
+                    out.push((
+                        SvgCmd {
+                            c: b'C',
+                            a: [mx, my, a[0], a[1], a[2], a[3], 0.0],
+                            len: 6,
+                        },
+                        false,
+                    ));
                     ctl = Some((b'C', a[0], a[1]));
                     x = a[2];
                     y = a[3];
                 } else {
-                    out.push(SvgCmd {
-                        c: b'Q',
-                        a: [mx, my, a[0], a[1], 0.0, 0.0, 0.0],
-                        len: 4,
-                    });
+                    out.push((
+                        SvgCmd {
+                            c: b'Q',
+                            a: [mx, my, a[0], a[1], 0.0, 0.0, 0.0],
+                            len: 4,
+                        },
+                        false,
+                    ));
                     ctl = Some((b'Q', mx, my));
                     x = a[0];
                     y = a[1];
                 }
             }
+            b'A' => {
+                if x == a[5] && y == a[6] {
+                    ctl = None;
+                } else if a[0] == 0.0 || a[1] == 0.0 {
+                    out.push((
+                        SvgCmd {
+                            c: b'L',
+                            a: [a[5], a[6], 0.0, 0.0, 0.0, 0.0, 0.0],
+                            len: 2,
+                        },
+                        false,
+                    ));
+                    x = a[5];
+                    y = a[6];
+                    ctl = None;
+                } else {
+                    a[0] = a[0].abs();
+                    a[1] = a[1].abs();
+                    out.push((SvgCmd { c: b'A', a, len: 7 }, false));
+                    x = a[5];
+                    y = a[6];
+                    ctl = None;
+                }
+            }
             _ => {
-                out.push(SvgCmd {
-                    c: upper,
-                    a,
-                    len: arity as u8,
-                });
+                out.push((
+                    SvgCmd {
+                        c: upper,
+                        a,
+                        len: arity as u8,
+                    },
+                    explicit_upper_m,
+                ));
                 if arity >= 2 {
                     x = a[arity - 2];
                     y = a[arity - 1];
@@ -324,18 +443,112 @@ pub(crate) fn parse_path(d: &str) -> Vec<SvgCmd> {
             }
         }
     }
-    out
+    (out, complete && pending.is_none())
+}
+
+/// Direct port of `ends.mjs::parse`: normalizes SVG path data into absolute `M L C Q A Z` commands.
+pub(crate) fn parse_path(d: &str) -> Vec<SvgCmd> {
+    parse_path_inner(d, false)
+        .0
+        .into_iter()
+        .map(|(cmd, _)| cmd)
+        .collect()
 }
 
 pub(crate) fn write_cmds(cmds: &[SvgCmd]) -> String {
-    let mut out = String::with_capacity(cmds.len() * 16);
-    for cmd in cmds {
+    write_cmds_with_precision(cmds, false)
+}
+
+pub(crate) fn write_cmds_with_precision(cmds: &[SvgCmd], force_exact: bool) -> String {
+    use crate::svg_path::sanitize_svg_coord;
+
+    let mut filtered = Vec::with_capacity(cmds.len());
+    let mut any_arc_seen = false;
+    let mut cur_x = 0.0_f64;
+    let mut cur_y = 0.0_f64;
+    let mut start_x = 0.0_f64;
+    let mut start_y = 0.0_f64;
+    for &raw_cmd in cmds {
+        let mut cmd = raw_cmd;
+        for slot in cmd.a.iter_mut().take(cmd.len as usize) {
+            *slot = sanitize_svg_coord(*slot);
+        }
+        let a = cmd.args();
+        match cmd.c {
+            b'M' => {
+                cur_x = a[0];
+                cur_y = a[1];
+                start_x = cur_x;
+                start_y = cur_y;
+                filtered.push(cmd);
+            }
+            b'L' => {
+                cur_x = a[0];
+                cur_y = a[1];
+                filtered.push(cmd);
+            }
+            b'Q' => {
+                cur_x = a[2];
+                cur_y = a[3];
+                filtered.push(cmd);
+            }
+            b'C' => {
+                cur_x = a[4];
+                cur_y = a[5];
+                filtered.push(cmd);
+            }
+            b'A' => {
+                any_arc_seen = true;
+                match crate::svg_path::kurbo_arc_step(
+                    cur_x,
+                    cur_y,
+                    a[0],
+                    a[1],
+                    a[2],
+                    a[3] != 0.0,
+                    a[4] != 0.0,
+                    a[5],
+                    a[6],
+                ) {
+                    crate::svg_path::KurboArcStep::OmitUnderflow => continue,
+                    crate::svg_path::KurboArcStep::DegradeToLine => {
+                        cur_x = a[5];
+                        cur_y = a[6];
+                        filtered.push(SvgCmd {
+                            c: b'L',
+                            a: [a[5], a[6], 0.0, 0.0, 0.0, 0.0, 0.0],
+                            len: 2,
+                        });
+                    }
+                    crate::svg_path::KurboArcStep::KeepNoAdvance => filtered.push(cmd),
+                    crate::svg_path::KurboArcStep::KeepAdvance(end) => {
+                        cur_x = end[0];
+                        cur_y = end[1];
+                        filtered.push(cmd);
+                    }
+                }
+            }
+            b'Z' => {
+                cur_x = start_x;
+                cur_y = start_y;
+                filtered.push(cmd);
+            }
+            _ => filtered.push(cmd),
+        }
+    }
+    let exact_coords = force_exact || any_arc_seen;
+    let mut out = String::with_capacity(filtered.len() * 16);
+    for cmd in &filtered {
         out.push(cmd.c as char);
         for (i, &v) in cmd.args().iter().enumerate() {
             if i > 0 {
                 out.push(' ');
             }
-            push_num(&mut out, v);
+            if exact_coords {
+                push_exact_num(&mut out, v);
+            } else {
+                push_num(&mut out, v);
+            }
         }
     }
     out
@@ -343,6 +556,8 @@ pub(crate) fn write_cmds(cmds: &[SvgCmd]) -> String {
 
 #[derive(Clone, Copy, Debug)]
 struct EllipseFrame {
+    mid_x: f64,
+    mid_y: f64,
     rx: f64,
     ry: f64,
     cos: f64,
@@ -360,45 +575,83 @@ pub(crate) struct ArcCentre {
 }
 
 pub(crate) fn arc_centre(x1: f64, y1: f64, a: &[f64]) -> ArcCentre {
-    let (rx, ry, turn, large, sweep, x2, y2) = (a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
-    if (rx - ry).abs() > 1e-6 && rx.abs() > 1e-9 && ry.abs() > 1e-9 {
+    let (mut rx, mut ry, turn, large, sweep, x2, y2) =
+        (a[0].abs(), a[1].abs(), a[2], a[3], a[4], a[5], a[6]);
+    if rx != ry && rx > 0.0 && ry > 0.0 {
         let f = (turn * PI) / 180.0;
         let (sin, cos) = f.sin_cos();
-        let into = |x: f64, y: f64| [(x * cos + y * sin) / rx, (y * cos - x * sin) / ry];
-        let p1 = into(x1, y1);
-        let p2 = into(x2, y2);
-        let mut inner = arc_centre(p1[0], p1[1], &[1.0, 1.0, 0.0, large, sweep, p2[0], p2[1]]);
-        inner.ellipse = Some(EllipseFrame { rx, ry, cos, sin });
-        return inner;
+        let mid_x = (x1 + x2) * 0.5;
+        let mid_y = (y1 + y2) * 0.5;
+        let dx2 = (x1 - x2) * 0.5;
+        let dy2 = (y1 - y2) * 0.5;
+        let x1p = cos * dx2 + sin * dy2;
+        let y1p = -sin * dx2 + cos * dy2;
+        let s = rx.max(ry);
+        let ax = rx / s;
+        let ay = ry / s;
+        let need_s = (x1p / ax).hypot(y1p / ay);
+        if need_s.is_finite() && need_s > s {
+            rx = need_s * ax;
+            ry = need_s * ay;
+        }
+        let u1x = x1p / rx;
+        let u1y = y1p / ry;
+        if need_s.is_finite()
+            && rx.is_finite()
+            && ry.is_finite()
+            && u1x.is_finite()
+            && u1y.is_finite()
+        {
+            let mut inner = arc_centre(u1x, u1y, &[1.0, 1.0, 0.0, large, sweep, -u1x, -u1y]);
+            inner.ellipse = Some(EllipseFrame {
+                mid_x,
+                mid_y,
+                rx,
+                ry,
+                cos,
+                sin,
+            });
+            return inner;
+        }
+        return ArcCentre {
+            cx: f64::NAN,
+            cy: f64::NAN,
+            r: f64::NAN,
+            t1: 0.0,
+            dt: 0.0,
+            ellipse: None,
+        };
     }
     let mx = (x1 - x2) * 0.5;
     let my = (y1 - y2) * 0.5;
-    let d2 = mx * mx + my * my;
-    let mut r = rx.abs();
-    if d2 > r * r {
-        r = d2.sqrt();
+    let d = mx.hypot(my);
+    let mut r = rx;
+    if d > r {
+        r = d;
     }
-    let ratio = if d2 > 1e-15 {
-        ((r * r) / d2 - 1.0).max(0.0).sqrt()
-    } else {
-        0.0
-    };
     let sign = if (large != 0.0) == (sweep != 0.0) {
         -1.0
     } else {
         1.0
     };
-    let f = ratio * sign;
-    let cx = (x1 + x2) * 0.5 + f * my;
-    let cy = (y1 + y2) * 0.5 - f * mx;
-    let t1 = (y1 - cy).atan2(x1 - cx);
-    let mut dt = (y2 - cy).atan2(x2 - cx) - t1;
-    if sweep != 0.0 && dt < 0.0 {
-        dt += TAU;
-    }
-    if sweep == 0.0 && dt > 0.0 {
-        dt -= TAU;
-    }
+    let (cx, cy, t1, dt) = if d > 0.0 {
+        let ux = mx / d;
+        let uy = my / d;
+        let h_perp = ((r - d) * (r + d)).max(0.0).sqrt();
+        let cx = (x1 + x2) * 0.5 + sign * h_perp * uy;
+        let cy = (y1 + y2) * 0.5 - sign * h_perp * ux;
+        let t1 = (my + sign * h_perp * ux).atan2(mx - sign * h_perp * uy);
+        let half_angle = (d / r).min(1.0).asin();
+        let mag = if large != 0.0 {
+            TAU - 2.0 * half_angle
+        } else {
+            2.0 * half_angle
+        };
+        let dt = if sweep != 0.0 { mag } else { -mag };
+        (cx, cy, t1, dt)
+    } else {
+        ((x1 + x2) * 0.5, (y1 + y2) * 0.5, 0.0, 0.0)
+    };
     ArcCentre {
         cx,
         cy,
@@ -414,12 +667,128 @@ pub(crate) fn arc_at(e: &ArcCentre, t: f64) -> [f64; 2] {
     let y = e.cy + e.r * t.sin();
     if let Some(el) = e.ellipse {
         [
-            x * el.rx * el.cos - y * el.ry * el.sin,
-            x * el.rx * el.sin + y * el.ry * el.cos,
+            el.mid_x + x * el.rx * el.cos - y * el.ry * el.sin,
+            el.mid_y + x * el.rx * el.sin + y * el.ry * el.cos,
         ]
     } else {
         [x, y]
     }
+}
+
+fn push_arc_samples(pts: &mut Vec<[f64; 2]>, x: f64, y: f64, a: &[f64]) {
+    let (x2, y2) = (a[5], a[6]);
+    if x == x2 && y == y2 {
+        return;
+    }
+    if a[0] == 0.0 || a[1] == 0.0 {
+        pts.push([x2, y2]);
+        return;
+    }
+    let e = arc_centre(x, y, a);
+    for k in 1..24 {
+        pts.push(arc_at(&e, e.t1 + e.dt * (k as f64 / 24.0)));
+    }
+    if e.r.is_finite() {
+        pts.push([x2, y2]);
+    } else {
+        pts.push([f64::NAN, f64::NAN]);
+    }
+}
+
+/// Flattens `d` into polylines together with uppercase-`M` group ranges (matching
+/// `split_subpaths(d)` grouping so relative `m` subpaths stay in the preceding `M` group).
+/// Returns `None` if `d` cannot be parsed completely (truncated arguments, invalid arc flags, or
+/// unknown commands), ensuring callers never validate only a parsed prefix.
+pub(crate) fn flatten_grouped_strict(
+    d: &str,
+) -> Option<(Vec<Vec<[f64; 2]>>, Vec<std::ops::Range<usize>>)> {
+    let (cmds, complete) = parse_path_inner(d, true);
+    if !complete {
+        return None;
+    }
+    let mut pts = Vec::<[f64; 2]>::new();
+    let mut polys = Vec::<Vec<[f64; 2]>>::new();
+    let mut m_groups = Vec::<std::ops::Range<usize>>::new();
+    let mut group_start = 0usize;
+    let mut x = 0.0_f64;
+    let mut y = 0.0_f64;
+    let mut x0 = 0.0_f64;
+    let mut y0 = 0.0_f64;
+    let push_poly = |pts: &mut Vec<[f64; 2]>, polys: &mut Vec<Vec<[f64; 2]>>| {
+        if pts.len() > 1 {
+            polys.push(std::mem::take(pts));
+        } else {
+            pts.clear();
+        }
+    };
+    for (cmd, starts_m_group) in cmds {
+        let a = cmd.args();
+        match cmd.c {
+            b'M' => {
+                push_poly(&mut pts, &mut polys);
+                if starts_m_group && polys.len() > group_start {
+                    m_groups.push(group_start..polys.len());
+                    group_start = polys.len();
+                }
+                x = a[0];
+                y = a[1];
+                x0 = x;
+                y0 = y;
+                pts.push([x, y]);
+            }
+            b'L' => {
+                x = a[0];
+                y = a[1];
+                pts.push([x, y]);
+            }
+            b'Z' => {
+                pts.push([x0, y0]);
+                x = x0;
+                y = y0;
+            }
+            b'C' => {
+                for k in 1..=24 {
+                    let t = k as f64 / 24.0;
+                    let u = 1.0 - t;
+                    pts.push([
+                        u * u * u * x
+                            + 3.0 * u * u * t * a[0]
+                            + 3.0 * u * t * t * a[2]
+                            + t * t * t * a[4],
+                        u * u * u * y
+                            + 3.0 * u * u * t * a[1]
+                            + 3.0 * u * t * t * a[3]
+                            + t * t * t * a[5],
+                    ]);
+                }
+                x = a[4];
+                y = a[5];
+            }
+            b'Q' => {
+                for k in 1..=24 {
+                    let t = k as f64 / 24.0;
+                    let u = 1.0 - t;
+                    pts.push([
+                        u * u * x + 2.0 * u * t * a[0] + t * t * a[2],
+                        u * u * y + 2.0 * u * t * a[1] + t * t * a[3],
+                    ]);
+                }
+                x = a[2];
+                y = a[3];
+            }
+            b'A' => {
+                push_arc_samples(&mut pts, x, y, a);
+                x = a[5];
+                y = a[6];
+            }
+            _ => {}
+        }
+    }
+    push_poly(&mut pts, &mut polys);
+    if polys.len() > group_start {
+        m_groups.push(group_start..polys.len());
+    }
+    Some((polys, m_groups))
 }
 
 /// Direct port of `ends.mjs::flatten`.
@@ -489,10 +858,7 @@ pub(crate) fn flatten(d: &str) -> Vec<Vec<[f64; 2]>> {
                 y = a[3];
             }
             b'A' => {
-                let e = arc_centre(x, y, a);
-                for k in 1..=24 {
-                    pts.push(arc_at(&e, e.t1 + e.dt * (k as f64 / 24.0)));
-                }
+                push_arc_samples(&mut pts, x, y, a);
                 x = a[5];
                 y = a[6];
             }
@@ -503,39 +869,493 @@ pub(crate) fn flatten(d: &str) -> Vec<Vec<[f64; 2]>> {
     polys
 }
 
-/// Direct port of `ends.mjs::awayFrom`.
+/// Direct port of `ends.mjs::awayFrom` with exact base-10 threshold evaluation
+/// at the `1e-4` segment-length and `1e-3` tangent-candidate boundaries so
+/// equivalent relative and absolute SVG commands never diverge by 1 ULP.
 pub(crate) fn away_from(d: &str) -> Option<[[f64; 2]; 2]> {
+    away_from_with_start_dec(d, None)
+}
+
+pub(crate) fn away_from_with_start_dec(
+    d: &str,
+    start_dec: Option<(&DecVal, &DecVal)>,
+) -> Option<[[f64; 2]; 2]> {
     struct Seg {
         cmd: SvgCmd,
         from: [f64; 2],
         to: [f64; 2],
+        pts_dec: [[DecVal; 2]; 4],
+        pts_len: usize,
     }
-    let mut segs = Vec::<Seg>::new();
+    let (mut toks, _) = lex_svg_inner(d);
+    toks.retain(|t| !matches!(t, RawTok::Comma));
+    let mut first_seg: Option<Seg> = None;
+    let mut last_seg: Option<Seg> = None;
+    let mut i = 0usize;
+    let mut pending: Option<&str> = None;
     let mut x = 0.0_f64;
     let mut y = 0.0_f64;
-    for cmd in parse_path(d) {
-        if cmd.c == b'M' {
-            x = cmd.a[0];
-            y = cmd.a[1];
-            continue;
+    let mut x0 = 0.0_f64;
+    let mut y0 = 0.0_f64;
+    let mut dec_x = AxisCoord::default();
+    let mut dec_y = AxisCoord::default();
+    let mut used_start_dec = false;
+    let mut c = 0u8;
+    let mut ctl: Option<(u8, f64, f64)> = None;
+    let mut ctl_dec: Option<(u8, [DecVal; 2])> = None;
+
+    let mut push_seg =
+        |cmd: SvgCmd, from: [f64; 2], to: [f64; 2], pts_dec: [[DecVal; 2]; 4], pts_len: usize| {
+            let ddx = pts_dec[pts_len - 1][0].diff(&pts_dec[0][0]);
+            let ddy = pts_dec[pts_len - 1][1].diff(&pts_dec[0][1]);
+            if dist_gt_exact_pow10(
+                to[0] - from[0],
+                to[1] - from[1],
+                Some(&ddx),
+                Some(&ddy),
+                100_000,
+                1e-4,
+            ) {
+                let seg = Seg {
+                    cmd,
+                    from,
+                    to,
+                    pts_dec,
+                    pts_len,
+                };
+                if first_seg.is_none() {
+                    first_seg = Some(seg);
+                } else {
+                    last_seg = Some(seg);
+                }
+            }
+        };
+
+    while i < toks.len() || pending.is_some() {
+        if pending.is_none()
+            && let RawTok::Cmd(ch) = toks[i]
+        {
+            c = ch;
+            i += 1;
         }
-        if cmd.c == b'Z' {
-            continue;
+        if c == 0 {
+            break;
         }
-        let to = cmd.end_xy();
-        if (to[0] - x).hypot(to[1] - y) > 1e-4 {
-            segs.push(Seg {
-                cmd,
-                from: [x, y],
-                to,
-            });
+        let upper = c.to_ascii_uppercase();
+        let rel = c != upper;
+        let Some(arity) = cmd_arity(upper) else {
+            break;
+        };
+        if arity == 0 && pending.is_some() {
+            break;
         }
-        x = to[0];
-        y = to[1];
+        let mut a_raw = [0.0_f64; 7];
+        let mut a_toks = [""; 7];
+        let mut valid_args = true;
+        for slot_idx in 0..arity {
+            let s = if let Some(rest) = pending.take() {
+                rest
+            } else if i < toks.len() {
+                match toks[i] {
+                    RawTok::Num(num_s) => {
+                        i += 1;
+                        num_s
+                    }
+                    RawTok::Cmd(_) | RawTok::Comma => {
+                        valid_args = false;
+                        break;
+                    }
+                }
+            } else {
+                valid_args = false;
+                break;
+            };
+            if upper == b'A' && (slot_idx == 3 || slot_idx == 4) {
+                let bytes = s.as_bytes();
+                if bytes.is_empty() || !matches!(bytes[0], b'0' | b'1') {
+                    valid_args = false;
+                    break;
+                }
+                a_raw[slot_idx] = if bytes[0] == b'1' { 1.0 } else { 0.0 };
+                a_toks[slot_idx] = &s[..1];
+                if bytes.len() > 1 {
+                    pending = Some(&s[1..]);
+                }
+            } else if let Ok(v) = s.parse::<f64>() {
+                a_raw[slot_idx] = v;
+                a_toks[slot_idx] = s;
+            } else {
+                valid_args = false;
+                break;
+            }
+        }
+        if !valid_args {
+            break;
+        }
+        let mut a = a_raw;
+        if rel {
+            match upper {
+                b'H' => a[0] += x,
+                b'V' => a[0] += y,
+                b'A' => {
+                    a[5] += x;
+                    a[6] += y;
+                }
+                _ => {
+                    for k in (0..arity).step_by(2) {
+                        a[k] += x;
+                        a[k + 1] += y;
+                    }
+                }
+            }
+        }
+        let prev_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+        let from = [x, y];
+        match upper {
+            b'M' => {
+                if !used_start_dec && let Some((sx, sy)) = start_dec {
+                    dec_x.move_dec(sx.clone());
+                    dec_y.move_dec(sy.clone());
+                } else if rel {
+                    dec_x.move_rel(a_toks[0], a_raw[0]);
+                    dec_y.move_rel(a_toks[1], a_raw[1]);
+                } else {
+                    dec_x.move_abs(a_toks[0], a_raw[0]);
+                    dec_y.move_abs(a_toks[1], a_raw[1]);
+                }
+                used_start_dec = true;
+                x = a[0];
+                y = a[1];
+                x0 = x;
+                y0 = y;
+                ctl = None;
+                ctl_dec = None;
+                c = if rel { b'l' } else { b'L' };
+            }
+            b'Z' => {
+                x = x0;
+                y = y0;
+                dec_x.close_subpath();
+                dec_y.close_subpath();
+                ctl = None;
+                ctl_dec = None;
+                if i < toks.len() && matches!(toks[i], RawTok::Num(_)) {
+                    break;
+                }
+            }
+            b'H' => {
+                if rel {
+                    dec_x.push_rel(a_toks[0], a_raw[0]);
+                } else {
+                    dec_x.set_abs(a_toks[0], a_raw[0]);
+                }
+                let to = [a[0], y];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                let cmd = SvgCmd {
+                    c: b'L',
+                    a: [to[0], to[1], 0.0, 0.0, 0.0, 0.0, 0.0],
+                    len: 2,
+                };
+                push_seg(
+                    cmd,
+                    from,
+                    to,
+                    [
+                        prev_dec,
+                        end_dec,
+                        [DecVal::Zero, DecVal::Zero],
+                        [DecVal::Zero, DecVal::Zero],
+                    ],
+                    2,
+                );
+                x = to[0];
+                ctl = None;
+                ctl_dec = None;
+            }
+            b'V' => {
+                if rel {
+                    dec_y.push_rel(a_toks[0], a_raw[0]);
+                } else {
+                    dec_y.set_abs(a_toks[0], a_raw[0]);
+                }
+                let to = [x, a[0]];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                let cmd = SvgCmd {
+                    c: b'L',
+                    a: [to[0], to[1], 0.0, 0.0, 0.0, 0.0, 0.0],
+                    len: 2,
+                };
+                push_seg(
+                    cmd,
+                    from,
+                    to,
+                    [
+                        prev_dec,
+                        end_dec,
+                        [DecVal::Zero, DecVal::Zero],
+                        [DecVal::Zero, DecVal::Zero],
+                    ],
+                    2,
+                );
+                y = to[1];
+                ctl = None;
+                ctl_dec = None;
+            }
+            b'L' => {
+                if rel {
+                    dec_x.push_rel(a_toks[0], a_raw[0]);
+                    dec_y.push_rel(a_toks[1], a_raw[1]);
+                } else {
+                    dec_x.set_abs(a_toks[0], a_raw[0]);
+                    dec_y.set_abs(a_toks[1], a_raw[1]);
+                }
+                let to = [a[0], a[1]];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                let cmd = SvgCmd {
+                    c: b'L',
+                    a: [to[0], to[1], 0.0, 0.0, 0.0, 0.0, 0.0],
+                    len: 2,
+                };
+                push_seg(
+                    cmd,
+                    from,
+                    to,
+                    [
+                        prev_dec,
+                        end_dec,
+                        [DecVal::Zero, DecVal::Zero],
+                        [DecVal::Zero, DecVal::Zero],
+                    ],
+                    2,
+                );
+                x = to[0];
+                y = to[1];
+                ctl = None;
+                ctl_dec = None;
+            }
+            b'C' => {
+                let cp1_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[0], a_raw[0]),
+                        prev_dec[1].add_rel_token(a_toks[1], a_raw[1]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[0], a_raw[0]),
+                        DecVal::from_token(a_toks[1], a_raw[1]),
+                    ]
+                };
+                let cp2_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[2], a_raw[2]),
+                        prev_dec[1].add_rel_token(a_toks[3], a_raw[3]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[2], a_raw[2]),
+                        DecVal::from_token(a_toks[3], a_raw[3]),
+                    ]
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[4], a_raw[4]);
+                    dec_y.push_rel(a_toks[5], a_raw[5]);
+                } else {
+                    dec_x.set_abs(a_toks[4], a_raw[4]);
+                    dec_y.set_abs(a_toks[5], a_raw[5]);
+                }
+                let to = [a[4], a[5]];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                let cmd = SvgCmd {
+                    c: b'C',
+                    a: [a[0], a[1], a[2], a[3], a[4], a[5], 0.0],
+                    len: 6,
+                };
+                push_seg(
+                    cmd,
+                    from,
+                    to,
+                    [prev_dec, cp1_dec, cp2_dec.clone(), end_dec],
+                    4,
+                );
+                x = to[0];
+                y = to[1];
+                ctl = Some((b'C', a[2], a[3]));
+                ctl_dec = Some((b'C', cp2_dec));
+            }
+            b'S' => {
+                let (mx, my) = match ctl {
+                    Some((b'C', cx, cy)) => (2.0 * x - cx, 2.0 * y - cy),
+                    _ => (x, y),
+                };
+                let cp1_dec = match &ctl_dec {
+                    Some((b'C', p)) => [prev_dec[0].reflect(&p[0]), prev_dec[1].reflect(&p[1])],
+                    _ => prev_dec.clone(),
+                };
+                let cp2_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[0], a_raw[0]),
+                        prev_dec[1].add_rel_token(a_toks[1], a_raw[1]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[0], a_raw[0]),
+                        DecVal::from_token(a_toks[1], a_raw[1]),
+                    ]
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[2], a_raw[2]);
+                    dec_y.push_rel(a_toks[3], a_raw[3]);
+                } else {
+                    dec_x.set_abs(a_toks[2], a_raw[2]);
+                    dec_y.set_abs(a_toks[3], a_raw[3]);
+                }
+                let to = [a[2], a[3]];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                let cmd = SvgCmd {
+                    c: b'C',
+                    a: [mx, my, a[0], a[1], a[2], a[3], 0.0],
+                    len: 6,
+                };
+                push_seg(
+                    cmd,
+                    from,
+                    to,
+                    [prev_dec, cp1_dec, cp2_dec.clone(), end_dec],
+                    4,
+                );
+                x = to[0];
+                y = to[1];
+                ctl = Some((b'C', a[0], a[1]));
+                ctl_dec = Some((b'C', cp2_dec));
+            }
+            b'Q' => {
+                let cp1_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[0], a_raw[0]),
+                        prev_dec[1].add_rel_token(a_toks[1], a_raw[1]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[0], a_raw[0]),
+                        DecVal::from_token(a_toks[1], a_raw[1]),
+                    ]
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[2], a_raw[2]);
+                    dec_y.push_rel(a_toks[3], a_raw[3]);
+                } else {
+                    dec_x.set_abs(a_toks[2], a_raw[2]);
+                    dec_y.set_abs(a_toks[3], a_raw[3]);
+                }
+                let to = [a[2], a[3]];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                let cmd = SvgCmd {
+                    c: b'Q',
+                    a: [a[0], a[1], a[2], a[3], 0.0, 0.0, 0.0],
+                    len: 4,
+                };
+                push_seg(
+                    cmd,
+                    from,
+                    to,
+                    [
+                        prev_dec,
+                        cp1_dec.clone(),
+                        end_dec,
+                        [DecVal::Zero, DecVal::Zero],
+                    ],
+                    3,
+                );
+                x = to[0];
+                y = to[1];
+                ctl = Some((b'Q', a[0], a[1]));
+                ctl_dec = Some((b'Q', cp1_dec));
+            }
+            b'T' => {
+                let (mx, my) = match ctl {
+                    Some((b'Q', cx, cy)) => (2.0 * x - cx, 2.0 * y - cy),
+                    _ => (x, y),
+                };
+                let cp1_dec = match &ctl_dec {
+                    Some((b'Q', p)) => [prev_dec[0].reflect(&p[0]), prev_dec[1].reflect(&p[1])],
+                    _ => prev_dec.clone(),
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[0], a_raw[0]);
+                    dec_y.push_rel(a_toks[1], a_raw[1]);
+                } else {
+                    dec_x.set_abs(a_toks[0], a_raw[0]);
+                    dec_y.set_abs(a_toks[1], a_raw[1]);
+                }
+                let to = [a[0], a[1]];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                let cmd = SvgCmd {
+                    c: b'Q',
+                    a: [mx, my, a[0], a[1], 0.0, 0.0, 0.0],
+                    len: 4,
+                };
+                push_seg(
+                    cmd,
+                    from,
+                    to,
+                    [
+                        prev_dec,
+                        cp1_dec.clone(),
+                        end_dec,
+                        [DecVal::Zero, DecVal::Zero],
+                    ],
+                    3,
+                );
+                x = to[0];
+                y = to[1];
+                ctl = Some((b'Q', mx, my));
+                ctl_dec = Some((b'Q', cp1_dec));
+            }
+            b'A' => {
+                ctl = None;
+                ctl_dec = None;
+                if rel {
+                    dec_x.push_rel(a_toks[5], a_raw[5]);
+                    dec_y.push_rel(a_toks[6], a_raw[6]);
+                } else {
+                    dec_x.set_abs(a_toks[5], a_raw[5]);
+                    dec_y.set_abs(a_toks[6], a_raw[6]);
+                }
+                if x != a[5] || y != a[6] {
+                    let to = [a[5], a[6]];
+                    let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                    let cmd = if a[0] == 0.0 || a[1] == 0.0 {
+                        SvgCmd {
+                            c: b'L',
+                            a: [to[0], to[1], 0.0, 0.0, 0.0, 0.0, 0.0],
+                            len: 2,
+                        }
+                    } else {
+                        a[0] = a[0].abs();
+                        a[1] = a[1].abs();
+                        SvgCmd { c: b'A', a, len: 7 }
+                    };
+                    push_seg(
+                        cmd,
+                        from,
+                        to,
+                        [
+                            prev_dec,
+                            end_dec,
+                            [DecVal::Zero, DecVal::Zero],
+                            [DecVal::Zero, DecVal::Zero],
+                        ],
+                        2,
+                    );
+                    x = to[0];
+                    y = to[1];
+                }
+            }
+            _ => {}
+        }
     }
-    if segs.is_empty() {
-        return None;
-    }
+    let first = first_seg.as_ref()?;
+    let last = last_seg.as_ref().unwrap_or(first);
     let side = |s: &Seg, last: bool| -> Option<[f64; 2]> {
         let p = if last { s.to } else { s.from };
         let q = if s.cmd.c == b'A' {
@@ -543,16 +1363,34 @@ pub(crate) fn away_from(d: &str) -> Option<[[f64; 2]; 2]> {
             arc_at(&e, e.t1 + e.dt * if last { 0.999 } else { 0.001 })
         } else {
             let a = s.cmd.args();
-            let mut pts = Vec::with_capacity(1 + a.len() / 2);
-            pts.push(s.from);
-            for i in (0..a.len()).step_by(2) {
-                pts.push([a[i], a[i + 1]]);
+            let mut pts = [[0.0_f64; 2]; 4];
+            pts[0] = s.from;
+            let mut n = 1usize;
+            for k in (0..a.len()).step_by(2) {
+                pts[n] = [a[k], a[k + 1]];
+                n += 1;
             }
-            if last {
-                pts.reverse();
+            debug_assert_eq!(n, s.pts_len);
+            let end_i = if last { n - 1 } else { 0 };
+            let mut found = None;
+            for step in 1..n {
+                let idx = if last { n - 1 - step } else { step };
+                let cand = pts[idx];
+                let ddx = s.pts_dec[idx][0].diff(&s.pts_dec[end_i][0]);
+                let ddy = s.pts_dec[idx][1].diff(&s.pts_dec[end_i][1]);
+                if dist_gt_exact_pow10(
+                    cand[0] - p[0],
+                    cand[1] - p[1],
+                    Some(&ddx),
+                    Some(&ddy),
+                    1_000_000,
+                    1e-3,
+                ) {
+                    found = Some(cand);
+                    break;
+                }
             }
-            pts.into_iter()
-                .find(|q| (q[0] - p[0]).hypot(q[1] - p[1]) > 1e-3)?
+            found?
         };
         let k = (p[0] - q[0]).hypot(p[1] - q[1]);
         if k > 1e-12 {
@@ -561,7 +1399,667 @@ pub(crate) fn away_from(d: &str) -> Option<[[f64; 2]; 2]> {
             None
         }
     };
-    Some([side(&segs[0], false)?, side(segs.last()?, true)?])
+    Some([side(first, false)?, side(last, true)?])
+}
+
+/// Checks whether a subpath stays within `<= 1e-3` of its start point using
+/// exact base-10 distances (matching `away_from_with_start_dec`), plus
+/// flattened curve samples whenever the subpath contains a curved arc.
+pub(crate) fn is_dot_subpath_with_start_dec(
+    d: &str,
+    start_dec: Option<(&crate::svg_path::DecVal, &crate::svg_path::DecVal)>,
+    pts: &[[f64; 2]],
+) -> bool {
+    use crate::svg_path::{AxisCoord, DecVal, dist_gt_exact_pow10};
+
+    let Some(&first_pt) = pts.first() else {
+        return false;
+    };
+    let toks = lex_svg(d);
+    let mut i = 0usize;
+    let mut pending: Option<&str> = None;
+    let mut x = 0.0_f64;
+    let mut y = 0.0_f64;
+    let mut x0 = 0.0_f64;
+    let mut y0 = 0.0_f64;
+    let mut c = 0u8;
+    let mut ctl: Option<(u8, f64, f64)> = None;
+    let mut ctl_dec: Option<(u8, [DecVal; 2])> = None;
+    let mut dec_x = AxisCoord::default();
+    let mut dec_y = AxisCoord::default();
+    let mut used_start_dec = false;
+    let mut origin: Option<([f64; 2], [DecVal; 2])> = None;
+
+    let exceeds = |pt: [f64; 2], pt_dec: &[DecVal; 2], orig: &([f64; 2], [DecVal; 2])| -> bool {
+        let ddx = pt_dec[0].diff(&orig.1[0]);
+        let ddy = pt_dec[1].diff(&orig.1[1]);
+        dist_gt_exact_pow10(
+            pt[0] - orig.0[0],
+            pt[1] - orig.0[1],
+            Some(&ddx),
+            Some(&ddy),
+            1_000_000,
+            1e-3,
+        )
+    };
+
+    while i < toks.len() || pending.is_some() {
+        if pending.is_none()
+            && let RawTok::Cmd(ch) = toks[i]
+        {
+            c = ch;
+            i += 1;
+        }
+        if c == 0 {
+            break;
+        }
+        let upper = c.to_ascii_uppercase();
+        let rel = c != upper;
+        let Some(arity) = cmd_arity(upper) else {
+            break;
+        };
+        if arity == 0 && pending.is_some() {
+            break;
+        }
+        let mut a_raw = [0.0_f64; 7];
+        let mut a_toks = [""; 7];
+        let mut valid_args = true;
+        for slot_idx in 0..arity {
+            let s = if let Some(rest) = pending.take() {
+                rest
+            } else if i < toks.len() {
+                match toks[i] {
+                    RawTok::Num(num_s) => {
+                        i += 1;
+                        num_s
+                    }
+                    RawTok::Cmd(_) | RawTok::Comma => {
+                        valid_args = false;
+                        break;
+                    }
+                }
+            } else {
+                valid_args = false;
+                break;
+            };
+            if upper == b'A' && (slot_idx == 3 || slot_idx == 4) {
+                let bytes = s.as_bytes();
+                if bytes.is_empty() || !matches!(bytes[0], b'0' | b'1') {
+                    valid_args = false;
+                    break;
+                }
+                a_raw[slot_idx] = if bytes[0] == b'1' { 1.0 } else { 0.0 };
+                a_toks[slot_idx] = &s[..1];
+                if bytes.len() > 1 {
+                    pending = Some(&s[1..]);
+                }
+            } else if let Ok(v) = s.parse::<f64>() {
+                a_raw[slot_idx] = v;
+                a_toks[slot_idx] = s;
+            } else {
+                valid_args = false;
+                break;
+            }
+        }
+        if !valid_args {
+            break;
+        }
+        let mut a = a_raw;
+        if rel {
+            match upper {
+                b'H' => a[0] += x,
+                b'V' => a[0] += y,
+                b'A' => {
+                    a[5] += x;
+                    a[6] += y;
+                }
+                _ => {
+                    for k in (0..arity).step_by(2) {
+                        a[k] += x;
+                        a[k + 1] += y;
+                    }
+                }
+            }
+        }
+        let prev_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+        match upper {
+            b'M' => {
+                if !used_start_dec && let Some((sx, sy)) = start_dec {
+                    dec_x.move_dec(sx.clone());
+                    dec_y.move_dec(sy.clone());
+                } else if rel {
+                    dec_x.move_rel(a_toks[0], a_raw[0]);
+                    dec_y.move_rel(a_toks[1], a_raw[1]);
+                } else {
+                    dec_x.move_abs(a_toks[0], a_raw[0]);
+                    dec_y.move_abs(a_toks[1], a_raw[1]);
+                }
+                used_start_dec = true;
+                x = a[0];
+                y = a[1];
+                x0 = x;
+                y0 = y;
+                let cur_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref() {
+                    if exceeds([x, y], &cur_dec, orig) {
+                        return false;
+                    }
+                } else {
+                    origin = Some(([x, y], cur_dec));
+                }
+                ctl = None;
+                ctl_dec = None;
+                c = if rel { b'l' } else { b'L' };
+            }
+            b'Z' => {
+                x = x0;
+                y = y0;
+                dec_x.close_subpath();
+                dec_y.close_subpath();
+                ctl = None;
+                ctl_dec = None;
+                if i < toks.len() && matches!(toks[i], RawTok::Num(_)) {
+                    break;
+                }
+            }
+            b'H' => {
+                if rel {
+                    dec_x.push_rel(a_toks[0], a_raw[0]);
+                } else {
+                    dec_x.set_abs(a_toks[0], a_raw[0]);
+                }
+                x = a[0];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref()
+                    && exceeds([x, y], &end_dec, orig)
+                {
+                    return false;
+                }
+                ctl = None;
+                ctl_dec = None;
+            }
+            b'V' => {
+                if rel {
+                    dec_y.push_rel(a_toks[0], a_raw[0]);
+                } else {
+                    dec_y.set_abs(a_toks[0], a_raw[0]);
+                }
+                y = a[0];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref()
+                    && exceeds([x, y], &end_dec, orig)
+                {
+                    return false;
+                }
+                ctl = None;
+                ctl_dec = None;
+            }
+            b'L' => {
+                if rel {
+                    dec_x.push_rel(a_toks[0], a_raw[0]);
+                    dec_y.push_rel(a_toks[1], a_raw[1]);
+                } else {
+                    dec_x.set_abs(a_toks[0], a_raw[0]);
+                    dec_y.set_abs(a_toks[1], a_raw[1]);
+                }
+                x = a[0];
+                y = a[1];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref()
+                    && exceeds([x, y], &end_dec, orig)
+                {
+                    return false;
+                }
+                ctl = None;
+                ctl_dec = None;
+            }
+            b'C' => {
+                let cp1_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[0], a_raw[0]),
+                        prev_dec[1].add_rel_token(a_toks[1], a_raw[1]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[0], a_raw[0]),
+                        DecVal::from_token(a_toks[1], a_raw[1]),
+                    ]
+                };
+                let cp2_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[2], a_raw[2]),
+                        prev_dec[1].add_rel_token(a_toks[3], a_raw[3]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[2], a_raw[2]),
+                        DecVal::from_token(a_toks[3], a_raw[3]),
+                    ]
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[4], a_raw[4]);
+                    dec_y.push_rel(a_toks[5], a_raw[5]);
+                } else {
+                    dec_x.set_abs(a_toks[4], a_raw[4]);
+                    dec_y.set_abs(a_toks[5], a_raw[5]);
+                }
+                x = a[4];
+                y = a[5];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref()
+                    && (exceeds([a[0], a[1]], &cp1_dec, orig)
+                        || exceeds([a[2], a[3]], &cp2_dec, orig)
+                        || exceeds([x, y], &end_dec, orig))
+                {
+                    return false;
+                }
+                ctl = Some((b'C', a[2], a[3]));
+                ctl_dec = Some((b'C', cp2_dec));
+            }
+            b'S' => {
+                let (mx, my) = match ctl {
+                    Some((b'C', cx, cy)) => (2.0 * x - cx, 2.0 * y - cy),
+                    _ => (x, y),
+                };
+                let cp1_dec = match &ctl_dec {
+                    Some((b'C', p)) => [prev_dec[0].reflect(&p[0]), prev_dec[1].reflect(&p[1])],
+                    _ => prev_dec.clone(),
+                };
+                let cp2_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[0], a_raw[0]),
+                        prev_dec[1].add_rel_token(a_toks[1], a_raw[1]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[0], a_raw[0]),
+                        DecVal::from_token(a_toks[1], a_raw[1]),
+                    ]
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[2], a_raw[2]);
+                    dec_y.push_rel(a_toks[3], a_raw[3]);
+                } else {
+                    dec_x.set_abs(a_toks[2], a_raw[2]);
+                    dec_y.set_abs(a_toks[3], a_raw[3]);
+                }
+                x = a[2];
+                y = a[3];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref()
+                    && (exceeds([mx, my], &cp1_dec, orig)
+                        || exceeds([a[0], a[1]], &cp2_dec, orig)
+                        || exceeds([x, y], &end_dec, orig))
+                {
+                    return false;
+                }
+                ctl = Some((b'C', a[0], a[1]));
+                ctl_dec = Some((b'C', cp2_dec));
+            }
+            b'Q' => {
+                let cp1_dec = if rel {
+                    [
+                        prev_dec[0].add_rel_token(a_toks[0], a_raw[0]),
+                        prev_dec[1].add_rel_token(a_toks[1], a_raw[1]),
+                    ]
+                } else {
+                    [
+                        DecVal::from_token(a_toks[0], a_raw[0]),
+                        DecVal::from_token(a_toks[1], a_raw[1]),
+                    ]
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[2], a_raw[2]);
+                    dec_y.push_rel(a_toks[3], a_raw[3]);
+                } else {
+                    dec_x.set_abs(a_toks[2], a_raw[2]);
+                    dec_y.set_abs(a_toks[3], a_raw[3]);
+                }
+                x = a[2];
+                y = a[3];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref()
+                    && (exceeds([a[0], a[1]], &cp1_dec, orig) || exceeds([x, y], &end_dec, orig))
+                {
+                    return false;
+                }
+                ctl = Some((b'Q', a[0], a[1]));
+                ctl_dec = Some((b'Q', cp1_dec));
+            }
+            b'T' => {
+                let (mx, my) = match ctl {
+                    Some((b'Q', cx, cy)) => (2.0 * x - cx, 2.0 * y - cy),
+                    _ => (x, y),
+                };
+                let cp1_dec = match &ctl_dec {
+                    Some((b'Q', p)) => [prev_dec[0].reflect(&p[0]), prev_dec[1].reflect(&p[1])],
+                    _ => prev_dec.clone(),
+                };
+                if rel {
+                    dec_x.push_rel(a_toks[0], a_raw[0]);
+                    dec_y.push_rel(a_toks[1], a_raw[1]);
+                } else {
+                    dec_x.set_abs(a_toks[0], a_raw[0]);
+                    dec_y.set_abs(a_toks[1], a_raw[1]);
+                }
+                x = a[0];
+                y = a[1];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref()
+                    && (exceeds([mx, my], &cp1_dec, orig) || exceeds([x, y], &end_dec, orig))
+                {
+                    return false;
+                }
+                ctl = Some((b'Q', mx, my));
+                ctl_dec = Some((b'Q', cp1_dec));
+            }
+            b'A' => {
+                ctl = None;
+                ctl_dec = None;
+                let prev_x = x;
+                let prev_y = y;
+                if rel {
+                    dec_x.push_rel(a_toks[5], a_raw[5]);
+                    dec_y.push_rel(a_toks[6], a_raw[6]);
+                } else {
+                    dec_x.set_abs(a_toks[5], a_raw[5]);
+                    dec_y.set_abs(a_toks[6], a_raw[6]);
+                }
+                x = a[5];
+                y = a[6];
+                let end_dec = [dec_x.cur_dec().clone(), dec_y.cur_dec().clone()];
+                if let Some(orig) = origin.as_ref() {
+                    if exceeds([x, y], &end_dec, orig) {
+                        return false;
+                    }
+                    if (prev_x != x || prev_y != y) && a[0] != 0.0 && a[1] != 0.0 {
+                        let rel_axis =
+                            |pt: f64, orig_f: f64, pt_d: &DecVal, orig_d: &DecVal| -> f64 {
+                                let f_diff = pt - orig_f;
+                                let d = pt_d.diff(orig_d);
+                                if let Some(ex) = d.to_f64()
+                                    && ex.is_finite()
+                                    && (f_diff - ex).abs() <= 1e-6
+                                {
+                                    ex
+                                } else {
+                                    f_diff
+                                }
+                            };
+                        let r_sx = rel_axis(prev_x, orig.0[0], &prev_dec[0], &orig.1[0]);
+                        let r_sy = rel_axis(prev_y, orig.0[1], &prev_dec[1], &orig.1[1]);
+                        let r_ex = rel_axis(x, orig.0[0], &end_dec[0], &orig.1[0]);
+                        let r_ey = rel_axis(y, orig.0[1], &end_dec[1], &orig.1[1]);
+                        let rel_a = [a[0], a[1], a[2], a[3], a[4], r_ex, r_ey];
+                        let e = arc_centre(r_sx, r_sy, &rel_a);
+                        if !e.r.is_finite() {
+                            return false;
+                        }
+                        for k in 1..24 {
+                            let pt = arc_at(&e, e.t1 + e.dt * (k as f64 / 24.0));
+                            let dist = pt[0].hypot(pt[1]);
+                            if !dist.is_finite() || dist > 1e-3 {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    if origin.is_none() {
+        return pts
+            .iter()
+            .all(|p| (p[0] - first_pt[0]).hypot(p[1] - first_pt[1]) <= 1e-3);
+    }
+    true
+}
+
+fn line_capsule_interval_raw(
+    a: [f64; 2],
+    b: [f64; 2],
+    c: [f64; 2],
+    d: [f64; 2],
+    r: f64,
+) -> Option<[f64; 2]> {
+    if !(r > 0.0 && r.is_finite()) {
+        return None;
+    }
+    let vx = b[0] - a[0];
+    let vy = b[1] - a[1];
+    let vl = vx.hypot(vy);
+    if !vl.is_finite() {
+        return None;
+    }
+    let mut t_min = f64::INFINITY;
+    let mut t_max = f64::NEG_INFINITY;
+    let mut merge = |lo: f64, hi: f64| {
+        let lo = lo.max(0.0);
+        let hi = hi.min(1.0);
+        if lo <= hi {
+            t_min = t_min.min(lo);
+            t_max = t_max.max(hi);
+        }
+    };
+
+    if vl == 0.0 {
+        let wx = d[0] - c[0];
+        let wy = d[1] - c[1];
+        let l2 = wx * wx + wy * wy;
+        let denom = if l2 != 0.0 { l2 } else { 1.0 };
+        let s = (((a[0] - c[0]) * wx + (a[1] - c[1]) * wy) / denom).clamp(0.0, 1.0);
+        if (a[0] - c[0] - s * wx).hypot(a[1] - c[1] - s * wy) < r {
+            return Some([0.0, 1.0]);
+        }
+        return None;
+    }
+
+    let tx = vx / vl;
+    let ty = vy / vl;
+    for pt in [c, d] {
+        let rx = pt[0] - a[0];
+        let ry = pt[1] - a[1];
+        let proj = rx * tx + ry * ty;
+        let perp = (rx * (-ty) + ry * tx).abs();
+        if perp < r {
+            let half = (r * r - perp * perp).max(0.0).sqrt();
+            merge((proj - half) / vl, (proj + half) / vl);
+        }
+    }
+
+    let wx = d[0] - c[0];
+    let wy = d[1] - c[1];
+    let wl = wx.hypot(wy);
+    if wl > 0.0 && wl.is_finite() {
+        let ex = wx / wl;
+        let ey = wy / wl;
+        let nx = -ey;
+        let ny = ex;
+        let ux = a[0] - c[0];
+        let uy = a[1] - c[1];
+        let s0 = ux * ex + uy * ey;
+        let sv = vx * ex + vy * ey;
+        let p0 = ux * nx + uy * ny;
+        let pv = vx * nx + vy * ny;
+        let mut lo = 0.0_f64;
+        let mut hi = 1.0_f64;
+        let mut clip_band = |val0: f64, dv: f64, min_v: f64, max_v: f64| -> bool {
+            if dv == 0.0 {
+                return val0 >= min_v && val0 <= max_v;
+            }
+            let mut r0 = (min_v - val0) / dv;
+            let mut r1 = (max_v - val0) / dv;
+            if r0 > r1 {
+                std::mem::swap(&mut r0, &mut r1);
+            }
+            lo = lo.max(r0);
+            hi = hi.min(r1);
+            lo <= hi
+        };
+        if clip_band(s0, sv, 0.0, wl) && clip_band(p0, pv, -r, r) {
+            merge(lo, hi);
+        }
+    }
+
+    (t_min <= t_max).then_some([t_min, t_max])
+}
+
+pub(crate) fn append_seg_capsule_interval(
+    a: [f64; 2],
+    b: [f64; 2],
+    c: [f64; 2],
+    d: [f64; 2],
+    r: f64,
+    inner_out: &mut Vec<[f64; 2]>,
+    outer_out: &mut Vec<[f64; 2]>,
+) {
+    if !(r > 0.0 && r.is_finite()) {
+        return;
+    }
+    let scale = a[0]
+        .abs()
+        .max(a[1].abs())
+        .max(b[0].abs())
+        .max(b[1].abs())
+        .max(c[0].abs())
+        .max(c[1].abs())
+        .max(d[0].abs())
+        .max(d[1].abs())
+        .max(r)
+        .max(1.0);
+    let tol = (1e-9 * (1.0 + r)).max(256.0 * f64::EPSILON * scale);
+    let pad = r + tol;
+    if c[0].max(d[0]) + pad < a[0].min(b[0])
+        || c[0].min(d[0]) - pad > a[0].max(b[0])
+        || c[1].max(d[1]) + pad < a[1].min(b[1])
+        || c[1].min(d[1]) - pad > a[1].max(b[1])
+    {
+        return;
+    }
+    // Exact check for axis-aligned parallel segments: perpendicular distance is constant
+    // along the entire line, so tangent segments (`perp >= r`) are rejected with zero
+    // false-positive `outer` spans and strictly close segments (`perp < r`) populate `inner`.
+    if a[1] == b[1] && c[1] == d[1] {
+        let perp = (a[1] - c[1]).abs();
+        if perp >= r {
+            return;
+        }
+        let vx = b[0] - a[0];
+        let half = (r * r - perp * perp).max(0.0).sqrt();
+        let inner_half = if r > tol && perp < r - tol {
+            let ri = r - tol;
+            (ri * ri - perp * perp).max(0.0).sqrt()
+        } else {
+            0.0
+        };
+        let x_lo = c[0].min(d[0]);
+        let x_hi = c[0].max(d[0]);
+        if vx == 0.0 {
+            if a[0] >= x_lo - half && a[0] <= x_hi + half {
+                outer_out.push([0.0, 1.0]);
+                if a[0] >= x_lo - inner_half && a[0] <= x_hi + inner_half {
+                    inner_out.push([0.0, 1.0]);
+                }
+            }
+            return;
+        }
+        let map_x = |x: f64| (x - a[0]) / vx;
+        let o0 = map_x(x_lo - half - tol)
+            .min(map_x(x_hi + half + tol))
+            .max(0.0);
+        let o1 = map_x(x_lo - half - tol)
+            .max(map_x(x_hi + half + tol))
+            .min(1.0);
+        if o0 <= o1 {
+            outer_out.push([o0, o1]);
+        }
+        let eps_x = 16.0 * f64::EPSILON * scale;
+        let ix_lo = x_lo - inner_half + eps_x;
+        let ix_hi = x_hi + inner_half - eps_x;
+        if ix_lo < ix_hi {
+            let i0 = map_x(ix_lo).min(map_x(ix_hi)).max(0.0);
+            let i1 = map_x(ix_lo).max(map_x(ix_hi)).min(1.0);
+            if i0 <= i1 {
+                inner_out.push([i0, i1]);
+            }
+        }
+        return;
+    }
+    if a[0] == b[0] && c[0] == d[0] {
+        let perp = (a[0] - c[0]).abs();
+        if perp >= r {
+            return;
+        }
+        let vy = b[1] - a[1];
+        let half = (r * r - perp * perp).max(0.0).sqrt();
+        let inner_half = if r > tol && perp < r - tol {
+            let ri = r - tol;
+            (ri * ri - perp * perp).max(0.0).sqrt()
+        } else {
+            0.0
+        };
+        let y_lo = c[1].min(d[1]);
+        let y_hi = c[1].max(d[1]);
+        if vy == 0.0 {
+            if a[1] >= y_lo - half && a[1] <= y_hi + half {
+                outer_out.push([0.0, 1.0]);
+                if a[1] >= y_lo - inner_half && a[1] <= y_hi + inner_half {
+                    inner_out.push([0.0, 1.0]);
+                }
+            }
+            return;
+        }
+        let map_y = |y: f64| (y - a[1]) / vy;
+        let o0 = map_y(y_lo - half - tol)
+            .min(map_y(y_hi + half + tol))
+            .max(0.0);
+        let o1 = map_y(y_lo - half - tol)
+            .max(map_y(y_hi + half + tol))
+            .min(1.0);
+        if o0 <= o1 {
+            outer_out.push([o0, o1]);
+        }
+        let eps_y = 16.0 * f64::EPSILON * scale;
+        let iy_lo = y_lo - inner_half + eps_y;
+        let iy_hi = y_hi + inner_half - eps_y;
+        if iy_lo < iy_hi {
+            let i0 = map_y(iy_lo).min(map_y(iy_hi)).max(0.0);
+            let i1 = map_y(iy_lo).max(map_y(iy_hi)).min(1.0);
+            if i0 <= i1 {
+                inner_out.push([i0, i1]);
+            }
+        }
+        return;
+    }
+    let Some([o0, o1]) = line_capsule_interval_raw(a, b, c, d, pad) else {
+        return;
+    };
+    let vl = (b[0] - a[0]).hypot(b[1] - a[1]);
+    let dt = if vl > 0.0 { (tol / vl).min(1.0) } else { 0.0 };
+    outer_out.push([(o0 - dt).max(0.0), (o1 + dt).min(1.0)]);
+
+    if r > tol
+        && let Some([i0, i1]) = line_capsule_interval_raw(a, b, c, d, r - tol)
+    {
+        let pt_seg_dist = |t: f64| -> f64 {
+            let px = a[0] + (b[0] - a[0]) * t;
+            let py = a[1] + (b[1] - a[1]) * t;
+            let wx = d[0] - c[0];
+            let wy = d[1] - c[1];
+            let l2 = wx * wx + wy * wy;
+            if !l2.is_finite() {
+                return f64::INFINITY;
+            }
+            let denom = if l2 != 0.0 { l2 } else { 1.0 };
+            let s = (((px - c[0]) * wx + (py - c[1]) * wy) / denom).clamp(0.0, 1.0);
+            (px - c[0] - s * wx).hypot(py - c[1] - s * wy)
+        };
+        let eps_chk = 16.0 * f64::EPSILON * (scale + r);
+        if pt_seg_dist(i0) < r - eps_chk && pt_seg_dist(i1) < r - eps_chk {
+            inner_out.push([i0, i1]);
+        }
+    }
 }
 
 const ACCEL_BLOCK: usize = 8;
@@ -570,11 +2068,13 @@ const ACCEL_BLOCK: usize = 8;
 struct PolyBlock {
     pts: Vec<[f64; 2]>,
     boxes: Vec<[f64; 4]>,
+    bbox: [f64; 4],
 }
 
 #[derive(Clone, Debug, Default)]
 pub(crate) struct AccelPolys {
     items: Vec<PolyBlock>,
+    prefix_max_x: Vec<f64>,
     bounds: [f64; 4],
 }
 
@@ -591,7 +2091,17 @@ impl AccelPolys {
             if p.is_empty() {
                 continue;
             }
+            let mut pb = [
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ];
             for &[x, y] in p {
+                pb[0] = pb[0].min(x);
+                pb[1] = pb[1].min(y);
+                pb[2] = pb[2].max(x);
+                pb[3] = pb[3].max(y);
                 bounds[0] = bounds[0].min(x);
                 bounds[1] = bounds[1].min(y);
                 bounds[2] = bounds[2].max(x);
@@ -618,43 +2128,504 @@ impl AccelPolys {
             items.push(PolyBlock {
                 pts: p.clone(),
                 boxes,
+                bbox: pb,
             });
         }
-        Self { items, bounds }
+        items.sort_by(|a, b| a.bbox[0].total_cmp(&b.bbox[0]));
+        let mut prefix_max_x = Vec::with_capacity(items.len());
+        let mut run_max = f64::NEG_INFINITY;
+        for it in &items {
+            run_max = run_max.max(it.bbox[2]);
+            prefix_max_x.push(run_max);
+        }
+        Self {
+            items,
+            prefix_max_x,
+            bounds,
+        }
     }
 
     pub fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
 
+    pub fn bounds(&self) -> Option<[f64; 4]> {
+        (self.bounds[0] <= self.bounds[2] && self.bounds[1] <= self.bounds[3])
+            .then_some(self.bounds)
+    }
+
+    pub fn append_line_capsule_intervals(
+        &self,
+        a: [f64; 2],
+        b: [f64; 2],
+        r: f64,
+        inner_out: &mut Vec<[f64; 2]>,
+        outer_out: &mut Vec<[f64; 2]>,
+    ) {
+        if !(r > 0.0 && r.is_finite()) {
+            return;
+        }
+        let line_scale = a[0]
+            .abs()
+            .max(a[1].abs())
+            .max(b[0].abs())
+            .max(b[1].abs())
+            .max(r)
+            .max(1.0);
+        let max_tol = (1e-9 * (1.0 + r)).max(
+            256.0
+                * f64::EPSILON
+                * line_scale
+                    .max(self.bounds[0].abs())
+                    .max(self.bounds[1].abs())
+                    .max(self.bounds[2].abs())
+                    .max(self.bounds[3].abs()),
+        );
+        let pad = r + max_tol;
+        let query = [
+            a[0].min(b[0]),
+            a[1].min(b[1]),
+            a[0].max(b[0]),
+            a[1].max(b[1]),
+        ];
+        let q = [
+            query[0] - pad,
+            query[1] - pad,
+            query[2] + pad,
+            query[3] + pad,
+        ];
+        if self.bounds[2] < q[0]
+            || self.bounds[0] > q[2]
+            || self.bounds[3] < q[1]
+            || self.bounds[1] > q[3]
+        {
+            return;
+        }
+        for poly in &self.items {
+            let m = poly.pts.len();
+            for (bi, bbox) in poly.boxes.iter().enumerate() {
+                if bbox[2] < q[0] || bbox[0] > q[2] || bbox[3] < q[1] || bbox[1] > q[3] {
+                    continue;
+                }
+                let end = (m - 1).min((bi + 1) * ACCEL_BLOCK);
+                for k in (bi * ACCEL_BLOCK + 1)..=end {
+                    append_seg_capsule_interval(
+                        a,
+                        b,
+                        poly.pts[k - 1],
+                        poly.pts[k],
+                        r,
+                        inner_out,
+                        outer_out,
+                    );
+                }
+            }
+        }
+    }
+
+    pub fn for_each_seg_near_line(
+        &self,
+        a: [f64; 2],
+        b: [f64; 2],
+        dist_lim: f64,
+        box_pad: f64,
+        mut f: impl FnMut([f64; 4]),
+    ) {
+        let query = [
+            a[0].min(b[0]),
+            a[1].min(b[1]),
+            a[0].max(b[0]),
+            a[1].max(b[1]),
+        ];
+        let q = [
+            query[0] - box_pad,
+            query[1] - box_pad,
+            query[2] + box_pad,
+            query[3] + box_pad,
+        ];
+        if self.bounds[2] < q[0]
+            || self.bounds[0] > q[2]
+            || self.bounds[3] < q[1]
+            || self.bounds[1] > q[3]
+        {
+            return;
+        }
+        let d1x = b[0] - a[0];
+        let d1y = b[1] - a[1];
+        let l1 = d1x.hypot(d1y);
+        let (u1x, u1y) = if l1 > 0.0 {
+            (d1x / l1, d1y / l1)
+        } else {
+            (0.0, 0.0)
+        };
+        let point_to_seg = |p: [f64; 2], c: [f64; 2], d: [f64; 2]| -> f64 {
+            let sx = d[0] - c[0];
+            let sy = d[1] - c[1];
+            let sl = sx.hypot(sy);
+            if !(sl > 0.0) {
+                return (p[0] - c[0]).hypot(p[1] - c[1]);
+            }
+            let ux = sx / sl;
+            let uy = sy / sl;
+            let proj = ((p[0] - c[0]) * ux + (p[1] - c[1]) * uy).clamp(0.0, sl);
+            (p[0] - (c[0] + ux * proj)).hypot(p[1] - (c[1] + uy * proj))
+        };
+        for poly in &self.items {
+            let m = poly.pts.len();
+            for (bi, bbox) in poly.boxes.iter().enumerate() {
+                if bbox[2] < q[0] || bbox[0] > q[2] || bbox[3] < q[1] || bbox[1] > q[3] {
+                    continue;
+                }
+                let end = (m - 1).min((bi + 1) * ACCEL_BLOCK);
+                for k in (bi * ACCEL_BLOCK + 1)..=end {
+                    let c = poly.pts[k - 1];
+                    let d = poly.pts[k];
+                    let sb = [
+                        c[0].min(d[0]) - box_pad,
+                        c[1].min(d[1]) - box_pad,
+                        c[0].max(d[0]) + box_pad,
+                        c[1].max(d[1]) + box_pad,
+                    ];
+                    if sb[2] < query[0] || sb[0] > query[2] || sb[3] < query[1] || sb[1] > query[3]
+                    {
+                        continue;
+                    }
+                    let d2x = d[0] - c[0];
+                    let d2y = d[1] - c[1];
+                    let l2 = d2x.hypot(d2y);
+                    let mut cands = [0.0_f64, 1.0, 0.0, 0.0, 0.5];
+                    if l1 > 0.0 {
+                        cands[2] =
+                            (((c[0] - a[0]) * u1x + (c[1] - a[1]) * u1y) / l1).clamp(0.0, 1.0);
+                        cands[3] =
+                            (((d[0] - a[0]) * u1x + (d[1] - a[1]) * u1y) / l1).clamp(0.0, 1.0);
+                        if l2 > 0.0 {
+                            let u2x = d2x / l2;
+                            let u2y = d2y / l2;
+                            let cross = u1x * u2y - u1y * u2x;
+                            if cross != 0.0 {
+                                let rx = c[0] - a[0];
+                                let ry = c[1] - a[1];
+                                let t1 = (rx * u2y - ry * u2x) / (cross * l1);
+                                if t1.is_finite() {
+                                    cands[4] = t1.clamp(0.0, 1.0);
+                                }
+                            }
+                        }
+                    }
+                    let mut best = f64::INFINITY;
+                    for t in cands {
+                        let dist = point_to_seg([a[0] + d1x * t, a[1] + d1y * t], c, d);
+                        if dist < best {
+                            best = dist;
+                        }
+                    }
+                    if best < dist_lim {
+                        f(sb);
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn any_seg_box_overlaps(&self, query: [f64; 4], dist_lim: f64) -> bool {
+        let q = [
+            query[0] - dist_lim,
+            query[1] - dist_lim,
+            query[2] + dist_lim,
+            query[3] + dist_lim,
+        ];
+        if self.bounds[2] < q[0]
+            || self.bounds[0] > q[2]
+            || self.bounds[3] < q[1]
+            || self.bounds[1] > q[3]
+        {
+            return false;
+        }
+        let seg_box_dist = |p0: [f64; 2], p1: [f64; 2], b: [f64; 4]| -> f64 {
+            let pt_box = |p: [f64; 2]| -> f64 {
+                let dx = (b[0] - p[0]).max(0.0).max(p[0] - b[2]);
+                let dy = (b[1] - p[1]).max(0.0).max(p[1] - b[3]);
+                dx.hypot(dy)
+            };
+            let mut best = pt_box(p0).min(pt_box(p1));
+            if best == 0.0 {
+                return 0.0;
+            }
+            let corners = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
+            let edges = [
+                (corners[0], corners[1]),
+                (corners[1], corners[2]),
+                (corners[2], corners[3]),
+                (corners[3], corners[0]),
+            ];
+            let d1x = p1[0] - p0[0];
+            let d1y = p1[1] - p0[1];
+            let l1 = d1x.hypot(d1y);
+            let (u1x, u1y) = if l1 > 0.0 {
+                (d1x / l1, d1y / l1)
+            } else {
+                (0.0, 0.0)
+            };
+            for (ea, eb) in edges {
+                let d2x = eb[0] - ea[0];
+                let d2y = eb[1] - ea[1];
+                let l2 = d2x.hypot(d2y);
+                let mut cands = [0.0_f64, 1.0, 0.0, 0.0, 0.5];
+                if l1 > 0.0 {
+                    cands[2] =
+                        (((ea[0] - p0[0]) * u1x + (ea[1] - p0[1]) * u1y) / l1).clamp(0.0, 1.0);
+                    cands[3] =
+                        (((eb[0] - p0[0]) * u1x + (eb[1] - p0[1]) * u1y) / l1).clamp(0.0, 1.0);
+                    if l2 > 0.0 {
+                        let u2x = d2x / l2;
+                        let u2y = d2y / l2;
+                        let cross = u1x * u2y - u1y * u2x;
+                        if cross != 0.0 {
+                            let rx = ea[0] - p0[0];
+                            let ry = ea[1] - p0[1];
+                            let t1 = (rx * u2y - ry * u2x) / (cross * l1);
+                            if t1.is_finite() {
+                                cands[4] = t1.clamp(0.0, 1.0);
+                            }
+                        }
+                    }
+                }
+                for t in cands {
+                    let pt = [p0[0] + d1x * t, p0[1] + d1y * t];
+                    let d = pt_box(pt);
+                    if d < best {
+                        best = d;
+                        if best == 0.0 {
+                            return 0.0;
+                        }
+                    }
+                }
+            }
+            best
+        };
+        for poly in &self.items {
+            let m = poly.pts.len();
+            for (bi, bbox) in poly.boxes.iter().enumerate() {
+                if bbox[2] < q[0] || bbox[0] > q[2] || bbox[3] < q[1] || bbox[1] > q[3] {
+                    continue;
+                }
+                let end = (m - 1).min((bi + 1) * ACCEL_BLOCK);
+                for k in (bi * ACCEL_BLOCK + 1)..=end {
+                    let p0 = poly.pts[k - 1];
+                    let p1 = poly.pts[k];
+                    if p0[0].max(p1[0]) + dist_lim >= query[0]
+                        && p0[0].min(p1[0]) - dist_lim <= query[2]
+                        && p0[1].max(p1[1]) + dist_lim >= query[1]
+                        && p0[1].min(p1[1]) - dist_lim <= query[3]
+                        && seg_box_dist(p0, p1, query) < dist_lim
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    pub fn any_seg_box_contains(&self, query: [f64; 4], dist_lim: f64) -> bool {
+        if self.bounds[0] - dist_lim > query[0]
+            || self.bounds[2] + dist_lim < query[2]
+            || self.bounds[1] - dist_lim > query[1]
+            || self.bounds[3] + dist_lim < query[3]
+        {
+            return false;
+        }
+        let corners = [
+            [query[0], query[1]],
+            [query[2], query[1]],
+            [query[2], query[3]],
+            [query[0], query[3]],
+        ];
+        for poly in &self.items {
+            let m = poly.pts.len();
+            for (bi, bbox) in poly.boxes.iter().enumerate() {
+                if bbox[0] - dist_lim > query[0]
+                    || bbox[2] + dist_lim < query[2]
+                    || bbox[1] - dist_lim > query[1]
+                    || bbox[3] + dist_lim < query[3]
+                {
+                    continue;
+                }
+                let end = (m - 1).min((bi + 1) * ACCEL_BLOCK);
+                for k in (bi * ACCEL_BLOCK + 1)..=end {
+                    let p0 = poly.pts[k - 1];
+                    let p1 = poly.pts[k];
+                    if p0[0].min(p1[0]) - dist_lim <= query[0]
+                        && p0[0].max(p1[0]) + dist_lim >= query[2]
+                        && p0[1].min(p1[1]) - dist_lim <= query[1]
+                        && p0[1].max(p1[1]) + dist_lim >= query[3]
+                    {
+                        let sx = p1[0] - p0[0];
+                        let sy = p1[1] - p0[1];
+                        let sl = sx.hypot(sy);
+                        let (ux, uy) = if sl > 0.0 {
+                            (sx / sl, sy / sl)
+                        } else {
+                            (0.0, 0.0)
+                        };
+                        let all_inside = corners.iter().all(|&c| {
+                            let d = if sl > 0.0 {
+                                let proj =
+                                    ((c[0] - p0[0]) * ux + (c[1] - p0[1]) * uy).clamp(0.0, sl);
+                                (c[0] - (p0[0] + ux * proj)).hypot(c[1] - (p0[1] + uy * proj))
+                            } else {
+                                (c[0] - p0[0]).hypot(c[1] - p0[1])
+                            };
+                            d < dist_lim
+                        });
+                        if all_inside {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    pub fn seg_distance(&self, a: [f64; 2], b: [f64; 2]) -> f64 {
+        let seg_box = [
+            a[0].min(b[0]),
+            a[1].min(b[1]),
+            a[0].max(b[0]),
+            a[1].max(b[1]),
+        ];
+        let d1x = b[0] - a[0];
+        let d1y = b[1] - a[1];
+        let l1 = d1x.hypot(d1y);
+        let (u1x, u1y) = if l1 > 0.0 {
+            (d1x / l1, d1y / l1)
+        } else {
+            (0.0, 0.0)
+        };
+        let point_to_seg = |p: [f64; 2], c: [f64; 2], d: [f64; 2]| -> f64 {
+            let sx = d[0] - c[0];
+            let sy = d[1] - c[1];
+            let sl = sx.hypot(sy);
+            if !(sl > 0.0) {
+                return (p[0] - c[0]).hypot(p[1] - c[1]);
+            }
+            let ux = sx / sl;
+            let uy = sy / sl;
+            let proj = ((p[0] - c[0]) * ux + (p[1] - c[1]) * uy).clamp(0.0, sl);
+            (p[0] - (c[0] + ux * proj)).hypot(p[1] - (c[1] + uy * proj))
+        };
+        let mut best = f64::INFINITY;
+        for poly in &self.items {
+            let m = poly.pts.len();
+            for (bi, bbox) in poly.boxes.iter().enumerate() {
+                let ox = (bbox[0] - seg_box[2]).max(0.0).max(seg_box[0] - bbox[2]);
+                let oy = (bbox[1] - seg_box[3]).max(0.0).max(seg_box[1] - bbox[3]);
+                if ox.hypot(oy) >= best {
+                    continue;
+                }
+                let end = (m - 1).min((bi + 1) * ACCEL_BLOCK);
+                for k in (bi * ACCEL_BLOCK + 1)..=end {
+                    let c = poly.pts[k - 1];
+                    let d = poly.pts[k];
+                    let d2x = d[0] - c[0];
+                    let d2y = d[1] - c[1];
+                    let l2 = d2x.hypot(d2y);
+                    let mut cands = [0.0_f64, 1.0, 0.0, 0.0, 0.5];
+                    if l1 > 0.0 {
+                        cands[2] =
+                            (((c[0] - a[0]) * u1x + (c[1] - a[1]) * u1y) / l1).clamp(0.0, 1.0);
+                        cands[3] =
+                            (((d[0] - a[0]) * u1x + (d[1] - a[1]) * u1y) / l1).clamp(0.0, 1.0);
+                        if l2 > 0.0 {
+                            let u2x = d2x / l2;
+                            let u2y = d2y / l2;
+                            let cross = u1x * u2y - u1y * u2x;
+                            if cross != 0.0 {
+                                let rx = c[0] - a[0];
+                                let ry = c[1] - a[1];
+                                let t1 = (rx * u2y - ry * u2x) / (cross * l1);
+                                if t1.is_finite() {
+                                    cands[4] = t1.clamp(0.0, 1.0);
+                                }
+                            }
+                        }
+                    }
+                    for t in cands {
+                        let pt = [a[0] + d1x * t, a[1] + d1y * t];
+                        let dist = point_to_seg(pt, c, d);
+                        if dist < best {
+                            best = dist;
+                            if best == 0.0 {
+                                return 0.0;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        best
+    }
+
     pub fn distance(&self, [px, py]: [f64; 2]) -> f64 {
         let mut best = f64::INFINITY;
         let mut bx_best = f64::INFINITY;
         let mut by_best = 0.0_f64;
-        for poly in &self.items {
-            let m = poly.pts.len();
-            for (b, bbox) in poly.boxes.iter().enumerate() {
-                let ox = (bbox[0] - px).max(0.0).max(px - bbox[2]);
-                let oy = (bbox[1] - py).max(0.0).max(py - bbox[3]);
-                if ox * ox + oy * oy > best {
-                    continue;
+        let check_poly =
+            |poly: &PolyBlock, best: &mut f64, bx_best: &mut f64, by_best: &mut f64| {
+                let pox = (poly.bbox[0] - px).max(0.0).max(px - poly.bbox[2]);
+                let poy = (poly.bbox[1] - py).max(0.0).max(py - poly.bbox[3]);
+                if pox * pox + poy * poy > *best {
+                    return;
                 }
-                let end = (m - 1).min((b + 1) * ACCEL_BLOCK);
-                for k in (b * ACCEL_BLOCK + 1)..=end {
-                    let [ax, ay] = poly.pts[k - 1];
-                    let dx = poly.pts[k][0] - ax;
-                    let dy = poly.pts[k][1] - ay;
-                    let l2 = dx * dx + dy * dy;
-                    let denom = if l2 != 0.0 { l2 } else { 1.0 };
-                    let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
-                    let ex = px - ax - t * dx;
-                    let ey = py - ay - t * dy;
-                    let d2 = ex * ex + ey * ey;
-                    if d2 < best {
-                        best = d2;
-                        bx_best = ex;
-                        by_best = ey;
+                let m = poly.pts.len();
+                for (b, bbox) in poly.boxes.iter().enumerate() {
+                    let ox = (bbox[0] - px).max(0.0).max(px - bbox[2]);
+                    let oy = (bbox[1] - py).max(0.0).max(py - bbox[3]);
+                    if ox * ox + oy * oy > *best {
+                        continue;
                     }
+                    let end = (m - 1).min((b + 1) * ACCEL_BLOCK);
+                    for k in (b * ACCEL_BLOCK + 1)..=end {
+                        let [ax, ay] = poly.pts[k - 1];
+                        let dx = poly.pts[k][0] - ax;
+                        let dy = poly.pts[k][1] - ay;
+                        let l2 = dx * dx + dy * dy;
+                        let denom = if l2 != 0.0 { l2 } else { 1.0 };
+                        let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
+                        let ex = px - ax - t * dx;
+                        let ey = py - ay - t * dy;
+                        let d2 = ex * ex + ey * ey;
+                        if d2 < *best {
+                            *best = d2;
+                            *bx_best = ex;
+                            *by_best = ey;
+                        }
+                    }
+                }
+            };
+        let n = self.items.len();
+        let center = self.items.partition_point(|it| it.bbox[0] < px);
+        let mut left = center;
+        let mut right = center;
+        while left > 0 || right < n {
+            if right < n {
+                let dx_r = (self.items[right].bbox[0] - px).max(0.0);
+                if dx_r * dx_r > best {
+                    right = n;
+                } else {
+                    check_poly(&self.items[right], &mut best, &mut bx_best, &mut by_best);
+                    right += 1;
+                }
+            }
+            if left > 0 {
+                let dx_l = (px - self.prefix_max_x[left - 1]).max(0.0);
+                if dx_l * dx_l > best {
+                    left = 0;
+                } else {
+                    left -= 1;
+                    check_poly(&self.items[left], &mut best, &mut bx_best, &mut by_best);
                 }
             }
         }
@@ -719,6 +2690,12 @@ pub(crate) fn inside([px, py]: [f64; 2], polys: &[Vec<[f64; 2]>]) -> bool {
     w
 }
 
+/// Maximum local stroke width accepted by `fit_ends` (`4 * s / 0.05 <= 163_840` discrete grid
+/// steps per endpoint, covering every standard 24x24 icon and up to ~1000x scaled local layers).
+/// Layers above this safety bound (e.g. untrusted `sc = 1e-16`) skip fitting uniformly in `O(1)`,
+/// while every in-bounds layer executes exact step-by-step discrete search without heuristic skips.
+const MAX_FIT_ENDS_STROKE: f64 = 2_048.0;
+
 /// Direct port of `ends.mjs::fitEnds`.
 pub(crate) fn fit_ends(
     d: &str,
@@ -727,7 +2704,21 @@ pub(crate) fn fit_ends(
     s: f64,
     mode_in: bool,
 ) -> String {
-    let h_polys = flatten(host_d);
+    if !(s.is_finite() && s > 0.0 && s <= MAX_FIT_ENDS_STROKE) {
+        return d.to_string();
+    }
+    let mut cmds = parse_path(d);
+    if cmds.len() < 2 || cmds[0].c != b'M' || cmds.iter().any(|m| m.c == b'Z') {
+        return d.to_string();
+    }
+    let mut h_polys = flatten(host_d);
+    if host_is_solid {
+        for poly in &mut h_polys {
+            if poly.len() >= 2 && poly.first() != poly.last() {
+                poly.push(poly[0]);
+            }
+        }
+    }
     let accel = AccelPolys::new(&h_polys);
     let edge = if host_is_solid { 0.0 } else { s * 0.5 };
     let depth = |p: [f64; 2]| {
@@ -745,10 +2736,6 @@ pub(crate) fn fit_ends(
             depth(p) <= -s * 0.5 + 1e-3
         }
     };
-    let mut cmds = parse_path(d);
-    if cmds.len() < 2 || cmds[0].c != b'M' || cmds.iter().any(|m| m.c == b'Z') {
-        return d.to_string();
-    }
     let near = |p: [f64; 2]| depth(p) < 2.0 * s;
     let step = 0.05_f64;
     let max_t = 4.0 * s;
@@ -765,40 +2752,57 @@ pub(crate) fn fit_ends(
                     let ux = (ex - p0[0]) / l;
                     let uy = (ey - p0[1]) / l;
                     let dir = if mode_in { 1.0 } else { -1.0 };
-                    let mut t = step;
-                    while t <= max_t + 1e-12 {
-                        if mode_in && t > l - 0.5 {
-                            break;
-                        }
-                        let q = [p0[0] + dir * ux * t, p0[1] + dir * uy * t];
+                    let vx = dir * ux;
+                    let vy = dir * uy;
+                    let limit = if mode_in {
+                        max_t.min((l - 0.5).max(0.0))
+                    } else {
+                        max_t
+                    };
+                    let max_steps = ((limit + 1e-12) / step).floor().max(0.0) as usize;
+                    for step_idx in 1..=max_steps {
+                        let t = step_idx as f64 * step;
+                        let q = [p0[0] + vx * t, p0[1] + vy * t];
                         if ok(q) {
                             cmds[0].a[0] = q[0];
                             cmds[0].a[1] = q[1];
                             break;
                         }
-                        t += step;
                     }
                 }
             } else if first.c == b'A' {
+                let other = [first.a[5], first.a[6]];
                 let e = arc_centre(p0[0], p0[1], first.args());
-                if e.r > 1e-9 {
+                let (eff_rx, eff_ry) = e.ellipse.map_or((e.r, e.r), |el| (el.rx, el.ry));
+                let rad = eff_rx.max(eff_ry);
+                if e.r.is_finite() && rad.is_finite() && rad > 1e-9 && e.dt != 0.0 {
                     let sgn = e.dt.signum();
                     let dir = if mode_in { 1.0 } else { -1.0 };
-                    let mut t = step;
-                    while t <= max_t + 1e-12 {
-                        if mode_in && t > e.dt.abs() * e.r - 0.5 {
-                            break;
-                        }
-                        let th = e.t1 + sgn * dir * (t / e.r);
-                        let q = [e.cx + e.r * th.cos(), e.cy + e.r * th.sin()];
-                        if ok(q) {
+                    let step_sign = sgn * dir;
+                    let limit = if mode_in {
+                        max_t.min((e.dt.abs() * rad - 0.5).max(0.0))
+                    } else {
+                        let remaining_len = (TAU - e.dt.abs()).max(0.0) * rad;
+                        max_t.min(remaining_len)
+                    };
+                    let max_steps = ((limit + 1e-12) / step).floor().max(0.0) as usize;
+                    for step_idx in 1..=max_steps {
+                        let t = step_idx as f64 * step;
+                        let th = e.t1 + step_sign * (t / rad);
+                        let q = arc_at(&e, th);
+                        let nd = e.dt - step_sign * (t / rad);
+                        if nd.abs() > 0.0
+                            && nd.abs() < TAU
+                            && (q[0] != other[0] || q[1] != other[1])
+                            && ok(q)
+                        {
                             cmds[0].a[0] = q[0];
                             cmds[0].a[1] = q[1];
-                            let nd = e.dt - sgn * dir * (t / e.r);
+                            cmds[1].a[0] = eff_rx;
+                            cmds[1].a[1] = eff_ry;
                             cmds[1].a[3] = if nd.abs() > PI { 1.0 } else { 0.0 };
                             break;
                         }
-                        t += step;
                     }
                 }
             }
@@ -818,41 +2822,57 @@ pub(crate) fn fit_ends(
                     let ux = (p1[0] - from[0]) / l;
                     let uy = (p1[1] - from[1]) / l;
                     let dir = if mode_in { -1.0 } else { 1.0 };
-                    let mut t = step;
-                    while t <= max_t + 1e-12 {
-                        if mode_in && t > l - 0.5 {
-                            break;
-                        }
-                        let q = [p1[0] + dir * ux * t, p1[1] + dir * uy * t];
+                    let vx = dir * ux;
+                    let vy = dir * uy;
+                    let limit = if mode_in {
+                        max_t.min((l - 0.5).max(0.0))
+                    } else {
+                        max_t
+                    };
+                    let max_steps = ((limit + 1e-12) / step).floor().max(0.0) as usize;
+                    for step_idx in 1..=max_steps {
+                        let t = step_idx as f64 * step;
+                        let q = [p1[0] + vx * t, p1[1] + vy * t];
                         if ok(q) {
                             cmds[last_idx].a[0] = q[0];
                             cmds[last_idx].a[1] = q[1];
                             break;
                         }
-                        t += step;
                     }
                 }
             } else if last.c == b'A' {
                 let e = arc_centre(from[0], from[1], last.args());
-                if e.r > 1e-9 {
+                let (eff_rx, eff_ry) = e.ellipse.map_or((e.r, e.r), |el| (el.rx, el.ry));
+                let rad = eff_rx.max(eff_ry);
+                if e.r.is_finite() && rad.is_finite() && rad > 1e-9 && e.dt != 0.0 {
                     let sgn = e.dt.signum();
                     let dir = if mode_in { -1.0 } else { 1.0 };
+                    let step_sign = sgn * dir;
                     let t2 = e.t1 + e.dt;
-                    let mut t = step;
-                    while t <= max_t + 1e-12 {
-                        if mode_in && t > e.dt.abs() * e.r - 0.5 {
-                            break;
-                        }
-                        let th = t2 + sgn * dir * (t / e.r);
-                        let q = [e.cx + e.r * th.cos(), e.cy + e.r * th.sin()];
-                        if ok(q) {
+                    let limit = if mode_in {
+                        max_t.min((e.dt.abs() * rad - 0.5).max(0.0))
+                    } else {
+                        let remaining_len = (TAU - e.dt.abs()).max(0.0) * rad;
+                        max_t.min(remaining_len)
+                    };
+                    let max_steps = ((limit + 1e-12) / step).floor().max(0.0) as usize;
+                    for step_idx in 1..=max_steps {
+                        let t = step_idx as f64 * step;
+                        let th = t2 + step_sign * (t / rad);
+                        let q = arc_at(&e, th);
+                        let nd = e.dt + step_sign * (t / rad);
+                        if nd.abs() > 0.0
+                            && nd.abs() < TAU
+                            && (q[0] != from[0] || q[1] != from[1])
+                            && ok(q)
+                        {
+                            cmds[last_idx].a[0] = eff_rx;
+                            cmds[last_idx].a[1] = eff_ry;
                             cmds[last_idx].a[5] = q[0];
                             cmds[last_idx].a[6] = q[1];
-                            let nd = e.dt + sgn * dir * (t / e.r);
                             cmds[last_idx].a[3] = if nd.abs() > PI { 1.0 } else { 0.0 };
                             break;
                         }
-                        t += step;
                     }
                 }
             }
@@ -910,7 +2930,10 @@ pub(crate) fn seg_at(sg: &PathSeg, u: f64) -> [f64; 2] {
             let t = t1 + dt * u;
             let (sn, cs) = ph.sin_cos();
             let (ts, tc) = t.sin_cos();
-            [o[0] + rx * tc * cs - ry * ts * sn, o[1] + rx * tc * sn + ry * ts * cs]
+            [
+                o[0] + rx * tc * cs - ry * ts * sn,
+                o[1] + rx * tc * sn + ry * ts * cs,
+            ]
         }
         PathSeg::Cubic { a, c1, c2, b } => {
             let p = lerp2(a, c1, u);
@@ -981,8 +3004,15 @@ pub(crate) fn seg_piece(sg: &PathSeg, u: f64, v: f64) -> String {
 }
 
 fn make_arc_seg(a: [f64; 2], args: &[f64]) -> PathSeg {
-    let (mut rx, mut ry, rot, large, sweep, bx, by) =
-        (args[0].abs(), args[1].abs(), args[2], args[3], args[4], args[5], args[6]);
+    let (mut rx, mut ry, rot, large, sweep, bx, by) = (
+        args[0].abs(),
+        args[1].abs(),
+        args[2],
+        args[3],
+        args[4],
+        args[5],
+        args[6],
+    );
     let ph = (rot * PI) / 180.0;
     let (sn, cs) = ph.sin_cos();
     let dx = (a[0] - bx) * 0.5;
@@ -1005,7 +3035,11 @@ fn make_arc_seg(a: [f64; 2], args: &[f64]) -> PathSeg {
         1.0
     }) * (num2 / den.max(1e-12)).max(0.0).sqrt();
     let cxp = if ry > 1e-12 { (co * rx * y1) / ry } else { 0.0 };
-    let cyp = if rx > 1e-12 { (-co * ry * x1) / rx } else { 0.0 };
+    let cyp = if rx > 1e-12 {
+        (-co * ry * x1) / rx
+    } else {
+        0.0
+    };
     let ox = cs * cxp - sn * cyp + (a[0] + bx) * 0.5;
     let oy = sn * cxp + cs * cyp + (a[1] + by) * 0.5;
     let ang = |ux: f64, uy: f64, vx: f64, vy: f64| (ux * vy - uy * vx).atan2(ux * vx + uy * vy);
@@ -1034,7 +3068,10 @@ fn make_arc_seg(a: [f64; 2], args: &[f64]) -> PathSeg {
 /// Direct port of `kit.mjs::segmentsOf` (returns `None` when relative commands exist).
 pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
     let toks = lex_svg(d);
-    if toks.iter().any(|t| matches!(t, RawTok::Cmd(c) if c.is_ascii_lowercase())) {
+    if toks
+        .iter()
+        .any(|t| matches!(t, RawTok::Cmd(c) if c.is_ascii_lowercase()))
+    {
         return None;
     }
     let mut subs = Vec::<SubSegs>::new();
@@ -1053,7 +3090,7 @@ pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
             if *idx < toks.len() {
                 let v = match toks[*idx] {
                     RawTok::Num(s) => s.parse::<f64>().unwrap_or(0.0),
-                    RawTok::Cmd(_) => 0.0,
+                    RawTok::Cmd(_) | RawTok::Comma => 0.0,
                 };
                 *idx += 1;
                 v
@@ -1255,7 +3292,11 @@ pub(crate) fn trim_for_badge(
         for sg in &sub.segs {
             let n = 64usize;
             let mut out = Vec::<[f64; 2]>::new();
-            let mut start = if near(seg_at(sg, 0.0)) { None } else { Some(0.0) };
+            let mut start = if near(seg_at(sg, 0.0)) {
+                None
+            } else {
+                Some(0.0)
+            };
             for j in 1..=n {
                 let mut u0 = (j - 1) as f64 / n as f64;
                 let mut u1 = j as f64 / n as f64;
@@ -1290,12 +3331,7 @@ pub(crate) fn trim_for_badge(
 
         for (k, sg) in sub.segs.iter().enumerate() {
             for &[u0, u1] in &runs[k] {
-                let r = PieceRun {
-                    sg: *sg,
-                    k,
-                    u0,
-                    u1,
-                };
+                let r = PieceRun { sg: *sg, k, u0, u1 };
                 let append = pieces.last().is_some_and(|cur| {
                     pieces.len() > from
                         && cur.last().is_some_and(|last| {
@@ -1557,7 +3593,10 @@ pub(crate) fn matrix_of(tf: &str) -> [f64; 6] {
     };
     let mut rest = tf;
     while let Some(open) = rest.find('(') {
-        let name = rest[..open].trim().rsplit_once(|c: char| c.is_whitespace() || c == ')').map_or(rest[..open].trim(), |(_, r)| r);
+        let name = rest[..open]
+            .trim()
+            .rsplit_once(|c: char| c.is_whitespace() || c == ')')
+            .map_or(rest[..open].trim(), |(_, r)| r);
         let after = &rest[open + 1..];
         let Some(close) = after.find(')') else {
             break;
@@ -1569,7 +3608,17 @@ pub(crate) fn matrix_of(tf: &str) -> [f64; 6] {
             .collect();
         match name {
             "translate" if !args.is_empty() => {
-                m = mul(m, [1.0, 0.0, 0.0, 1.0, args[0], args.get(1).copied().unwrap_or(0.0)]);
+                m = mul(
+                    m,
+                    [
+                        1.0,
+                        0.0,
+                        0.0,
+                        1.0,
+                        args[0],
+                        args.get(1).copied().unwrap_or(0.0),
+                    ],
+                );
             }
             "scale" if !args.is_empty() => {
                 let sx = args[0];
@@ -1586,14 +3635,7 @@ pub(crate) fn matrix_of(tf: &str) -> [f64; 6] {
                 let y = args.get(2).copied().unwrap_or(0.0);
                 m = mul(
                     m,
-                    [
-                        cs,
-                        sn,
-                        -sn,
-                        cs,
-                        x - cs * x + sn * y,
-                        y - sn * x - cs * y,
-                    ],
+                    [cs, sn, -sn, cs, x - cs * x + sn * y, y - sn * x - cs * y],
                 );
             }
             _ => {}
@@ -1640,17 +3682,28 @@ pub(crate) fn level_ends_of_layer(l: &RawLayer, s: f64, more: f64) -> Vec<[Optio
         return Vec::new();
     }
     let sc = l.sc.unwrap_or(1.0);
-    split_subpaths(&l.d)
-        .into_iter()
-        .map(|sub| level_ends_sub(sub, s, more, sc))
-        .collect()
+    let mut out = Vec::new();
+    crate::svg_path::for_each_subpath_abs(&l.d, true, |sub| {
+        out.push(level_ends_sub(
+            &sub.abs,
+            sub.start_dec.as_ref().map(|(x, y)| (x, y)),
+            s,
+            more,
+            sc,
+        ));
+        true
+    });
+    out
 }
 
-pub(crate) fn level_ends_sub(sub: &str, s: f64, more: f64, sc: f64) -> [Option<LevelEnd>; 2] {
-    let cmds: Vec<u8> = sub
-        .bytes()
-        .filter(|b| b.is_ascii_uppercase())
-        .collect();
+pub(crate) fn level_ends_sub(
+    sub: &str,
+    start_dec: Option<(&crate::svg_path::DecVal, &crate::svg_path::DecVal)>,
+    s: f64,
+    more: f64,
+    sc: f64,
+) -> [Option<LevelEnd>; 2] {
+    let cmds: Vec<u8> = sub.bytes().filter(|b| b.is_ascii_uppercase()).collect();
     let flat = flatten(sub);
     let Some(p) = flat.first() else {
         return [None, None];
@@ -1658,7 +3711,7 @@ pub(crate) fn level_ends_sub(sub: &str, s: f64, more: f64, sc: f64) -> [Option<L
     if ends_with_z(sub) || p.len() <= 1 || cmds.len() < 2 {
         return [None, None];
     }
-    let Some(away) = away_from(sub) else {
+    let Some(away) = away_from_with_start_dec(sub, start_dec) else {
         return [None, None];
     };
     [0usize, 1usize].map(|e| {
@@ -1723,11 +3776,14 @@ pub(crate) fn trim_corners_of_layer(
         return Vec::new();
     }
     let r = (s * 0.5 + more) / l.sc.unwrap_or(1.0);
-    split_subpaths(&l.d)
-        .into_iter()
-        .filter(|sub| !ends_with_z(sub))
-        .flat_map(|sub| trim_corners_sub(sub, r))
-        .collect()
+    let mut out = Vec::new();
+    crate::svg_path::for_each_subpath_abs(&l.d, false, |sub| {
+        if !ends_with_z(&sub.abs) {
+            out.extend(trim_corners_sub(&sub.abs, r));
+        }
+        true
+    });
+    out
 }
 
 fn trim_corners_sub(sub: &str, r: f64) -> Vec<TrimCorner> {
@@ -1754,10 +3810,7 @@ fn trim_corners_sub(sub: &str, r: f64) -> Vec<TrimCorner> {
             let k = (q[0] - p[0]).hypot(q[1] - p[1]).max(1e-12);
             [(q[0] - p[0]) / k, (q[1] - p[1]) / k]
         });
-        let Some(flat_one) = dir
-            .iter()
-            .position(|u| u[0].abs().min(u[1].abs()) < 0.02)
-        else {
+        let Some(flat_one) = dir.iter().position(|u| u[0].abs().min(u[1].abs()) < 0.02) else {
             continue;
         };
         let u = dir[flat_one];
@@ -1810,7 +3863,14 @@ pub(crate) fn ink_box_of(
         if l.ghost || l.d.is_empty() {
             continue;
         }
-        for sub in split_subpaths(&l.d) {
+        let track_dec = l.level
+            && style.is_some_and(|st| st.cap_flat)
+            && l.tf.is_none()
+            && l.k == "line"
+            && !l.cap_butt;
+        crate::svg_path::for_each_subpath_abs(&l.d, track_dec, |sub_slice| {
+            let sub = sub_slice.abs.as_ref();
+            let sub_start_dec = sub_slice.start_dec.as_ref().map(|(x, y)| (x, y));
             let flat = flatten(sub);
             let raw_pts = flat.first().map(Vec::as_slice).unwrap_or(&[]);
             let placed_pts = placed(l.tf.as_deref(), raw_pts);
@@ -1826,8 +3886,7 @@ pub(crate) fn ink_box_of(
             let closed = ends_with_z(sub);
             if closed
                 && pts.len() > 1
-                && (pts[0][0] - pts.last().unwrap()[0])
-                    .hypot(pts[0][1] - pts.last().unwrap()[1])
+                && (pts[0][0] - pts.last().unwrap()[0]).hypot(pts[0][1] - pts.last().unwrap()[1])
                     < 1e-4
             {
                 pts.pop();
@@ -1853,14 +3912,26 @@ pub(crate) fn ink_box_of(
                 }
             }
 
-            if l.level && style.is_some_and(|st| st.cap_flat) && l.tf.is_none() && l.k == "line" && !l.cap_butt {
-                for q in level_ends_sub(sub, s, 0.0, l.sc.unwrap_or(1.0)).into_iter().flatten() {
+            if track_dec {
+                for q in level_ends_sub(sub, sub_start_dec, s, 0.0, l.sc.unwrap_or(1.0))
+                    .into_iter()
+                    .flatten()
+                {
                     let joined = layers.iter().any(|o| {
-                        !o.ghost
-                            && o.k == "line"
-                            && split_subpaths(&o.d).into_iter().any(|d_other| {
-                                d_other != sub && distance(q.at, &flatten(d_other)) <= h + 1e-3
-                            })
+                        if o.ghost || o.k != "line" {
+                            return false;
+                        }
+                        let mut found = false;
+                        crate::svg_path::for_each_subpath_abs(&o.d, false, |d_other| {
+                            if d_other.abs.as_ref() != sub
+                                && distance(q.at, &flatten(&d_other.abs)) <= h + 1e-3
+                            {
+                                found = true;
+                                return false;
+                            }
+                            true
+                        });
+                        found
                     });
                     if !joined {
                         for t in q.corners() {
@@ -1878,7 +3949,7 @@ pub(crate) fn ink_box_of(
                 for &[x, y] in &pts {
                     add(x, y, rad);
                 }
-                continue;
+                return true;
             }
 
             let st = style.unwrap();
@@ -1971,7 +4042,8 @@ pub(crate) fn ink_box_of(
                     add(p[0] + w[1] * h, p[1] - w[0] * h, 0.0);
                 }
             }
-        }
+            true
+        });
     }
     bbox
 }
@@ -1990,11 +4062,40 @@ fn fmt_num6(v: f64) -> String {
 
 /// Direct port of `kit.mjs::scalePath` (preserves 6-decimal half-circle arc radii).
 pub(crate) fn scale_path_exact(d: &str, k: f64, dx: f64, dy: f64) -> String {
+    scale_path_exact_with_precision(d, k, dx, dy, false)
+}
+
+pub(crate) fn scale_path_exact_with_precision(
+    d: &str,
+    k: f64,
+    dx: f64,
+    dy: f64,
+    force_exact: bool,
+) -> String {
     if d.is_empty() {
         return String::new();
     }
-    let sx = |v: f64| round3(v * k + dx);
-    let sy = |v: f64| round3(v * k + dy);
+    let sx = |v: f64| {
+        if force_exact {
+            v * k + dx
+        } else {
+            round3(v * k + dx)
+        }
+    };
+    let sy = |v: f64| {
+        if force_exact {
+            v * k + dy
+        } else {
+            round3(v * k + dy)
+        }
+    };
+    let emit = |out: &mut String, v: f64| {
+        if force_exact {
+            push_exact_num(out, v);
+        } else {
+            push_num(out, v);
+        }
+    };
     let toks = lex_svg(d);
     let mut out = String::with_capacity(d.len() + 16);
     let mut at = [0.0_f64, 0.0_f64];
@@ -2030,7 +4131,7 @@ pub(crate) fn scale_path_exact(d: &str, k: f64, dx: f64, dy: f64) -> String {
                 if j > 0 {
                     out.push(' ');
                 }
-                push_num(&mut out, sx(v));
+                emit(&mut out, sx(v));
             }
             continue;
         }
@@ -2043,7 +4144,7 @@ pub(crate) fn scale_path_exact(d: &str, k: f64, dx: f64, dy: f64) -> String {
                 if j > 0 {
                     out.push(' ');
                 }
-                push_num(&mut out, sy(v));
+                emit(&mut out, sy(v));
             }
             continue;
         }
@@ -2071,43 +4172,49 @@ pub(crate) fn scale_path_exact(d: &str, k: f64, dx: f64, dy: f64) -> String {
                 let mx = (p[0] - a[5]) * 0.5;
                 let my = (p[1] - a[6]) * 0.5;
                 let m = mx.hypot(my);
-                let (r0_str, r1_str) = if (a[0] - a[1]).abs() < 1e-9 && m > 0.95 * a[0] && m > 1e-9
-                {
-                    let sign = if (a[3] != 0.0) == (a[4] != 0.0) {
-                        -1.0
+                let (r0_str, r1_str) =
+                    if !force_exact && (a[0] - a[1]).abs() < 1e-9 && m > 0.95 * a[0] && m > 1e-9 {
+                        let sign = if (a[3] != 0.0) == (a[4] != 0.0) {
+                            -1.0
+                        } else {
+                            1.0
+                        };
+                        let f = ((a[0] * a[0]) / (m * m) - 1.0).max(0.0).sqrt() * sign;
+                        let cx = ((p[0] + a[5]) * 0.5 + f * my) * k + dx;
+                        let cy = ((p[1] + a[6]) * 0.5 - f * mx) * k + dy;
+                        let x0 = sx(p[0]);
+                        let y0 = sy(p[1]);
+                        let far = (cx - (x0 + x) * 0.5).hypot(cy - (y0 + y) * 0.5);
+                        let half = (x - x0).hypot(y - y0) * 0.5;
+                        let r_exact = if far < 1e-6 {
+                            (half * 1e6).floor() / 1e6
+                        } else {
+                            ((far.hypot(half)) * 1e6).round() / 1e6
+                        };
+                        let s6 = fmt_num6(r_exact);
+                        (s6.clone(), s6)
+                    } else if force_exact {
+                        let mut s0 = String::new();
+                        let mut s1 = String::new();
+                        push_exact_num(&mut s0, a[0] * k);
+                        push_exact_num(&mut s1, a[1] * k);
+                        (s0, s1)
                     } else {
-                        1.0
+                        (fmt_num(round3(a[0] * k)), fmt_num(round3(a[1] * k)))
                     };
-                    let f = ((a[0] * a[0]) / (m * m) - 1.0).max(0.0).sqrt() * sign;
-                    let cx = ((p[0] + a[5]) * 0.5 + f * my) * k + dx;
-                    let cy = ((p[1] + a[6]) * 0.5 - f * mx) * k + dy;
-                    let x0 = sx(p[0]);
-                    let y0 = sy(p[1]);
-                    let far = (cx - (x0 + x) * 0.5).hypot(cy - (y0 + y) * 0.5);
-                    let half = (x - x0).hypot(y - y0) * 0.5;
-                    let r_exact = if far < 1e-6 {
-                        (half * 1e6).floor() / 1e6
-                    } else {
-                        ((far.hypot(half)) * 1e6).round() / 1e6
-                    };
-                    let s6 = fmt_num6(r_exact);
-                    (s6.clone(), s6)
-                } else {
-                    (fmt_num(round3(a[0] * k)), fmt_num(round3(a[1] * k)))
-                };
                 out.push_str(&r0_str);
                 out.push(' ');
                 out.push_str(&r1_str);
                 out.push(' ');
-                push_num(&mut out, a[2]);
+                emit(&mut out, a[2]);
                 out.push(' ');
-                push_num(&mut out, a[3]);
+                emit(&mut out, a[3]);
                 out.push(' ');
-                push_num(&mut out, a[4]);
+                emit(&mut out, a[4]);
                 out.push(' ');
-                push_num(&mut out, x);
+                emit(&mut out, x);
                 out.push(' ');
-                push_num(&mut out, y);
+                emit(&mut out, y);
             }
             continue;
         }
@@ -2116,7 +4223,7 @@ pub(crate) fn scale_path_exact(d: &str, k: f64, dx: f64, dy: f64) -> String {
             if j > 0 {
                 out.push(' ');
             }
-            push_num(&mut out, if j % 2 == 1 { sy(v) } else { sx(v) });
+            emit(&mut out, if j % 2 == 1 { sy(v) } else { sx(v) });
         }
     }
     out
@@ -2186,7 +4293,10 @@ pub(crate) fn heights_meet(l: &RawLayer) -> Option<[f64; 2]> {
     }
     let rlen = |r: &Run| (r.b[0] - r.a[0]).hypot(r.b[1] - r.a[1]);
     let longest = runs.iter().map(rlen).fold(0.0_f64, f64::max);
-    let mut sides: Vec<Run> = runs.into_iter().filter(|r| rlen(r) > 0.25 * longest).collect();
+    let mut sides: Vec<Run> = runs
+        .into_iter()
+        .filter(|r| rlen(r) > 0.25 * longest)
+        .collect();
     if sides.len() == 4 {
         let u = sides[0];
         let v = sides[3];
@@ -2233,9 +4343,13 @@ pub(crate) fn heights_meet(l: &RawLayer) -> Option<[f64; 2]> {
         }
         ((q[0] - p[0]) * (r[0] - p[0]) + (q[1] - p[1]) * (r[1] - p[1])) / (l1 * l2)
     };
-    if [cos_ang(va, vb, vc), cos_ang(vb, vc, va), cos_ang(vc, va, vb)]
-        .iter()
-        .any(|&c| c < 0.17)
+    if [
+        cos_ang(va, vb, vc),
+        cos_ang(vb, vc, va),
+        cos_ang(vc, va, vb),
+    ]
+    .iter()
+    .any(|&c| c < 0.17)
     {
         return None;
     }
@@ -2246,7 +4360,10 @@ pub(crate) fn heights_meet(l: &RawLayer) -> Option<[f64; 2]> {
     }
     let ox = (sq(va) * (vb[1] - vc[1]) + sq(vb) * (vc[1] - va[1]) + sq(vc) * (va[1] - vb[1])) / d;
     let oy = (sq(va) * (vc[0] - vb[0]) + sq(vb) * (va[0] - vc[0]) + sq(vc) * (vb[0] - va[0])) / d;
-    Some([va[0] + vb[0] + vc[0] - 2.0 * ox, va[1] + vb[1] + vc[1] - 2.0 * oy])
+    Some([
+        va[0] + vb[0] + vc[0] - 2.0 * ox,
+        va[1] + vb[1] + vc[1] - 2.0 * oy,
+    ])
 }
 
 /// Direct port of `kit.mjs::massOf`.

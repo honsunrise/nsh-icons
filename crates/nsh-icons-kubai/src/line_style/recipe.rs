@@ -10,9 +10,7 @@ use crate::svg_path::push_num;
 use super::{
     ActiveStyle,
     geom::{RawArea, RawCut, RawLayer, scale_path_exact},
-    smooth::{
-        CornerMode, PolyPt, back_tri, open_box, poly, strip_head_m, to_ends,
-    },
+    smooth::{CornerMode, PolyPt, back_tri, open_box, poly, strip_head_m, to_ends},
     tidy::TidyOpts,
 };
 
@@ -252,19 +250,20 @@ pub(crate) struct FallbackGridExpr {
 }
 
 impl FallbackGridExpr {
-    pub fn eval(
-        &self,
-        s_knots: &[f64],
-        s: f64,
-        corner: f64,
-        smooth: f64,
-        space: f64,
-    ) -> String {
+    pub fn eval(&self, s_knots: &[f64], s: f64, corner: f64, smooth: f64, space: f64) -> String {
         let ns = s_knots.len();
         let nc = self.ck.len();
         let nsm = self.smk.len();
         let nsp = self.spk.len();
-        if ns == 0 || nc == 0 || nsm == 0 || nsp == 0 || self.cells.is_empty() {
+        let Some(required_cells) = ns
+            .checked_mul(nc)
+            .and_then(|v| v.checked_mul(nsm))
+            .and_then(|v| v.checked_mul(nsp))
+            .filter(|&v| v > 0)
+        else {
+            return String::new();
+        };
+        if self.cells.len() < required_cells {
             return String::new();
         }
         let (s0, s1, ts) = bracket_axis(s_knots, s);
@@ -565,8 +564,8 @@ pub(crate) fn style_axes(style: Option<&ActiveStyle>) -> (f64, f64, f64, bool) {
                 Some(c) => c.scale.clamp(0.0, 1.0),
                 None => 1.0,
             };
-            let smooth = ((st.smooth.run - 1.0) / 0.8).clamp(0.0, 1.0);
-            let space = ((st.space.gap[0] - 0.25) / 0.25).clamp(0.0, 1.0);
+            let smooth = st.smooth.axis.clamp(0.0, 1.0);
+            let space = st.space.axis.clamp(0.0, 1.0);
             (corner, smooth, space, st.cap_flat || st.join_miter)
         }
     }
@@ -642,12 +641,10 @@ impl IconRecipe {
                 .map(|e| e.eval(sk, s, corner, smooth, space, style))
                 .filter(|s| !s.is_empty());
             let sc = lr.sc.as_ref().map(|e| e.eval(sk, s, space, corner));
-            let at = lr.at.as_ref().map(|[ax, ay]| {
-                [
-                    ax.eval(sk, s, space, corner),
-                    ay.eval(sk, s, space, corner),
-                ]
-            });
+            let at = lr
+                .at
+                .as_ref()
+                .map(|[ax, ay]| [ax.eval(sk, s, space, corner), ay.eval(sk, s, space, corner)]);
             out.push(RawLayer {
                 d,
                 k: lr.k.clone(),
@@ -673,6 +670,7 @@ impl IconRecipe {
                 cut,
                 at,
                 fit_by: None,
+                exact_d: false,
             });
         }
 
@@ -699,5 +697,557 @@ impl IconRecipe {
                 tf: None,
             })
             .collect()
+    }
+
+    /// Streams distinct normalized `LineShape` probe points from valid `FallbackGridExpr`s across
+    /// the recipe's layers and areas, short-circuiting immediately when `pred` returns `true`.
+    ///
+    /// Visits every explicit `(ck, smk, spk)` knot declared in each individual grid (bounded
+    /// linearly by `g.cells.len()`), plus the continuous and discrete midpoint representatives
+    /// of multi-grid Voronoi cell intersections (after collapsing identical adjacent slices)
+    /// when the reduced cross-grid cell product is `<= 256`.
+    pub fn any_grid_probe_shape(
+        &self,
+        seen: &mut std::collections::HashSet<u64>,
+        mut pred: impl FnMut(super::LineShape) -> bool,
+    ) -> bool {
+        const SEEN_CAP: usize = 4096;
+        const MAX_MULTI_GRID_VORONOI_CELLS: usize = 256;
+
+        let push_clamped_candidates =
+            |v: f64, vals: &mut Vec<f32>, bits: &mut std::collections::HashSet<u32>| {
+                let mut push = |cand: f32| {
+                    let norm = super::LineShape::new(cand, 0.0, 0.0, super::LineCap::Round).corner;
+                    if bits.insert(norm.to_bits()) {
+                        vals.push(norm);
+                    }
+                };
+                if !v.is_finite() {
+                    push(1.0);
+                    return;
+                }
+                let clamped = v.clamp(0.0, 1.0);
+                push(clamped as f32);
+                let scaled = clamped * 1000.0;
+                if (scaled - scaled.round()).abs() > 1e-9 {
+                    push((scaled.floor() / 1000.0) as f32);
+                    push((scaled.ceil() / 1000.0) as f32);
+                }
+            };
+        let dedup_axis = |axis: &[f64]| -> Vec<f32> {
+            let mut vals = Vec::<f32>::new();
+            let mut bits = std::collections::HashSet::<u32>::new();
+            for &v in axis {
+                push_clamped_candidates(v, &mut vals, &mut bits);
+            }
+            vals
+        };
+        let slice_differs = |g: &FallbackGridExpr, ns: usize, axis_id: u8, idx: usize| -> bool {
+            let nc = g.ck.len();
+            let nsm = g.smk.len();
+            let nsp = g.spk.len();
+            let idx_of = |si: usize, ci: usize, mi: usize, pi: usize| -> usize {
+                (((si * nc + ci) * nsm + mi) * nsp) + pi
+            };
+            let cell_eq = |a: usize, b: usize| -> bool {
+                g.cells[a].k == g.cells[b].k && g.cells[a].v == g.cells[b].v
+            };
+            match axis_id {
+                0 => {
+                    for si in 0..ns {
+                        for mi in 0..nsm {
+                            for pi in 0..nsp {
+                                if !cell_eq(idx_of(si, idx, mi, pi), idx_of(si, idx + 1, mi, pi)) {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                    false
+                }
+                1 => {
+                    for si in 0..ns {
+                        for ci in 0..nc {
+                            for pi in 0..nsp {
+                                if !cell_eq(idx_of(si, ci, idx, pi), idx_of(si, ci, idx + 1, pi)) {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                    false
+                }
+                _ => {
+                    for si in 0..ns {
+                        for ci in 0..nc {
+                            for mi in 0..nsm {
+                                if !cell_eq(idx_of(si, ci, mi, idx), idx_of(si, ci, mi, idx + 1)) {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                    false
+                }
+            }
+        };
+        let voronoi_axis_reps =
+            |grids: &[(&FallbackGridExpr, usize)], axis_id: u8| -> (usize, Vec<f32>) {
+                let f_of = |m: usize| -> f32 { (super::round3(m as f64 / 1000.0)) as f32 };
+                let x_of = |m: usize| -> f64 { super::round3((f_of(m) as f64).clamp(0.0, 1.0)) };
+                let mut split_after = [false; 1000];
+                let mut min_cut = [f64::INFINITY; 1000];
+                let mut max_cut = [f64::NEG_INFINITY; 1000];
+                let mut split_count = 0usize;
+                for &(g, ns) in grids {
+                    let axis = match axis_id {
+                        0 => g.ck.as_slice(),
+                        1 => g.smk.as_slice(),
+                        _ => g.spk.as_slice(),
+                    };
+                    if axis.len() <= 1 {
+                        continue;
+                    }
+                    let mut class = vec![0u32; axis.len()];
+                    for idx in 0..(axis.len() - 1) {
+                        class[idx + 1] = class[idx] + u32::from(slice_differs(g, ns, axis_id, idx));
+                    }
+                    if class[axis.len() - 1] == 0 {
+                        continue;
+                    }
+                    let near_at = |m: usize| -> usize {
+                        let (i0, i1, t) = bracket_axis(axis, x_of(m));
+                        if t < 0.5 { i0 } else { i1 }
+                    };
+                    if axis.iter().all(|v| v.is_finite()) {
+                        let c0 = class[near_at(0)];
+                        let c1000 = class[near_at(1000)];
+                        if c0 != c1000 {
+                            let mut stack = Vec::<(usize, u32, usize, u32)>::with_capacity(16);
+                            stack.push((0, c0, 1000, c1000));
+                            while let Some((lo, clo, hi, chi)) = stack.pop() {
+                                if clo == chi {
+                                    continue;
+                                }
+                                if lo + 1 == hi {
+                                    if !split_after[lo] {
+                                        split_after[lo] = true;
+                                        split_count += 1;
+                                        if 1 + split_count > MAX_MULTI_GRID_VORONOI_CELLS {
+                                            return (MAX_MULTI_GRID_VORONOI_CELLS + 1, Vec::new());
+                                        }
+                                    }
+                                    continue;
+                                }
+                                let mid = (lo + hi) / 2;
+                                let cmid = class[near_at(mid)];
+                                if cmid != chi {
+                                    stack.push((mid, cmid, hi, chi));
+                                }
+                                if clo != cmid {
+                                    stack.push((lo, clo, mid, cmid));
+                                }
+                            }
+                        }
+                        if axis.windows(2).all(|w| w[0] <= w[1]) {
+                            for idx in 0..(axis.len() - 1) {
+                                if class[idx] == class[idx + 1] {
+                                    continue;
+                                }
+                                let c = if (axis[idx + 1] - axis[idx]).abs() < 1e-12 {
+                                    axis[idx + 1]
+                                } else {
+                                    (axis[idx] + axis[idx + 1]) * 0.5
+                                }
+                                .clamp(0.0, 1.0);
+                                let m_cand = ((c * 1000.0).floor() as isize).clamp(0, 999) as usize;
+                                for m in m_cand.saturating_sub(2)..=(m_cand + 2).min(999) {
+                                    if near_at(m) <= idx && near_at(m + 1) > idx {
+                                        min_cut[m] = min_cut[m].min(c);
+                                        max_cut[m] = max_cut[m].max(c);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        let mut prev = class[near_at(0)];
+                        for m in 0..1000 {
+                            let next = class[near_at(m + 1)];
+                            if next != prev {
+                                if !split_after[m] {
+                                    split_after[m] = true;
+                                    split_count += 1;
+                                    if 1 + split_count > MAX_MULTI_GRID_VORONOI_CELLS {
+                                        return (MAX_MULTI_GRID_VORONOI_CELLS + 1, Vec::new());
+                                    }
+                                }
+                                prev = next;
+                            }
+                        }
+                    }
+                }
+                let cell_count = 1 + split_count;
+                let mut vals = Vec::<f32>::with_capacity(cell_count);
+                let mut seen_m = [false; 1001];
+                let mut emit_run = |m_lo: usize, m_hi: usize| {
+                    let cont_a = if m_lo == 0 {
+                        0.0
+                    } else if max_cut[m_lo - 1].is_finite() {
+                        max_cut[m_lo - 1]
+                    } else {
+                        (x_of(m_lo - 1) + x_of(m_lo)) * 0.5
+                    };
+                    let cont_b = if m_hi == 1000 {
+                        1.0
+                    } else if min_cut[m_hi].is_finite() {
+                        min_cut[m_hi]
+                    } else {
+                        (x_of(m_hi) + x_of(m_hi + 1)) * 0.5
+                    };
+                    let mid = ((cont_a + cont_b) * 0.5).clamp(x_of(m_lo), x_of(m_hi));
+                    let scaled = mid * 1000.0;
+                    let mut push_m = |m_idx: isize| {
+                        let m = m_idx.clamp(m_lo as isize, m_hi as isize) as usize;
+                        if !seen_m[m] {
+                            seen_m[m] = true;
+                            vals.push(f_of(m));
+                        }
+                    };
+                    push_m(scaled.round() as isize);
+                    if (scaled - scaled.round()).abs() > 1e-9 {
+                        push_m(scaled.floor() as isize);
+                        push_m(scaled.ceil() as isize);
+                    }
+                    push_m(((m_lo + m_hi) / 2) as isize);
+                    push_m(((m_lo + m_hi + 1) / 2) as isize);
+                };
+                let mut run_start = 0usize;
+                for (m, &is_split) in split_after.iter().enumerate() {
+                    if is_split {
+                        emit_run(run_start, m);
+                        run_start = m + 1;
+                    }
+                }
+                emit_run(run_start, 1000);
+                (cell_count, vals)
+            };
+
+        let mut test_product = |cks: &[f32],
+                                smks: &[f32],
+                                spks: &[f32],
+                                caps: &[super::LineCap],
+                                pred: &mut dyn FnMut(super::LineShape) -> bool|
+         -> bool {
+            for &cap in caps {
+                for &c in cks {
+                    for &sm in smks {
+                        for &sp in spks {
+                            let sh = super::LineShape::new(c, sm, sp, cap);
+                            let bits = sh.cache_bits();
+                            let is_new = if seen.len() < SEEN_CAP {
+                                seen.insert(bits)
+                            } else {
+                                !seen.contains(&bits)
+                            };
+                            if is_new && pred(sh) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            false
+        };
+
+        let mut check_draw = |layers: &[LayerRecipe],
+                              areas: &[AreaRecipe],
+                              caps: &[super::LineCap],
+                              pred: &mut dyn FnMut(super::LineShape) -> bool|
+         -> bool {
+            let mut grids = Vec::<(&FallbackGridExpr, usize)>::new();
+            for lr in layers {
+                let ns = lr.sk.as_ref().map_or(self.sk.len(), Vec::len);
+                if ns == 0 {
+                    continue;
+                }
+                for expr in std::iter::once(&lr.d)
+                    .chain(lr.edge.as_ref())
+                    .chain(lr.whole.as_ref())
+                    .chain(lr.cut_d.as_ref())
+                    .chain(lr.cut.as_ref().map(|c| &c.d))
+                    .chain(lr.tf.as_ref())
+                {
+                    let PathExpr::Pieces(pieces) = expr else {
+                        continue;
+                    };
+                    for piece in pieces {
+                        let PathPiece::Grid(g) = piece else {
+                            continue;
+                        };
+                        let Some(req) = ns
+                            .checked_mul(g.ck.len())
+                            .and_then(|v| v.checked_mul(g.smk.len()))
+                            .and_then(|v| v.checked_mul(g.spk.len()))
+                            .filter(|&v| v > 0)
+                        else {
+                            continue;
+                        };
+                        if g.cells.len() >= req {
+                            grids.push((g, ns));
+                        }
+                    }
+                }
+            }
+            if !self.sk.is_empty() {
+                let ns = self.sk.len();
+                for area in areas {
+                    let PathExpr::Pieces(pieces) = &area.d else {
+                        continue;
+                    };
+                    for piece in pieces {
+                        let PathPiece::Grid(g) = piece else {
+                            continue;
+                        };
+                        let Some(req) = ns
+                            .checked_mul(g.ck.len())
+                            .and_then(|v| v.checked_mul(g.smk.len()))
+                            .and_then(|v| v.checked_mul(g.spk.len()))
+                            .filter(|&v| v > 0)
+                        else {
+                            continue;
+                        };
+                        if g.cells.len() >= req {
+                            grids.push((g, ns));
+                        }
+                    }
+                }
+            }
+            for &(g, _) in &grids {
+                let cks = dedup_axis(&g.ck);
+                let smks = dedup_axis(&g.smk);
+                let spks = dedup_axis(&g.spk);
+                if test_product(&cks, &smks, &spks, caps, pred) {
+                    return true;
+                }
+            }
+            if grids.len() >= 2 {
+                let (cells_c, rep_c) = voronoi_axis_reps(&grids, 0);
+                let (cells_sm, rep_sm) = voronoi_axis_reps(&grids, 1);
+                let (cells_sp, rep_sp) = voronoi_axis_reps(&grids, 2);
+                if cells_c.saturating_mul(cells_sm).saturating_mul(cells_sp)
+                    <= MAX_MULTI_GRID_VORONOI_CELLS
+                    && test_product(&rep_c, &rep_sm, &rep_sp, caps, pred)
+                {
+                    return true;
+                }
+            }
+            false
+        };
+
+        let both_caps = &[super::LineCap::Round, super::LineCap::Flat];
+        if check_draw(
+            &self.o_round.layers,
+            &self.o_round.areas,
+            both_caps,
+            &mut pred,
+        ) {
+            return true;
+        }
+        if let Some(flat) = &self.o_flat
+            && check_draw(
+                &flat.layers,
+                &flat.areas,
+                &[super::LineCap::Flat],
+                &mut pred,
+            )
+        {
+            return true;
+        }
+        if check_draw(&self.f_round.layers, &[], both_caps, &mut pred) {
+            return true;
+        }
+        if let Some(flat) = &self.f_flat
+            && check_draw(&flat.layers, &[], &[super::LineCap::Flat], &mut pred)
+        {
+            return true;
+        }
+        false
+    }
+
+    pub(crate) fn approx_heap_bytes(&self) -> usize {
+        fn scalar_bytes(s: &ScalarExpr) -> usize {
+            match s {
+                ScalarExpr::Const(_) => 0,
+                ScalarExpr::Table(v) => v.capacity().saturating_mul(std::mem::size_of::<f64>()),
+            }
+        }
+        fn poly_bytes(p: &PolyPieceExpr) -> usize {
+            let mut b = p
+                .pts
+                .capacity()
+                .saturating_mul(std::mem::size_of::<PolyVertexExpr>())
+                .saturating_add(scalar_bytes(&p.h));
+            for pt in &p.pts {
+                b = b
+                    .saturating_add(scalar_bytes(&pt.x))
+                    .saturating_add(scalar_bytes(&pt.y))
+                    .saturating_add(scalar_bytes(&pt.c))
+                    .saturating_add(pt.fw.as_ref().map_or(0, scalar_bytes));
+            }
+            if let Some([s0, s1, s2]) = &p.sc {
+                b = b
+                    .saturating_add(scalar_bytes(s0))
+                    .saturating_add(scalar_bytes(s1))
+                    .saturating_add(scalar_bytes(s2));
+            }
+            b
+        }
+        fn grid_bytes(g: &FallbackGridExpr) -> usize {
+            let mut b =
+                g.ck.capacity()
+                    .saturating_add(g.smk.capacity())
+                    .saturating_add(g.spk.capacity())
+                    .saturating_mul(std::mem::size_of::<f64>())
+                    .saturating_add(
+                        g.skels
+                            .capacity()
+                            .saturating_mul(std::mem::size_of::<String>()),
+                    )
+                    .saturating_add(
+                        g.cells
+                            .capacity()
+                            .saturating_mul(std::mem::size_of::<FallbackCell>()),
+                    );
+            for s in &g.skels {
+                b = b.saturating_add(s.capacity());
+            }
+            for c in &g.cells {
+                b = b.saturating_add(c.v.capacity().saturating_mul(std::mem::size_of::<f64>()));
+            }
+            b
+        }
+        fn path_bytes(e: &PathExpr) -> usize {
+            match e {
+                PathExpr::Const(s) => s.capacity(),
+                PathExpr::Pieces(ps) => {
+                    let mut b = ps
+                        .capacity()
+                        .saturating_mul(std::mem::size_of::<PathPiece>());
+                    for p in ps {
+                        match p {
+                            PathPiece::Poly(poly) => b = b.saturating_add(poly_bytes(poly)),
+                            PathPiece::Svg { t, v } => {
+                                b = b.saturating_add(t.capacity()).saturating_add(
+                                    v.capacity()
+                                        .saturating_mul(std::mem::size_of::<ScalarExpr>()),
+                                );
+                                for s in v {
+                                    b = b.saturating_add(scalar_bytes(s));
+                                }
+                            }
+                            PathPiece::Grid(g) => b = b.saturating_add(grid_bytes(g)),
+                        }
+                    }
+                    b
+                }
+            }
+        }
+        fn draw_bytes(d: &DrawRecipe) -> usize {
+            let mut b = d
+                .layers
+                .capacity()
+                .saturating_mul(std::mem::size_of::<LayerRecipe>())
+                .saturating_add(
+                    d.areas
+                        .capacity()
+                        .saturating_mul(std::mem::size_of::<AreaRecipe>()),
+                );
+            for l in &d.layers {
+                b = b
+                    .saturating_add(path_bytes(&l.d))
+                    .saturating_add(l.k.capacity())
+                    .saturating_add(l.n.as_ref().map_or(0, String::capacity))
+                    .saturating_add(l.role.as_ref().map_or(0, String::capacity))
+                    .saturating_add(l.part.as_ref().map_or(0, String::capacity))
+                    .saturating_add(l.only.as_ref().map_or(0, String::capacity))
+                    .saturating_add(l.on.as_ref().map_or(0, String::capacity))
+                    .saturating_add(l.ends.as_ref().map_or(0, String::capacity))
+                    .saturating_add(l.tf.as_ref().map_or(0, path_bytes))
+                    .saturating_add(l.sc.as_ref().map_or(0, scalar_bytes))
+                    .saturating_add(l.edge.as_ref().map_or(0, path_bytes))
+                    .saturating_add(l.whole.as_ref().map_or(0, path_bytes))
+                    .saturating_add(l.cut_d.as_ref().map_or(0, path_bytes))
+                    .saturating_add(
+                        l.cut
+                            .as_ref()
+                            .map_or(0, |c| path_bytes(&c.d).saturating_add(scalar_bytes(&c.w))),
+                    )
+                    .saturating_add(
+                        l.at.as_ref()
+                            .map_or(0, |[a, b]| scalar_bytes(a).saturating_add(scalar_bytes(b))),
+                    )
+                    .saturating_add(l.sk.as_ref().map_or(0, |v| {
+                        v.capacity().saturating_mul(std::mem::size_of::<f64>())
+                    }));
+            }
+            for a in &d.areas {
+                b = b
+                    .saturating_add(a.n.capacity())
+                    .saturating_add(path_bytes(&a.d));
+            }
+            b
+        }
+        fn str_vec_bytes(v: &[String], cap: usize) -> usize {
+            let mut b = cap.saturating_mul(std::mem::size_of::<String>());
+            for s in v {
+                b = b.saturating_add(s.capacity());
+            }
+            b
+        }
+
+        let mut b = self
+            .sk
+            .capacity()
+            .saturating_mul(std::mem::size_of::<f64>())
+            .saturating_add(draw_bytes(&self.o_round))
+            .saturating_add(self.o_flat.as_ref().map_or(0, draw_bytes))
+            .saturating_add(draw_bytes(&self.f_round))
+            .saturating_add(self.f_flat.as_ref().map_or(0, draw_bytes))
+            .saturating_add(
+                self.light
+                    .as_ref()
+                    .map_or(0, |v| str_vec_bytes(v, v.capacity())),
+            )
+            .saturating_add(
+                self.tint
+                    .as_ref()
+                    .map_or(0, |v| str_vec_bytes(v, v.capacity())),
+            )
+            .saturating_add(str_vec_bytes(&self.level, self.level.capacity()))
+            .saturating_add(str_vec_bytes(&self.trim, self.trim.capacity()))
+            .saturating_add(self.ends.as_ref().map_or(0, String::capacity))
+            .saturating_add(
+                self.parts
+                    .capacity()
+                    .saturating_mul(std::mem::size_of::<Vec<String>>()),
+            );
+        for grp in &self.parts {
+            b = b.saturating_add(str_vec_bytes(grp, grp.capacity()));
+        }
+        if let Some(m) = &self.moves {
+            b = b
+                .saturating_add(
+                    m.roots
+                        .capacity()
+                        .saturating_mul(std::mem::size_of::<usize>()),
+                )
+                .saturating_add(
+                    m.tops
+                        .capacity()
+                        .saturating_mul(std::mem::size_of::<[f64; 2]>()),
+                );
+        }
+        b
     }
 }

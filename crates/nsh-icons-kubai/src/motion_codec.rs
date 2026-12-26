@@ -17,8 +17,13 @@ pub(crate) enum DecodedMotion {
 /// Lightweight motion metadata read directly from the `KM01` header without
 /// reconstructing SVG frames.
 pub(crate) enum MotionSummary {
-    Linear { frame_count: usize },
-    Phased { forward_count: usize, reverse_count: usize },
+    Linear {
+        frame_count: usize,
+    },
+    Phased {
+        forward_count: usize,
+        reverse_count: usize,
+    },
 }
 
 /// Extracts record `index` from a `KB01` block-compressed archive.
@@ -35,12 +40,17 @@ pub(crate) fn extract_block_record(archive: &[u8], index: usize) -> Vec<u8> {
 
     let block_idx = index / block_size;
     let in_block = index % block_size;
-    assert!(block_idx < block_count, "KB01 block {block_idx} out of bounds");
+    assert!(
+        block_idx < block_count,
+        "KB01 block {block_idx} out of bounds"
+    );
 
     let payload_base = 12 + (block_count + 1) * 4;
     let off_pos = 12 + block_idx * 4;
-    let start = payload_base + u32::from_le_bytes(archive[off_pos..off_pos + 4].try_into().unwrap()) as usize;
-    let end = payload_base + u32::from_le_bytes(archive[off_pos + 4..off_pos + 8].try_into().unwrap()) as usize;
+    let start = payload_base
+        + u32::from_le_bytes(archive[off_pos..off_pos + 4].try_into().unwrap()) as usize;
+    let end = payload_base
+        + u32::from_le_bytes(archive[off_pos + 4..off_pos + 8].try_into().unwrap()) as usize;
 
     let mut raw = Vec::new();
     flate2::read::ZlibDecoder::new(&archive[start..end])
@@ -206,7 +216,10 @@ fn push_scaled(out: &mut String, value: i64, dp: u8, trim: bool) {
 }
 
 fn summarize_km01(buf: &[u8]) -> MotionSummary {
-    assert!(buf.len() >= 5 && &buf[..4] == KM01_MAGIC, "invalid KM01 header");
+    assert!(
+        buf.len() >= 5 && &buf[..4] == KM01_MAGIC,
+        "invalid KM01 header"
+    );
     let mut r = Reader::new(buf, 4);
     let kind = r.u8();
     let fwd_len = r.usize();
@@ -224,7 +237,10 @@ fn summarize_km01(buf: &[u8]) -> MotionSummary {
 }
 
 fn decode_km01(buf: &[u8]) -> DecodedMotion {
-    assert!(buf.len() >= 5 && &buf[..4] == KM01_MAGIC, "invalid KM01 header");
+    assert!(
+        buf.len() >= 5 && &buf[..4] == KM01_MAGIC,
+        "invalid KM01 header"
+    );
     let mut r = Reader::new(buf, 4);
     let kind = r.u8();
     let fwd_len = r.usize();

@@ -230,6 +230,12 @@ impl LineShape {
         }
     }
 
+    /// Returns a canonicalized copy with non-finite axes defaulted to `1.0` and
+    /// continuous axes clamped to `[0.0, 1.0]` and rounded to 3 decimal places.
+    pub fn normalized(self) -> Self {
+        Self::new(self.corner, self.smooth, self.space, self.cap)
+    }
+
     /// Returns `true` when this shape equals [`LineShape::ROUND`] within `1e-4`.
     pub fn is_round(self) -> bool {
         self.approx_eq(Self::ROUND)
@@ -248,17 +254,20 @@ impl LineShape {
     }
 
     pub(crate) fn approx_eq(self, other: Self) -> bool {
-        (self.corner - other.corner).abs() < 5e-4
-            && (self.smooth - other.smooth).abs() < 5e-4
-            && (self.space - other.space).abs() < 5e-4
-            && self.cap == other.cap
+        let a = self.normalized();
+        let b = other.normalized();
+        (a.corner - b.corner).abs() < 5e-4
+            && (a.smooth - b.smooth).abs() < 5e-4
+            && (a.space - b.space).abs() < 5e-4
+            && a.cap == b.cap
     }
 
     pub(crate) fn cache_bits(self) -> u64 {
-        let c = (self.corner.clamp(0.0, 1.0) * 1000.0).round() as u64;
-        let sm = (self.smooth.clamp(0.0, 1.0) * 1000.0).round() as u64;
-        let sp = (self.space.clamp(0.0, 1.0) * 1000.0).round() as u64;
-        let cap = match self.cap {
+        let s = self.normalized();
+        let c = (s.corner * 1000.0).round() as u64;
+        let sm = (s.smooth * 1000.0).round() as u64;
+        let sp = (s.space * 1000.0).round() as u64;
+        let cap = match s.cap {
             LineCap::Round => 0u64,
             LineCap::Flat => 1u64,
         };
@@ -298,12 +307,14 @@ pub(crate) struct CornerCfg {
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct SmoothCfg {
+    pub axis: f64,
     pub run: f64,
     pub c1: f64,
 }
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct SpaceCfg {
+    pub axis: f64,
     pub gap: [f64; 2],
     pub clear: [f64; 2],
     pub counter: f64,
@@ -313,6 +324,7 @@ pub(crate) struct SpaceCfg {
 impl Default for SpaceCfg {
     fn default() -> Self {
         Self {
+            axis: 1.0,
             gap: [0.5, 0.75],
             clear: [1.5, 1.25],
             counter: 0.5,
@@ -346,9 +358,10 @@ fn largest_radius(t: f64) -> f64 {
 
 /// Direct port of `styles.mjs::styleAt`. Returns `None` when `shape` is the default `Round` style.
 pub(crate) fn style_at(shape: LineShape) -> Option<ActiveStyle> {
-    let c = (shape.corner as f64).clamp(0.0, 1.0);
-    let sm = (shape.smooth as f64).clamp(0.0, 1.0);
-    let sp = (shape.space as f64).clamp(0.0, 1.0);
+    let shape = shape.normalized();
+    let c = round3((shape.corner as f64).clamp(0.0, 1.0));
+    let sm = round3((shape.smooth as f64).clamp(0.0, 1.0));
+    let sp = round3((shape.space as f64).clamp(0.0, 1.0));
     let cap_flat = shape.cap == LineCap::Flat;
     if (c - 1.0).abs() < 1e-9 && (sm - 1.0).abs() < 1e-9 && (sp - 1.0).abs() < 1e-9 && !cap_flat {
         return None;
@@ -366,6 +379,7 @@ pub(crate) fn style_at(shape: LineShape) -> Option<ActiveStyle> {
             all: false,
         }),
         smooth: SmoothCfg {
+            axis: sm,
             run: 1.0 + 0.8 * sm,
             c1: smooth::CORNER_C1,
         },
@@ -374,6 +388,7 @@ pub(crate) fn style_at(shape: LineShape) -> Option<ActiveStyle> {
         cap_flat,
         fit: true,
         space: SpaceCfg {
+            axis: sp,
             gap: [0.25 + 0.25 * sp, 0.75],
             clear: [1.0 + 0.5 * sp, 1.0 + 0.25 * sp],
             counter: 0.5,
@@ -402,6 +417,7 @@ impl ActiveStyle {
                 all: false,
             }),
             smooth: SmoothCfg {
+                axis: 0.0,
                 run: 1.0,
                 c1: smooth::CORNER_C1,
             },
@@ -436,6 +452,7 @@ impl ActiveStyle {
                         ..base_c
                     }),
                     smooth: SmoothCfg {
+                        axis: 0.0,
                         run: 1.0,
                         c1: smooth::CORNER_C1,
                     },

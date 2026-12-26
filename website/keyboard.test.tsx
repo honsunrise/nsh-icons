@@ -183,13 +183,29 @@ test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and
   await app.press("id:line-axis-cap-flat");
   await app.waitFor("text:/LineShape::new\\(0\\.6, 0\\.0, 0\\.0, LineCap::Flat\\)/");
   await app.press("label:Show TSX snippet");
+  await app.waitFor("text:/corners=\\{60\\}/");
   await app.waitFor("text:/lineEnds=\"flat\"/");
+  await app.press("id:line-shape-apart-toggle");
+  await app.waitFor("id:line-shape-axes", { state: "gone" });
   await app.press("id:line-preset-round");
   await app.press("text:Animation");
   await app.waitFor("id:preview-timeline");
   await app.press("label:Close icon details");
   await app.waitFor("id:detail", { state: "gone" });
   await app.waitFor("id:masthead-line-style-bar");
+
+  // Exercise masthead style presets, inspector open + search shrink + set switch without disposed-cell panics
+  await app.press("id:masthead-line-preset-crisp");
+  await app.press("id:masthead-line-preset-sharp");
+  await app.press("label:Kubai Line icon, folder");
+  await app.waitFor("id:detail");
+  await app.type("id:search-input", "folder");
+  await app.waitFor("text:201 matching sets");
+  await app.press("id:set-row-vscode-icons");
+  await app.waitFor("id:detail", { state: "gone" });
+  await app.waitFor("label:VSCode Icons icon, default-folder");
+  await app.press("id:search-clear");
+  await app.waitFor("text:Recommended");
 });
 
 test("Editing the search dismisses the stale Undo toast", async () => {

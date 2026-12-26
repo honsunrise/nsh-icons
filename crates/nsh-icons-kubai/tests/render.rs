@@ -3,6 +3,7 @@
 //! These assert what a caller can observe: valid standalone SVG, exact
 //! colours derived from an accent, variant and badge treatment, lookup
 //! errors, and the sampled animation endpoints.
+#![cfg(feature = "data")]
 
 use base64::Engine as _;
 use nsh_icons_kubai::{ALL_ICONS, BadgeColor, Icon, IconStyle, Rgb, Variant, data_uri};
@@ -249,8 +250,14 @@ fn phased_arrow_right_has_smooth_forward_recoil_and_dedicated_return() {
             pair[1]
         );
     }
-    assert!(xs[30] > xs[0] + 2.5, "peak dart should occur around midpoint");
-    assert!((xs[60] - (xs[0] + 1.0)).abs() < 0.05, "hover pose settles +1px out");
+    assert!(
+        xs[30] > xs[0] + 2.5,
+        "peak dart should occur around midpoint"
+    );
+    assert!(
+        (xs[60] - (xs[0] + 1.0)).abs() < 0.05,
+        "hover pose settles +1px out"
+    );
 }
 
 #[test]
@@ -260,7 +267,11 @@ fn duotone_catalog_renders_well_formed_static_and_animated_svgs() {
     assert!(duotone::ALL_ICONS.len() >= 814);
     let mut names = std::collections::BTreeSet::new();
     for &icon in duotone::ALL_ICONS {
-        assert!(names.insert(icon.name()), "duplicate duotone icon {}", icon.name());
+        assert!(
+            names.insert(icon.name()),
+            "duplicate duotone icon {}",
+            icon.name()
+        );
         assert_eq!(duotone::Icon::from_name(icon.name()), Some(icon));
     }
 
@@ -289,7 +300,11 @@ fn line_catalog_renders_all_variants_strokes_and_motion_effects() {
     assert!(line::ALL_ICONS.len() >= 1450);
     let mut names = std::collections::BTreeSet::new();
     for &icon in line::ALL_ICONS {
-        assert!(names.insert(icon.name()), "duplicate line icon {}", icon.name());
+        assert!(
+            names.insert(icon.name()),
+            "duplicate line icon {}",
+            icon.name()
+        );
         assert_eq!(line::Icon::from_name(icon.name()), Some(icon));
     }
 
@@ -320,7 +335,8 @@ fn line_catalog_renders_all_variants_strokes_and_motion_effects() {
 
     // Exercise looping (`globe`, `wifi`) and special effects (`door` fill override, `qr-code` scan, `alarm-clock` wiggle).
     for name in ["globe", "wifi", "door", "alarm-clock", "alarm-clock-check"] {
-        let icon = line::Icon::from_name(name).unwrap_or_else(|| panic!("missing line icon {name}"));
+        let icon =
+            line::Icon::from_name(name).unwrap_or_else(|| panic!("missing line icon {name}"));
         for variant in [line::Variant::Outline, line::Variant::Fill] {
             let style = line::IconStyle {
                 variant,
@@ -413,5 +429,8 @@ fn line_mask_detection_is_variant_exact_and_covers_cut_d() {
 
     // Verify `cutD` triggers mask detection even when `cut`/`gap`/`occ` are absent.
     let cut_d_json = r##"{"snaps":[{"s":2,"o":[{"d":"M0 0L10 10","k":"line","key":"a","part":"#0"},{"d":"M2 2L8 8","k":"line","key":"b","part":"#1","cutD":"M2 2L8 8"}]}]}"##;
-    assert!(record_uses_mask_for_variant(cut_d_json, LineVariant::Outline));
+    assert!(record_uses_mask_for_variant(
+        cut_d_json,
+        LineVariant::Outline
+    ));
 }

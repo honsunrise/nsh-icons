@@ -13,14 +13,14 @@ use nsh_core::{
 
 #[cfg(feature = "nsh")]
 use crate::{Icon, Rgb};
-#[cfg(feature = "nsh")]
-use vecanim_ir::{AssetFlags as IconFlags, CompiledAsset as CompiledIcon};
 #[cfg(all(feature = "nsh", feature = "compiler"))]
 use vecanim_ir::IrPayload;
 pub use vecanim_ir::{
     AnimationSpec, Easing, PlaybackMode, PlaybackOptions, RepeatMode, RestAnchor,
     clip_playback_spec,
 };
+#[cfg(feature = "nsh")]
+use vecanim_ir::{AssetFlags as IconFlags, CompiledAsset as CompiledIcon};
 
 /// Computes the natural 1× proportional duration to finish a remaining forward segment
 /// back to the static rest state without speeding up on hover leave.
@@ -95,7 +95,10 @@ fn plan_phased_leave(
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum OneShotLeavePlan {
     ImmediateRest,
-    CompleteForward { from: f32, duration_secs: f32 },
+    CompleteForward {
+        from: f32,
+        duration_secs: f32,
+    },
     CompleteForwardThenReturn {
         from: f32,
         forward_secs: f32,
@@ -558,7 +561,7 @@ enum StaticLoadOutcome {
 #[cfg_attr(not(all(feature = "nsh", target_arch = "wasm32")), allow(dead_code))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum StaticErrorOutcome {
-    ActivePending { is_back: bool },
+    ActivePending { clear_slot: bool },
     LateBackSlot,
     Ignored,
 }
@@ -683,7 +686,11 @@ impl<T: Clone + PartialEq> StaticBufferState<T> {
         self.slot_failed[slot] = false;
         let Some(active_target) = current_target else {
             // Never commit a late decode while the caller has cleared the source to `None`.
-            if self.pending.as_ref().is_some_and(|(p_slot, _, _)| *p_slot == slot) {
+            if self
+                .pending
+                .as_ref()
+                .is_some_and(|(p_slot, _, _)| *p_slot == slot)
+            {
                 self.pending = None;
             }
             return StaticLoadOutcome::ReadyOnly;
@@ -721,17 +728,21 @@ impl<T: Clone + PartialEq> StaticBufferState<T> {
     fn on_error(&mut self, slot: usize, failed_uri: T) -> StaticErrorOutcome {
         self.ready[slot] = false;
         self.slot_failed[slot] = true;
+        let is_unshown_slot = self.front != slot || self.shown.is_none();
         if let Some((p_slot, _, _)) = self.pending {
             if p_slot == slot {
                 self.pending = None;
                 self.error_target = Some(failed_uri);
                 return StaticErrorOutcome::ActivePending {
-                    is_back: self.front != slot,
+                    clear_slot: is_unshown_slot,
                 };
+            }
+            if is_unshown_slot {
+                return StaticErrorOutcome::LateBackSlot;
             }
             return StaticErrorOutcome::Ignored;
         }
-        if slot != self.front {
+        if is_unshown_slot {
             if self.timed_out_target.as_ref() == Some(&failed_uri) {
                 self.timed_out_target = None;
                 self.error_target = Some(failed_uri);
@@ -795,7 +806,11 @@ impl FrameBank {
             return None;
         }
         let clamped = index.min(self.frames.len() - 1);
-        Some((clamped, self.frames[clamped].clone(), self.frame_tint(clamped)))
+        Some((
+            clamped,
+            self.frames[clamped].clone(),
+            self.frame_tint(clamped),
+        ))
     }
 }
 
@@ -863,7 +878,9 @@ fn compiled_current_color_mode(compiled: &CompiledIcon, color: Option<Rgb>) -> C
     if compiled.is_pure_current_color() {
         CurrentColorMode::PureTint
     } else if compiled.flags.contains(IconFlags::MIXED_CURRENT_COLOR) {
-        CurrentColorMode::Mixed { initial_pure: false }
+        CurrentColorMode::Mixed {
+            initial_pure: false,
+        }
     } else {
         CurrentColorMode::None
     }
@@ -879,7 +896,11 @@ fn build_compiled_frame_bank(
     size_pt: f32,
     allow_rgba: bool,
 ) -> FrameBank {
-    let eff_color = if compiled.supports_color() { color } else { None };
+    let eff_color = if compiled.supports_color() {
+        color
+    } else {
+        None
+    };
     let count = total_frames.max(2);
     let (lo, hi) = match clip {
         Some((l, h)) if !(l == 0 && h + 1 >= count) => (l.min(count - 1), h.min(count - 1)),
@@ -891,9 +912,7 @@ fn build_compiled_frame_bank(
     let mut supersample = false;
 
     for i in lo..=hi {
-        let t_ms = compiled
-            .anim
-            .map(|a| a.sample_time_ms_for_frame(i, count));
+        let t_ms = compiled.anim.map(|a| a.sample_time_ms_for_frame(i, count));
         let (src, raster, tint) = crate::nsh::compiled_frame_image_src(
             compiled,
             crate::render::RenderOptions {
@@ -940,7 +959,11 @@ fn static_fallback_view(
             .left(relative(off))
             .size(relative(factor))
             .scale(1.0 / factor);
-        view().size(px(24.0)).relative().accessible(false).child(icon)
+        view()
+            .size(px(24.0))
+            .relative()
+            .accessible(false)
+            .child(icon)
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
@@ -957,13 +980,19 @@ fn static_fallback_view(
             } else {
                 img
             };
-            view().size(px(24.0)).relative().accessible(false).child(img)
-        } else {
             view()
                 .size(px(24.0))
                 .relative()
                 .accessible(false)
-                .child(svg(initial).absolute().inset_0().size_full().accessible(false))
+                .child(img)
+        } else {
+            view().size(px(24.0)).relative().accessible(false).child(
+                svg(initial)
+                    .absolute()
+                    .inset_0()
+                    .size_full()
+                    .accessible(false),
+            )
         }
     }
 }
@@ -994,6 +1023,9 @@ fn double_buffered_view(
     }
     if let Some(h) = hooks {
         effect(move || {
+            if let Some(rev) = bank_rev {
+                let _ = rev.get();
+            }
             let show = frame_index.get().is_some();
             if h.visible.get_untracked() != show {
                 h.visible.set(show);
@@ -1003,47 +1035,43 @@ fn double_buffered_view(
     let initial_for_src = initial.clone();
     let frames_for_src = frames.clone();
     let frames_for_style = frames;
-    view()
-        .size(px(24.0))
-        .relative()
+    view().size(px(24.0)).relative().accessible(false).child(
+        svg(move || {
+            if let Some(rev) = bank_rev {
+                let _ = rev.get();
+            }
+            match frame_index.get() {
+                None => initial_for_src.clone(),
+                Some(index) => match frames_for_src.borrow().as_ref() {
+                    Some(bank) if !bank.frames.is_empty() => {
+                        bank.frames[index.min(bank.frames.len() - 1)].clone()
+                    }
+                    _ => initial_for_src.clone(),
+                },
+            }
+        })
+        .absolute()
         .accessible(false)
-        .child(
-            svg(move || {
-                if let Some(rev) = bank_rev {
-                    let _ = rev.get();
-                }
-                match frame_index.get() {
-                    None => initial_for_src.clone(),
-                    Some(index) => match frames_for_src.borrow().as_ref() {
-                        Some(bank) if !bank.frames.is_empty() => {
-                            bank.frames[index.min(bank.frames.len() - 1)].clone()
-                        }
-                        _ => initial_for_src.clone(),
-                    },
-                }
-            })
-            .absolute()
-            .accessible(false)
-            .style_with(move |s| {
-                if let Some(rev) = bank_rev {
-                    let _ = rev.get();
-                }
-                let b = match frame_index.get() {
-                    None => 0.0_f32,
-                    Some(_) => frames_for_style
-                        .borrow()
-                        .as_ref()
-                        .map_or(0.0_f32, |bank| bank.bleed),
-                };
-                if b > 0.0 {
-                    s.top(relative(-b))
-                        .left(relative(-b))
-                        .size(relative(1.0 + 2.0 * b))
-                } else {
-                    s.top(px(0.0)).left(px(0.0)).size(relative(1.0))
-                }
-            }),
-        )
+        .style_with(move |s| {
+            if let Some(rev) = bank_rev {
+                let _ = rev.get();
+            }
+            let b = match frame_index.get() {
+                None => 0.0_f32,
+                Some(_) => frames_for_style
+                    .borrow()
+                    .as_ref()
+                    .map_or(0.0_f32, |bank| bank.bleed),
+            };
+            if b > 0.0 {
+                s.top(relative(-b))
+                    .left(relative(-b))
+                    .size(relative(1.0 + 2.0 * b))
+            } else {
+                s.top(px(0.0)).left(px(0.0)).size(relative(1.0))
+            }
+        }),
+    )
 }
 
 #[cfg(all(feature = "nsh", target_arch = "wasm32"))]
@@ -1129,9 +1157,7 @@ fn double_buffered_web_svg_view(
     let state = Rc::new(RefCell::new(DoubleBufferState::new()));
     let probes = Rc::new(RefCell::new(WebProbeTracker::default()));
     let timeout = DecodeTimeout::new();
-    let last_bank_rev = Rc::new(Cell::new(
-        bank_rev.map_or(0, |rev| rev.get_untracked()),
-    ));
+    let last_bank_rev = Rc::new(Cell::new(bank_rev.map_or(0, |rev| rev.get_untracked())));
 
     let cancel_timeout = {
         let timeout = timeout.clone();
@@ -1296,10 +1322,7 @@ fn double_buffered_web_svg_view(
                     let _ = h.visible.try_set(false);
                 }
             }
-            BufferAction::SyncFrontInPlace {
-                front: f,
-                target,
-            } => {
+            BufferAction::SyncFrontInPlace { front: f, target } => {
                 let front_ready = state_for_draw.borrow().ready[f];
                 batch(|| {
                     slot_bleed[f].set(target_bleed);
@@ -1456,9 +1479,7 @@ fn double_buffered_image_view(
     let draw_tick = signal(0_u64);
     let state = Rc::new(RefCell::new(DoubleBufferState::new()));
     let timeout = DecodeTimeout::new();
-    let last_bank_rev = Rc::new(Cell::new(
-        bank_rev.map_or(0, |rev| rev.get_untracked()),
-    ));
+    let last_bank_rev = Rc::new(Cell::new(bank_rev.map_or(0, |rev| rev.get_untracked())));
 
     let cancel_timeout = {
         let timeout = timeout.clone();
@@ -1546,10 +1567,7 @@ fn double_buffered_image_view(
                     let _ = h.visible.try_set(false);
                 }
             }
-            BufferAction::SyncFrontInPlace {
-                front: f,
-                target,
-            } => {
+            BufferAction::SyncFrontInPlace { front: f, target } => {
                 let front_ready = state_for_draw.borrow().ready[f];
                 batch(|| {
                     slot_bleed[f].set(target_bleed);
@@ -1763,6 +1781,7 @@ pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
         use std::{cell::RefCell, rc::Rc};
 
         let _ = raster;
+        let view_owner = Owner::current();
         let sources = [signal(ImageSrc::from("")), signal(ImageSrc::from(""))];
         let front = signal(0_usize);
         let has_loaded = signal(false);
@@ -1777,6 +1796,9 @@ pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
             move |req_id: u64| {
                 let state_to = Rc::clone(&state);
                 timeout.arm(DOUBLE_BUFFER_LOAD_TIMEOUT_MS, move || {
+                    if !view_owner.is_live() {
+                        return;
+                    }
                     if state_to.borrow_mut().on_timeout(req_id) {
                         if let Some(cur) = untracked(|| draw_tick.try_get()) {
                             let _ = draw_tick.try_set(cur.wrapping_add(1));
@@ -1794,9 +1816,17 @@ pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
             let key_draw = key.clone();
             let source_draw = source.clone();
             effect(move || {
-                let _tick = draw_tick.get();
+                if !view_owner.is_live() || draw_tick.try_get().is_none() {
+                    return;
+                }
                 let cur_key = key_draw.get();
+                if !view_owner.is_live() {
+                    return;
+                }
                 let target = source_draw.get();
+                if !view_owner.is_live() {
+                    return;
+                }
                 let key_changed = {
                     let mut prev = last_key_draw.borrow_mut();
                     let changed = prev.as_ref().is_some_and(|k| *k != cur_key);
@@ -1813,62 +1843,64 @@ pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
                         let back = 1 - cur_front;
                         untracked(|| {
                             (
-                                sources[cur_front].get() == *t,
-                                sources[back].get() == *t,
+                                sources[cur_front].try_get().as_ref() == Some(t),
+                                sources[back].try_get().as_ref() == Some(t),
                             )
                         })
                     }
                     None => (false, false),
                 };
                 // Drop `RefMut` before matching so signal updates never re-enter a live borrow.
-                let action = state_draw
-                    .borrow_mut()
-                    .plan_update(target.as_ref(), front_same, back_same);
+                let action =
+                    state_draw
+                        .borrow_mut()
+                        .plan_update(target.as_ref(), front_same, back_same);
                 match action {
                     StaticBufferAction::Noop => {
-                        if key_changed && has_loaded.get_untracked() {
-                            has_loaded.set(false);
+                        if key_changed && untracked(|| has_loaded.try_get()) == Some(true) {
+                            let _ = has_loaded.try_set(false);
                         }
                     }
                     StaticBufferAction::Clear => {
                         timeout_draw.cancel();
-                        if has_loaded.get_untracked() {
-                            has_loaded.set(false);
+                        if untracked(|| has_loaded.try_get()) == Some(true) {
+                            let _ = has_loaded.try_set(false);
                         }
                     }
                     StaticBufferAction::SyncFrontInPlace { front: f, ready } => {
                         batch(|| {
-                            if front.get_untracked() != f {
-                                front.set(f);
+                            if untracked(|| front.try_get()) != Some(f) {
+                                let _ = front.try_set(f);
                             }
-                            if ready && !has_loaded.get_untracked() {
-                                has_loaded.set(true);
-                            } else if !ready && key_changed && has_loaded.get_untracked() {
-                                has_loaded.set(false);
+                            let loaded = untracked(|| has_loaded.try_get()) == Some(true);
+                            if ready && !loaded {
+                                let _ = has_loaded.try_set(true);
+                            } else if !ready && key_changed && loaded {
+                                let _ = has_loaded.try_set(false);
                             }
                         });
                     }
                     StaticBufferAction::SwapToReadyBack { back } => {
                         batch(|| {
-                            front.set(back);
-                            if !has_loaded.get_untracked() {
-                                has_loaded.set(true);
+                            let _ = front.try_set(back);
+                            if untracked(|| has_loaded.try_get()) != Some(true) {
+                                let _ = has_loaded.try_set(true);
                             }
                         });
                     }
                     StaticBufferAction::AwaitInFlightBack { req_id, .. } => {
-                        if key_changed && has_loaded.get_untracked() {
-                            has_loaded.set(false);
+                        if key_changed && untracked(|| has_loaded.try_get()) == Some(true) {
+                            let _ = has_loaded.try_set(false);
                         }
                         arm_draw(req_id);
                     }
                     StaticBufferAction::LoadIntoBack { slot, req_id } => {
                         batch(|| {
-                            if key_changed && has_loaded.get_untracked() {
-                                has_loaded.set(false);
+                            if key_changed && untracked(|| has_loaded.try_get()) == Some(true) {
+                                let _ = has_loaded.try_set(false);
                             }
                             if let Some(t) = target {
-                                sources[slot].set(t);
+                                let _ = sources[slot].try_set(t);
                             }
                         });
                         arm_draw(req_id);
@@ -1899,23 +1931,38 @@ pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
                     .fade_duration(0.0)
                     .accessible(false)
                     .style_with(move |s| {
-                        let show =
-                            has_loaded.get() && !hidden_style.get() && front.get() == slot;
+                        let show = view_owner.is_live()
+                            && has_loaded.try_get() == Some(true)
+                            && !hidden_style.get()
+                            && view_owner.is_live()
+                            && front.try_get() == Some(slot);
                         s.opacity(if show { 1.0 } else { 0.0 })
                     })
                     .on_load(move |_: &Size<DevicePixels>| {
-                        let loaded_uri = slot_src.get_untracked();
+                        if !view_owner.is_live() {
+                            return;
+                        }
+                        let Some(loaded_uri) = untracked(|| slot_src.try_get()) else {
+                            return;
+                        };
                         let current_target = untracked(|| source_load.get());
-                        let outcome = state_load
-                            .borrow_mut()
-                            .on_load(slot, loaded_uri, current_target.as_ref());
+                        if !view_owner.is_live() {
+                            return;
+                        }
+                        let outcome = state_load.borrow_mut().on_load(
+                            slot,
+                            loaded_uri,
+                            current_target.as_ref(),
+                        );
                         match outcome {
                             StaticLoadOutcome::Commit { slot } => {
                                 timeout_load.cancel();
                                 batch(|| {
-                                    front.set(slot);
-                                    has_loaded.set(true);
-                                    draw_tick.update(|v| *v = v.wrapping_add(1));
+                                    let _ = front.try_set(slot);
+                                    let _ = has_loaded.try_set(true);
+                                    if let Some(cur) = untracked(|| draw_tick.try_get()) {
+                                        let _ = draw_tick.try_set(cur.wrapping_add(1));
+                                    }
                                 });
                             }
                             StaticLoadOutcome::DiscardStale => {
@@ -1925,21 +1972,28 @@ pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
                         }
                     })
                     .on_error(move |_: &str| {
-                        let failed_uri = slot_src.get_untracked();
+                        if !view_owner.is_live() {
+                            return;
+                        }
+                        let Some(failed_uri) = untracked(|| slot_src.try_get()) else {
+                            return;
+                        };
                         let outcome = state_err.borrow_mut().on_error(slot, failed_uri);
                         match outcome {
-                            StaticErrorOutcome::ActivePending { is_back } => {
+                            StaticErrorOutcome::ActivePending { clear_slot } => {
                                 timeout_err.cancel();
                                 batch(|| {
-                                    if is_back {
-                                        slot_src.set(ImageSrc::from(""));
+                                    if clear_slot {
+                                        let _ = slot_src.try_set(ImageSrc::from(""));
                                         state_err.borrow_mut().clear_slot_failed(slot);
                                     }
-                                    draw_tick.update(|v| *v = v.wrapping_add(1));
+                                    if let Some(cur) = untracked(|| draw_tick.try_get()) {
+                                        let _ = draw_tick.try_set(cur.wrapping_add(1));
+                                    }
                                 });
                             }
                             StaticErrorOutcome::LateBackSlot => {
-                                slot_src.set(ImageSrc::from(""));
+                                let _ = slot_src.try_set(ImageSrc::from(""));
                                 state_err.borrow_mut().clear_slot_failed(slot);
                             }
                             StaticErrorOutcome::Ignored => {}
@@ -1953,42 +2007,50 @@ pub fn reactive_keyed_svg_view<K: Clone + PartialEq + 'static>(
     #[cfg(not(target_arch = "wasm32"))]
     {
         let _ = key;
+        let view_owner = Owner::current();
         let source_for_has = source.clone();
-        let has_src = computed(move || source_for_has.get().is_some());
-        let needs_raster = computed(move || raster.get());
+        let has_src = computed(move || view_owner.is_live() && source_for_has.get().is_some());
+        let needs_raster = computed(move || view_owner.is_live() && raster.get());
         let layer = dynamic(move || {
+            if !view_owner.is_live() || has_src.try_get() != Some(true) {
+                return view().into_element();
+            }
             let source_inner = source.clone();
             let hidden_inner = hidden.clone();
-            if needs_raster.get() {
-                image(move || source_inner.get().unwrap_or_else(|| ImageSrc::from("")))
-                    .absolute()
-                    .inset_0()
-                    .size_full()
-                    .object_fit(nsh_core::ResizeMode::Contain)
-                    .fade_duration(0.0)
-                    .accessible(false)
-                    .style_with(move |s| {
-                        s.opacity(if has_src.get() && !hidden_inner.get() {
-                            1.0
-                        } else {
-                            0.0
-                        })
-                    })
-                    .into_element()
+            if needs_raster.try_get() == Some(true) {
+                image(move || {
+                    if !view_owner.is_live() {
+                        return ImageSrc::from("");
+                    }
+                    source_inner.get().unwrap_or_else(|| ImageSrc::from(""))
+                })
+                .absolute()
+                .inset_0()
+                .size_full()
+                .object_fit(nsh_core::ResizeMode::Contain)
+                .fade_duration(0.0)
+                .accessible(false)
+                .style_with(move |s| {
+                    let show = view_owner.is_live() && !hidden_inner.get();
+                    s.opacity(if show { 1.0 } else { 0.0 })
+                })
+                .into_element()
             } else {
-                svg(move || source_inner.get().unwrap_or_else(|| ImageSrc::from("")))
-                    .absolute()
-                    .inset_0()
-                    .size_full()
-                    .accessible(false)
-                    .style_with(move |s| {
-                        s.opacity(if has_src.get() && !hidden_inner.get() {
-                            1.0
-                        } else {
-                            0.0
-                        })
-                    })
-                    .into_element()
+                svg(move || {
+                    if !view_owner.is_live() {
+                        return ImageSrc::from("");
+                    }
+                    source_inner.get().unwrap_or_else(|| ImageSrc::from(""))
+                })
+                .absolute()
+                .inset_0()
+                .size_full()
+                .accessible(false)
+                .style_with(move |s| {
+                    let show = view_owner.is_live() && !hidden_inner.get();
+                    s.opacity(if show { 1.0 } else { 0.0 })
+                })
+                .into_element()
             }
         });
         view()
@@ -2204,8 +2266,7 @@ fn animated_frame_bank(
                             let time = (elapsed / duration_secs).min(1.0);
                             let pos = from + (1.0 - from) * forward_easing.evaluate(time);
                             position.set(pos);
-                            frame_index
-                                .set(Some((pos.clamp(0.0, 1.0) * max_f32).round() as usize));
+                            frame_index.set(Some((pos.clamp(0.0, 1.0) * max_f32).round() as usize));
                             if time >= 1.0 {
                                 position.set(1.0);
                                 break;
@@ -2275,8 +2336,7 @@ fn animated_frame_bank(
                                 settle_if_pending(&settled_cell, hooks);
                                 break;
                             }
-                            frame_index
-                                .set(Some((pos.clamp(0.0, 1.0) * max_f32).round() as usize));
+                            frame_index.set(Some((pos.clamp(0.0, 1.0) * max_f32).round() as usize));
                             now = next_frame().await;
                             if gen_check.get() != gen_id {
                                 break;
@@ -2295,7 +2355,10 @@ fn animated_frame_bank(
                 let fwd_f32 = fwd_last as f32;
                 let has_return = spec.frame_count > forward_count;
                 let ret_start = forward_count;
-                let ret_span = spec.frame_count.saturating_sub(forward_count).saturating_sub(1);
+                let ret_span = spec
+                    .frame_count
+                    .saturating_sub(forward_count)
+                    .saturating_sub(1);
                 let ret_f32 = ret_span as f32;
                 if on {
                     let from = if returning_cell.replace(false) {
@@ -2326,8 +2389,7 @@ fn animated_frame_bank(
                             let phase = (elapsed / span_secs).min(1.0);
                             let pos = (from + (1.0 - from) * phase).clamp(0.0, 1.0);
                             position.set(pos);
-                            frame_index
-                                .set(Some(((pos * fwd_f32).round() as usize).min(fwd_last)));
+                            frame_index.set(Some(((pos * fwd_f32).round() as usize).min(fwd_last)));
                             if phase >= 1.0 {
                                 position.set(1.0);
                                 break;
@@ -2380,10 +2442,11 @@ fn animated_frame_bank(
                                     if gen_check.get() != gen_id {
                                         break;
                                     }
-                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let elapsed =
+                                        now.saturating_duration_since(start).as_secs_f32();
                                     let t = (elapsed / return_secs).min(1.0);
-                                    let phase =
-                                        (from_ret_phase + (1.0 - from_ret_phase) * t).clamp(0.0, 1.0);
+                                    let phase = (from_ret_phase + (1.0 - from_ret_phase) * t)
+                                        .clamp(0.0, 1.0);
                                     ret_phase_cell.set(phase);
                                     position.set((1.0 - phase).clamp(0.0, 1.0));
                                     if t >= 1.0 {
@@ -2442,7 +2505,8 @@ fn animated_frame_bank(
                                 let start = nsh_core::time::now();
                                 let mut now = start;
                                 loop {
-                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let elapsed =
+                                        now.saturating_duration_since(start).as_secs_f32();
                                     let phase = (elapsed / return_secs).min(1.0);
                                     ret_phase_cell.set(phase);
                                     position.set((1.0 - phase).clamp(0.0, 1.0));
@@ -2556,7 +2620,8 @@ fn animated_frame_bank(
                                 };
                                 let mut now = start;
                                 loop {
-                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let elapsed =
+                                        now.saturating_duration_since(start).as_secs_f32();
                                     let t = (elapsed / duration_secs).min(1.0);
                                     let pos = (from + (1.0 - from) * t).clamp(0.0, 1.0);
                                     position.set(pos);
@@ -2615,9 +2680,11 @@ fn animated_frame_bank(
                                 let start = nsh_core::time::now();
                                 let mut now = start;
                                 loop {
-                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let elapsed =
+                                        now.saturating_duration_since(start).as_secs_f32();
                                     let t = (elapsed / return_secs).min(1.0);
-                                    let pos = (1.0 - Easing::EaseOutCubic.evaluate(t)).clamp(0.0, 1.0);
+                                    let pos =
+                                        (1.0 - Easing::EaseOutCubic.evaluate(t)).clamp(0.0, 1.0);
                                     position.set(pos);
                                     if t >= 1.0 {
                                         position.set(0.0);
@@ -2711,7 +2778,8 @@ fn animated_frame_bank(
                                 };
                                 let mut now = start;
                                 loop {
-                                    let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                                    let elapsed =
+                                        now.saturating_duration_since(start).as_secs_f32();
                                     if elapsed > 0.001 {
                                         advanced_cell.set(true);
                                     }
@@ -2771,7 +2839,11 @@ fn animated_frame_bank(
                             * loop_secs
                 };
                 if on {
-                    if !repeat_loop && from >= 0.999 && advanced_cell.get() && prepare.borrow().is_some() {
+                    if !repeat_loop
+                        && from >= 0.999
+                        && advanced_cell.get()
+                        && prepare.borrow().is_some()
+                    {
                         frame_index.set(Some(max_index));
                         return;
                     }
@@ -2818,7 +2890,9 @@ fn animated_frame_bank(
                     });
                     task.replace(Some(handle));
                 } else {
-                    if !triggered_cell.get() || (!repeat_loop && from >= 0.999 && advanced_cell.get()) {
+                    if !triggered_cell.get()
+                        || (!repeat_loop && from >= 0.999 && advanced_cell.get())
+                    {
                         position.set(0.0);
                         advanced_cell.set(false);
                         triggered_cell.set(false);
@@ -3025,8 +3099,9 @@ fn replay_frame_bank(
                             1.0 - reverse_easing
                                 .evaluate((elapsed - fwd_secs - dwell_secs) / rev_secs)
                         };
-                        frame_index
-                            .set(Some(((pos.clamp(0.0, 1.0) * max_f32).round() as usize).min(max_index)));
+                        frame_index.set(Some(
+                            ((pos.clamp(0.0, 1.0) * max_f32).round() as usize).min(max_index),
+                        ));
                     }
                 });
                 task.replace(Some(handle));
@@ -3047,7 +3122,10 @@ fn replay_frame_bank(
                     0.0
                 };
                 let ret_start = forward_count;
-                let ret_span = spec.frame_count.saturating_sub(forward_count).saturating_sub(1);
+                let ret_span = spec
+                    .frame_count
+                    .saturating_sub(forward_count)
+                    .saturating_sub(1);
                 let ret_f32 = ret_span as f32;
                 let total_secs = fwd_secs + dwell_secs + rev_secs;
                 let handle = spawn(async move {
@@ -3068,7 +3146,8 @@ fn replay_frame_bank(
                         } else if elapsed < fwd_secs + dwell_secs {
                             fwd_last
                         } else {
-                            let phase = ((elapsed - fwd_secs - dwell_secs) / rev_secs).clamp(0.0, 1.0);
+                            let phase =
+                                ((elapsed - fwd_secs - dwell_secs) / rev_secs).clamp(0.0, 1.0);
                             ret_start + ((phase * ret_f32).round() as usize).min(ret_span)
                         };
                         frame_index.set(Some(idx));
@@ -3142,8 +3221,7 @@ fn replay_frame_bank(
                             let loop_elapsed = (elapsed - intro_secs).max(0.0);
                             let phase = (loop_elapsed % loop_secs) / loop_secs;
                             loop_start
-                                + ((phase * loop_count as f32).floor() as usize)
-                                    .min(loop_count - 1)
+                                + ((phase * loop_count as f32).floor() as usize).min(loop_count - 1)
                         };
                         frame_index.set(Some(idx.min(max_index)));
                     }
@@ -3442,8 +3520,7 @@ fn step_intro_loop_scrub(
         (intro_frames as f32 / (intro_ms / 1000.0).max(0.05)) * eff_speed
     };
     let loop_fps = if rem_loop > 0 {
-        let seg_secs =
-            (loop_ms * (rem_loop as f32 / orig_loop) / eff_speed).max(50.0) / 1000.0;
+        let seg_secs = (loop_ms * (rem_loop as f32 / orig_loop) / eff_speed).max(50.0) / 1000.0;
         rem_loop as f32 / seg_secs
     } else {
         (orig_loop / (loop_ms / 1000.0).max(0.05)) * eff_speed
@@ -3608,7 +3685,11 @@ fn step_phased_scrub(
                         break;
                     }
                     dt -= dt_to_end;
-                    pos = if split >= wrap_end - 1e-6 { lo_f } else { split };
+                    pos = if split >= wrap_end - 1e-6 {
+                        lo_f
+                    } else {
+                        split
+                    };
                 } else {
                     let dt_to_end = (wrap_end - pos) / rev_fps;
                     if dt < dt_to_end {
@@ -3704,7 +3785,8 @@ fn scrub_frame_bank(
     let direction = Rc::new(Cell::new(1.0_f32));
     // Persists `(lo, hi, last_frame, last_dir, raw_phase)` so pause/resume continues smoothly
     // on the same range and recomputes phase whenever frame bounds change.
-    let last_rev_phase: Rc<Cell<Option<(usize, usize, usize, f32, f32)>>> = Rc::new(Cell::new(None));
+    let last_rev_phase: Rc<Cell<Option<(usize, usize, usize, f32, f32)>>> =
+        Rc::new(Cell::new(None));
     let last_trigger = Rc::new(Cell::new(0_u64));
     let frames = Rc::new(RefCell::<Option<FrameBank>>::new(None));
     let prepare = frames.clone();
@@ -3727,8 +3809,28 @@ fn scrub_frame_bank(
             }
             last_seen.set(cur);
             // When backed by external `hooks` (e.g. a host static specimen layer), keep idle
-            // players lazy until playback/scrubbing starts. For standalone `hooks: None` callers,
-            // build the bank on style revision and display the updated frame 0 immediately.
+            // players lazy until playback/scrubbing starts — and if a finished non-looping
+            // animation is already resting on its exact static pose, hand back to the 1-SVG
+            // static layer instead of synchronously rebuilding all 61 frames on slider drags.
+            if !standalone && !playing.get_untracked() {
+                let idx = untracked(|| current_frame.get()).min(last_idx);
+                if is_external_rest_frame(spec, idx) {
+                    let had_bank = prepare_rebuild.borrow().is_some();
+                    if had_bank {
+                        *prepare_rebuild.borrow_mut() = None;
+                    }
+                    let had_frame = frame_index.get_untracked().is_some();
+                    if had_bank || had_frame {
+                        batch(|| {
+                            if had_frame {
+                                frame_index.set(None);
+                            }
+                            out.update(|v| *v = v.wrapping_add(1));
+                        });
+                    }
+                    return;
+                }
+            }
             if prepare_rebuild.borrow().is_some() || standalone {
                 let next_bank = (build_rebuild)();
                 *prepare_rebuild.borrow_mut() = Some(next_bank);
@@ -3746,7 +3848,8 @@ fn scrub_frame_bank(
     effect(move || {
         let idx = current_frame.get().min(last_idx);
         let reduced = reduce_motion();
-        if idx == 0 && (!playing.get_untracked() || reduced) && prepare_for_sync.borrow().is_none() {
+        if idx == 0 && (!playing.get_untracked() || reduced) && prepare_for_sync.borrow().is_none()
+        {
             frame_index.set(None);
             return;
         }
@@ -3793,8 +3896,13 @@ fn scrub_frame_bank(
             direction.set(1.0);
             last_rev_phase.set(None);
             current_frame.set(start_pos);
-        } else if start_pos <= init_lo || (trigger_changed && start_pos >= init_hi && !is_reversible) {
+        } else if start_pos <= init_lo
+            || (trigger_changed && start_pos >= init_hi && !is_reversible)
+        {
             direction.set(1.0);
+        }
+        if frame_index.get_untracked() != Some(start_pos) {
+            frame_index.set(Some(start_pos));
         }
 
         let dir_cell = direction.clone();
@@ -3831,7 +3939,10 @@ fn scrub_frame_bank(
                 if gen_check.get() != gen_id {
                     break;
                 }
-                let dt = now.saturating_duration_since(prev_time).as_secs_f32().min(0.1);
+                let dt = now
+                    .saturating_duration_since(prev_time)
+                    .as_secs_f32()
+                    .min(0.1);
                 prev_time = now;
 
                 let opts = untracked(|| options_for_task.get());
@@ -4015,6 +4126,20 @@ fn scrub_frame_bank(
     )
 }
 
+#[cfg(feature = "nsh")]
+fn is_external_rest_frame(spec: AnimationSpec, idx: usize) -> bool {
+    let last_idx = spec.frame_count.saturating_sub(1);
+    match spec.mode {
+        PlaybackMode::Reversible { .. } => idx == 0,
+        PlaybackMode::Phased { forward_count, .. } => {
+            idx == 0 || (spec.frame_count > forward_count && idx == last_idx)
+        }
+        PlaybackMode::OneShot { .. }
+        | PlaybackMode::Loop { .. }
+        | PlaybackMode::IntroLoop { .. } => false,
+    }
+}
+
 /// Default native raster point size for `animated_icon` / `hover_icon` when caller
 /// scales the returned `View` via `.size(...)`.
 #[cfg(feature = "nsh")]
@@ -4022,7 +4147,11 @@ const DEFAULT_ANIM_SIZE_PT: f32 = 32.0;
 
 #[cfg(feature = "nsh")]
 fn effective_icon_color(icon: Icon, color: Option<Rgb>) -> Option<Rgb> {
-    if icon.is_no_derivatives() { None } else { color }
+    if icon.is_no_derivatives() {
+        None
+    } else {
+        color
+    }
 }
 
 /// Animates a compiled `VA01` icon natively with custom [`PlaybackOptions`], stroke width,
@@ -4038,7 +4167,11 @@ pub fn animated_compiled_with_hooks(
     active: impl IntoReactive<bool>,
     hooks: Option<PlaybackHooks>,
 ) -> View {
-    let eff_color = if compiled.supports_color() { color } else { None };
+    let eff_color = if compiled.supports_color() {
+        color
+    } else {
+        None
+    };
     let (initial, initial_supersample, _) = crate::nsh::compiled_frame_image_src(
         &compiled,
         crate::render::RenderOptions {
@@ -4168,7 +4301,11 @@ pub fn replay_compiled(
     size_pt: f32,
     play_seq: impl IntoReactive<u64>,
 ) -> View {
-    let eff_color = if compiled.supports_color() { color } else { None };
+    let eff_color = if compiled.supports_color() {
+        color
+    } else {
+        None
+    };
     let (initial, initial_supersample, _) = crate::nsh::compiled_frame_image_src(
         &compiled,
         crate::render::RenderOptions {
@@ -4313,11 +4450,7 @@ pub fn hover_icon_with(icon: Icon, color: Option<Rgb>, playback: PlaybackOptions
 
 /// Animates a collection [`Icon`] natively while `active` is true.
 #[cfg(feature = "nsh")]
-pub fn animated_icon(
-    icon: Icon,
-    color: Option<Rgb>,
-    active: impl IntoReactive<bool>,
-) -> View {
+pub fn animated_icon(icon: Icon, color: Option<Rgb>, active: impl IntoReactive<bool>) -> View {
     let eff = effective_icon_color(icon, color);
     animated_compiled(icon.compiled(), eff, None, DEFAULT_ANIM_SIZE_PT, active)
 }
@@ -4563,7 +4696,12 @@ mod tests {
 
     #[test]
     fn playback_options_clamp_bounds_speed_and_repeat_mode() {
-        let loop_spec = AnimationSpec::new(PlaybackMode::Loop { duration_ms: 1000.0 }, 48);
+        let loop_spec = AnimationSpec::new(
+            PlaybackMode::Loop {
+                duration_ms: 1000.0,
+            },
+            48,
+        );
         let once_spec = AnimationSpec::new(
             PlaybackMode::OneShot {
                 duration_ms: 1000.0,
@@ -4668,14 +4806,20 @@ mod tests {
             OneShotLeavePlan::ImmediateRest
         );
         match plan_oneshot_leave(0.3, true, 0.5, RestAnchor::End, false) {
-            OneShotLeavePlan::CompleteForward { from, duration_secs } => {
+            OneShotLeavePlan::CompleteForward {
+                from,
+                duration_secs,
+            } => {
                 assert!((from - 0.3).abs() < 1e-4);
                 assert!((duration_secs - 0.35).abs() < 1e-3);
             }
             other => panic!("expected CompleteForward, got {other:?}"),
         }
         match plan_oneshot_leave(0.3, true, 0.5, RestAnchor::Start, true) {
-            OneShotLeavePlan::CompleteForward { from, duration_secs } => {
+            OneShotLeavePlan::CompleteForward {
+                from,
+                duration_secs,
+            } => {
                 assert!((from - 0.3).abs() < 1e-4);
                 assert!((duration_secs - 0.35).abs() < 1e-3);
             }
@@ -4708,7 +4852,11 @@ mod tests {
 
         // Loop: leaving mid-cycle advances strictly forward at 1× speed to rest_phase.
         match plan_loop_leave(0.25, 0.0, true, true, 4.0) {
-            LoopLeavePlan::CompleteForward { from, rem, duration_secs } => {
+            LoopLeavePlan::CompleteForward {
+                from,
+                rem,
+                duration_secs,
+            } => {
                 assert!((from - 0.25).abs() < 1e-4);
                 assert!((rem - 0.75).abs() < 1e-4);
                 assert!((duration_secs - 3.0).abs() < 1e-3);
@@ -4725,7 +4873,9 @@ mod tests {
         }
         // Triggered before first frame decoded still completes one full forward cycle.
         match plan_loop_leave(0.35, 0.35, true, false, 0.8) {
-            LoopLeavePlan::CompleteForward { rem, duration_secs, .. } => {
+            LoopLeavePlan::CompleteForward {
+                rem, duration_secs, ..
+            } => {
                 assert!((rem - 1.0).abs() < 1e-4);
                 assert!((duration_secs - 0.8).abs() < 1e-3);
             }
@@ -4760,10 +4910,7 @@ mod tests {
         assert_eq!(p10.slot, 0);
 
         // Mouse leaves before frame 10 finishes: playback gen advances to 2 and target moves to frame 3.
-        assert_eq!(
-            buf.on_load(0, 2, Some(3), false),
-            LoadOutcome::DiscardStale
-        );
+        assert_eq!(buf.on_load(0, 2, Some(3), false), LoadOutcome::DiscardStale);
         // Front MUST stay on frame 6 (slot 1), never jumping forward to stale frame 10.
         assert_eq!(buf.front, 1);
         assert_eq!(buf.shown, Some(6));
@@ -4959,7 +5106,10 @@ mod tests {
             StaticBufferAction::LoadIntoBack { slot: 0, req_id } => req_id,
             other => panic!("expected LoadIntoBack(0), got {other:?}"),
         };
-        assert_eq!(buf.plan_update(None, false, false), StaticBufferAction::Clear);
+        assert_eq!(
+            buf.plan_update(None, false, false),
+            StaticBufferAction::Clear
+        );
         assert_eq!(buf.on_load(0, "B", None), StaticLoadOutcome::ReadyOnly);
         // Re-selecting A syncs front in place since slot 1 is still ready.
         assert_eq!(
@@ -5069,6 +5219,38 @@ mod tests {
             StaticLoadOutcome::Commit { slot: 0 }
         );
         assert_eq!(alias_buf.shown, Some("SHARED"));
+
+        // Late on_error on an abandoned slot after key recycle must return `LateBackSlot`
+        // so the caller clears `slot_src` + `slot_failed`, allowing a future recycle back
+        // to that same URI ("A2") to issue a fresh `LoadIntoBack` instead of stalling.
+        let mut err_buf = StaticBufferState::<&str>::new();
+        let _ = err_buf.plan_update(Some(&"A1"), false, false);
+        assert_eq!(
+            err_buf.on_load(1, "A1", Some(&"A1")),
+            StaticLoadOutcome::Commit { slot: 1 }
+        );
+        let _ = err_buf.plan_update(Some(&"A2"), false, false); // slot 0 in-flight
+        err_buf.reset_for_key_change(); // front parked on 0, shown = None
+        match err_buf.plan_update(Some(&"B"), false, false) {
+            StaticBufferAction::LoadIntoBack { slot: 1, .. } => {}
+            other => panic!("expected LoadIntoBack(1) for B, got {other:?}"),
+        }
+        assert_eq!(err_buf.on_error(0, "A2"), StaticErrorOutcome::LateBackSlot);
+        err_buf.clear_slot_failed(0); // caller clears slot_src[0] = "" and slot_failed[0]
+        assert_eq!(
+            err_buf.on_load(1, "B", Some(&"B")),
+            StaticLoadOutcome::Commit { slot: 1 }
+        );
+        err_buf.reset_for_key_change();
+        match err_buf.plan_update(Some(&"A2"), false, false) {
+            StaticBufferAction::LoadIntoBack { slot: 0, .. } => {}
+            other => panic!("expected fresh LoadIntoBack(0) for A2 retry, got {other:?}"),
+        }
+        assert_eq!(
+            err_buf.on_load(0, "A2", Some(&"A2")),
+            StaticLoadOutcome::Commit { slot: 0 }
+        );
+        assert_eq!(err_buf.shown, Some("A2"));
     }
 
     #[test]
@@ -5097,10 +5279,12 @@ mod tests {
         // Displaced transform freeze (e.g. Lucide Animated `cloud-download`): static_svg stays at
         // identity rest pose, so leaving smoothly returns to Start.
         let displaced_freeze = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 4" dur="0.4s" fill="freeze"/><path d="M4 12h16"/></g></svg>"#;
-        let displaced_static =
-            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><path d="M4 12h16"/></g></svg>"#;
+        let displaced_static = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g><path d="M4 12h16"/></g></svg>"#;
         assert_eq!(
-            vecanim_compiler::svg_anim::inspect_svg_rest_anchor(displaced_freeze, Some(displaced_static)),
+            vecanim_compiler::svg_anim::inspect_svg_rest_anchor(
+                displaced_freeze,
+                Some(displaced_static)
+            ),
             RestAnchor::Start
         );
 
@@ -5109,7 +5293,10 @@ mod tests {
         let full_turn_raw = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g transform="rotate(0 12 16)"><animateTransform attributeName="transform" type="rotate" additive="sum" values="0 12 16;-360 12 16" dur="0.8s" fill="freeze"/><path d="M4 12h16"/></g></svg>"#;
         let full_turn_static = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g transform="rotate(0 12 16)"><path d="M4 12h16"/></g></svg>"#;
         assert_eq!(
-            vecanim_compiler::svg_anim::inspect_svg_rest_anchor(full_turn_raw, Some(full_turn_static)),
+            vecanim_compiler::svg_anim::inspect_svg_rest_anchor(
+                full_turn_raw,
+                Some(full_turn_static)
+            ),
             RestAnchor::End
         );
 
@@ -5222,7 +5409,10 @@ mod tests {
         // must invert to phase ~0.1456 so next frame stays near 30 instead of jumping to 58.
         let kubai_fwd = Easing::CubicBezier(0.22, 1.0, 0.36, 1.0);
         let phase_at_mid = kubai_fwd.invert(0.5);
-        assert!(phase_at_mid < 0.25, "expected early raw phase, got {phase_at_mid}");
+        assert!(
+            phase_at_mid < 0.25,
+            "expected early raw phase, got {phase_at_mid}"
+        );
         assert!((kubai_fwd.evaluate(phase_at_mid) - 0.5).abs() < 1e-3);
     }
 
@@ -5292,7 +5482,12 @@ mod tests {
 
         // R26-08: Clipped `PlaybackMode::Loop` must use inclusive loop frame span `(hi - lo + 1) / total`
         // matching the timeline scrubber (`3 / 36 = 83.33ms`), while `RepeatMode::Once` uses endpoint intervals (`2 / 35 = 57.14ms`).
-        let loop36 = AnimationSpec::new(PlaybackMode::Loop { duration_ms: 1000.0 }, 36);
+        let loop36 = AnimationSpec::new(
+            PlaybackMode::Loop {
+                duration_ms: 1000.0,
+            },
+            36,
+        );
         let clip_loop_opts = PlaybackOptions {
             repeat: RepeatMode::Loop,
             speed: 1.0,
@@ -5309,7 +5504,8 @@ mod tests {
             clipped_loop.duration_ms()
         );
         assert!(
-            (clip_loop_opts.effective_duration_secs(loop36) - expected_loop_ms / 1000.0).abs() < 1e-4
+            (clip_loop_opts.effective_duration_secs(loop36) - expected_loop_ms / 1000.0).abs()
+                < 1e-4
         );
         let clip_once_opts = PlaybackOptions {
             repeat: RepeatMode::Once,
@@ -5346,9 +5542,19 @@ mod tests {
         }
 
         // R28-09: 3-frame `PlaybackMode::Loop` (1000ms) replay/hover/timeline all share `loop_phase_to_frame`.
-        for (ms, expected_idx) in [(0.0_f32, 0), (300.0, 0), (400.0, 1), (700.0, 2), (1000.0, 0)] {
+        for (ms, expected_idx) in [
+            (0.0_f32, 0),
+            (300.0, 0),
+            (400.0, 1),
+            (700.0, 2),
+            (1000.0, 0),
+        ] {
             let phase = ((ms / 1000.0) % 1.0).rem_euclid(1.0);
-            assert_eq!(loop_phase_to_frame(phase, 3), expected_idx, "loop phase at {ms}ms");
+            assert_eq!(
+                loop_phase_to_frame(phase, 3),
+                expected_idx,
+                "loop phase at {ms}ms"
+            );
         }
 
         // R28-10: 3-frame clipped `RepeatMode::Once` at 0.25x speed (228.57ms) must match nearest-frame
@@ -5391,7 +5597,10 @@ mod tests {
         let (fast_clipped, is_fast_loop) = clip_playback_spec(loop36, fast_short_opts);
         assert!(is_fast_loop);
         let fast_period = fast_clipped.duration_ms() / 1000.0;
-        assert!((fast_period - 0.05).abs() < 1e-4, "expected 50ms clamp, got {fast_period}s");
+        assert!(
+            (fast_period - 0.05).abs() < 1e-4,
+            "expected 50ms clamp, got {fast_period}s"
+        );
         let fast_fps = linear_scrub_fps(loop36, fast_short_opts, 0, 1, true);
         for (ms, expected_idx) in [(0.0_f32, 0), (20.0, 0), (30.0, 1), (40.0, 1), (50.0, 0)] {
             let dt = ms / 1000.0;
@@ -5422,15 +5631,30 @@ mod tests {
         let (il_clipped, il_loops) = clip_playback_spec(intro_loop_spec, clip_loop_seg);
         assert!(il_loops);
         let il_period = il_clipped.duration_ms() / 1000.0;
-        assert!((il_period - 0.05).abs() < 1e-4, "expected 50ms clamp, got {il_period}s");
-        for (ms, expected_idx) in [(0.0_f32, 24), (20.0, 24), (30.0, 25), (40.0, 25), (50.0, 24)] {
+        assert!(
+            (il_period - 0.05).abs() < 1e-4,
+            "expected 50ms clamp, got {il_period}s"
+        );
+        for (ms, expected_idx) in [
+            (0.0_f32, 24),
+            (20.0, 24),
+            (30.0, 25),
+            (40.0, 25),
+            (50.0, 24),
+        ] {
             let dt = ms / 1000.0;
             let (_, timeline_idx, _) =
                 step_intro_loop_scrub(24.0, dt, 2.0, 24, 25, true, 1000.0, 1000.0, 24, 60);
             let hover_phase = (dt / il_period).rem_euclid(1.0);
             let hover_idx = 24 + loop_phase_to_frame(hover_phase, il_clipped.frame_count);
-            assert_eq!(timeline_idx, expected_idx, "IntroLoop loop-clip timeline at {ms}ms");
-            assert_eq!(hover_idx, expected_idx, "IntroLoop loop-clip hover at {ms}ms");
+            assert_eq!(
+                timeline_idx, expected_idx,
+                "IntroLoop loop-clip timeline at {ms}ms"
+            );
+            assert_eq!(
+                hover_idx, expected_idx,
+                "IntroLoop loop-clip hover at {ms}ms"
+            );
         }
         // Intro-only 2-frame clip `[0, 1]` at 2x speed also clamps to 50ms.
         let (_, intro_t20, _) =
@@ -5523,7 +5747,10 @@ mod tests {
                 8,
             );
             assert!(!done_before, "R31-08 [{lo},{hi}] must not finish 1ms early");
-            assert!(done_at && end_idx == hi, "R31-08 [{lo},{hi}] must finish at {expected_ms}ms");
+            assert!(
+                done_at && end_idx == hi,
+                "R31-08 [{lo},{hi}] must finish at {expected_ms}ms"
+            );
         }
         // Short Kubai clip `[0, 1]` at 2x speed clamps to 50ms in both public duration and scrubber.
         let kubai_short_opts = PlaybackOptions {
@@ -5609,7 +5836,10 @@ mod tests {
         let cached = Some((0, 60, 30, 1.0, 0.5));
 
         // Same range reuses cached phase.
-        assert!((resolve_reversible_resume_phase(cached, 0, 60, 30.0, 30, 1.0, fwd, rev) - 0.5).abs() < 1e-6);
+        assert!(
+            (resolve_reversible_resume_phase(cached, 0, 60, 30.0, 30, 1.0, fwd, rev) - 0.5).abs()
+                < 1e-6
+        );
 
         // Range start moved to 30 (30..=60): must recompute from pos=30 -> phase 0.0, not 0.5!
         let recomputed = resolve_reversible_resume_phase(cached, 30, 60, 30.0, 30, 1.0, fwd, rev);
@@ -5623,11 +5853,9 @@ mod tests {
     #[test]
     fn current_color_mode_distinguishes_pure_tint_from_mixed_artwork() {
         let peertube = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><defs><mask id="m"><path d="M4 1l16 11-16 11Z" fill="#fff"/></mask></defs><path d="M0 0h24v24H0z" fill="currentColor" mask="url(#m)"/></svg>"##;
-        let compiled_peertube = vecanim_compiler::compile_svg(
-            peertube,
-            vecanim_compiler::CompileOptions::default(),
-        )
-        .expect("compile peertube");
+        let compiled_peertube =
+            vecanim_compiler::compile_svg(peertube, vecanim_compiler::CompileOptions::default())
+                .expect("compile peertube");
         assert_eq!(
             compiled_current_color_mode(&compiled_peertube, None),
             CurrentColorMode::PureTint
@@ -5638,14 +5866,14 @@ mod tests {
         );
 
         let mixed = r##"<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 5h10v14H4z"/><circle cx="5" cy="7.5" fill="red" stroke="none" r="1"/></svg>"##;
-        let compiled_mixed = vecanim_compiler::compile_svg(
-            mixed,
-            vecanim_compiler::CompileOptions::default(),
-        )
-        .expect("compile mixed");
+        let compiled_mixed =
+            vecanim_compiler::compile_svg(mixed, vecanim_compiler::CompileOptions::default())
+                .expect("compile mixed");
         assert_eq!(
             compiled_current_color_mode(&compiled_mixed, None),
-            CurrentColorMode::Mixed { initial_pure: false }
+            CurrentColorMode::Mixed {
+                initial_pure: false
+            }
         );
 
         // Verify `current_color_tint_style` uses `StyleDecl::Set(TintColor, CurrentColor)`.
@@ -5711,15 +5939,38 @@ mod tests {
         let total = 72;
 
         // Range 0..=23 (strictly inside intro): looping wraps back to 0..=23.
-        let (pos_intro, idx_intro, done_intro) =
-            step_intro_loop_scrub(23.75, 0.03125, 1.0, 0, 23, true, intro_ms, loop_ms, intro_frames, total);
+        let (pos_intro, idx_intro, done_intro) = step_intro_loop_scrub(
+            23.75,
+            0.03125,
+            1.0,
+            0,
+            23,
+            true,
+            intro_ms,
+            loop_ms,
+            intro_frames,
+            total,
+        );
         assert!(!done_intro);
-        assert_eq!(idx_intro, 0, "intro-only range should wrap to 0, got pos={pos_intro}");
+        assert_eq!(
+            idx_intro, 0,
+            "intro-only range should wrap to 0, got pos={pos_intro}"
+        );
         assert!(pos_intro < 1.0);
 
         // Range 0..=24 (intro + single loop frame 24): once intro completes, must hold at 24 instead of replaying intro!
-        let (pos_single, idx_single, done_single) =
-            step_intro_loop_scrub(23.75, 0.03125, 1.0, 0, 24, true, intro_ms, loop_ms, intro_frames, total);
+        let (pos_single, idx_single, done_single) = step_intro_loop_scrub(
+            23.75,
+            0.03125,
+            1.0,
+            0,
+            24,
+            true,
+            intro_ms,
+            loop_ms,
+            intro_frames,
+            total,
+        );
         assert!(!done_single);
         assert_eq!(idx_single, 24);
         assert!(
@@ -5727,8 +5978,18 @@ mod tests {
             "single loop frame boundary 0..=24 must hold on 24, got {pos_single}"
         );
         // Subsequent steps stay held at 24.
-        let (pos_single_2, idx_single_2, done_single_2) =
-            step_intro_loop_scrub(pos_single, 0.03125, 1.0, 0, 24, true, intro_ms, loop_ms, intro_frames, total);
+        let (pos_single_2, idx_single_2, done_single_2) = step_intro_loop_scrub(
+            pos_single,
+            0.03125,
+            1.0,
+            0,
+            24,
+            true,
+            intro_ms,
+            loop_ms,
+            intro_frames,
+            total,
+        );
         assert!(!done_single_2);
         assert_eq!(idx_single_2, 24);
         assert!((pos_single_2 - 24.0).abs() < 1e-4);
@@ -5768,8 +6029,18 @@ mod tests {
         assert_eq!(lseen, vec![1, 0, 1, 0]);
 
         // Non-looping on 0..=24 finishes cleanly at 24.
-        let (pos_once, idx_once, done_once) =
-            step_intro_loop_scrub(23.5, 0.1, 1.0, 0, 24, false, intro_ms, loop_ms, intro_frames, total);
+        let (pos_once, idx_once, done_once) = step_intro_loop_scrub(
+            23.5,
+            0.1,
+            1.0,
+            0,
+            24,
+            false,
+            intro_ms,
+            loop_ms,
+            intro_frames,
+            total,
+        );
         assert!(done_once);
         assert_eq!(idx_once, 24);
         assert!((pos_once - 24.0).abs() < 1e-4);
@@ -5921,11 +6192,9 @@ mod tests {
     #[test]
     fn compiled_frame_bank_renders_stage2_frames_and_tints_pure_current_color() {
         let raw_pure = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M4 12h16" stroke="currentColor" stroke-width="2"><animate attributeName="opacity" values="0;1" dur="1s"/></path></svg>"#;
-        let compiled = vecanim_compiler::compile_svg(
-            raw_pure,
-            vecanim_compiler::CompileOptions::default(),
-        )
-        .expect("compile animated svg");
+        let compiled =
+            vecanim_compiler::compile_svg(raw_pure, vecanim_compiler::CompileOptions::default())
+                .expect("compile animated svg");
         assert!(compiled.is_animated());
         assert!(compiled.is_pure_current_color());
 
@@ -5960,5 +6229,55 @@ mod tests {
             false,
         );
         assert!(!bank_svg_only.supersample);
+    }
+
+    #[cfg(feature = "nsh")]
+    #[test]
+    fn external_rest_frame_requires_return_phase_for_phased_last_frame() {
+        let forward_only = AnimationSpec::new(
+            PlaybackMode::Phased {
+                forward_ms: 460.0,
+                reverse_ms: 460.0,
+                forward_count: 4,
+            },
+            4,
+        );
+        assert!(is_external_rest_frame(forward_only, 0));
+        assert!(!is_external_rest_frame(forward_only, 1));
+        assert!(!is_external_rest_frame(forward_only, 3));
+
+        let with_return = AnimationSpec::new(
+            PlaybackMode::Phased {
+                forward_ms: 460.0,
+                reverse_ms: 460.0,
+                forward_count: 4,
+            },
+            8,
+        );
+        assert!(is_external_rest_frame(with_return, 0));
+        assert!(!is_external_rest_frame(with_return, 3));
+        assert!(is_external_rest_frame(with_return, 7));
+
+        let reversible = AnimationSpec::new(
+            PlaybackMode::Reversible {
+                forward_ms: 300.0,
+                reverse_ms: 300.0,
+                forward_easing: Easing::Linear,
+                reverse_easing: Easing::Linear,
+            },
+            6,
+        );
+        assert!(is_external_rest_frame(reversible, 0));
+        assert!(!is_external_rest_frame(reversible, 5));
+
+        let oneshot = AnimationSpec::new(
+            PlaybackMode::OneShot {
+                duration_ms: 400.0,
+                reset_on_end: false,
+            },
+            5,
+        );
+        assert!(!is_external_rest_frame(oneshot, 0));
+        assert!(!is_external_rest_frame(oneshot, 4));
     }
 }

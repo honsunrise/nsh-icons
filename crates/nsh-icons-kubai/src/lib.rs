@@ -6,6 +6,8 @@
 //! design tool or a native app.
 //!
 //! ```
+//! # #[cfg(feature = "data")]
+//! # {
 //! use nsh_icons_kubai::{Icon, IconStyle, Rgb, Variant};
 //!
 //! let style = IconStyle {
@@ -16,6 +18,7 @@
 //! let icon = Icon::from_name("folder").expect("catalog contains folder");
 //! let svg = icon.svg(style);
 //! assert!(svg.starts_with("<svg "));
+//! # }
 //! ```
 //!
 //! With the `animation` feature, `Icon::frames` renders a sampled native

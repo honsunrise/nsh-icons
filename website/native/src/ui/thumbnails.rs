@@ -49,13 +49,14 @@ pub struct Thumbnails {
 }
 
 fn pack_line_key(variant: KubaiLineVariant, shape: LineShape) -> u64 {
+    let shape = shape.normalized();
     let v = match variant {
         KubaiLineVariant::Outline => 0u64,
         KubaiLineVariant::LineDuo => 1u64,
         KubaiLineVariant::Fill => 2u64,
         KubaiLineVariant::SolidTint => 3u64,
     };
-    let q = |x: f32| (x.clamp(0.0, 1.0) * 1000.0).round() as u64;
+    let q = |x: f32| (x * 1000.0).round() as u64;
     let cap = u64::from(shape.cap == LineCap::Flat);
     v | (cap << 2) | (q(shape.corner) << 4) | (q(shape.smooth) << 16) | (q(shape.space) << 28)
 }
@@ -175,7 +176,13 @@ mod tests {
             ready: true,
         };
         cache.insert(
-            Thumbnails::key(hot, [0; 3], false, KubaiLineVariant::Outline, LineShape::ROUND),
+            Thumbnails::key(
+                hot,
+                [0; 3],
+                false,
+                KubaiLineVariant::Outline,
+                LineShape::ROUND,
+            ),
             dummy.clone(),
         );
         for idx in 1..MAX_THUMBNAILS as u32 {
@@ -196,7 +203,13 @@ mod tests {
         // Touch index 0 right before triggering eviction so it survives.
         assert!(
             cache
-                .get_cached(hot, [0; 3], false, KubaiLineVariant::Outline, LineShape::ROUND)
+                .get_cached(
+                    hot,
+                    [0; 3],
+                    false,
+                    KubaiLineVariant::Outline,
+                    LineShape::ROUND
+                )
                 .is_some()
         );
         cache.insert(
@@ -214,7 +227,13 @@ mod tests {
         );
         assert!(
             cache
-                .get_cached(hot, [0; 3], false, KubaiLineVariant::Outline, LineShape::ROUND)
+                .get_cached(
+                    hot,
+                    [0; 3],
+                    false,
+                    KubaiLineVariant::Outline,
+                    LineShape::ROUND
+                )
                 .is_some()
         );
         assert_eq!(cache.sources.len(), MAX_THUMBNAILS - EVICT_BATCH + 1);

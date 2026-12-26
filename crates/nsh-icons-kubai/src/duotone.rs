@@ -1,19 +1,19 @@
 //! Two-tone solid (Duotone) Kubai icon set: 814 icons on a 16×16 grid with
 //! declarative hover animations rendered directly in Rust.
 
-use std::{collections::HashMap, fmt::Write as _};
 #[cfg(feature = "data")]
 use std::sync::OnceLock;
+use std::{collections::HashMap, fmt::Write as _};
 
 use serde::Deserialize;
 
+#[cfg(feature = "data")]
+use crate::inflate;
 use crate::{
     BadgeColor, Rgb,
     color::{mix, to_hex},
-    svg_path::{fmt_num, path_length, push_num},
+    svg_path::{fmt_num, path_length, push_num, sanitize_arc_budget},
 };
-#[cfg(feature = "data")]
-use crate::inflate;
 
 #[cfg(feature = "data")]
 #[rustfmt::skip]
@@ -23,11 +23,9 @@ mod catalog;
 #[cfg(feature = "data")]
 pub use catalog::{ALL_ICONS, Icon};
 
-const SVG_OPEN: &str =
-    "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"96\" height=\"96\" fill=\"none\">";
+const SVG_OPEN: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" width=\"96\" height=\"96\" fill=\"none\">";
 const SVG_CLOSE: &str = "</svg>";
-const MASK_BOX: &str =
-    "maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/>";
+const MASK_BOX: &str = "maskUnits=\"userSpaceOnUse\" x=\"-2\" y=\"-2\" width=\"20\" height=\"20\"><rect x=\"-2\" y=\"-2\" width=\"20\" height=\"20\" fill=\"#fff\"/>";
 
 /// Default primary accent for two-tone icons (`#5A76F2`, matching upstream).
 pub const DEFAULT_ACCENT: Rgb = Rgb::new(0x5A, 0x76, 0xF2);
@@ -272,15 +270,13 @@ fn track(from: f64, target: &[f64], q: f64, ease: fn(f64) -> f64) -> f64 {
 }
 
 fn move_keyframe_count(mv: &DuoMove) -> usize {
-    [
-        &mv.x, &mv.y, &mv.r, &mv.s, &mv.sx, &mv.sy, &mv.a, &mv.w,
-    ]
-    .into_iter()
-    .flatten()
-    .map(Vec::len)
-    .max()
-    .unwrap_or(1)
-    .max(1)
+    [&mv.x, &mv.y, &mv.r, &mv.s, &mv.sx, &mv.sy, &mv.a, &mv.w]
+        .into_iter()
+        .flatten()
+        .map(Vec::len)
+        .max()
+        .unwrap_or(1)
+        .max(1)
 }
 
 fn eval_move(mv: &DuoMove, q: f64, forward: bool) -> PoseValues {
@@ -344,7 +340,16 @@ fn format_transform(mv: &DuoMove, v: PoseValues) -> String {
     out
 }
 
-fn render_shape(d: &str, sw: Option<f64>, ink: &str, extra: f64, k: f64, draw_w: Option<f64>) -> String {
+fn render_shape(
+    d: &str,
+    sw: Option<f64>,
+    ink: &str,
+    extra: f64,
+    k: f64,
+    draw_w: Option<f64>,
+) -> String {
+    let d = sanitize_arc_budget(d);
+    let d = d.as_ref();
     let mut out = String::with_capacity(d.len() + 96);
     if let Some(stroke_w) = sw {
         out.push_str("<path d=\"");
@@ -440,10 +445,7 @@ fn render_svg(
         if still && is_motion_only(&layer.n) {
             continue;
         }
-        let part = layer
-            .part
-            .clone()
-            .unwrap_or_else(|| format!("#{i}"));
+        let part = layer.part.clone().unwrap_or_else(|| format!("#{i}"));
         let draw_w = pose_for(&layer.n).and_then(|(_, v)| v.w);
 
         if let Some(gap) = layer.gap {
@@ -459,6 +461,7 @@ fn render_svg(
             }
         }
         if let Some(clip) = &layer.clip {
+            let clip = sanitize_arc_budget(clip);
             defs.push(format!(
                 "<clipPath id=\"k-c{i}\" clipPathUnits=\"userSpaceOnUse\"><path d=\"{clip}\"/></clipPath>"
             ));

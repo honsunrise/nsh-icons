@@ -113,9 +113,7 @@ fn kept_corners(
     let tip_rad = (tip * PI) / 180.0;
     // Allow 1e-4 rad (~0.006°) tolerance so 60° equilateral triangles quantized to 1e-6 do not jitter below tip=60°.
     let tip_thr = tip_rad - 1e-4;
-    let pointed = geo
-        .iter()
-        .any(|g| g.tan > 0.0 && 2.0 * g.half < tip_thr);
+    let pointed = geo.iter().any(|g| g.tan > 0.0 && 2.0 * g.half < tip_thr);
 
     let mut kept: Vec<KeptKind> = geo
         .iter()
@@ -124,9 +122,7 @@ fn kept_corners(
             if !(g.tan > 0.0) {
                 return KeptKind::No;
             }
-            let point = if 2.0 * g.half < tip_thr
-                || (pointed && 2.0 * g.half < PI * 0.5 - 1e-6)
-            {
+            let point = if 2.0 * g.half < tip_thr || (pointed && 2.0 * g.half < PI * 0.5 - 1e-6) {
                 KeptKind::Tip
             } else {
                 KeptKind::No
@@ -262,9 +258,7 @@ pub(crate) fn poly(
         let lead = if i == 0 { 'M' } else { 'L' };
         if g.tan == 0.0 {
             let is_end = open && (i == 0 || i + 1 == n);
-            let flat = point > 0.0
-                && (p.blunt || 2.0 * g.half < (point * PI) / 180.0)
-                && !is_end;
+            let flat = point > 0.0 && (p.blunt || 2.0 * g.half < (point * PI) / 180.0) && !is_end;
             if p.square || flat {
                 let e = if flat { EDGE } else { SIDE };
                 let ax = p.x + g.back[0] * e;
@@ -320,7 +314,9 @@ pub(crate) fn poly(
             let k = (c / g.half.sin() - c) / (2.0 * g.half.cos());
             let mx = p.x + (g.back[0] + g.fwd[0]) * k;
             let my = p.y + (g.back[1] + g.fwd[1]) * k;
-            let tl = (g.fwd[0] - g.back[0]).hypot(g.fwd[1] - g.back[1]).max(1e-12);
+            let tl = (g.fwd[0] - g.back[0])
+                .hypot(g.fwd[1] - g.back[1])
+                .max(1e-12);
             let tx = ((g.fwd[0] - g.back[0]) / tl) * h;
             let ty = ((g.fwd[1] - g.back[1]) / tl) * h;
             d.push(lead);
@@ -509,9 +505,12 @@ pub(crate) fn to_ends(d: &str, reference: &str) -> String {
             None
         }
     };
-    let (Some(ra), Some(rb), Some(da), Some(db)) =
-        (first_xy(reference), last_xy(reference), first_xy(d), last_xy(d))
-    else {
+    let (Some(ra), Some(rb), Some(da), Some(db)) = (
+        first_xy(reference),
+        last_xy(reference),
+        first_xy(d),
+        last_xy(d),
+    ) else {
         return d.to_string();
     };
     let mut out = if (ra[0] - da[0]).hypot(ra[1] - da[1]) > 1e-3 {

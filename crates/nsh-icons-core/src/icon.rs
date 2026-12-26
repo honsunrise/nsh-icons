@@ -7,11 +7,15 @@ use std::{
 };
 
 use flate2::read::ZlibDecoder;
-use vecanim_ir::{AnimationSpec, AssetFlags as IconFlags, CompiledAsset as CompiledIcon, IrPayload, Rgb};
+use vecanim_ir::{
+    AnimationSpec, AssetFlags as IconFlags, CompiledAsset as CompiledIcon, IrPayload, Rgb,
+};
 
 use crate::{
     Collection,
-    render::{RenderOptions, emit_compiled_svg, rasterize_compiled_rgba, replace_current_color_fast},
+    render::{
+        RenderOptions, emit_compiled_svg, rasterize_compiled_rgba, replace_current_color_fast,
+    },
     svg_lite,
 };
 
@@ -64,8 +68,8 @@ impl Icon {
         }
 
         // Legacy raw SVG fallback (for custom uncompiled collections or tests).
-        let raw_svg = String::from_utf8(raw_bytes)
-            .expect("legacy icon payload must be valid UTF-8 SVG");
+        let raw_svg =
+            String::from_utf8(raw_bytes).expect("legacy icon payload must be valid UTF-8 SVG");
         let static_hint = if self.collection.is_animated(self.index as usize) {
             let static_bytes =
                 decompress_bytes(self.collection.compressed(self.index as usize, true));
@@ -84,11 +88,9 @@ impl Icon {
                 no_derivatives: self.is_no_derivatives(),
                 prefer_vector: true,
             };
-            if let Ok(compiled) = vecanim_compiler::compile_svg_with_static(
-                &raw_svg,
-                static_hint.as_deref(),
-                opts,
-            ) {
+            if let Ok(compiled) =
+                vecanim_compiler::compile_svg_with_static(&raw_svg, static_hint.as_deref(), opts)
+            {
                 return compiled;
             }
         }
@@ -205,8 +207,8 @@ impl Icon {
     pub fn static_svg(self) -> String {
         let bytes = decompress_bytes(self.collection.compressed(self.index as usize, true));
         if CompiledIcon::is_va01(&bytes) {
-            let compiled = CompiledIcon::decode(&bytes)
-                .expect("generated icon data is a valid VA01 payload");
+            let compiled =
+                CompiledIcon::decode(&bytes).expect("generated icon data is a valid VA01 payload");
             return emit_compiled_svg(&compiled, RenderOptions::default());
         }
         let raw = String::from_utf8(bytes).expect("legacy icon payload is valid UTF-8");

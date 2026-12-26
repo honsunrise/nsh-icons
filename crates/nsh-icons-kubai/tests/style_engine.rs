@@ -2,6 +2,7 @@
 //! including full-catalog native rasterization across continuous shapes and
 //! pixel-by-pixel fidelity verification against upstream `packages/style/src/engine.js`
 //! when `KUBAI_UPSTREAM` is set.
+#![cfg(feature = "data")]
 
 use std::path::Path;
 use std::process::Command;
@@ -28,7 +29,10 @@ fn all_1463_line_icons_render_and_rasterize_across_continuous_style_engine_shape
         ("slider-50", LineShape::from_slider(50.0)),
         ("crisp", LineShape::CRISP),
         ("sharp", LineShape::SHARP),
-        ("custom-4axis", LineShape::new(0.35, 0.75, 0.25, LineCap::Flat)),
+        (
+            "custom-4axis",
+            LineShape::new(0.35, 0.75, 0.25, LineCap::Flat),
+        ),
     ];
 
     for (label, shape) in shapes {
@@ -41,9 +45,8 @@ fn all_1463_line_icons_render_and_rasterize_across_continuous_style_engine_shape
         for &icon in line::ALL_ICONS {
             let svg = icon.svg(style);
             assert_valid_svg(&svg, &format!("{} ({label})", icon.name()));
-            let raster = nsh_core::svg::rasterize(svg.as_bytes(), 32).unwrap_or_else(|e| {
-                panic!("{} ({label}) failed rasterize: {e}", icon.name())
-            });
+            let raster = nsh_core::svg::rasterize(svg.as_bytes(), 32)
+                .unwrap_or_else(|e| panic!("{} ({label}) failed rasterize: {e}", icon.name()));
             assert!(
                 raster.pixels.chunks_exact(4).any(|px| px[3] > 0),
                 "{} ({label}) rendered completely transparent",
@@ -107,16 +110,16 @@ fn representative_complex_icons_morph_smoothly_and_animate_in_all_variants() {
                 };
                 let rest = icon.svg(style);
                 assert_valid_svg(&rest, &format!("{name} {variant:?} sw={stroke_width}"));
-                let frames = icon.frames(style);
-                assert_eq!(frames.len(), 61, "{name} frame count");
-                assert_eq!(frames[0], rest, "{name} {variant:?} frame 0 != rest");
-                for &idx in &[15usize, 30, 45, 60] {
-                    assert_valid_svg(
-                        &frames[idx],
-                        &format!("{name} {variant:?} frame {idx}"),
-                    );
-                    let _ = nsh_core::svg::rasterize(frames[idx].as_bytes(), 48)
-                        .unwrap_or_else(|e| panic!("{name} frame {idx} rasterize: {e}"));
+                #[cfg(feature = "animation")]
+                {
+                    let frames = icon.frames(style);
+                    assert_eq!(frames.len(), 61, "{name} frame count");
+                    assert_eq!(frames[0], rest, "{name} {variant:?} frame 0 != rest");
+                    for &idx in &[15usize, 30, 45, 60] {
+                        assert_valid_svg(&frames[idx], &format!("{name} {variant:?} frame {idx}"));
+                        let _ = nsh_core::svg::rasterize(frames[idx].as_bytes(), 48)
+                            .unwrap_or_else(|e| panic!("{name} frame {idx} rasterize: {e}"));
+                    }
                 }
             }
         }
@@ -134,7 +137,10 @@ fn representative_complex_icons_morph_smoothly_and_animate_in_all_variants() {
         })
         .collect();
     for pair in svgs.windows(2) {
-        assert_ne!(pair[0], pair[1], "continuous slider steps should morph geometry");
+        assert_ne!(
+            pair[0], pair[1],
+            "continuous slider steps should morph geometry"
+        );
     }
 
     assert_eq!(LineShape::parse("round"), Some(LineShape::ROUND));
@@ -273,11 +279,7 @@ fn upstream_js_pixel_fidelity_across_all_1463_icons_when_kubai_upstream_is_prese
     let target_icons: Vec<line::Icon> = line::ALL_ICONS
         .iter()
         .copied()
-        .filter(|i| {
-            filter_set
-                .as_ref()
-                .is_none_or(|set| set.contains(i.name()))
-        })
+        .filter(|i| filter_set.as_ref().is_none_or(|set| set.contains(i.name())))
         .collect();
     let all_names: Vec<&str> = target_icons.iter().map(|i| i.name()).collect();
     let names_json = serde_json::to_string(&all_names).unwrap();
@@ -341,8 +343,9 @@ process.stdout.write(JSON.stringify(out));
 
         for (&icon, js_svg) in target_icons.iter().zip(js_svgs.iter()) {
             let rust_svg = icon.svg(rust_style);
-            let js_ras = nsh_core::svg::rasterize(js_svg.as_bytes(), 48)
-                .unwrap_or_else(|e| panic!("JS SVG rasterize {} ({}): {e}", icon.name(), case.label));
+            let js_ras = nsh_core::svg::rasterize(js_svg.as_bytes(), 48).unwrap_or_else(|e| {
+                panic!("JS SVG rasterize {} ({}): {e}", icon.name(), case.label)
+            });
             let rust_ras = nsh_core::svg::rasterize(rust_svg.as_bytes(), 48).unwrap_or_else(|e| {
                 panic!(
                     "Rust SVG rasterize {} ({}): {e}\n{rust_svg}",

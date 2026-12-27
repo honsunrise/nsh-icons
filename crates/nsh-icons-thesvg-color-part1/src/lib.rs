@@ -772,6 +772,6 @@ const META: CollectionMeta = CollectionMeta {
     version: "3.1.0",
 };
 
-/// The `thesvg-color` collection (1113 icons, part 1 of 5).
+/// The `thesvg-color` collection (1112 icons, part 1 of 5).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD)
     .with_no_derivatives(NO_DERIVATIVES);

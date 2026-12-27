@@ -4,12 +4,12 @@ Publisher version: 3.1.0
 Reproduction metadata: source/manifest.json.gz (SHA-256 295be583a0a1bfa51f2bb2d92a6af156a46603cfe716c835620f5ec951d0a6e1)
 
 Generator archive and pinned dependency lock:
-- source/tools-collections.tar.gz (SHA-256 c09c0b7b16ad3890b107dc955cd70cb85e298feeb1cada2f70103cdf33eb0f94)
+- source/tools-collections.tar.gz (SHA-256 066387f473fced3b8a257b510dee17a3b69cf8ae001744c540b8da031d8b3212)
 - source/LICENSE-MIT.txt (generator tooling license)
 
 Archive contents (SHA-256):
-- tools/collections/Cargo.lock (SHA-256 5bb214e0b814f75faf7c1e90eb0968cb73ea747c1efabfb9ffc2dd1e8ccbae66)
-- tools/collections/Cargo.toml (SHA-256 52e5d7dbe38ddcc4af63f5df72be0d2a83beb69459e98579420784c4908856a6)
+- tools/collections/Cargo.lock (SHA-256 d7663b9eaa536b7be64164a57fab3d93682f08c946289dcc1544d0377999a141)
+- tools/collections/Cargo.toml (SHA-256 abbf7383024898086cdacd34511ce3b799da855cddcee48b573f27bb89a03bc0)
 - tools/collections/src/adapters/af.rs (SHA-256 2cb716c81832ba17437e9669f182c41e482394868e8131470ab970025d7a76d8)
 - tools/collections/src/adapters/common.rs (SHA-256 9ad27e2eebf4bbef1db92b4477d97f5aacc4554a51fb0e392cda1813598e4787)
 - tools/collections/src/adapters/families.rs (SHA-256 b9a9f931c4e47878f524ca7e564ef7a76036d1205182e044b1a4e37c62f42f5f)

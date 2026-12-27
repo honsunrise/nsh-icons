@@ -366,6 +366,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
+name = "fdeflate"
+version = "0.3.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
+dependencies = [
+ "simd-adler32",
+]
+
+[[package]]
 name = "filetime"
 version = "0.2.30"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -388,7 +397,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
 dependencies = [
  "crc32fast",
- "miniz_oxide",
+ "miniz_oxide 0.9.1",
  "zlib-rs",
 ]
 
@@ -653,6 +662,16 @@ name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
+
+[[package]]
+name = "miniz_oxide"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316"
+dependencies = [
+ "adler2",
+ "simd-adler32",
+]
 
 [[package]]
 name = "miniz_oxide"
@@ -1011,6 +1030,19 @@ name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+
+[[package]]
+name = "png"
+version = "0.18.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61"
+dependencies = [
+ "bitflags",
+ "crc32fast",
+ "fdeflate",
+ "flate2",
+ "miniz_oxide 0.8.9",
+]
 
 [[package]]
 name = "polycool"
@@ -1607,13 +1639,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"
 
 [[package]]
-name = "vecanim-compiler"
-version = "0.1.1"
+name = "vecanim"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54d1639a808371a7452c4fac0c2b94801d4fce7e521d50e20d9222378e66fe22"
+checksum = "de3b85733529a6c0c1e3381755eaaaa66c2e8cd977eb8617fdd5cbbc3cbc7369"
+dependencies = [
+ "libm",
+ "vecanim-ir",
+]
+
+[[package]]
+name = "vecanim-compiler"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b344beacafb31b9700180a8de8ef34545e5ff4ead37bb91d7e218eb556648382"
 dependencies = [
  "cssparser",
  "libm",
+ "png",
  "precomputed-hash",
  "roxmltree",
  "rquickjs",
@@ -1622,15 +1665,38 @@ dependencies = [
  "serde_json",
  "svgtypes",
  "vecanim-ir",
+ "vecanim-mesh",
+ "vecanim-rig",
 ]
 
 [[package]]
 name = "vecanim-ir"
-version = "0.1.1"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b084e4c9afcd67aec9542028987a9e55f0829859d43a516a2146e870fcc0dcc"
+checksum = "842e3d2871e9c57b3d7ba6a5409feebbd7422f9a80daf9f24c825f872c1f0704"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "vecanim-mesh"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f5518a4d205252f12ecc366d6255d7a8336afc9329c71a57a8ff8567d2c3802b"
+dependencies = [
+ "vecanim",
+ "vecanim-ir",
+ "vecanim-rig",
+]
+
+[[package]]
+name = "vecanim-rig"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "adbaf8a9d9bd7715ce2633ef8be49708e2edcb7be82142976a24bdb271ddd944"
+dependencies = [
+ "libm",
+ "vecanim-ir",
 ]
 
 [[package]]

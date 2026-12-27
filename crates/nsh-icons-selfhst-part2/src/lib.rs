@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "4.0.3",
 };
 
-/// The `selfhst` collection (1132 icons, part 2 of 2).
+/// The `selfhst` collection (1139 icons, part 2 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

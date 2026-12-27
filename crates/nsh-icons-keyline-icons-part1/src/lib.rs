@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "0.0.1",
 };
 
-/// The `keyline-icons` collection (20449 icons, part 1 of 2).
+/// The `keyline-icons` collection (20418 icons, part 1 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

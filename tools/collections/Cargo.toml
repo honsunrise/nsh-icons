@@ -14,8 +14,8 @@ cssparser = { version = "0.38", default-features = false }
 flate2 = "1"
 globset = "0.4"
 libm = "0.2"
-vecanim-compiler = "0.1.1"
-vecanim-ir = { version = "0.1.1", features = ["std"] }
+vecanim-compiler = "0.2.1"
+vecanim-ir = { version = "0.2.1", features = ["std"] }
 oxc_allocator = "0.164"
 oxc_ast = "0.164"
 oxc_parser = "0.164"

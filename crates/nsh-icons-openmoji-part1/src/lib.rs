@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "17.0.0",
 };
 
-/// The `openmoji` collection (8080 icons, part 1 of 2).
+/// The `openmoji` collection (8078 icons, part 1 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

@@ -22,6 +22,7 @@ pub const CRATES_IO_MAX_FEATURES: usize = 300;
 const RAW_SIZE_MEASURE_THRESHOLD: u64 = 2 * 1024 * 1024;
 const ALWAYS_MEASURE_CRATES: &[&str] = &[
     "nsh-icons-core",
+    "nsh-icons-semantic",
     "nsh-icons-lucide",
     "nsh-icons-kubai",
     "nsh-icons-kubai-motion",
@@ -224,7 +225,10 @@ pub fn measure_packed_crate_bytes(
         }
         let data = fs::read(&full).map_err(|e| format!("read {}: {e}", full.display()))?;
         raw_bytes += data.len();
-        let hdr = build_tar_header(&format!("{}-{}/{rel}", krate.name, krate.version), data.len());
+        let hdr = build_tar_header(
+            &format!("{}-{}/{rel}", krate.name, krate.version),
+            data.len(),
+        );
         enc.write_all(&hdr).map_err(|e| e.to_string())?;
         enc.write_all(&data).map_err(|e| e.to_string())?;
         let rem = data.len() % 512;
@@ -246,9 +250,7 @@ pub fn measure_packed_crate_bytes(
 
 pub fn is_user_facing_nshm_crate(name: &str) -> bool {
     let part_re = Regex::new(r"-part\d+$").unwrap();
-    name != "nsh-icons-catalog"
-        && !part_re.is_match(name)
-        && !name.ends_with("-motion")
+    name != "nsh-icons-catalog" && !part_re.is_match(name) && !name.ends_with("-motion")
 }
 
 fn extract_package_section(text: &str) -> String {
@@ -313,12 +315,15 @@ pub fn validate_crate_manifest(krate: &WorkspaceCrate) -> Result<Vec<String>, St
             "too many features ({feature_count} > {CRATES_IO_MAX_FEATURES})"
         ));
     }
-    let ws_dep_re = Regex::new(r#"(?m)^([a-z0-9_-]+)\s*=\s*\{([^}]*path\s*=\s*"\.\./[^"]+"[^}]*)\}"#)
-        .unwrap();
+    let ws_dep_re =
+        Regex::new(r#"(?m)^([a-z0-9_-]+)\s*=\s*\{([^}]*path\s*=\s*"\.\./[^"]+"[^}]*)\}"#).unwrap();
     let ver_re = Regex::new(r#"\bversion\s*=\s*"[^"]+""#).unwrap();
     for cap in ws_dep_re.captures_iter(&text) {
         if !ver_re.is_match(&cap[2]) {
-            errors.push(format!("workspace dependency \"{}\" is missing version", &cap[1]));
+            errors.push(format!(
+                "workspace dependency \"{}\" is missing version",
+                &cap[1]
+            ));
         }
     }
     if is_user_facing_nshm_crate(&krate.name) {
@@ -415,7 +420,8 @@ pub fn load_workspace_crates(root_dir: &Path) -> Result<HashMap<String, Workspac
     let mut map = HashMap::new();
     let name_re = Regex::new(r#"(?m)^name\s*=\s*"([^"]+)""#).unwrap();
     let ver_re = Regex::new(r#"(?m)^version\s*=\s*"([^"]+)""#).unwrap();
-    let dep_re = Regex::new(r#"(?m)^([a-z0-9_-]+)\s*=\s*\{[^}]*path\s*=\s*"\.\./([^"]+)""#).unwrap();
+    let dep_re =
+        Regex::new(r#"(?m)^([a-z0-9_-]+)\s*=\s*\{[^}]*path\s*=\s*"\.\./([^"]+)""#).unwrap();
     let exact_dep_re = Regex::new(
         r#"(?m)^([a-z0-9_-]+)\s*=\s*\{[^}]*path\s*=\s*"\.\./[^"]+"[^}]*version\s*=\s*"=[^"]+""#,
     )
@@ -505,6 +511,8 @@ pub fn topo_sort_crates(
     let rank = |n: &str| -> (u8, usize) {
         if n == "nsh-icons-core" {
             (0, 0)
+        } else if n == "nsh-icons-semantic" {
+            (0, 1)
         } else if n == "nsh-icons-lucide" {
             (1, 0)
         } else if n == "nsh-icons-kubai" {
@@ -594,8 +602,12 @@ fn detect_changed_crates(
         (None, true) => "HEAD~1".to_string(),
         (None, false) => "HEAD~1..HEAD".to_string(),
     };
-    let stdout = run_cmd_capture("git", &["diff", "--name-only", &range, "--", "crates/"], root_dir)
-        .map_err(|e| format!("failed to compute changed crates for '{range}': {e}"))?;
+    let stdout = run_cmd_capture(
+        "git",
+        &["diff", "--name-only", &range, "--", "crates/"],
+        root_dir,
+    )
+    .map_err(|e| format!("failed to compute changed crates for '{range}': {e}"))?;
     let by_rel_dir: HashMap<&str, &str> = crate_map
         .values()
         .map(|c| (c.rel_dir.as_str(), c.name.as_str()))
@@ -634,7 +646,10 @@ fn is_published_on_crates_io(
     if status != 200 {
         return Err(format!("sparse index HTTP {status} for {name}"));
     }
-    let body = resp.body_mut().read_to_string().map_err(|e| e.to_string())?;
+    let body = resp
+        .body_mut()
+        .read_to_string()
+        .map_err(|e| e.to_string())?;
     for line in body.lines() {
         let trimmed = line.trim();
         if trimmed.is_empty() {
@@ -845,8 +860,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
         "all" => crate_map.keys().cloned().collect(),
         "summary" => {
             let path = summary_file.ok_or("--from-summary path missing")?;
-            let raw = fs::read_to_string(&path)
-                .map_err(|e| format!("read {}: {e}", path.display()))?;
+            let raw =
+                fs::read_to_string(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
             let summary: Value = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
             crates_from_summary(&crate_map, &summary)
         }
@@ -882,7 +897,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             for f in &result.failures {
                 eprintln!("Preflight FAIL [{}]: {}", f.crate_name, f.error);
             }
-            return Err(format!("preflight failed with {} errors", result.failures.len()));
+            return Err(format!(
+                "preflight failed with {} errors",
+                result.failures.len()
+            ));
         }
         return Ok(());
     }
@@ -945,7 +963,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             }
             Ok(false) => {}
             Err(err) => {
-                eprintln!("Could not query crates.io sparse index for {}: {err}", krate.name);
+                eprintln!(
+                    "Could not query crates.io sparse index for {}: {err}",
+                    krate.name
+                );
             }
         }
 
@@ -1106,15 +1127,15 @@ mod tests {
         .unwrap();
         let names: Vec<&str> = plan.iter().map(|c| c.name.as_str()).collect();
         assert_eq!(names[0], "nsh-icons-core");
-        let idx_motion = names.iter().position(|&n| n == "nsh-icons-kubai-motion").unwrap();
+        let idx_motion = names
+            .iter()
+            .position(|&n| n == "nsh-icons-kubai-motion")
+            .unwrap();
         let idx_kubai = names.iter().position(|&n| n == "nsh-icons-kubai").unwrap();
         assert!(idx_motion < idx_kubai);
 
-        let index_of: HashMap<&str, usize> = names
-            .iter()
-            .enumerate()
-            .map(|(i, &n)| (n, i))
-            .collect();
+        let index_of: HashMap<&str, usize> =
+            names.iter().enumerate().map(|(i, &n)| (n, i)).collect();
         for krate in &plan {
             for dep in &krate.deps {
                 assert!(
@@ -1196,8 +1217,18 @@ mod tests {
             let part_indices: Vec<usize> = part_deps.iter().map(|d| idx(d)).collect();
             let min_i = *part_indices.iter().min().unwrap();
             let max_i = *part_indices.iter().max().unwrap();
-            assert_eq!(max_i - min_i + 1, part_deps.len(), "parts of {} must be contiguous", krate.name);
-            assert_eq!(i, max_i + 1, "merged crate {} must immediately follow its parts", krate.name);
+            assert_eq!(
+                max_i - min_i + 1,
+                part_deps.len(),
+                "parts of {} must be contiguous",
+                krate.name
+            );
+            assert_eq!(
+                i,
+                max_i + 1,
+                "merged crate {} must immediately follow its parts",
+                krate.name
+            );
         }
         assert!(sharded_checked > 0);
         assert_eq!(plan.last().unwrap().name, "nsh-icons-catalog");
@@ -1221,11 +1252,22 @@ mod tests {
     fn detect_changed_crates_errors_on_invalid_git_ref() {
         let root = repo_root();
         let crate_map = load_workspace_crates(&root).unwrap();
-        let err = detect_changed_crates(&crate_map, Some("nonexistent-review-ref-0000"), false, &root);
-        assert!(err.is_err(), "invalid git ref must error instead of expanding to all crates");
+        let err = detect_changed_crates(
+            &crate_map,
+            Some("nonexistent-review-ref-0000"),
+            false,
+            &root,
+        );
+        assert!(
+            err.is_err(),
+            "invalid git ref must error instead of expanding to all crates"
+        );
 
         let unknown = topo_sort_crates(&crate_map, &["nsh-icons-lucidee".to_string()]);
-        assert!(unknown.is_err(), "unknown explicit crate must error instead of succeeding empty");
+        assert!(
+            unknown.is_err(),
+            "unknown explicit crate must error instead of succeeding empty"
+        );
     }
 
     #[test]

@@ -40,6 +40,10 @@ pub fn zlib_inflate(data: &[u8]) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
+pub fn zstd_compress(data: &[u8], level: i32) -> Result<Vec<u8>, String> {
+    zstd::bulk::compress(data, level).map_err(|e| e.to_string())
+}
+
 pub fn rust_string_literal(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 2);
     out.push('"');
@@ -91,7 +95,8 @@ pub fn run_cmd_capture(program: &str, args: &[&str], cwd: &Path) -> Result<Strin
             }
         ));
     }
-    String::from_utf8(output.stdout).map_err(|e| format!("{program} produced non-UTF-8 output: {e}"))
+    String::from_utf8(output.stdout)
+        .map_err(|e| format!("{program} produced non-UTF-8 output: {e}"))
 }
 
 pub fn run_cmd_inherit(program: &str, args: &[&str], cwd: &Path) -> Result<(), String> {

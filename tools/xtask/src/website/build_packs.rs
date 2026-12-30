@@ -4,15 +4,66 @@ use std::path::Path;
 use std::sync::OnceLock;
 use std::time::Instant;
 
+use nsh_icons_semantic::{AnimatedIconSet, AnimatedSemanticIcon, IconSet, SemanticIcon};
 use regex::Regex;
 use serde::Serialize;
 use serde_json::Value;
 use unicode_normalization::UnicodeNormalization;
 
-use crate::kubai::motion_codec::unpack_block_archive;
-use crate::util::{repo_root, zlib_deflate_best, zlib_inflate};
+use crate::kubai::motion_codec::{parse_motion_names, unpack_block_archive};
+use crate::util::{repo_root, zlib_inflate, zstd_compress};
 
-const CHUNK_LIMIT: usize = 512 * 1024;
+const VECTOR_CHUNK_LIMIT: usize = 256 * 1024;
+const RASTER_CHUNK_LIMIT: usize = 512 * 1024;
+const RASTER_AVG_THRESHOLD: usize = 8 * 1024;
+
+const FEATURED_SPECIMENS: &[&str] = &[
+    "folder",
+    "search",
+    "house",
+    "heart",
+    "settings",
+    "calendar",
+    "cloud",
+    "mail",
+    "lock",
+    "arrow-right",
+    "check",
+    "image",
+];
+
+fn encode_varint(out: &mut Vec<u8>, mut value: u32) {
+    while value >= 0x80 {
+        out.push(((value & 0x7f) as u8) | 0x80);
+        value >>= 7;
+    }
+    out.push(value as u8);
+}
+
+fn encode_zigzag(out: &mut Vec<u8>, delta: i32) {
+    let encoded = ((delta << 1) ^ (delta >> 31)) as u32;
+    encode_varint(out, encoded);
+}
+
+fn compute_display_order(records: &[PackRecord], prioritize_featured: bool) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..records.len()).collect();
+    if prioritize_featured {
+        order.sort_by(|&a, &b| {
+            let na = records[a].name.as_str();
+            let nb = records[b].name.as_str();
+            let pa = FEATURED_SPECIMENS
+                .iter()
+                .position(|&f| f == na)
+                .unwrap_or(FEATURED_SPECIMENS.len());
+            let pb = FEATURED_SPECIMENS
+                .iter()
+                .position(|&f| f == nb)
+                .unwrap_or(FEATURED_SPECIMENS.len());
+            pa.cmp(&pb).then_with(|| na.cmp(nb))
+        });
+    }
+    order
+}
 
 struct PackRecord {
     name: String,
@@ -145,8 +196,8 @@ struct KubaiMetaItem {
 }
 
 fn parse_kubai_meta(file_path: &Path, has_loops: bool) -> Result<Vec<KubaiMetaItem>, String> {
-    let src = fs::read_to_string(file_path)
-        .map_err(|e| format!("read {}: {e}", file_path.display()))?;
+    let src =
+        fs::read_to_string(file_path).map_err(|e| format!("read {}: {e}", file_path.display()))?;
     let block = extract_bracket_block(&src, "const META: &[IconMeta] = &[")?;
 
     let re_item = Regex::new(r"(?s)IconMeta\s*\{(.*?)\},").unwrap();
@@ -185,9 +236,7 @@ fn parse_kubai_meta(file_path: &Path, has_loops: bool) -> Result<Vec<KubaiMetaIt
             None => String::new(),
         };
         let loops = if has_loops {
-            re_loops
-                .captures(body)
-                .is_some_and(|c| &c[1] == "true")
+            re_loops.captures(body).is_some_and(|c| &c[1] == "true")
         } else {
             false
         };
@@ -251,17 +300,13 @@ fn build_global_search_line(record: &PackRecord) -> String {
 fn write_collection_pack(
     packs_dir: &Path,
     key: &str,
+    prioritize_featured: bool,
     records: &[PackRecord],
     motion_records: Option<&[Vec<u8>]>,
-    global_search_blobs: &mut Vec<Vec<u8>>,
+    global_search_blobs: &mut Vec<Vec<String>>,
 ) -> Result<PackStats, String> {
-    let search_blob = records
-        .iter()
-        .map(build_global_search_line)
-        .collect::<Vec<_>>()
-        .join("\n")
-        .into_bytes();
-    global_search_blobs.push(search_blob);
+    let search_lines: Vec<String> = records.iter().map(build_global_search_line).collect();
+    global_search_blobs.push(search_lines);
 
     let dir = packs_dir.join(key);
     fs::create_dir_all(&dir).map_err(|e| format!("mkdir {}: {e}", dir.display()))?;
@@ -295,66 +340,90 @@ fn write_collection_pack(
         idx
     };
 
-    let mut str_buf: Vec<u8> = Vec::new();
-    let mut intern_str = |s: &str| -> (u32, u16) {
-        if s.is_empty() {
-            return (0, 0);
-        }
-        let off = str_buf.len() as u32;
-        str_buf.extend_from_slice(s.as_bytes());
-        (off, s.len() as u16)
+    let total_raw_bytes: usize = records
+        .iter()
+        .map(|r| r.raw.len() + r.still.as_ref().map_or(0, Vec::len))
+        .sum();
+    let avg_raw = total_raw_bytes / records.len().max(1);
+    let is_raster_heavy = avg_raw > RASTER_AVG_THRESHOLD;
+    let chunk_limit = if is_raster_heavy {
+        RASTER_CHUNK_LIMIT
+    } else {
+        VECTOR_CHUNK_LIMIT
     };
+    let chunk_zstd_level = if is_raster_heavy { 3 } else { 15 };
 
+    // Pack payload chunks in display order so first paint always hits chunk-000.
+    let display_order = compute_display_order(records, prioritize_featured);
     let mut chunks: Vec<Vec<u8>> = Vec::new();
     let mut cur_chunk: Vec<u8> = Vec::new();
+    let mut chunk_ids: Vec<u16> = vec![0; records.len()];
 
-    struct PackedRec {
-        name_off: u32,
-        name_len: u16,
-        cat_set_id: u16,
-        flags: u16,
-        chunk_id: u16,
-        raw_off: u32,
-        raw_len: u32,
-        static_off: u32,
-        static_len: u32,
-        tags_off: u32,
-        tags_len: u16,
-        tone_off: u32,
-        tone_len: u16,
-    }
-
-    let mut packed_records: Vec<PackedRec> = Vec::with_capacity(records.len());
-    let mut has_extra_meta = false;
-    let mut animated_count = 0usize;
-
-    for rec in records {
+    for &rec_idx in &display_order {
+        let rec = &records[rec_idx];
         let still_len = rec.still.as_ref().map_or(0, Vec::len);
         let need = rec.raw.len() + still_len;
-        if !cur_chunk.is_empty() && cur_chunk.len() + need > CHUNK_LIMIT {
+        if !cur_chunk.is_empty() && cur_chunk.len() + need > chunk_limit {
             chunks.push(std::mem::take(&mut cur_chunk));
         }
-        let chunk_id = chunks.len() as u16;
-        let raw_off = cur_chunk.len() as u32;
+        chunk_ids[rec_idx] = chunks.len() as u16;
         cur_chunk.extend_from_slice(&rec.raw);
+        if let Some(still) = &rec.still
+            && !still.is_empty()
+        {
+            cur_chunk.extend_from_slice(still);
+        }
+    }
+    if !cur_chunk.is_empty() {
+        chunks.push(cur_chunk);
+    }
 
-        let (static_off, static_len) = match &rec.still {
-            Some(still) if !still.is_empty() => {
-                let off = cur_chunk.len() as u32;
-                cur_chunk.extend_from_slice(still);
-                (off, still.len() as u32)
+    let mut payload_bytes = 0usize;
+    for (i, raw_chunk) in chunks.iter().enumerate() {
+        let compressed = zstd_compress(raw_chunk, chunk_zstd_level)?;
+        payload_bytes += compressed.len();
+        fs::write(dir.join(format!("chunk-{i:03}.bin")), &compressed)
+            .map_err(|e| format!("write chunk-{i:03}.bin: {e}"))?;
+    }
+
+    let mut motion_chunks: Vec<Vec<u8>> = Vec::new();
+    let mut motion_chunk_ids: Vec<u16> = Vec::new();
+    let mut motion_lens: Vec<u32> = Vec::new();
+    if let Some(mrecs) = motion_records
+        && !mrecs.is_empty()
+    {
+        motion_chunk_ids = vec![0; mrecs.len()];
+        motion_lens = mrecs.iter().map(|b| b.len() as u32).collect();
+        let mut cur_m: Vec<u8> = Vec::new();
+        for &rec_idx in &display_order {
+            let buf = &mrecs[rec_idx];
+            if !cur_m.is_empty() && cur_m.len() + buf.len() > VECTOR_CHUNK_LIMIT {
+                motion_chunks.push(std::mem::take(&mut cur_m));
             }
-            _ => (0, 0),
-        };
+            motion_chunk_ids[rec_idx] = motion_chunks.len() as u16;
+            cur_m.extend_from_slice(buf);
+        }
+        if !cur_m.is_empty() {
+            motion_chunks.push(cur_m);
+        }
+        for (i, raw_mchunk) in motion_chunks.iter().enumerate() {
+            let compressed = zstd_compress(raw_mchunk, 15)?;
+            payload_bytes += compressed.len();
+            fs::write(dir.join(format!("motion-{i:03}.bin")), &compressed)
+                .map_err(|e| format!("write motion-{i:03}.bin: {e}"))?;
+        }
+    }
 
-        let (name_off, name_len) = intern_str(&rec.name);
-        let (tags_off, tags_len) = intern_str(&rec.search_tags);
-        let (tone_off, tone_len) = intern_str(&rec.tone);
-        if tags_len > 0 || tone_len > 0 {
+    let mut has_extra_meta = false;
+    let mut animated_count = 0usize;
+    let mut rec_cat_sets = Vec::with_capacity(records.len());
+    let mut rec_flags = Vec::with_capacity(records.len());
+
+    for rec in records {
+        if !rec.search_tags.is_empty() || !rec.tone.is_empty() {
             has_extra_meta = true;
         }
-
-        let cat_set_id = intern_cat_set(&rec.categories);
+        rec_cat_sets.push(intern_cat_set(&rec.categories));
         let mut flags: u16 = 0;
         if rec.animated {
             flags |= 1;
@@ -363,143 +432,183 @@ fn write_collection_pack(
         if rec.loops {
             flags |= 2;
         }
-        if tone_len > 0 {
+        if !rec.tone.is_empty() {
             flags |= 4;
         }
-
-        packed_records.push(PackedRec {
-            name_off,
-            name_len,
-            cat_set_id,
-            flags,
-            chunk_id,
-            raw_off,
-            raw_len: rec.raw.len() as u32,
-            static_off,
-            static_len,
-            tags_off,
-            tags_len,
-            tone_off,
-            tone_len,
-        });
-    }
-    if !cur_chunk.is_empty() {
-        chunks.push(cur_chunk);
-    }
-
-    for (i, chunk) in chunks.iter().enumerate() {
-        fs::write(dir.join(format!("chunk-{i:03}.bin")), chunk)
-            .map_err(|e| format!("write chunk-{i:03}.bin: {e}"))?;
-    }
-
-    let mut motion_chunks: Vec<Vec<u8>> = Vec::new();
-    let mut motion_meta: Vec<(u16, u32, u32)> = Vec::new();
-    if let Some(mrecs) = motion_records
-        && !mrecs.is_empty()
-    {
-        let mut cur_m: Vec<u8> = Vec::new();
-        for buf in mrecs {
-            if !cur_m.is_empty() && cur_m.len() + buf.len() > CHUNK_LIMIT {
-                motion_chunks.push(std::mem::take(&mut cur_m));
-            }
-            motion_meta.push((motion_chunks.len() as u16, cur_m.len() as u32, buf.len() as u32));
-            cur_m.extend_from_slice(buf);
+        if rec.still.as_ref().is_some_and(|s| !s.is_empty()) {
+            flags |= 8;
         }
-        if !cur_m.is_empty() {
-            motion_chunks.push(cur_m);
-        }
-        for (i, mchunk) in motion_chunks.iter().enumerate() {
-            fs::write(dir.join(format!("motion-{i:03}.bin")), mchunk)
-                .map_err(|e| format!("write motion-{i:03}.bin: {e}"))?;
-        }
+        rec_flags.push(flags);
     }
 
-    let mut cat_table = Vec::with_capacity(categories.len() * 6);
-    for cat in &categories {
-        let (off, len) = intern_str(cat);
-        cat_table.extend_from_slice(&off.to_le_bytes());
-        cat_table.extend_from_slice(&len.to_le_bytes());
-    }
-
-    let mut cat_set_buf = Vec::new();
-    for ids in &cat_sets {
-        cat_set_buf.extend_from_slice(&(ids.len() as u16).to_le_bytes());
-        for &id in ids {
-            cat_set_buf.extend_from_slice(&id.to_le_bytes());
-        }
-    }
-
-    let mut rec_buf = Vec::with_capacity(packed_records.len() * 28);
-    for r in &packed_records {
-        rec_buf.extend_from_slice(&r.name_off.to_le_bytes());
-        rec_buf.extend_from_slice(&r.name_len.to_le_bytes());
-        rec_buf.extend_from_slice(&r.cat_set_id.to_le_bytes());
-        rec_buf.extend_from_slice(&r.flags.to_le_bytes());
-        rec_buf.extend_from_slice(&r.chunk_id.to_le_bytes());
-        rec_buf.extend_from_slice(&r.raw_off.to_le_bytes());
-        rec_buf.extend_from_slice(&r.raw_len.to_le_bytes());
-        rec_buf.extend_from_slice(&r.static_off.to_le_bytes());
-        rec_buf.extend_from_slice(&r.static_len.to_le_bytes());
-    }
-
-    let mut extra_buf = Vec::with_capacity(if has_extra_meta {
-        packed_records.len() * 12
-    } else {
-        0
-    });
-    if has_extra_meta {
-        for r in &packed_records {
-            extra_buf.extend_from_slice(&r.tags_off.to_le_bytes());
-            extra_buf.extend_from_slice(&r.tags_len.to_le_bytes());
-            extra_buf.extend_from_slice(&r.tone_off.to_le_bytes());
-            extra_buf.extend_from_slice(&r.tone_len.to_le_bytes());
-        }
-    }
-
-    let mut motion_buf = Vec::with_capacity(motion_meta.len() * 10);
-    for &(chunk_id, off, len) in &motion_meta {
-        motion_buf.extend_from_slice(&chunk_id.to_le_bytes());
-        motion_buf.extend_from_slice(&off.to_le_bytes());
-        motion_buf.extend_from_slice(&len.to_le_bytes());
-    }
-
-    let mut index_raw = Vec::with_capacity(
-        28 + cat_table.len()
-            + cat_set_buf.len()
-            + rec_buf.len()
-            + extra_buf.len()
-            + motion_buf.len()
-            + str_buf.len(),
-    );
-    index_raw.extend_from_slice(&(packed_records.len() as u32).to_le_bytes());
+    // Build columnar, front-coded index.pack v2 (NIX2).
+    let mut index_raw = Vec::with_capacity(records.len() * 16 + 256);
+    index_raw.extend_from_slice(b"NIX2");
+    index_raw.extend_from_slice(&(records.len() as u32).to_le_bytes());
     index_raw.extend_from_slice(&(categories.len() as u32).to_le_bytes());
     index_raw.extend_from_slice(&(cat_sets.len() as u32).to_le_bytes());
-    index_raw.extend_from_slice(&(if has_extra_meta { 1u32 } else { 0u32 }).to_le_bytes());
-    index_raw.extend_from_slice(&(motion_meta.len() as u32).to_le_bytes());
-    index_raw.extend_from_slice(&(str_buf.len() as u32).to_le_bytes());
-    index_raw.extend_from_slice(&0u32.to_le_bytes());
-    index_raw.extend_from_slice(&cat_table);
-    index_raw.extend_from_slice(&cat_set_buf);
-    index_raw.extend_from_slice(&rec_buf);
-    index_raw.extend_from_slice(&extra_buf);
-    index_raw.extend_from_slice(&motion_buf);
-    index_raw.extend_from_slice(&str_buf);
+    index_raw.push(u8::from(has_extra_meta));
+    index_raw.extend_from_slice(&(motion_lens.len() as u32).to_le_bytes());
 
-    let index_pack = zlib_deflate_best(&index_raw)?;
-    fs::write(dir.join("index.pack"), &index_pack)
-        .map_err(|e| format!("write index.pack: {e}"))?;
+    for cat in &categories {
+        encode_varint(&mut index_raw, cat.len() as u32);
+        index_raw.extend_from_slice(cat.as_bytes());
+    }
+    for ids in &cat_sets {
+        encode_varint(&mut index_raw, ids.len() as u32);
+        for &id in ids {
+            encode_varint(&mut index_raw, u32::from(id));
+        }
+    }
 
-    let payload_bytes: usize = chunks.iter().map(Vec::len).sum::<usize>()
-        + motion_chunks.iter().map(Vec::len).sum::<usize>();
+    // Column 1: front-coded icon names.
+    let mut prev_name: &[u8] = &[];
+    for rec in records {
+        let name = rec.name.as_bytes();
+        let mut prefix = 0usize;
+        let max_prefix = prev_name.len().min(name.len());
+        while prefix < max_prefix && prev_name[prefix] == name[prefix] {
+            prefix += 1;
+        }
+        encode_varint(&mut index_raw, prefix as u32);
+        encode_varint(&mut index_raw, (name.len() - prefix) as u32);
+        index_raw.extend_from_slice(&name[prefix..]);
+        prev_name = name;
+    }
+
+    // Column 2: cat_set_id.
+    for &csid in &rec_cat_sets {
+        encode_varint(&mut index_raw, u32::from(csid));
+    }
+
+    // Column 3: flags.
+    for &flags in &rec_flags {
+        encode_varint(&mut index_raw, u32::from(flags));
+    }
+
+    // Column 4: zigzag-delta chunk_id.
+    let mut prev_cid: i32 = 0;
+    for &cid in &chunk_ids {
+        let cur = i32::from(cid);
+        encode_zigzag(&mut index_raw, cur - prev_cid);
+        prev_cid = cur;
+    }
+
+    // Column 5: raw_len.
+    for rec in records {
+        encode_varint(&mut index_raw, rec.raw.len() as u32);
+    }
+
+    // Column 6: sparse static_len (only for records with bit 3 set).
+    for (rec, &flags) in records.iter().zip(&rec_flags) {
+        if (flags & 8) != 0 {
+            let slen = rec.still.as_ref().map_or(0, Vec::len);
+            encode_varint(&mut index_raw, slen as u32);
+        }
+    }
+
+    // Optional extra metadata (tags, tone).
+    if has_extra_meta {
+        for rec in records {
+            encode_varint(&mut index_raw, rec.search_tags.len() as u32);
+            index_raw.extend_from_slice(rec.search_tags.as_bytes());
+        }
+        for rec in records {
+            encode_varint(&mut index_raw, rec.tone.len() as u32);
+            index_raw.extend_from_slice(rec.tone.as_bytes());
+        }
+    }
+
+    // Optional Kubai layered motion metadata.
+    if !motion_lens.is_empty() {
+        let mut prev_mcid: i32 = 0;
+        for &mcid in &motion_chunk_ids {
+            let cur = i32::from(mcid);
+            encode_zigzag(&mut index_raw, cur - prev_mcid);
+            prev_mcid = cur;
+        }
+        for &mlen in &motion_lens {
+            encode_varint(&mut index_raw, mlen);
+        }
+    }
+
+    let index_pack = zstd_compress(&index_raw, 19)?;
+    fs::write(dir.join("index.pack"), &index_pack).map_err(|e| format!("write index.pack: {e}"))?;
 
     Ok(PackStats {
-        count: packed_records.len(),
+        count: records.len(),
         animated_count,
         chunk_count: chunks.len(),
         motion_chunk_count: motion_chunks.len(),
         index_bytes: index_pack.len(),
         payload_bytes,
     })
+}
+
+const SEMANTIC_KIND_PUBLISHER: u8 = 0;
+const SEMANTIC_KIND_KUBAI_LINE: u8 = 1;
+const SEMANTIC_KIND_KUBAI_DUOTONE: u8 = 2;
+const SEMANTIC_KIND_KUBAI_LAYERED: u8 = 3;
+
+fn write_semantic_bundle(
+    semantic_dir: &Path,
+    file_name: &str,
+    kind: u8,
+    records: &[PackRecord],
+    motion_records: Option<&[Vec<u8>]>,
+    target_names: &[&str],
+) -> Result<usize, String> {
+    let by_name: HashMap<&str, usize> = records
+        .iter()
+        .enumerate()
+        .map(|(idx, r)| (r.name.as_str(), idx))
+        .collect();
+    let mut ordered: Vec<usize> = Vec::with_capacity(target_names.len());
+    for &name in target_names {
+        let idx = by_name
+            .get(name)
+            .copied()
+            .ok_or_else(|| format!("semantic bundle {file_name} missing icon '{name}'"))?;
+        ordered.push(idx);
+    }
+
+    let mut buf = Vec::with_capacity(ordered.len() * 256 + 64);
+    buf.extend_from_slice(b"NSM2");
+    buf.push(kind);
+    buf.extend_from_slice(&(ordered.len() as u16).to_le_bytes());
+
+    for &idx in &ordered {
+        let rec = &records[idx];
+        let mut flags: u8 = 0;
+        if rec.animated {
+            flags |= 1;
+        }
+        if rec.loops {
+            flags |= 2;
+        }
+        buf.push(flags);
+        encode_varint(&mut buf, rec.raw.len() as u32);
+        let aux_len = motion_records
+            .map(|m| m[idx].len())
+            .unwrap_or_else(|| rec.still.as_ref().map_or(0, Vec::len));
+        encode_varint(&mut buf, aux_len as u32);
+        encode_varint(&mut buf, rec.tone.len() as u32);
+    }
+    for &idx in &ordered {
+        let rec = &records[idx];
+        buf.extend_from_slice(rec.tone.as_bytes());
+        buf.extend_from_slice(&rec.raw);
+        if let Some(m) = motion_records {
+            buf.extend_from_slice(&m[idx]);
+        } else if let Some(still) = &rec.still {
+            buf.extend_from_slice(still);
+        }
+    }
+
+    let compressed = zstd_compress(&buf, 19)?;
+    fs::write(semantic_dir.join(file_name), &compressed)
+        .map_err(|e| format!("write semantic/{file_name}: {e}"))?;
+    Ok(compressed.len())
 }
 
 pub fn run(_args: &[String]) -> Result<(), String> {
@@ -514,7 +623,10 @@ pub fn run(_args: &[String]) -> Result<(), String> {
     fs::create_dir_all(&packs_dir).map_err(|e| format!("mkdir {}: {e}", packs_dir.display()))?;
 
     let mut manifest_collections: Vec<ManifestCollection> = Vec::new();
-    let mut global_search_blobs: Vec<Vec<u8>> = Vec::new();
+    let mut global_search_blobs: Vec<Vec<String>> = Vec::new();
+    let semantic_dir = packs_dir.join("semantic");
+    fs::create_dir_all(&semantic_dir)
+        .map_err(|e| format!("mkdir {}: {e}", semantic_dir.display()))?;
     let mut total_files = 0usize;
     let mut total_pack_bytes = 0usize;
 
@@ -536,40 +648,85 @@ pub fn run(_args: &[String]) -> Result<(), String> {
             &fs::read(root.join("crates/nsh-icons-kubai/data/rest.bin"))
                 .map_err(|e| format!("read rest.bin: {e}"))?,
         )?;
+        let motion_names = parse_motion_names(
+            &fs::read_to_string(root.join("crates/nsh-icons-kubai-motion/src/names.rs"))
+                .map_err(|e| format!("read motion names.rs: {e}"))?,
+        )?;
         let motion_records = unpack_block_archive(
             &fs::read(root.join("crates/nsh-icons-kubai-motion/data/motion.bin"))
                 .map_err(|e| format!("read motion.bin: {e}"))?,
         )?;
-        if rest_records.len() != meta.len() || motion_records.len() != meta.len() {
+        if rest_records.len() != meta.len() {
             return Err(format!(
-                "Kubai layered archive count mismatch: meta={}, rest={}, motion={}",
+                "Kubai layered archive count mismatch: meta={}, rest={}",
                 meta.len(),
                 rest_records.len(),
-                motion_records.len()
             ));
         }
+        if motion_names.len() != motion_records.len() {
+            return Err(format!(
+                "Kubai motion archive count mismatch: names={}, records={}",
+                motion_names.len(),
+                motion_records.len(),
+            ));
+        }
+        let motion_by_name: HashMap<&str, usize> = motion_names
+            .iter()
+            .enumerate()
+            .map(|(idx, name)| (name.as_str(), idx))
+            .collect();
         let mut records = Vec::with_capacity(meta.len());
         let mut motions = Vec::with_capacity(meta.len());
         for (i, item) in meta.into_iter().enumerate() {
+            let &motion_idx = motion_by_name
+                .get(item.name.as_str())
+                .ok_or_else(|| format!("Kubai motion archive missing icon {:?}", item.name))?;
             records.push(PackRecord {
                 name: item.name,
                 categories: item.categories,
                 search_tags: item.search_tags,
                 tone: item.tone,
-                raw: zlib_deflate_best(&rest_records[i])?,
+                raw: rest_records[i].clone(),
                 still: None,
                 animated: true,
                 loops: false,
             });
-            motions.push(zlib_deflate_best(&motion_records[i])?);
+            motions.push(motion_records[motion_idx].clone());
         }
         let stats = write_collection_pack(
             &packs_dir,
             "kubai",
+            true,
             &records,
             Some(&motions),
             &mut global_search_blobs,
         )?;
+        let static_names: Vec<&str> = SemanticIcon::ALL
+            .iter()
+            .map(|&icon| icon.name_in(IconSet::Kubai))
+            .collect();
+        total_pack_bytes += write_semantic_bundle(
+            &semantic_dir,
+            "static-kubai.pack",
+            SEMANTIC_KIND_KUBAI_LAYERED,
+            &records,
+            None,
+            &static_names,
+        )?;
+        total_files += 1;
+        let anim_names: Vec<&str> = AnimatedSemanticIcon::ALL
+            .iter()
+            .map(|&icon| icon.name_in(AnimatedIconSet::Kubai))
+            .collect();
+        total_pack_bytes += write_semantic_bundle(
+            &semantic_dir,
+            "anim-kubai.pack",
+            SEMANTIC_KIND_KUBAI_LAYERED,
+            &records,
+            Some(&motions),
+            &anim_names,
+        )?;
+        total_files += 1;
         total_files += 1 + stats.chunk_count + stats.motion_chunk_count;
         total_pack_bytes += stats.index_bytes + stats.payload_bytes;
         manifest_collections.push(ManifestCollection {
@@ -582,8 +739,9 @@ pub fn run(_args: &[String]) -> Result<(), String> {
             opening_icon: "folder".to_string(),
             license: "MIT AND OFL-1.1".to_string(),
             license_key: "kubai".to_string(),
-            license_url: "https://github.com/kubai087/kubai-icons/blob/master/licenses/LICENSE-ICONS"
-                .to_string(),
+            license_url:
+                "https://github.com/kubai087/kubai-icons/blob/master/licenses/LICENSE-ICONS"
+                    .to_string(),
             author: "kubai087".to_string(),
             source: "https://github.com/kubai087/kubai-icons".to_string(),
             version: kubai_version.clone(),
@@ -626,7 +784,7 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                 categories: item.categories,
                 search_tags: item.search_tags,
                 tone: item.tone,
-                raw: zlib_deflate_best(lines[i].as_bytes())?,
+                raw: lines[i].as_bytes().to_vec(),
                 still: None,
                 animated: true,
                 loops: false,
@@ -635,10 +793,37 @@ pub fn run(_args: &[String]) -> Result<(), String> {
         let stats = write_collection_pack(
             &packs_dir,
             "kubai-duotone",
+            true,
             &records,
             None,
             &mut global_search_blobs,
         )?;
+        let static_names: Vec<&str> = SemanticIcon::ALL
+            .iter()
+            .map(|&icon| icon.name_in(IconSet::KubaiDuotone))
+            .collect();
+        total_pack_bytes += write_semantic_bundle(
+            &semantic_dir,
+            "static-kubai-duotone.pack",
+            SEMANTIC_KIND_KUBAI_DUOTONE,
+            &records,
+            None,
+            &static_names,
+        )?;
+        total_files += 1;
+        let anim_names: Vec<&str> = AnimatedSemanticIcon::ALL
+            .iter()
+            .map(|&icon| icon.name_in(AnimatedIconSet::KubaiDuotone))
+            .collect();
+        total_pack_bytes += write_semantic_bundle(
+            &semantic_dir,
+            "anim-kubai-duotone.pack",
+            SEMANTIC_KIND_KUBAI_DUOTONE,
+            &records,
+            None,
+            &anim_names,
+        )?;
+        total_files += 1;
         total_files += 1 + stats.chunk_count;
         total_pack_bytes += stats.index_bytes + stats.payload_bytes;
         manifest_collections.push(ManifestCollection {
@@ -651,8 +836,9 @@ pub fn run(_args: &[String]) -> Result<(), String> {
             opening_icon: "folder".to_string(),
             license: "MIT AND OFL-1.1".to_string(),
             license_key: "kubai".to_string(),
-            license_url: "https://github.com/kubai087/kubai-icons/blob/master/licenses/LICENSE-ICONS"
-                .to_string(),
+            license_url:
+                "https://github.com/kubai087/kubai-icons/blob/master/licenses/LICENSE-ICONS"
+                    .to_string(),
             author: "kubai087".to_string(),
             source: "https://github.com/kubai087/kubai-icons".to_string(),
             version: kubai_version.clone(),
@@ -671,8 +857,10 @@ pub fn run(_args: &[String]) -> Result<(), String> {
 
     // 4. Kubai Line
     {
-        let meta =
-            parse_kubai_meta(&root.join("crates/nsh-icons-kubai/src/line_catalog.rs"), true)?;
+        let meta = parse_kubai_meta(
+            &root.join("crates/nsh-icons-kubai/src/line_catalog.rs"),
+            true,
+        )?;
         let ndjson_bytes = zlib_inflate(
             &fs::read(root.join("crates/nsh-icons-kubai/data/line.zlib"))
                 .map_err(|e| format!("read line.zlib: {e}"))?,
@@ -693,7 +881,7 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                 categories: item.categories,
                 search_tags: item.search_tags,
                 tone: item.tone,
-                raw: zlib_deflate_best(lines[i].as_bytes())?,
+                raw: lines[i].as_bytes().to_vec(),
                 still: None,
                 animated: true,
                 loops: item.loops,
@@ -702,10 +890,37 @@ pub fn run(_args: &[String]) -> Result<(), String> {
         let stats = write_collection_pack(
             &packs_dir,
             "kubai-line",
+            true,
             &records,
             None,
             &mut global_search_blobs,
         )?;
+        let static_names: Vec<&str> = SemanticIcon::ALL
+            .iter()
+            .map(|&icon| icon.name_in(IconSet::KubaiLine))
+            .collect();
+        total_pack_bytes += write_semantic_bundle(
+            &semantic_dir,
+            "static-kubai-line.pack",
+            SEMANTIC_KIND_KUBAI_LINE,
+            &records,
+            None,
+            &static_names,
+        )?;
+        total_files += 1;
+        let anim_names: Vec<&str> = AnimatedSemanticIcon::ALL
+            .iter()
+            .map(|&icon| icon.name_in(AnimatedIconSet::KubaiLine))
+            .collect();
+        total_pack_bytes += write_semantic_bundle(
+            &semantic_dir,
+            "anim-kubai-line.pack",
+            SEMANTIC_KIND_KUBAI_LINE,
+            &records,
+            None,
+            &anim_names,
+        )?;
+        total_files += 1;
         total_files += 1 + stats.chunk_count;
         total_pack_bytes += stats.index_bytes + stats.payload_bytes;
         manifest_collections.push(ManifestCollection {
@@ -718,8 +933,9 @@ pub fn run(_args: &[String]) -> Result<(), String> {
             opening_icon: "folder".to_string(),
             license: "MIT AND OFL-1.1".to_string(),
             license_key: "kubai".to_string(),
-            license_url: "https://github.com/kubai087/kubai-icons/blob/master/licenses/LICENSE-ICONS"
-                .to_string(),
+            license_url:
+                "https://github.com/kubai087/kubai-icons/blob/master/licenses/LICENSE-ICONS"
+                    .to_string(),
             author: "kubai087".to_string(),
             source: "https://github.com/kubai087/kubai-icons".to_string(),
             version: kubai_version,
@@ -817,9 +1033,11 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                 let name = std::str::from_utf8(&names_buf[name_off..name_off + name_len])
                     .map_err(|e| format!("{prefix}: invalid UTF-8 icon name: {e}"))?
                     .to_string();
-                let raw = pay_buf[raw_off..raw_off + raw_len].to_vec();
+                let raw_compressed = &pay_buf[raw_off..raw_off + raw_len];
+                let raw = zlib_inflate(raw_compressed).unwrap_or_else(|_| raw_compressed.to_vec());
                 let still = if static_len > 0 && !(static_off == raw_off && static_len == raw_len) {
-                    Some(pay_buf[static_off..static_off + static_len].to_vec())
+                    let s_compressed = &pay_buf[static_off..static_off + static_len];
+                    Some(zlib_inflate(s_compressed).unwrap_or_else(|_| s_compressed.to_vec()))
                 } else {
                     None
                 };
@@ -839,10 +1057,41 @@ pub fn run(_args: &[String]) -> Result<(), String> {
         let stats = write_collection_pack(
             &packs_dir,
             prefix,
+            prefix == "lucide",
             &records,
             None,
             &mut global_search_blobs,
         )?;
+        if let Some(set) = IconSet::from_prefix(prefix) {
+            let names: Vec<&str> = SemanticIcon::ALL
+                .iter()
+                .map(|&icon| icon.name_in(set))
+                .collect();
+            total_pack_bytes += write_semantic_bundle(
+                &semantic_dir,
+                &format!("static-{prefix}.pack"),
+                SEMANTIC_KIND_PUBLISHER,
+                &records,
+                None,
+                &names,
+            )?;
+            total_files += 1;
+        }
+        if let Some(anim_set) = AnimatedIconSet::from_prefix(prefix) {
+            let names: Vec<&str> = AnimatedSemanticIcon::ALL
+                .iter()
+                .map(|&icon| icon.name_in(anim_set))
+                .collect();
+            total_pack_bytes += write_semantic_bundle(
+                &semantic_dir,
+                &format!("anim-{prefix}.pack"),
+                SEMANTIC_KIND_PUBLISHER,
+                &records,
+                None,
+                &names,
+            )?;
+            total_files += 1;
+        }
         total_files += 1 + stats.chunk_count;
         total_pack_bytes += stats.index_bytes + stats.payload_bytes;
 
@@ -899,16 +1148,17 @@ pub fn run(_args: &[String]) -> Result<(), String> {
     // 6. On-demand license documents
     let lic_dir = packs_dir.join("licenses");
     fs::create_dir_all(&lic_dir).map_err(|e| format!("mkdir {}: {e}", lic_dir.display()))?;
-    let mut write_license_pack = |key: &str, obligations: &[String], text: &str| -> Result<(), String> {
-        let json = serde_json::to_vec(&LicensePackDocument { obligations, text })
-            .map_err(|e| e.to_string())?;
-        let payload = zlib_deflate_best(&json)?;
-        fs::write(lic_dir.join(format!("{key}.bin")), &payload)
-            .map_err(|e| format!("write license pack {key}.bin: {e}"))?;
-        total_files += 1;
-        total_pack_bytes += payload.len();
-        Ok(())
-    };
+    let mut write_license_pack =
+        |key: &str, obligations: &[String], text: &str| -> Result<(), String> {
+            let json = serde_json::to_vec(&LicensePackDocument { obligations, text })
+                .map_err(|e| e.to_string())?;
+            let payload = zstd_compress(&json, 19)?;
+            fs::write(lic_dir.join(format!("{key}.bin")), &payload)
+                .map_err(|e| format!("write license pack {key}.bin: {e}"))?;
+            total_files += 1;
+            total_pack_bytes += payload.len();
+            Ok(())
+        };
 
     let (kubai_obligations, kubai_lic_text) = build_kubai_license_bundle(&root)?;
     write_license_pack("kubai", &kubai_obligations, &kubai_lic_text)?;
@@ -946,7 +1196,7 @@ pub fn run(_args: &[String]) -> Result<(), String> {
                 manifest_collections.len()
             ));
         }
-        let mut combined: Vec<(ManifestCollection, Vec<u8>)> = manifest_collections
+        let mut combined: Vec<(ManifestCollection, Vec<String>)> = manifest_collections
             .into_iter()
             .zip(global_search_blobs)
             .collect();
@@ -961,43 +1211,51 @@ pub fn run(_args: &[String]) -> Result<(), String> {
         global_search_blobs = sorted_blobs;
     }
 
-    // 7. Global search pack
+    // 7. Front-coded global search pack v2 (NGS2, Zstd level 19)
     {
         let count = global_search_blobs.len();
-        let mut raw = Vec::with_capacity(
-            4 + count * 8 + global_search_blobs.iter().map(Vec::len).sum::<usize>(),
-        );
+        let mut raw = Vec::with_capacity(4 + count * 32);
+        raw.extend_from_slice(b"NGS2");
         raw.extend_from_slice(&(count as u32).to_le_bytes());
-        let mut offset: u32 = 0;
-        for blob in &global_search_blobs {
-            let len = blob.len() as u32;
-            raw.extend_from_slice(&offset.to_le_bytes());
-            raw.extend_from_slice(&len.to_le_bytes());
-            offset += len;
+        for lines in &global_search_blobs {
+            encode_varint(&mut raw, lines.len() as u32);
+            let mut prev: &[u8] = &[];
+            for line in lines {
+                let bytes = line.as_bytes();
+                let mut prefix = 0usize;
+                let max_prefix = prev.len().min(bytes.len());
+                while prefix < max_prefix && prev[prefix] == bytes[prefix] {
+                    prefix += 1;
+                }
+                encode_varint(&mut raw, prefix as u32);
+                encode_varint(&mut raw, (bytes.len() - prefix) as u32);
+                raw.extend_from_slice(&bytes[prefix..]);
+                prev = bytes;
+            }
         }
-        for blob in &global_search_blobs {
-            raw.extend_from_slice(blob);
-        }
-        let global_pack = zlib_deflate_best(&raw)?;
+        let global_pack = zstd_compress(&raw, 19)?;
         fs::write(packs_dir.join("global-search.pack"), &global_pack)
             .map_err(|e| format!("write global-search.pack: {e}"))?;
         total_files += 1;
         total_pack_bytes += global_pack.len();
     }
 
-    // 8. Embedded manifest.bin
+    // 8. Embedded manifest.bin (Zstd level 19)
     let manifest_json = serde_json::to_vec(&ManifestDocument {
         collections: manifest_collections,
     })
     .map_err(|e| e.to_string())?;
-    let manifest_bin = zlib_deflate_best(&manifest_json)?;
+    let manifest_bin = zstd_compress(&manifest_json, 19)?;
     fs::write(&manifest_out, &manifest_bin)
         .map_err(|e| format!("write {}: {e}", manifest_out.display()))?;
 
     let decoded: Value = serde_json::from_slice(&manifest_json).unwrap();
     let cols = decoded["collections"].as_array().unwrap();
     let total_icons: u64 = cols.iter().filter_map(|c| c["count"].as_u64()).sum();
-    let total_animated: u64 = cols.iter().filter_map(|c| c["animatedCount"].as_u64()).sum();
+    let total_animated: u64 = cols
+        .iter()
+        .filter_map(|c| c["animatedCount"].as_u64())
+        .sum();
     let animated_sets = cols
         .iter()
         .filter(|c| c["animatedCount"].as_u64().unwrap_or(0) > 0)
@@ -1090,7 +1348,13 @@ mod tests {
         };
         let line = build_global_search_line(&rec);
         assert!(line.starts_with('\x01'));
-        assert!(line.contains("arrow right"), "missing 'arrow right' in {line}");
-        assert!(line.contains("arrow left"), "missing 'arrow left' in {line}");
+        assert!(
+            line.contains("arrow right"),
+            "missing 'arrow right' in {line}"
+        );
+        assert!(
+            line.contains("arrow left"),
+            "missing 'arrow left' in {line}"
+        );
     }
 }

@@ -1,25 +1,18 @@
 use std::fs;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use flate2::{Compression, write::GzEncoder};
 use regex::Regex;
 
 use crate::util::repo_root;
 use nsh_icons_collections_tool::deterministic_gzip::sha256_hex;
 
 const SITE_TITLE: &str = "NSH Icons";
-// Pure-vector 4x GPU supersampling with a DPR-matched 1-device-px Nyquist prefilter
-// on the child `<img>` before `transform: scale(0.25)` downsampling. Prevents Chrome
-// Skia Graphite 4x MSAA quantization AND unprefiltered `scale(0.25)` decimation aliasing
-// while preserving full sharpness on analytic-AA engines (Safari/Firefox).
-const RULE: &str = concat!(
-    r#"[data-testid="nsh-aa-svg"]{will-change:transform;}"#,
-    "\n",
-    r#"[data-testid="nsh-aa-svg"]>img{filter:blur(1px);}"#,
-    "\n",
-    r#"@media (-webkit-min-device-pixel-ratio:1.5),(min-resolution:1.5dppx){[data-testid="nsh-aa-svg"]>img{filter:blur(0.5px);}}"#,
-    "\n",
-    r#"@media (-webkit-min-device-pixel-ratio:2.5),(min-resolution:2.5dppx){[data-testid="nsh-aa-svg"]>img{filter:blur(0.33px);}}"#,
-);
+// Selective 2x supersampling (`scale(0.5)`) stays inside the 2x2 bilinear Nyquist band
+// so Retina displays render without GPU `filter: blur(...)` offscreen passes while preserving
+// crisp vector sampling on standard 1x displays.
+const RULE: &str = r#"[data-testid="nsh-aa-svg"]>img[src]:not([src=""]){image-rendering:auto;}"#;
 const FAVICON_FILES: &[&str] = &[
     "favicon.ico",
     "favicon-16.png",
@@ -34,8 +27,60 @@ const FAVICON_LINKS: &str = concat!(
     "  <link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"./apple-touch-icon.png\">\n",
 );
 
+fn sidecar_path(path: &Path, ext: &str) -> PathBuf {
+    let mut os = path.as_os_str().to_os_string();
+    os.push(ext);
+    PathBuf::from(os)
+}
+
+fn remove_if_exists(path: &Path) -> Result<(), String> {
+    if path.exists() {
+        fs::remove_file(path).map_err(|e| format!("remove {}: {e}", path.display()))?;
+    }
+    Ok(())
+}
+
+fn compress_brotli(data: &[u8]) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    {
+        let mut writer = brotli::CompressorWriter::new(&mut out, 4096, 11, 22);
+        writer
+            .write_all(data)
+            .map_err(|e| format!("brotli compress: {e}"))?;
+    }
+    Ok(out)
+}
+
+fn compress_gzip(data: &[u8]) -> Result<Vec<u8>, String> {
+    let mut encoder = GzEncoder::new(Vec::new(), Compression::best());
+    encoder
+        .write_all(data)
+        .map_err(|e| format!("gzip compress: {e}"))?;
+    encoder.finish().map_err(|e| format!("gzip finish: {e}"))
+}
+
+fn sync_sidecars(
+    path: &Path,
+    content: &[u8],
+    ensure_br: bool,
+    ensure_gz: bool,
+) -> Result<(), String> {
+    let br_path = sidecar_path(path, ".br");
+    if ensure_br || br_path.exists() {
+        let compressed = compress_brotli(content)?;
+        fs::write(&br_path, compressed).map_err(|e| format!("write {}: {e}", br_path.display()))?;
+    }
+    let gz_path = sidecar_path(path, ".gz");
+    if ensure_gz || gz_path.exists() {
+        let compressed = compress_gzip(content)?;
+        fs::write(&gz_path, compressed).map_err(|e| format!("write {}: {e}", gz_path.display()))?;
+    }
+    Ok(())
+}
+
 fn patch_css(target_dir: &Path) -> Result<(), String> {
     let css_re = Regex::new(r"(?i)^nsh-page(?:\.([0-9a-f]+))?\.css$").unwrap();
+    let css_sidecar_re = Regex::new(r"(?i)^(nsh-page(?:\.[0-9a-f]+)?\.css)\.(br|gz)$").unwrap();
     let mut css_files: Vec<String> = fs::read_dir(target_dir)
         .map_err(|e| format!("read {}: {e}", target_dir.display()))?
         .filter_map(|e| e.ok())
@@ -45,12 +90,18 @@ fn patch_css(target_dir: &Path) -> Result<(), String> {
     css_files.sort();
 
     if css_files.is_empty() {
-        return Err(format!("No nsh-page*.css found in {}", target_dir.display()));
+        return Err(format!(
+            "No nsh-page*.css found in {}",
+            target_dir.display()
+        ));
     }
 
     let index_path = target_dir.join("index.html");
+    let mut live_css_files: Vec<String> = Vec::with_capacity(css_files.len());
     for file in css_files {
         let full_path = target_dir.join(&file);
+        let had_br = sidecar_path(&full_path, ".br").exists();
+        let had_gz = sidecar_path(&full_path, ".gz").exists();
         let current = fs::read_to_string(&full_path)
             .map_err(|e| format!("read {}: {e}", full_path.display()))?;
         let patched = if current.contains(RULE) {
@@ -75,26 +126,77 @@ fn patch_css(target_dir: &Path) -> Result<(), String> {
         if patched != current {
             fs::write(&full_path, &patched)
                 .map_err(|e| format!("write {}: {e}", full_path.display()))?;
-            println!("Patched {file} with pure-vector 4x Nyquist AA rules");
+            println!("Patched {file} with selective 2x AA rules");
         }
 
-        if new_file != file {
+        let final_path = if new_file != file {
             let new_path = target_dir.join(&new_file);
             fs::rename(&full_path, &new_path).map_err(|e| {
-                format!("rename {} -> {}: {e}", full_path.display(), new_path.display())
+                format!(
+                    "rename {} -> {}: {e}",
+                    full_path.display(),
+                    new_path.display()
+                )
             })?;
+            remove_if_exists(&sidecar_path(&full_path, ".br"))?;
+            remove_if_exists(&sidecar_path(&full_path, ".gz"))?;
             if index_path.exists() {
                 let html = fs::read_to_string(&index_path)
                     .map_err(|e| format!("read {}: {e}", index_path.display()))?;
                 if html.contains(&file) {
                     let updated = html.replace(&file, &new_file);
-                    fs::write(&index_path, updated)
+                    fs::write(&index_path, &updated)
                         .map_err(|e| format!("write {}: {e}", index_path.display()))?;
+                    sync_sidecars(&index_path, updated.as_bytes(), false, false)?;
                 }
             }
             println!("Re-hashed {file} -> {new_file}");
+            new_path
+        } else {
+            full_path
+        };
+
+        // Keep precompressed `.br`/`.gz` sidecars synchronized with the patched CSS.
+        let orphaned_sidecar_exists = fs::read_dir(target_dir)
+            .map_err(|e| format!("read {}: {e}", target_dir.display()))?
+            .filter_map(|e| e.ok())
+            .filter_map(|e| e.file_name().into_string().ok())
+            .any(|name| {
+                css_sidecar_re
+                    .captures(&name)
+                    .is_some_and(|c| c.get(1).is_some_and(|b| b.as_str() != new_file))
+            });
+        sync_sidecars(
+            &final_path,
+            patched.as_bytes(),
+            had_br || orphaned_sidecar_exists,
+            had_gz || orphaned_sidecar_exists,
+        )?;
+        live_css_files.push(new_file);
+    }
+
+    // Remove any orphaned `nsh-page.*.css.{br,gz}` sidecars left over from renamed CSS files.
+    for entry in fs::read_dir(target_dir)
+        .map_err(|e| format!("read {}: {e}", target_dir.display()))?
+        .filter_map(|e| e.ok())
+    {
+        if let Ok(name) = entry.file_name().into_string()
+            && let Some(caps) = css_sidecar_re.captures(&name)
+            && let Some(base) = caps.get(1)
+            && !live_css_files.iter().any(|live| live == base.as_str())
+        {
+            remove_if_exists(&entry.path())?;
         }
     }
+
+    // Always re-sync `index.html` precompressed sidecars if they exist so CDN/HTTP servers
+    // serving `.br`/`.gz` never hand out stale HTML pointing at the pre-patch CSS hash.
+    if index_path.exists() {
+        let html =
+            fs::read(&index_path).map_err(|e| format!("read {}: {e}", index_path.display()))?;
+        sync_sidecars(&index_path, &html, false, false)?;
+    }
+
     Ok(())
 }
 
@@ -117,14 +219,13 @@ fn install_favicons(brand_dir: &Path, target_dir: &Path) -> Result<(), String> {
         let title_re = Regex::new(r"(?is)<title>.*?</title>").unwrap();
         let expected_title = format!("<title>{SITE_TITLE}</title>");
         if title_re.is_match(&updated) {
-            updated = title_re.replace(&updated, expected_title.as_str()).into_owned();
+            updated = title_re
+                .replace(&updated, expected_title.as_str())
+                .into_owned();
         }
         if !updated.contains("href=\"./favicon.ico\"") {
             let Some(pos) = updated.rfind("</head>") else {
-                return Err(format!(
-                    "No </head> tag found in {}",
-                    index_path.display()
-                ));
+                return Err(format!("No </head> tag found in {}", index_path.display()));
             };
             let mut with_links = String::with_capacity(updated.len() + FAVICON_LINKS.len());
             with_links.push_str(&updated[..pos]);
@@ -133,8 +234,9 @@ fn install_favicons(brand_dir: &Path, target_dir: &Path) -> Result<(), String> {
             updated = with_links;
         }
         if updated != html {
-            fs::write(&index_path, updated)
+            fs::write(&index_path, &updated)
                 .map_err(|e| format!("write {}: {e}", index_path.display()))?;
+            sync_sidecars(&index_path, updated.as_bytes(), false, false)?;
             println!("Patched index.html title and favicon links");
         }
     }
@@ -173,8 +275,9 @@ fn install_favicons(brand_dir: &Path, target_dir: &Path) -> Result<(), String> {
             if changed {
                 let mut out = serde_json::to_string_pretty(&manifest).map_err(|e| e.to_string())?;
                 out.push('\n');
-                fs::write(&manifest_path, out)
+                fs::write(&manifest_path, &out)
                     .map_err(|e| format!("write {}: {e}", manifest_path.display()))?;
+                sync_sidecars(&manifest_path, out.as_bytes(), false, false)?;
                 println!("Updated manifest.webmanifest title and brand icons");
             }
         }
@@ -204,24 +307,62 @@ pub fn run(args: &[String]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Read;
+
+    fn decompress_brotli(data: &[u8]) -> String {
+        let mut out = String::new();
+        let mut reader = brotli::Decompressor::new(data, 4096);
+        reader.read_to_string(&mut out).unwrap();
+        out
+    }
+
+    fn decompress_gzip(data: &[u8]) -> String {
+        let mut out = String::new();
+        let mut decoder = flate2::read::GzDecoder::new(data);
+        decoder.read_to_string(&mut out).unwrap();
+        out
+    }
 
     #[test]
     fn patch_css_and_install_favicons_are_idempotent() {
-        let tmp = std::env::temp_dir().join(format!(
-            "nsh-patch-web-aa-test-{}",
-            std::process::id()
-        ));
+        let tmp =
+            std::env::temp_dir().join(format!("nsh-patch-web-aa-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&tmp);
         fs::create_dir_all(&tmp).unwrap();
-        fs::write(tmp.join("nsh-page.abc123.css"), "body{margin:0}\n").unwrap();
+        let raw_css = "body{margin:0}\n";
+        let raw_html = "<!doctype html><html><head><title>nsh-icons</title><link rel=\"stylesheet\" href=\"nsh-page.abc123.css\"></head><body></body></html>";
+        let raw_manifest = "{\"name\":\"nsh-icons\",\"short_name\":\"nsh-icons\",\"icons\":[]}\n";
+        fs::write(tmp.join("nsh-page.abc123.css"), raw_css).unwrap();
         fs::write(
-            tmp.join("index.html"),
-            "<!doctype html><html><head><title>nsh-icons</title><link rel=\"stylesheet\" href=\"nsh-page.abc123.css\"></head><body></body></html>",
+            tmp.join("nsh-page.abc123.css.br"),
+            compress_brotli(raw_css.as_bytes()).unwrap(),
         )
         .unwrap();
         fs::write(
-            tmp.join("manifest.webmanifest"),
-            "{\"name\":\"nsh-icons\",\"short_name\":\"nsh-icons\",\"icons\":[]}\n",
+            tmp.join("nsh-page.abc123.css.gz"),
+            compress_gzip(raw_css.as_bytes()).unwrap(),
+        )
+        .unwrap();
+        fs::write(tmp.join("index.html"), raw_html).unwrap();
+        fs::write(
+            tmp.join("index.html.br"),
+            compress_brotli(raw_html.as_bytes()).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("index.html.gz"),
+            compress_gzip(raw_html.as_bytes()).unwrap(),
+        )
+        .unwrap();
+        fs::write(tmp.join("manifest.webmanifest"), raw_manifest).unwrap();
+        fs::write(
+            tmp.join("manifest.webmanifest.br"),
+            compress_brotli(raw_manifest.as_bytes()).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            tmp.join("manifest.webmanifest.gz"),
+            compress_gzip(raw_manifest.as_bytes()).unwrap(),
         )
         .unwrap();
 
@@ -236,21 +377,46 @@ mod tests {
         let expected_hash = &sha256_hex(expected_css.as_bytes())[..6];
         let expected_name = format!("nsh-page.{expected_hash}.css");
         assert!(!tmp.join("nsh-page.abc123.css").exists());
+        assert!(!tmp.join("nsh-page.abc123.css.br").exists());
+        assert!(!tmp.join("nsh-page.abc123.css.gz").exists());
         let css = fs::read_to_string(tmp.join(&expected_name)).unwrap();
         assert_eq!(css.matches(RULE).count(), 1);
-        assert!(css.contains("filter:blur(0.5px)"));
+        assert!(css.contains("image-rendering:auto"));
+        assert_eq!(
+            decompress_brotli(&fs::read(tmp.join(format!("{expected_name}.br"))).unwrap()),
+            css
+        );
+        assert_eq!(
+            decompress_gzip(&fs::read(tmp.join(format!("{expected_name}.gz"))).unwrap()),
+            css
+        );
         let html = fs::read_to_string(tmp.join("index.html")).unwrap();
         assert!(html.contains(&format!("href=\"{expected_name}\"")));
         assert!(!html.contains("nsh-page.abc123.css"));
         assert!(html.contains("<title>NSH Icons</title>"));
         assert_eq!(html.matches("href=\"./favicon.ico\"").count(), 1);
         assert!(html.contains("href=\"./apple-touch-icon.png\""));
+        assert_eq!(
+            decompress_brotli(&fs::read(tmp.join("index.html.br")).unwrap()),
+            html
+        );
+        assert_eq!(
+            decompress_gzip(&fs::read(tmp.join("index.html.gz")).unwrap()),
+            html
+        );
         for name in FAVICON_FILES {
             assert!(tmp.join(name).is_file(), "missing {name}");
         }
-        let manifest: serde_json::Value =
-            serde_json::from_str(&fs::read_to_string(tmp.join("manifest.webmanifest")).unwrap())
-                .unwrap();
+        let manifest_raw = fs::read_to_string(tmp.join("manifest.webmanifest")).unwrap();
+        assert_eq!(
+            decompress_brotli(&fs::read(tmp.join("manifest.webmanifest.br")).unwrap()),
+            manifest_raw
+        );
+        assert_eq!(
+            decompress_gzip(&fs::read(tmp.join("manifest.webmanifest.gz")).unwrap()),
+            manifest_raw
+        );
+        let manifest: serde_json::Value = serde_json::from_str(&manifest_raw).unwrap();
         assert_eq!(manifest["name"], SITE_TITLE);
         assert_eq!(manifest["short_name"], SITE_TITLE);
         assert_eq!(manifest["icons"].as_array().unwrap().len(), 3);

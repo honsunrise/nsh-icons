@@ -17,7 +17,7 @@ use crate::kubai::generate_nshm;
 use crate::kubai::line_recipe::extract_line_recipes;
 use crate::kubai::motion_codec::{
     DEFAULT_BLOCK_SIZE, MotionPayload, decode_motion_payload, encode_motion_payload,
-    pack_block_archive,
+    merge_additive_motion_records, pack_block_archive, parse_motion_names, unpack_block_archive,
 };
 use crate::kubai::normalize_filters::normalize_filters;
 use crate::kubai::outline_text::{GlyphOutline, load_glyphs, outline_text};
@@ -242,7 +242,10 @@ fn normalize_duo_record(raw: &Value) -> Value {
             if let Some(gap) = l.get("gap").filter(|v| !v.is_null()) {
                 out.insert("gap".to_string(), gap.clone());
             }
-            if let Some(clip) = l.get("clip").filter(|v| !v.is_null() && v.as_bool() != Some(false)) {
+            if let Some(clip) = l
+                .get("clip")
+                .filter(|v| !v.is_null() && v.as_bool() != Some(false))
+            {
                 out.insert("clip".to_string(), clip.clone());
             }
             if let Some(cut_arr) = l.get("cut").and_then(Value::as_array)
@@ -323,7 +326,10 @@ fn normalize_line_fx_spec(spec: &Value) -> Value {
     if let Some(o) = spec.get("o").and_then(Value::as_array)
         && o.len() >= 2
     {
-        out.insert("o".to_string(), Value::Array(vec![o[0].clone(), o[1].clone()]));
+        out.insert(
+            "o".to_string(),
+            Value::Array(vec![o[0].clone(), o[1].clone()]),
+        );
     }
     for flag in ["oBadge", "by", "ghost"] {
         if spec.get(flag).and_then(Value::as_bool) == Some(true) {
@@ -484,9 +490,10 @@ fn normalize_line_record(raw: &Value, recipe: Option<Value>) -> Value {
         _ => Vec::new(),
     };
     let fx: Vec<Value> = fxs.iter().map(|s| normalize_line_fx_spec(s)).collect();
-    let has_fill_override = fxs
-        .iter()
-        .any(|s| s.get("fill").is_some_and(|v| !v.is_null() && v.as_bool() != Some(false)));
+    let has_fill_override = fxs.iter().any(|s| {
+        s.get("fill")
+            .is_some_and(|v| !v.is_null() && v.as_bool() != Some(false))
+    });
     let fx_fill = if has_fill_override {
         Some(
             fxs.iter()
@@ -623,8 +630,14 @@ fn generate_simple_catalog_rust(
     lines.push("const META: &[IconMeta] = &[".to_string());
     for entry in entries {
         lines.push("    IconMeta {".to_string());
-        lines.push(format!("        name: {},", rust_string_literal(&entry.name)));
-        lines.push(format!("        label: {},", rust_string_literal(&entry.label)));
+        lines.push(format!(
+            "        name: {},",
+            rust_string_literal(&entry.name)
+        ));
+        lines.push(format!(
+            "        label: {},",
+            rust_string_literal(&entry.label)
+        ));
         lines.push(format!(
             "        category: {},",
             rust_string_literal(&entry.category)
@@ -921,7 +934,13 @@ globalThis.__kubaiResult = JSON.stringify({{ entries, badgeInfo }});
 fn eval_kubai_layered_with_quickjs(
     upstream: &Path,
     category_ids: &HashSet<String>,
-) -> Result<(Vec<LayeredMeta>, HashMap<String, (Option<String>, Vec<String>)>), String> {
+) -> Result<
+    (
+        Vec<LayeredMeta>,
+        HashMap<String, (Option<String>, Vec<String>)>,
+    ),
+    String,
+> {
     let badge_files = sorted_files_with_ext(&upstream.join("badges"), ".js")?;
     let base_files = sorted_files_with_ext(&upstream.join("icons"), ".js")?;
     let badge_files_json = serde_json::to_string(&badge_files).unwrap();
@@ -1053,12 +1072,31 @@ fn eval_kubai_layered_with_quickjs(
 }
 
 pub fn run(args: &[String]) -> Result<(), String> {
-    let upstream_arg = args
-        .first()
-        .cloned()
+    let mut prune_motion = false;
+    let mut positional: Option<String> = None;
+    for arg in args {
+        match arg.as_str() {
+            "--prune-motion" => prune_motion = true,
+            other if other.starts_with('-') => {
+                return Err(format!(
+                    "unknown flag {other:?}; usage: cargo xtask kubai generate [--prune-motion] <path-to-kubai-icons>"
+                ));
+            }
+            other => {
+                if positional.is_some() {
+                    return Err(
+                        "usage: cargo xtask kubai generate [--prune-motion] <path-to-kubai-icons>"
+                            .to_string(),
+                    );
+                }
+                positional = Some(other.to_string());
+            }
+        }
+    }
+    let upstream_arg = positional
         .or_else(|| std::env::var("KUBAI_UPSTREAM").ok())
         .filter(|s| !s.is_empty())
-        .ok_or("usage: cargo xtask kubai generate <path-to-kubai-icons>")?;
+        .ok_or("usage: cargo xtask kubai generate [--prune-motion] <path-to-kubai-icons>")?;
     let upstream = PathBuf::from(upstream_arg)
         .canonicalize()
         .map_err(|e| format!("cannot resolve upstream path: {e}"))?;
@@ -1121,7 +1159,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
     for entry in &entries {
         layered_by_name.insert(
             entry.name.clone(),
-            (entry.category.clone(), entry.tags.clone(), entry.tone.clone()),
+            (
+                entry.category.clone(),
+                entry.tags.clone(),
+                entry.tone.clone(),
+            ),
         );
     }
 
@@ -1174,7 +1216,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
                         let encoded = encode_motion_payload(&payload)?;
                         let decoded = decode_motion_payload(&encoded)?;
                         if decoded != payload {
-                            return Err(format!("{}: KM01 lossless round-trip mismatch", entry.name));
+                            return Err(format!(
+                                "{}: KM01 lossless round-trip mismatch",
+                                entry.name
+                            ));
                         }
                         out.push((rest.into_bytes(), encoded));
                     }
@@ -1184,7 +1229,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             .collect();
         handles
             .into_iter()
-            .map(|h| h.join().map_err(|_| "encode worker thread panicked".to_string())?)
+            .map(|h| {
+                h.join()
+                    .map_err(|_| "encode worker thread panicked".to_string())?
+            })
             .collect()
     });
     let mut rest_records: Vec<Vec<u8>> = Vec::with_capacity(entries.len());
@@ -1197,9 +1245,51 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
 
     let rest_pack = pack_block_archive(&rest_records, DEFAULT_BLOCK_SIZE)?;
-    let motion_pack = pack_block_archive(&motion_records, DEFAULT_BLOCK_SIZE)?;
+    let motion_bin_path = motion_crate_root.join("data/motion.bin");
+    let motion_names_path = motion_crate_root.join("src/names.rs");
+    let existing_motion = if !prune_motion && motion_bin_path.exists() && motion_names_path.exists()
+    {
+        let old_names = parse_motion_names(
+            &fs::read_to_string(&motion_names_path)
+                .map_err(|e| format!("read {}: {e}", motion_names_path.display()))?,
+        )?;
+        let old_records = unpack_block_archive(
+            &fs::read(&motion_bin_path)
+                .map_err(|e| format!("read {}: {e}", motion_bin_path.display()))?,
+        )?;
+        Some((old_names, old_records))
+    } else {
+        None
+    };
+    let fresh_motion = entries
+        .iter()
+        .map(|entry| entry.name.clone())
+        .zip(motion_records);
+    let (merged_motion_names, merged_motion_records, preserved_count) =
+        merge_additive_motion_records(fresh_motion, existing_motion, prune_motion)?;
+    if preserved_count > 0 {
+        println!(
+            "nsh-icons-kubai-motion: preserved {preserved_count} retired icon motion record(s) for SemVer backward compatibility (pass --prune-motion on breaking bumps)"
+        );
+    }
+
+    let motion_pack = pack_block_archive(&merged_motion_records, DEFAULT_BLOCK_SIZE)?;
     write_file_creating_parents(&crate_root.join("data/rest.bin"), &rest_pack)?;
-    write_file_creating_parents(&motion_crate_root.join("data/motion.bin"), &motion_pack)?;
+    write_file_creating_parents(&motion_bin_path, &motion_pack)?;
+
+    let mut motion_names = vec![
+        "// Generated by `cargo xtask kubai generate`. Do not edit by hand.".to_string(),
+        String::new(),
+        "/// Sorted kebab-case icon names corresponding 1-to-1 with records in [`crate::MOTION_PACK`]."
+            .to_string(),
+        "pub const MOTION_NAMES: &[&str] = &[".to_string(),
+    ];
+    for name in &merged_motion_names {
+        motion_names.push(format!("    {name:?},"));
+    }
+    motion_names.push("];".to_string());
+    motion_names.push(String::new());
+    write_file_creating_parents(&motion_names_path, motion_names.join("\n").as_bytes())?;
 
     let icon_name_re = Regex::new(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$").unwrap();
 
@@ -1252,7 +1342,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             && raw
                 .get("layers")
                 .and_then(Value::as_array)
-                .is_some_and(|ls| ls.iter().any(|l| l.get("part").and_then(Value::as_str) == Some("badge")))
+                .is_some_and(|ls| {
+                    ls.iter()
+                        .any(|l| l.get("part").and_then(Value::as_str) == Some("badge"))
+                })
             && let Some(suffix) = name.rsplit('-').next()
         {
             tone = badge_info.get(suffix).and_then(|(t, _)| t.clone());
@@ -1366,15 +1459,13 @@ pub fn run(args: &[String]) -> Result<(), String> {
         };
         let tags = unique_tags(&merged_tags, &format!("icons-line/{name}.json"), true)?;
         let record = normalize_line_record(raw, line_recipes.remove(name));
-        let loops = record["fx"]
-            .as_array()
-            .is_some_and(|arr| {
-                arr.iter().any(|spec| {
-                    spec.get("t")
-                        .and_then(Value::as_str)
-                        .is_some_and(|t| LOOP_LINE_EFFECTS.contains(&t))
-                })
-            });
+        let loops = record["fx"].as_array().is_some_and(|arr| {
+            arr.iter().any(|spec| {
+                spec.get("t")
+                    .and_then(Value::as_str)
+                    .is_some_and(|t| LOOP_LINE_EFFECTS.contains(&t))
+            })
+        });
         let label = raw
             .get("label")
             .or_else(|| raw.get("zh"))
@@ -1446,8 +1537,14 @@ pub fn run(args: &[String]) -> Result<(), String> {
     );
     for entry in &entries {
         catalog.push("    IconMeta {".to_string());
-        catalog.push(format!("        name: {},", rust_string_literal(&entry.name)));
-        catalog.push(format!("        label: {},", rust_string_literal(&entry.label)));
+        catalog.push(format!(
+            "        name: {},",
+            rust_string_literal(&entry.name)
+        ));
+        catalog.push(format!(
+            "        label: {},",
+            rust_string_literal(&entry.label)
+        ));
         catalog.push(format!(
             "        category: {},",
             rust_string_literal(&entry.category)
@@ -1502,10 +1599,15 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "        crate::motion_codec::extract_block_record(REST_PACK, self as usize)",
             "    }",
             "",
-            "    /// Extracts the `KM01` delta-encoded motion payload from `nsh_icons_kubai_motion::MOTION_PACK`.",
+            "    /// Extracts the `KM01` delta-encoded motion payload from `nsh_icons_kubai_motion::MOTION_PACK`",
+            "    /// by stable kebab-case icon name.",
             "    #[cfg(feature = \"animation\")]",
-            "    pub(crate) fn motion_data(self) -> Vec<u8> {",
-            "        crate::motion_codec::extract_block_record(nsh_icons_kubai_motion::MOTION_PACK, self as usize)",
+            "    pub(crate) fn motion_data(self) -> Option<Vec<u8>> {",
+            "        let index = nsh_icons_kubai_motion::index_of(self.name())?;",
+            "        Some(crate::motion_codec::extract_block_record(",
+            "            nsh_icons_kubai_motion::MOTION_PACK,",
+            "            index,",
+            "        ))",
             "    }",
             "",
             "    fn meta(self) -> &'static IconMeta {",
@@ -1557,7 +1659,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
         },
     });
 
-    write_file_creating_parents(&crate_root.join("src/catalog.rs"), catalog.join("\n").as_bytes())?;
+    write_file_creating_parents(
+        &crate_root.join("src/catalog.rs"),
+        catalog.join("\n").as_bytes(),
+    )?;
     write_file_creating_parents(
         &crate_root.join("src/duotone_catalog.rs"),
         generate_simple_catalog_rust(
@@ -1577,7 +1682,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
     )?;
     let mut prov_str = serde_json::to_string_pretty(&provenance).unwrap();
     prov_str.push('\n');
-    write_file_creating_parents(&crate_root.join("data/provenance.json"), prov_str.as_bytes())?;
+    write_file_creating_parents(
+        &crate_root.join("data/provenance.json"),
+        prov_str.as_bytes(),
+    )?;
     fs::copy(&license_file, crate_root.join("LICENSE-ICONS"))
         .map_err(|e| format!("copy LICENSE-ICONS: {e}"))?;
     fs::copy(&license_file, motion_crate_root.join("LICENSE-ICONS"))

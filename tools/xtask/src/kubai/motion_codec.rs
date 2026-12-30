@@ -2,7 +2,7 @@
 //! - `KM01`: Multi-skeleton + 2nd-order fixed-point delta varint encoding.
 //! - `KB01`: Block-packed zlib archive (default 32 records/block).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::OnceLock;
 
 use regex::Regex;
@@ -450,10 +450,13 @@ pub fn unpack_block_archive(archive: &[u8]) -> Result<Vec<Vec<u8>>, String> {
     let mut records = Vec::with_capacity(count);
 
     for b in 0..block_count {
-        let start_off = u32::from_le_bytes(archive[12 + b * 4..16 + b * 4].try_into().unwrap()) as usize;
-        let end_off =
-            u32::from_le_bytes(archive[12 + (b + 1) * 4..16 + (b + 1) * 4].try_into().unwrap())
-                as usize;
+        let start_off =
+            u32::from_le_bytes(archive[12 + b * 4..16 + b * 4].try_into().unwrap()) as usize;
+        let end_off = u32::from_le_bytes(
+            archive[12 + (b + 1) * 4..16 + (b + 1) * 4]
+                .try_into()
+                .unwrap(),
+        ) as usize;
         let raw = zlib_inflate(&archive[payload_base + start_off..payload_base + end_off])?;
         let rec_count = u16::from_le_bytes(raw[0..2].try_into().unwrap()) as usize;
         let mut data_off = 2 + rec_count * 4;
@@ -473,9 +476,127 @@ pub fn unpack_block_archive(archive: &[u8]) -> Result<Vec<Vec<u8>>, String> {
     Ok(records)
 }
 
+/// Parses the generated `MOTION_NAMES` table from `crates/nsh-icons-kubai-motion/src/names.rs`
+/// and verifies strict ascending uniqueness.
+pub fn parse_motion_names(src: &str) -> Result<Vec<String>, String> {
+    let start = src
+        .find("pub const MOTION_NAMES:")
+        .ok_or("missing MOTION_NAMES declaration")?;
+    let body_start = src[start..]
+        .find("= &[")
+        .map(|i| start + i + 4)
+        .ok_or("missing MOTION_NAMES slice body")?;
+    let body_end = src[body_start..]
+        .find("];")
+        .map(|i| body_start + i)
+        .ok_or("unterminated MOTION_NAMES slice")?;
+
+    let mut names = Vec::new();
+    for line in src[body_start..body_end].lines() {
+        let trimmed = line.trim().trim_end_matches(',').trim();
+        if trimmed.is_empty() || trimmed.starts_with("//") {
+            continue;
+        }
+        let name: String = serde_json::from_str(trimmed)
+            .map_err(|e| format!("invalid MOTION_NAMES entry {trimmed:?}: {e}"))?;
+        if let Some(prev) = names.last()
+            && prev >= &name
+        {
+            return Err(format!(
+                "MOTION_NAMES must be strictly sorted and unique: {prev:?} >= {name:?}"
+            ));
+        }
+        names.push(name);
+    }
+    Ok(names)
+}
+
+/// Merges newly generated `(name, km01)` records with existing published records so that
+/// within a SemVer-compatible series (`0.2.x`), previously published icon names are never
+/// dropped when upstream removes or renames an icon. Pass `prune = true` only on a
+/// breaking version bump.
+pub fn merge_additive_motion_records(
+    fresh: impl IntoIterator<Item = (String, Vec<u8>)>,
+    existing: Option<(Vec<String>, Vec<Vec<u8>>)>,
+    prune: bool,
+) -> Result<(Vec<String>, Vec<Vec<u8>>, usize), String> {
+    let mut merged: BTreeMap<String, Vec<u8>> = fresh.into_iter().collect();
+    let mut preserved = 0usize;
+    if !prune && let Some((old_names, old_records)) = existing {
+        if old_names.len() != old_records.len() {
+            return Err(format!(
+                "existing motion archive count mismatch: names={}, records={}",
+                old_names.len(),
+                old_records.len()
+            ));
+        }
+        for (name, bytes) in old_names.into_iter().zip(old_records) {
+            if !merged.contains_key(&name) {
+                merged.insert(name, bytes);
+                preserved += 1;
+            }
+        }
+    }
+    let (names, records): (Vec<String>, Vec<Vec<u8>>) = merged.into_iter().unzip();
+    Ok((names, records, preserved))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn additive_motion_merge_preserves_retired_names_and_updates_existing() {
+        let existing = (
+            vec![
+                "alpha".to_string(),
+                "legacy".to_string(),
+                "zeta".to_string(),
+            ],
+            vec![
+                b"old-alpha".to_vec(),
+                b"old-legacy".to_vec(),
+                b"old-zeta".to_vec(),
+            ],
+        );
+        let fresh = vec![
+            ("alpha".to_string(), b"new-alpha".to_vec()),
+            ("beta".to_string(), b"new-beta".to_vec()),
+        ];
+
+        let (names, records, preserved) =
+            merge_additive_motion_records(fresh.clone(), Some(existing.clone()), false).unwrap();
+        assert_eq!(preserved, 2);
+        assert_eq!(names, vec!["alpha", "beta", "legacy", "zeta"]);
+        assert_eq!(
+            records,
+            vec![
+                b"new-alpha".to_vec(),
+                b"new-beta".to_vec(),
+                b"old-legacy".to_vec(),
+                b"old-zeta".to_vec(),
+            ]
+        );
+
+        let (pruned_names, pruned_records, pruned_preserved) =
+            merge_additive_motion_records(fresh, Some(existing), true).unwrap();
+        assert_eq!(pruned_preserved, 0);
+        assert_eq!(pruned_names, vec!["alpha", "beta"]);
+        assert_eq!(
+            pruned_records,
+            vec![b"new-alpha".to_vec(), b"new-beta".to_vec()]
+        );
+
+        let rendered = format!(
+            "pub const MOTION_NAMES: &[&str] = &[\n{}\n];\n",
+            names
+                .iter()
+                .map(|n| format!("    {n:?},"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        assert_eq!(parse_motion_names(&rendered).unwrap(), names);
+    }
 
     #[test]
     fn km01_and_kb01_round_trip() {

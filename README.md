@@ -31,6 +31,7 @@ Install only the icon set crates your application needs.
 | --- | ---: | --- |
 | `nsh-icons-<prefix>` (264 sets, including `nsh-icons-lucide`, `nsh-icons-tabler`, `nsh-icons-line-md`, `nsh-icons-lucide-animated`, ...) | 470,179 | **Unified SVG collections** — on-demand zlib catalog (`COLLECTION.icon("name")` in Rust, `icon("name")` + `<Icon />` in TSX), including animated sets (`line-md`, `lucide-animated`, `heroicons-animated`, `animateicons`, `meteocons`, `svg-spinners`, `svg-loaders`, `struq`, `eos-icons`) |
 | [`nsh-icons-kubai`](crates/nsh-icons-kubai/README.md) | 5,430 | **Multi-style animated library (`0.28.2`)** — supports both unified `icon("name")` + `<Icon />` and dedicated multi-variant components across three styles: **Layered** (3,166, `Color`/`Soft`), **Duotone** (814), and **Line** (1,450, optical strokes & 4 variants) |
+| [`nsh-icons-semantic`](crates/nsh-icons-semantic/README.md) | 243 (×22 static) · 147 (×5 animated) | **Zero-asset semantic intersection** — canonical UI icons (`SemanticIcon` & `AnimatedSemanticIcon` in Rust, `<SemanticIcon />` / `<AnimatedSemanticIcon />` in TSX) mapped across 22 curated static sets and 5 animated sets so apps can switch icon sets without changing call sites |
 | `nsh-icons-core` | — | Shared SVG decoding, `Glyph`, `icon_set!`, SMIL/CSS animation sampler, double-buffered playback (`hover_icon`, `animated_icon`), and TSX `<Icon animated />` runtime |
 
 ## Quick Start
@@ -143,6 +144,7 @@ nsh run website --target web --port 4180
 ```text
 crates/
   nsh-icons-core/     Shared decoding, Glyph constants, icon_set!, SMIL/CSS animation, TSX <Icon />
+  nsh-icons-semantic/ Zero-asset semantic icon intersection across 22 static & 5 animated UI icon sets
   nsh-icons-kubai/    Multi-style Kubai library & sampled native animation
   nsh-icons-*/        264 unified collection crates (including nsh-icons-lucide, plus internal data shards)
   nsh-icons-catalog/  Internal umbrella registry

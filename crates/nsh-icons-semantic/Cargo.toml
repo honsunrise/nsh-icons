@@ -1,0 +1,26 @@
+[package]
+name = "nsh-icons-semantic"
+version = "0.1.0"
+edition = "2024"
+description = "Zero-asset semantic icon intersection across 22 curated full-coverage NSH icon sets, enabling drop-in icon set switching without changing call sites"
+license = "MIT"
+repository = "https://github.com/honsunrise/nsh-icons"
+keywords = ["nsh", "nshm", "icons", "semantic", "svg"]
+categories = ["gui", "graphics"]
+include = [
+    "/Cargo.toml",
+    "/LICENSE*",
+    "/README.md",
+    "/nsh.json",
+    "/src/**",
+    "/tsx/**",
+    "/tests/**",
+]
+
+[features]
+default = ["nsh"]
+nsh = ["dep:nsh-core", "nsh-icons-core/nsh"]
+
+[dependencies]
+nsh-core = { version = "0.11.0", features = ["svg"], optional = true }
+nsh-icons-core = { path = "../nsh-icons-core", version = "0.2.2", default-features = false }

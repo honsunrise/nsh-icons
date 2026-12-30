@@ -1,15 +1,15 @@
 //! Unified, theme-aware SVG thumbnails with bounded LRU caching for all 267 icon sets.
 //!
 //! Cached thumbnails return in O(1) without touching chunk storage or subscribing
-//! to chunk fetch revisions. Cold thumbnails decode via a reused zlib inflater and
-//! proactively prefetch the next sequential payload chunk for smooth scrolling.
+//! to chunk fetch revisions. Cold thumbnails decode directly from hot decompressed
+//! Zstd chunks and proactively prefetch the next sequential payload chunk for smooth scrolling.
 
 use std::collections::HashMap;
 
 use nsh_core::element::ImageSrc;
 
 use crate::{
-    model::{Item, KubaiLineVariant, PreviewStyle},
+    model::{Item, KubaiLineVariant, KubaiVariant, PreviewStyle},
     store::{CollectionKind, StoreSignals},
 };
 use nsh_icons_kubai::line::{LineCap, LineShape};
@@ -66,15 +66,16 @@ impl Thumbnails {
         item: Item,
         ink: [u8; 3],
         dark_mode: bool,
+        kubai_variant: KubaiVariant,
         line_variant: KubaiLineVariant,
         line_shape: LineShape,
     ) -> CacheKey {
         let kind = item.library.kind();
         let uses_ink = matches!(kind, CollectionKind::KubaiLine | CollectionKind::Publisher);
-        let lkey = if kind == CollectionKind::KubaiLine {
-            pack_line_key(line_variant, line_shape)
-        } else {
-            0
+        let lkey = match kind {
+            CollectionKind::KubaiLayered => u64::from(kubai_variant == KubaiVariant::Soft),
+            CollectionKind::KubaiLine => pack_line_key(line_variant, line_shape),
+            CollectionKind::KubaiDuotone | CollectionKind::Publisher => 0,
         };
         (item, if uses_ink { ink } else { [0; 3] }, dark_mode, lkey)
     }
@@ -84,10 +85,18 @@ impl Thumbnails {
         item: Item,
         ink: [u8; 3],
         dark_mode: bool,
+        kubai_variant: KubaiVariant,
         line_variant: KubaiLineVariant,
         line_shape: LineShape,
     ) -> Option<Thumbnail> {
-        let key = Self::key(item, ink, dark_mode, line_variant, line_shape);
+        let key = Self::key(
+            item,
+            ink,
+            dark_mode,
+            kubai_variant,
+            line_variant,
+            line_shape,
+        );
         self.tick = self.tick.wrapping_add(1);
         let tick = self.tick;
         let entry = self.sources.get_mut(&key)?;
@@ -95,19 +104,29 @@ impl Thumbnails {
         Some(entry.0.clone())
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub fn render_or_fetch(
         &mut self,
         store: StoreSignals,
         item: Item,
         ink: [u8; 3],
         dark_mode: bool,
+        kubai_variant: KubaiVariant,
         line_variant: KubaiLineVariant,
         line_shape: LineShape,
     ) -> Thumbnail {
-        if let Some(cached) = self.get_cached(item, ink, dark_mode, line_variant, line_shape) {
+        if let Some(cached) = self.get_cached(
+            item,
+            ink,
+            dark_mode,
+            kubai_variant,
+            line_variant,
+            line_shape,
+        ) {
             return cached;
         }
-        let style = PreviewStyle::grid_with_line(ink, dark_mode, line_variant, line_shape);
+        let style =
+            PreviewStyle::grid_with_styles(ink, dark_mode, kubai_variant, line_variant, line_shape);
         let Some((markup, supports_color)) = item.render_static(store, style) else {
             return Thumbnail::pending();
         };
@@ -124,7 +143,14 @@ impl Thumbnails {
             ready: true,
         };
         self.insert(
-            Self::key(item, ink, dark_mode, line_variant, line_shape),
+            Self::key(
+                item,
+                ink,
+                dark_mode,
+                kubai_variant,
+                line_variant,
+                line_shape,
+            ),
             thumb.clone(),
         );
         thumb
@@ -180,6 +206,7 @@ mod tests {
                 hot,
                 [0; 3],
                 false,
+                KubaiVariant::Color,
                 KubaiLineVariant::Outline,
                 LineShape::ROUND,
             ),
@@ -194,6 +221,7 @@ mod tests {
                     },
                     [0; 3],
                     false,
+                    KubaiVariant::Color,
                     KubaiLineVariant::Outline,
                     LineShape::ROUND,
                 ),
@@ -207,6 +235,7 @@ mod tests {
                     hot,
                     [0; 3],
                     false,
+                    KubaiVariant::Color,
                     KubaiLineVariant::Outline,
                     LineShape::ROUND
                 )
@@ -220,6 +249,7 @@ mod tests {
                 },
                 [0; 3],
                 false,
+                KubaiVariant::Color,
                 KubaiLineVariant::Outline,
                 LineShape::ROUND,
             ),
@@ -231,6 +261,7 @@ mod tests {
                     hot,
                     [0; 3],
                     false,
+                    KubaiVariant::Color,
                     KubaiLineVariant::Outline,
                     LineShape::ROUND
                 )

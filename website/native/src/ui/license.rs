@@ -2,6 +2,7 @@
 //! policy obligations, full verbatim upstream license text (decompressed on
 //! demand from the bundled archive), and the repo-wide license tier overview.
 
+use super::chrome_icons::Lucide;
 use super::components::{self as ui, label};
 use crate::{
     i18n,
@@ -10,7 +11,6 @@ use crate::{
     theme,
 };
 use nsh_core::{element::layout_rtl, prelude::*};
-use super::chrome_icons::Lucide;
 
 /// Renders the compact 4-signal permission strip reused by both the Specimen
 /// Inspector and the full License Reader.
@@ -88,13 +88,11 @@ pub fn sheet_content(state: SiteState) -> AnyElement {
                         .on_press(move |_: &()| state.close_license()),
                 ),
         )
-        .child(
-            scroll().flex_1().min_h(px(0.0)).child(match mode {
-                LicenseSheetMode::Library(library) => library_body(state, library),
-                LicenseSheetMode::PolicyOverview => policy_body(state),
-                LicenseSheetMode::Closed => view().into_element(),
-            }),
-        )
+        .child(scroll().flex_1().min_h(px(0.0)).child(match mode {
+            LicenseSheetMode::Library(library) => library_body(state, library),
+            LicenseSheetMode::PolicyOverview => policy_body(state),
+            LicenseSheetMode::Closed => view().into_element(),
+        }))
         .into_element()
 }
 

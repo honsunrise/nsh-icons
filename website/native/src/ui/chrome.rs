@@ -148,16 +148,13 @@ pub fn global_bar(
                                             .min_w(px(0.0))
                                             .flex_row()
                                             .justify_center()
-                                            .child(
-                                                view()
-                                                    .w_full()
-                                                    .max_w(px(500.0))
-                                                    .child(ui::search_field(
-                                                        state.query,
-                                                        move |query| state.set_query(query),
-                                                        search_ref,
-                                                    )),
-                                            )
+                                            .child(view().w_full().max_w(px(500.0)).child(
+                                                ui::search_field(
+                                                    state.query,
+                                                    move |query| state.set_query(query),
+                                                    search_ref,
+                                                ),
+                                            ))
                                     },
                                 ))
                                 .child(
@@ -286,27 +283,13 @@ fn category_field(state: SiteState) -> AnyElement {
     .items(move || {
         let _rev = state.store.index_rev.get();
         let mut items = vec![SelectItem::new("all", i18n::tr("category.all"))];
-        items.extend(
-            state
-                .library
-                .get()
-                .categories()
-                .into_iter()
-                .map(|id| {
-                    let label = model::category_label(&id);
-                    SelectItem::new(id, label)
-                }),
-        );
+        items.extend(state.library.get().categories().into_iter().map(|id| {
+            let label = model::category_label(&id);
+            SelectItem::new(id, label)
+        }));
         items
     })
-    .value(move || {
-        SelectValue::from(
-            state
-                .category
-                .get()
-                .unwrap_or_else(|| "all".to_owned()),
-        )
-    })
+    .value(move || SelectValue::from(state.category.get().unwrap_or_else(|| "all".to_owned())))
     .searchable(move || {
         let _rev = state.store.index_rev.get();
         state.library.get().categories().len() > 8
@@ -316,13 +299,9 @@ fn category_field(state: SiteState) -> AnyElement {
     .empty(ui::select_empty_state(|| i18n::tr("category.empty")))
     .accessibility_label(move || Some(SharedString::from(i18n::tr("category.a11y"))))
     .on_change(move |value: &Option<SharedString>| {
-        let category = value.as_deref().and_then(|v| {
-            if v == "all" {
-                None
-            } else {
-                Some(v.to_owned())
-            }
-        });
+        let category = value
+            .as_deref()
+            .and_then(|v| if v == "all" { None } else { Some(v.to_owned()) });
         state.set_category(category);
     })
     .into_element()

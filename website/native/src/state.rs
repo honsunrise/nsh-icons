@@ -18,6 +18,9 @@ use crate::{
 };
 use nsh_icons_core::animation::{PlaybackOptions, RepeatMode};
 use nsh_icons_kubai::line::LineShape as KubaiLineShape;
+use nsh_icons_semantic::{
+    AnimatedIconSet, AnimatedSemanticIcon, IconSet as SemanticSet, SemanticCategory, SemanticIcon,
+};
 
 /// Which in-app license reader view is open, if any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -196,7 +199,9 @@ pub struct SetMatch {
 }
 
 static SET_SEARCH_TEXTS: LazyLock<Vec<(Library, String)>> = LazyLock::new(|| {
-    Library::all()
+    Library::browse_order()
+        .iter()
+        .copied()
         .map(|library| {
             let searchable = crate::search::normalize(&format!(
                 "{} {} {}",
@@ -208,6 +213,45 @@ static SET_SEARCH_TEXTS: LazyLock<Vec<(Library, String)>> = LazyLock::new(|| {
         })
         .collect()
 });
+
+pub(crate) fn collect_search_set_matches(
+    query: &str,
+    filter_mode: SetFilter,
+    motion_filter: MotionFilter,
+    global_counts: Option<&[usize]>,
+) -> Vec<SetMatch> {
+    let trimmed = query.trim();
+    if trimmed.is_empty() {
+        return Vec::new();
+    }
+    let norm_query = crate::search::normalize(trimmed);
+    if norm_query.is_empty() {
+        return Vec::new();
+    }
+
+    let mut results = Vec::new();
+    for &(lib, ref searchable_name) in SET_SEARCH_TEXTS.iter() {
+        if !filter_mode.matches(lib) || !motion_filter.matches_library(lib) {
+            continue;
+        }
+        let name_matched = norm_query
+            .split_whitespace()
+            .all(|word| searchable_name.contains(word));
+        let icon_matches = if lib.indexed() {
+            Some(model::filter(lib, trimmed, None, motion_filter).len())
+        } else {
+            global_counts.and_then(|counts| counts.get(lib.0 as usize).copied())
+        };
+        if icon_matches.is_some_and(|n| n > 0) || name_matched {
+            results.push(SetMatch {
+                library: lib,
+                icon_matches,
+                name_matched,
+            });
+        }
+    }
+    results
+}
 
 #[derive(Clone, Copy)]
 pub struct SiteState {
@@ -231,6 +275,25 @@ pub struct SiteState {
     pub motion_filter: Signal<MotionFilter>,
     /// Active in-app license reader sheet state.
     pub license_sheet: Signal<LicenseSheetMode>,
+    /// Whether the interactive Semantic Icons showcase & playground is open.
+    pub semantic_open: Signal<bool>,
+    /// Whether the Semantic Icons showcase is in Animated mode (3 sets · 186 icons) vs Static (10 sets · 302 icons).
+    pub semantic_animated_mode: Signal<bool>,
+    /// Active curated static icon set previewed in the Semantic Icons playground.
+    pub semantic_set: Signal<SemanticSet>,
+    /// Active curated animated icon set previewed in the Semantic Icons playground.
+    pub semantic_animated_set: Signal<AnimatedIconSet>,
+    /// Whether the Animated Semantic playground loops all demo & comparison icons continuously.
+    pub semantic_play_all: Signal<bool>,
+    /// Optional category filter inside the Semantic Icons explorer (`None` = all).
+    pub semantic_category: Signal<Option<SemanticCategory>>,
+    /// Currently highlighted semantic icon for the 10-set side-by-side comparison.
+    pub semantic_selected: Signal<SemanticIcon>,
+    /// Active language tab (`TSX` or `Rust`) in the Semantic Icons usage panel.
+    pub semantic_snippet_kind: Signal<SnippetKind>,
+    /// Clipboard feedback for Semantic Icons code snippets.
+    pub semantic_copy: Signal<Option<(String, crate::clipboard::Outcome)>>,
+    semantic_copy_seq: Stored<u64>,
     /// Selected appearance mode (`Light`, `System`, or `Dark`); defaults to `System`.
     pub appearance: Signal<Appearance>,
     pub detail_revealed: Stored<bool>,
@@ -270,6 +333,15 @@ pub struct SiteState {
     pub copy_result: Signal<Option<(String, crate::clipboard::Outcome)>>,
     pub install_copy: Signal<Option<InstallCopy>>,
     install_copy_seq: Stored<u64>,
+    /// Transient checkmark feedback for copying the active icon's permalink URL.
+    pub link_copied: Signal<bool>,
+    link_copy_seq: Stored<u64>,
+    /// Last known page base URL reported by NSH's `app_url()` / `next_app_url_change()`.
+    page_url: Stored<Option<String>>,
+    /// Deferred deep-link icon awaiting its collection's `index.pack` download.
+    pending_route_icon: Stored<Option<(Library, String)>>,
+    applying_external_url: Stored<bool>,
+    last_pushed_hash: Stored<Option<String>>,
     pub filter_revision: Signal<u64>,
     pub catalog_scroll: Stored<Point<Points>>,
     pub pending_scroll: Signal<Option<Point<Points>>>,
@@ -376,11 +448,7 @@ impl SiteState {
             let _irev = store.index_rev.get();
             let q = query.get();
             let trimmed = q.trim();
-            if trimmed.is_empty() {
-                return Vec::new();
-            }
-            let norm_query = crate::search::normalize(trimmed);
-            if norm_query.is_empty() {
+            if trimmed.is_empty() || crate::search::normalize(trimmed).is_empty() {
                 return Vec::new();
             }
             let filter_mode = set_filter.get();
@@ -389,42 +457,7 @@ impl SiteState {
             let global_counts = store
                 .get_or_fetch_global_search()
                 .map(|idx| idx.count_matches(&expanded, mf));
-
-            let mut results = Vec::new();
-            for &(lib, ref searchable_name) in SET_SEARCH_TEXTS.iter() {
-                if !filter_mode.matches(lib) || !mf.matches_library(lib) {
-                    continue;
-                }
-                let name_matched = !norm_query.is_empty()
-                    && norm_query
-                        .split_whitespace()
-                        .all(|word| searchable_name.contains(word));
-                let icon_matches = if lib.indexed() {
-                    Some(model::filter(lib, trimmed, None, mf).len())
-                } else {
-                    global_counts
-                        .as_ref()
-                        .and_then(|counts| counts.get(lib.0 as usize).copied())
-                };
-                if icon_matches.is_some_and(|n| n > 0) || name_matched {
-                    results.push(SetMatch {
-                        library: lib,
-                        icon_matches,
-                        name_matched,
-                    });
-                }
-            }
-            results.sort_by(|a, b| {
-                b.name_matched
-                    .cmp(&a.name_matched)
-                    .then_with(|| {
-                        b.icon_matches
-                            .unwrap_or(0)
-                            .cmp(&a.icon_matches.unwrap_or(0))
-                    })
-                    .then_with(|| a.library.name().cmp(b.library.name()))
-            });
-            results
+            collect_search_set_matches(trimmed, filter_mode, mf, global_counts.as_deref())
         });
 
         let supports_color = computed(move || {
@@ -476,7 +509,7 @@ impl SiteState {
                 .unwrap_or_default()
         });
 
-        Self {
+        let state = Self {
             store,
             library,
             loading,
@@ -487,6 +520,16 @@ impl SiteState {
             set_filter,
             motion_filter,
             license_sheet: signal(LicenseSheetMode::Closed),
+            semantic_open: signal(false),
+            semantic_animated_mode: signal(false),
+            semantic_set: signal(SemanticSet::KubaiLine),
+            semantic_animated_set: signal(AnimatedIconSet::KubaiLine),
+            semantic_play_all: signal(false),
+            semantic_category: signal(None),
+            semantic_selected: signal(SemanticIcon::Search),
+            semantic_snippet_kind: signal(SnippetKind::default()),
+            semantic_copy: signal(None),
+            semantic_copy_seq: stored(0),
             appearance: signal(Appearance::System),
             detail_revealed,
             size,
@@ -522,11 +565,246 @@ impl SiteState {
             copy_result: signal(None),
             install_copy: signal(None),
             install_copy_seq: stored(0),
+            link_copied: signal(false),
+            link_copy_seq: stored(0),
+            page_url: stored(None),
+            pending_route_icon: stored(None),
+            applying_external_url: stored(false),
+            last_pushed_hash: stored(None),
             filter_revision: signal(0),
             catalog_scroll: stored(Point::default()),
             pending_scroll: signal(None),
             toast: ToastState::new(),
+        };
+
+        // Resolve deferred deep-linked icon as soon as its collection's `index.pack` arrives.
+        effect(move || {
+            let _rev = state.store.index_rev.get();
+            let pending = state.pending_route_icon.with(|p| p.clone());
+            if let Some((lib, icon_name)) = pending {
+                if state.semantic_open.get_untracked() || state.library.get_untracked() != lib {
+                    state.pending_route_icon.replace(None);
+                    return;
+                }
+                if let Some(idx) = lib.index() {
+                    state.pending_route_icon.replace(None);
+                    if let Some(icon_idx) = idx.find_by_name(&icon_name) {
+                        state.applying_external_url.replace(true);
+                        state.select(Item {
+                            library: lib,
+                            index: icon_idx,
+                        });
+                        state.applying_external_url.replace(false);
+                    }
+                }
+            }
+        });
+
+        // Keep browser URL hash synchronized with the active library / icon / Standard Icon
+        // once the startup URL has been read so direct deep-links are never overwritten on boot.
+        let url_ready = signal(false);
+        effect(move || {
+            let _rev = state.store.index_rev.get();
+            if !url_ready.get() {
+                return;
+            }
+            let hash = state.current_route().to_hash();
+            if state.applying_external_url.with(|flag| *flag)
+                || state.pending_route_icon.with(|p| p.is_some())
+            {
+                return;
+            }
+            let prev = state.last_pushed_hash.with(|p| p.clone());
+            if prev.as_deref() == Some(hash.as_str()) {
+                return;
+            }
+            let behavior = if prev.is_none() {
+                nsh_core::url_scheme::HistoryBehavior::Replace
+            } else {
+                nsh_core::url_scheme::HistoryBehavior::Push
+            };
+            state.last_pushed_hash.replace(Some(hash.clone()));
+            let _ = set_app_url_with(hash, behavior);
+        });
+
+        // Read initial deep-link URL on startup and follow browser Back/Forward hash changes.
+        spawn(async move {
+            if let Some(initial_url) = app_url().await {
+                state.page_url.replace(Some(initial_url.clone()));
+                if let Some(route) = crate::route::Route::parse(&initial_url) {
+                    state.last_pushed_hash.replace(Some(route.to_hash()));
+                    state.apply_route(route);
+                }
+            }
+            url_ready.set(true);
+            loop {
+                let change = next_app_url_change().await;
+                state.page_url.replace(Some(change.url.clone()));
+                if let Some(route) = crate::route::Route::parse(&change.url) {
+                    state.last_pushed_hash.replace(Some(route.to_hash()));
+                    state.apply_route(route);
+                }
+            }
+        });
+
+        state
+    }
+
+    pub fn current_route(self) -> crate::route::Route {
+        if self.semantic_open.get() {
+            let animated = self.semantic_animated_mode.get();
+            let set = if animated {
+                self.semantic_animated_set.get().prefix().to_owned()
+            } else {
+                self.semantic_set.get().prefix().to_owned()
+            };
+            let selected = self.semantic_selected.get();
+            let icon = if animated {
+                selected
+                    .to_animated()
+                    .unwrap_or(AnimatedSemanticIcon::Search)
+                    .key()
+                    .to_owned()
+            } else {
+                selected.key().to_owned()
+            };
+            return crate::route::Route::Standard {
+                animated,
+                set,
+                icon,
+            };
         }
+        let lib = self.library.get();
+        let icon = if self.inspect.get() {
+            self.current().map(|it| it.name().to_owned())
+        } else {
+            None
+        };
+        crate::route::Route::Catalog {
+            library: lib.key().to_owned(),
+            icon,
+        }
+    }
+
+    pub fn current_route_untracked(self) -> crate::route::Route {
+        if self.semantic_open.get_untracked() {
+            let animated = self.semantic_animated_mode.get_untracked();
+            let set = if animated {
+                self.semantic_animated_set
+                    .get_untracked()
+                    .prefix()
+                    .to_owned()
+            } else {
+                self.semantic_set.get_untracked().prefix().to_owned()
+            };
+            let selected = self.semantic_selected.get_untracked();
+            let icon = if animated {
+                selected
+                    .to_animated()
+                    .unwrap_or(AnimatedSemanticIcon::Search)
+                    .key()
+                    .to_owned()
+            } else {
+                selected.key().to_owned()
+            };
+            return crate::route::Route::Standard {
+                animated,
+                set,
+                icon,
+            };
+        }
+        let lib = self.library.get_untracked();
+        let icon = if self.inspect.get_untracked() {
+            self.selected
+                .with_untracked(|items| items.get(&lib).copied())
+                .filter(|item| item.library() == lib)
+                .map(|it| it.name().to_owned())
+        } else {
+            None
+        };
+        crate::route::Route::Catalog {
+            library: lib.key().to_owned(),
+            icon,
+        }
+    }
+
+    pub fn copy_current_link(self) {
+        let route = self.current_route_untracked();
+        let base = self.page_url.with(|p| p.clone());
+        let url = route.permalink(base.as_deref());
+        let seq = self.link_copy_seq.with(|s| {
+            *s += 1;
+            *s
+        });
+        crate::clipboard::copy(url, move |outcome| {
+            if self.link_copy_seq.with(|cur| *cur) != seq {
+                return;
+            }
+            if outcome == crate::clipboard::Outcome::Copied {
+                self.link_copied.set(true);
+                set_timeout(Duration::from_millis(1600), move || {
+                    if self.link_copy_seq.with(|cur| *cur) == seq {
+                        self.link_copied.set(false);
+                    }
+                });
+            }
+        });
+    }
+
+    pub fn apply_route(self, route: crate::route::Route) {
+        self.applying_external_url.replace(true);
+        self.pending_route_icon.replace(None);
+        match route {
+            crate::route::Route::Standard {
+                animated,
+                set,
+                icon,
+            } => {
+                self.browse();
+                self.semantic_open.set(true);
+                self.semantic_animated_mode.set(animated);
+                if animated {
+                    if let Some(anim_set) = AnimatedIconSet::from_prefix(&set) {
+                        self.semantic_animated_set.set(anim_set);
+                    }
+                    if let Some(anim_icon) = AnimatedSemanticIcon::from_key(&icon) {
+                        self.semantic_selected.set(anim_icon.as_semantic());
+                    }
+                    let key = format!(
+                        "anim-{}",
+                        self.semantic_animated_set.get_untracked().prefix()
+                    );
+                    self.store.retry_semantic_pack(&key);
+                } else {
+                    if let Some(static_set) = SemanticSet::from_prefix(&set) {
+                        self.semantic_set.set(static_set);
+                    }
+                    if let Some(sem_icon) = SemanticIcon::from_key(&icon) {
+                        self.semantic_selected.set(sem_icon);
+                    }
+                    let key = format!("static-{}", self.semantic_set.get_untracked().prefix());
+                    self.store.retry_semantic_pack(&key);
+                }
+            }
+            crate::route::Route::Catalog { library, icon } => {
+                if let Some(lib) = Library::by_key(&library) {
+                    self.set_library(lib);
+                    if let Some(icon_name) = icon {
+                        if let Some(idx) = lib.index() {
+                            if let Some(icon_idx) = idx.find_by_name(&icon_name) {
+                                self.select(Item {
+                                    library: lib,
+                                    index: icon_idx,
+                                });
+                            }
+                        } else {
+                            self.pending_route_icon.replace(Some((lib, icon_name)));
+                        }
+                    }
+                }
+            }
+        }
+        self.applying_external_url.replace(false);
     }
 
     pub fn set_appearance(self, next: Appearance) {
@@ -570,6 +848,7 @@ impl SiteState {
     }
 
     pub fn select(self, item: Item) {
+        self.pending_route_icon.replace(None);
         // Ensure the item's payload (and Kubai motion chunk, if applicable) is resident.
         if let Some(cid) = item.chunk_id() {
             crate::store::clear_failed_chunk(item.library.0, false, cid);
@@ -635,6 +914,94 @@ impl SiteState {
         self.license_sheet.set(LicenseSheetMode::Closed);
     }
 
+    pub fn open_semantic(self) {
+        self.pending_route_icon.replace(None);
+        self.browse();
+        self.semantic_open.set(true);
+        let key = if self.semantic_animated_mode.get_untracked() {
+            format!(
+                "anim-{}",
+                self.semantic_animated_set.get_untracked().prefix()
+            )
+        } else {
+            format!("static-{}", self.semantic_set.get_untracked().prefix())
+        };
+        self.store.retry_semantic_pack(&key);
+    }
+
+    pub fn close_semantic(self) {
+        self.pending_route_icon.replace(None);
+        self.semantic_open.set(false);
+    }
+
+    pub fn set_semantic_animated_mode(self, animated: bool) {
+        self.semantic_animated_mode.set(animated);
+        if animated {
+            let cur = self.semantic_selected.get_untracked();
+            if cur.to_animated().is_none() {
+                self.semantic_selected.set(SemanticIcon::Search);
+            }
+            let key = format!(
+                "anim-{}",
+                self.semantic_animated_set.get_untracked().prefix()
+            );
+            self.store.retry_semantic_pack(&key);
+        } else {
+            let key = format!("static-{}", self.semantic_set.get_untracked().prefix());
+            self.store.retry_semantic_pack(&key);
+        }
+    }
+
+    pub fn set_semantic_set(self, next: SemanticSet) {
+        self.semantic_set.set(next);
+        let key = format!("static-{}", next.prefix());
+        self.store.retry_semantic_pack(&key);
+    }
+
+    pub fn set_semantic_animated_set(self, next: AnimatedIconSet) {
+        self.semantic_animated_set.set(next);
+        let key = format!("anim-{}", next.prefix());
+        self.store.retry_semantic_pack(&key);
+    }
+
+    pub fn toggle_semantic_play_all(self) {
+        self.semantic_play_all.update(|v| *v = !*v);
+    }
+
+    pub fn select_animated_semantic_icon(self, icon: AnimatedSemanticIcon) {
+        self.semantic_selected.set(icon.as_semantic());
+    }
+
+    pub fn set_semantic_category(self, category: Option<SemanticCategory>) {
+        self.semantic_category.set(category);
+    }
+
+    pub fn select_semantic_icon(self, icon: SemanticIcon) {
+        self.semantic_selected.set(icon);
+    }
+
+    pub fn set_semantic_snippet_kind(self, kind: SnippetKind) {
+        self.semantic_snippet_kind.set(kind);
+    }
+
+    pub fn copy_semantic_code(self, code: String) {
+        let sequence = self.semantic_copy_seq.with(|seq| {
+            *seq += 1;
+            *seq
+        });
+        crate::clipboard::copy(code.clone(), move |outcome| {
+            if self.semantic_copy_seq.with(|current| *current) != sequence {
+                return;
+            }
+            self.semantic_copy.set(Some((code, outcome)));
+            set_timeout(Duration::from_millis(1800), move || {
+                if self.semantic_copy_seq.with(|current| *current) == sequence {
+                    self.semantic_copy.set(None);
+                }
+            });
+        });
+    }
+
     pub fn set_filter_mode(self, filter: SetFilter) {
         self.set_filter.set(filter);
     }
@@ -686,7 +1053,12 @@ impl SiteState {
 
     /// Switches library and triggers lazy fetch of its `index.pack` when not yet cached.
     pub fn set_library(self, next: Library) {
+        self.pending_route_icon.replace(None);
         self.browse();
+        if self.semantic_open.get_untracked() {
+            self.semantic_open.set(false);
+        }
+        self.store.cancel_low_priority_for_other_libraries(next.0);
         if self.library.get_untracked() == next && next.indexed() {
             self.store.retry_failed_chunks(next.0);
             self.loading.set(None);
@@ -1093,5 +1465,129 @@ mod tests {
         assert_eq!(step_index(None, 5, -1), Some(4));
         assert_eq!(step_index(Some(0), 0, 1), None);
         assert_eq!(step_index(Some(2), 5, 0), None);
+    }
+
+    #[test]
+    fn search_set_matches_keep_recommended_order_then_alphabetical_non_recommended() {
+        let index = crate::store::load_global_search_sync();
+
+        let assert_partitioned_order = |matches: &[SetMatch]| {
+            let split = matches
+                .iter()
+                .position(|m| !m.library.is_recommended())
+                .unwrap_or(matches.len());
+            let (recommended, rest) = matches.split_at(split);
+            assert!(recommended.iter().all(|m| m.library.is_recommended()));
+            assert!(rest.iter().all(|m| !m.library.is_recommended()));
+
+            let recommended_ranks: Vec<usize> = recommended
+                .iter()
+                .map(|m| {
+                    crate::model::RECOMMENDED_KEYS
+                        .iter()
+                        .position(|&k| k == m.library.key())
+                        .expect("recommended key in RECOMMENDED_KEYS")
+                })
+                .collect();
+            for pair in recommended_ranks.windows(2) {
+                assert!(
+                    pair[0] < pair[1],
+                    "recommended search results out of recommended order: {:?}",
+                    recommended
+                        .iter()
+                        .map(|m| m.library.key())
+                        .collect::<Vec<_>>()
+                );
+            }
+            for pair in rest.windows(2) {
+                let a = pair[0].library;
+                let b = pair[1].library;
+                assert!(
+                    (a.name().to_ascii_lowercase(), a.key())
+                        < (b.name().to_ascii_lowercase(), b.key()),
+                    "non-recommended search results out of alphabetical order: {} ({}) before {} ({})",
+                    a.name(),
+                    a.key(),
+                    b.name(),
+                    b.key(),
+                );
+            }
+            (recommended.len(), rest.len())
+        };
+
+        // Broad icon query ("folder"): both Recommended and Non-Recommended match, with
+        // higher hit counts later in both sections (e.g. fluent / vscode-icons).
+        let folder_q = crate::search::ExpandedQuery::parse("folder");
+        let folder_counts = index.count_matches(&folder_q, MotionFilter::All);
+        let folder_matches = collect_search_set_matches(
+            "folder",
+            SetFilter::All,
+            MotionFilter::All,
+            Some(&folder_counts),
+        );
+        let (rec_n, rest_n) = assert_partitioned_order(&folder_matches);
+        assert!(rec_n >= 4 && rest_n >= 50);
+        assert_eq!(folder_matches[0].library.key(), "kubai");
+
+        // Animated filter preserves Recommended order followed by alphabetical Non-Recommended.
+        let anim_counts = index.count_matches(&folder_q, MotionFilter::Animated);
+        let anim_matches = collect_search_set_matches(
+            "folder",
+            SetFilter::All,
+            MotionFilter::Animated,
+            Some(&anim_counts),
+        );
+        let (anim_rec_n, _anim_rest_n) = assert_partitioned_order(&anim_matches);
+        assert!(anim_rec_n >= 3);
+
+        // Name match on a non-recommended set ("vscode") still respects Recommended first
+        // and alphabetical Non-Recommended second.
+        let vscode_q = crate::search::ExpandedQuery::parse("vscode");
+        let vscode_counts = index.count_matches(&vscode_q, MotionFilter::All);
+        let vscode_matches = collect_search_set_matches(
+            "vscode",
+            SetFilter::All,
+            MotionFilter::All,
+            Some(&vscode_counts),
+        );
+        assert_partitioned_order(&vscode_matches);
+        assert!(
+            vscode_matches
+                .iter()
+                .any(|m| m.library.key() == "vscode-icons" && m.name_matched)
+        );
+
+        // Recommended-only match preserves exact recommended order.
+        let kubai_q = crate::search::ExpandedQuery::parse("kubai");
+        let kubai_counts = index.count_matches(&kubai_q, MotionFilter::All);
+        let kubai_matches = collect_search_set_matches(
+            "kubai",
+            SetFilter::All,
+            MotionFilter::All,
+            Some(&kubai_counts),
+        );
+        let (kubai_rec_n, kubai_rest_n) = assert_partitioned_order(&kubai_matches);
+        assert_eq!(kubai_rec_n, 3);
+        assert_eq!(kubai_rest_n, 0);
+        let kubai_keys: Vec<&str> = kubai_matches.iter().map(|m| m.library.key()).collect();
+        assert_eq!(kubai_keys, vec!["kubai", "kubai-duotone", "kubai-line"]);
+
+        // Non-recommended-only match ("vscode-icons") has zero recommended entries.
+        let vscode_icons_q = crate::search::ExpandedQuery::parse("vscode-icons");
+        let vscode_icons_counts = index.count_matches(&vscode_icons_q, MotionFilter::All);
+        let vscode_icons_matches = collect_search_set_matches(
+            "vscode-icons",
+            SetFilter::All,
+            MotionFilter::All,
+            Some(&vscode_icons_counts),
+        );
+        let (only_rec_n, only_rest_n) = assert_partitioned_order(&vscode_icons_matches);
+        assert_eq!(only_rec_n, 0);
+        assert!(only_rest_n >= 1);
+        assert!(
+            vscode_icons_matches
+                .iter()
+                .any(|m| m.library.key() == "vscode-icons")
+        );
     }
 }

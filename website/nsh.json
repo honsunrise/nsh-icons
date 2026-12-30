@@ -4,6 +4,6 @@
   "version": "0.2.0",
   "rust": "native",
   "root": "App",
-  "appearance": "light",
+  "appearance": "system",
   "theme": "theme.json"
 }

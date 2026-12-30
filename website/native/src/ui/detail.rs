@@ -57,6 +57,15 @@ pub fn detail(state: SiteState) -> AnyElement {
             detail_scroll.scroll_to(point(px(0.0), px(0.0)), false);
         }
     });
+    let current_item = computed(move || state.current());
+    let layout_key = computed(move || {
+        current_item.get().map(|item| InspectorLayoutKey {
+            kind: item.library.kind(),
+            supports_stroke: item.library.supports_stroke_width(),
+            supports_color: state.supports_color.get(),
+            supports_motion: item.supports_motion(),
+        })
+    });
     let position = computed(move || state.current_position());
     let has_prev = computed(move || match position.get() {
         Some((index, _)) => index > 0,
@@ -118,6 +127,44 @@ pub fn detail(state: SiteState) -> AnyElement {
                         .child(
                             view()
                                 .tooltip(ui::text_tooltip_reactive(
+                                    move || state.current_route().to_hash(),
+                                    Placement::Bottom,
+                                ))
+                                .child(
+                                    nsh_base::button()
+                                        .test_id("inspector-copy-link")
+                                        .size(px(28.0))
+                                        .rounded(px(ui::RADIUS_SM))
+                                        .bg(transparent_black())
+                                        .hover(|s| s.bg(theme::inset()))
+                                        .active(|s| s.opacity(0.8))
+                                        .items_center()
+                                        .justify_center()
+                                        .accessibility_label(move || {
+                                            SharedString::from(format!(
+                                                "{}: {}",
+                                                i18n::tr("inspector.copy"),
+                                                state.current_route().to_hash()
+                                            ))
+                                        })
+                                        .on_press(move |_: &()| state.copy_current_link())
+                                        .child(dynamic(move || {
+                                            let copied = state.link_copied.get();
+                                            ui::glyph(
+                                                if copied { Lucide::Check } else { Lucide::Link },
+                                                14.0,
+                                                if copied {
+                                                    theme::ink
+                                                } else {
+                                                    theme::secondary_ink
+                                                },
+                                            )
+                                        })),
+                                ),
+                        )
+                        .child(
+                            view()
+                                .tooltip(ui::text_tooltip_reactive(
                                     || i18n::tr("inspector.prev_tooltip"),
                                     Placement::Bottom,
                                 ))
@@ -172,8 +219,8 @@ pub fn detail(state: SiteState) -> AnyElement {
                     view()
                         .bind_opacity(&reveal)
                         .bind_translate_y(&rise)
-                        .child(dynamic(move || match state.current() {
-                            Some(item) => content(state, item),
+                        .child(dynamic(move || match layout_key.get() {
+                            Some(layout) => content(state, current_item, layout),
                             None => view().into_element(),
                         })),
                 ),
@@ -227,31 +274,49 @@ pub fn detail(state: SiteState) -> AnyElement {
         .into_element()
 }
 
-fn content(state: SiteState, item: Item) -> AnyElement {
-    let kind = item.library.kind();
-    let supports_motion = item.supports_motion();
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct InspectorLayoutKey {
+    kind: CollectionKind,
+    supports_stroke: bool,
+    supports_color: bool,
+    supports_motion: bool,
+}
+
+fn content(
+    state: SiteState,
+    current_item: Memo<Option<Item>>,
+    layout: InspectorLayoutKey,
+) -> AnyElement {
+    let kind = layout.kind;
+    let supports_motion = layout.supports_motion;
     let static_ready = computed(move || {
         let _chk = state.store.chunk_rev.get();
-        item.is_static_ready(state.store)
+        current_item
+            .get()
+            .is_some_and(|item| item.is_static_ready(state.store))
     });
     let preview_ready = computed(move || {
         let _chk = state.store.chunk_rev.get();
-        item.is_preview_ready(state.store, state.motion.get())
+        current_item
+            .get()
+            .is_some_and(|item| item.is_preview_ready(state.store, state.motion.get()))
     });
     let anim_spec = computed(move || {
         let _chk = state.store.chunk_rev.get();
         if supports_motion {
-            item.animation_spec(state.store)
+            current_item
+                .get()
+                .and_then(|item| item.animation_spec(state.store))
         } else {
             None
         }
     });
     let frame_count = computed(move || anim_spec.get().map_or(36, |s| s.frame_count));
     let mut params = view().w_full().gap(px(12.0)).child(size_control(state));
-    if item.library.supports_stroke_width() {
+    if layout.supports_stroke {
         params = params.child(stroke_control(state));
     }
-    if state.supports_color.get() {
+    if layout.supports_color {
         params = params.child(color_control(state));
     }
     if kind == CollectionKind::KubaiLayered {
@@ -277,12 +342,11 @@ fn content(state: SiteState, item: Item) -> AnyElement {
         .pt(px(8.0))
         .pb(px(20.0))
         .gap(px(16.0))
-        .child(identity_header(item))
+        .child(identity_header(current_item))
         .child(light_table(
             state,
-            item,
-            kind,
-            supports_motion,
+            current_item,
+            layout,
             static_ready,
             preview_ready,
             anim_spec,
@@ -291,25 +355,29 @@ fn content(state: SiteState, item: Item) -> AnyElement {
         .child(params)
         .child(install_section(state))
         .child(code_section(state))
-        .child(license_info(state, item))
+        .child(license_info(state, current_item))
         .into_element()
 }
 
-fn identity_header(item: Item) -> AnyElement {
-    let library = item.library();
+fn identity_header(current_item: Memo<Option<Item>>) -> AnyElement {
     view()
         .w_full()
         .gap(px(4.0))
         .child(
-            text(item.name())
-                .test_id("detail-name")
-                .w_full()
-                .number_of_lines(2)
-                .font_family(theme::sans())
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_size(px(22.0))
-                .line_height(px(28.0))
-                .text_color(theme::ink()),
+            text(move || {
+                current_item
+                    .get()
+                    .map(|item| item.name().to_owned())
+                    .unwrap_or_default()
+            })
+            .test_id("detail-name")
+            .w_full()
+            .number_of_lines(2)
+            .font_family(theme::sans())
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_size(px(22.0))
+            .line_height(px(28.0))
+            .text_color(theme::ink()),
         )
         .child(
             view()
@@ -318,23 +386,33 @@ fn identity_header(item: Item) -> AnyElement {
                 .items_center()
                 .gap(px(10.0))
                 .child(
-                    text(library.name())
-                        .number_of_lines(1)
-                        .font_family(theme::sans())
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_size(px(12.0))
-                        .line_height(px(18.0))
-                        .text_color(theme::secondary_ink()),
+                    text(move || {
+                        current_item
+                            .get()
+                            .map(|item| item.library().name().to_owned())
+                            .unwrap_or_default()
+                    })
+                    .number_of_lines(1)
+                    .font_family(theme::sans())
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_size(px(12.0))
+                    .line_height(px(18.0))
+                    .text_color(theme::secondary_ink()),
                 )
                 .child(
-                    text(model::category_label(&item.category()))
-                        .flex_1()
-                        .min_w(px(0.0))
-                        .number_of_lines(1)
-                        .font_family(theme::sans())
-                        .text_size(px(12.0))
-                        .line_height(px(18.0))
-                        .text_color(theme::quiet()),
+                    text(move || {
+                        current_item
+                            .get()
+                            .map(|item| model::category_label(&item.category()))
+                            .unwrap_or_default()
+                    })
+                    .flex_1()
+                    .min_w(px(0.0))
+                    .number_of_lines(1)
+                    .font_family(theme::sans())
+                    .text_size(px(12.0))
+                    .line_height(px(18.0))
+                    .text_color(theme::quiet()),
                 ),
         )
         .into_element()
@@ -357,20 +435,23 @@ fn format_zoom_badge(zoom: f32) -> String {
 
 fn light_table(
     state: SiteState,
-    item: Item,
-    kind: CollectionKind,
-    supports_motion: bool,
+    current_item: Memo<Option<Item>>,
+    layout: InspectorLayoutKey,
     static_ready: Memo<bool>,
     preview_ready: Memo<bool>,
     anim_spec: Memo<Option<AnimationSpec>>,
     frame_count: Memo<usize>,
 ) -> AnyElement {
+    let kind = layout.kind;
+    let supports_motion = layout.supports_motion;
     let white_fixed_paint = computed(move || {
         let _chk = state.store.chunk_rev.get();
         if kind != CollectionKind::Publisher || state.supports_color.get() {
             return false;
         }
-        item.is_white_only(state.store)
+        current_item
+            .get()
+            .is_some_and(|item| item.is_white_only(state.store))
     });
     let stage_dark = computed(move || {
         white_fixed_paint.get()
@@ -443,7 +524,7 @@ fn light_table(
                 .child(
                     text(move || {
                         let size = model::format_size_display(state.size.get());
-                        if item.library.supports_stroke_width() {
+                        if layout.supports_stroke {
                             format!(
                                 "{size} × {size}  {}px",
                                 model::format_stroke_display(state.stroke_width.get())
@@ -499,11 +580,9 @@ fn light_table(
             let static_style = signal(preview_style.get_untracked());
             let static_preview = computed(move || {
                 let _ready = static_ready.get();
+                let item = current_item.get()?;
                 let style = static_style.get();
                 item.render_static(state.store, style).map(|(markup, _)| {
-                    #[cfg(target_arch = "wasm32")]
-                    let raster = false;
-                    #[cfg(not(target_arch = "wasm32"))]
                     let raster = nsh_icons_core::needs_raster_supersample(&markup);
                     (nsh_icons_core::svg_image_src(&markup), raster)
                 })
@@ -511,6 +590,7 @@ fn light_table(
             let bank_rev = signal(0_u64);
             let line_remount = computed(move || {
                 let ready = preview_ready.get();
+                let item = current_item.get()?;
                 (kind == CollectionKind::KubaiLine).then(|| {
                     kubai_line_remount_token(item, state.store, ready, preview_style.get())
                 })
@@ -536,14 +616,31 @@ fn light_table(
                 .relative()
                 .style_with(move |s| {
                     let (rendered, _) = preview_render_size(state.size.get());
-                    let sz = px(rendered);
+                    let display = if kind == CollectionKind::KubaiLayered {
+                        nsh_icons_kubai::layered_bleed_bounds(rendered).0
+                    } else {
+                        rendered
+                    };
+                    let sz = px(display);
                     s.w(sz).h(sz)
                 })
                 .items_center()
                 .justify_center()
                 .pointer_events(nsh_core::PointerEvents::None)
-                .child(static_preview_layer(static_preview, show_anim))
+                .child(static_preview_layer(
+                    current_item,
+                    static_preview,
+                    show_anim,
+                ))
                 .child(dynamic(move || {
+                    let motion = state.motion.get();
+                    if !(motion && supports_motion) {
+                        if anim_visible.get_untracked() {
+                            anim_visible.set(false);
+                        }
+                        mounted_remount_token.set(None);
+                        return view().into_element();
+                    }
                     if anim_visible.get_untracked() {
                         anim_visible.set(false);
                     }
@@ -551,13 +648,16 @@ fn light_table(
                     if min_display_style_rev.get_untracked() != cur_wanted {
                         min_display_style_rev.set(cur_wanted);
                     }
+                    let Some(item) = current_item.get() else {
+                        mounted_remount_token.set(None);
+                        return view().into_element();
+                    };
                     let ready = preview_ready.get();
-                    let motion = state.motion.get();
                     // Memoized remount token ensures Web (`wasm32`) `Outline` / `LineDuo` / `SolidTint`
                     // switches and all Style Engine edits refresh in-place via `bank_rev` without remounting,
                     // while Native (`not(wasm32)`) tracks async chunk readiness + per-style `<mask>` changes.
                     let remount_token = line_remount.get();
-                    if !(ready && motion && supports_motion) {
+                    if !ready {
                         mounted_remount_token.set(None);
                         return view().into_element();
                     }
@@ -907,6 +1007,7 @@ fn attach_style_refresh_scheduler(
 /// The subtle placeholder is shown only while the icon's payload chunk is still downloading
 /// (`source` is `None`), preventing gray-box flashes when stepping between already-loaded icons.
 fn static_preview_layer(
+    current_item: Memo<Option<Item>>,
     source: Memo<Option<(ImageSrc, bool)>>,
     hidden_by_anim: Memo<bool>,
 ) -> AnyElement {
@@ -933,10 +1034,15 @@ fn static_preview_layer(
         .accessible(false)
         .child(placeholder)
         .child(
-            nsh_icons_core::reactive_svg_view(static_src, static_raster, hidden_by_anim)
-                .absolute()
-                .inset_0()
-                .size_full(),
+            nsh_icons_core::reactive_keyed_svg_view(
+                current_item,
+                static_src,
+                static_raster,
+                hidden_by_anim,
+            )
+            .absolute()
+            .inset_0()
+            .size_full(),
         )
         .into_element()
 }
@@ -1183,18 +1289,26 @@ fn code_section(state: SiteState) -> AnyElement {
         .into_element()
 }
 
-fn license_info(state: SiteState, item: Item) -> AnyElement {
-    dynamic(move || {
-        let _lang = i18n::active_locale();
-        license_info_inner(state, item)
+fn license_info(state: SiteState, current_item: Memo<Option<Item>>) -> AnyElement {
+    let license_key = computed(move || {
+        let lang = i18n::active_locale();
+        current_item
+            .get()
+            .map(|item| (item.library, model::license_expression(item), lang))
+    });
+    dynamic(move || match license_key.get() {
+        Some((library, license, _)) => license_info_inner(state, library, license),
+        None => view().into_element(),
     })
     .into_element()
 }
 
-fn license_info_inner(state: SiteState, item: Item) -> AnyElement {
-    let license = model::license_expression(item);
+fn license_info_inner(
+    state: SiteState,
+    library: crate::model::Library,
+    license: &'static str,
+) -> AnyElement {
     let badge = model::short_license_str(license);
-    let library = item.library();
     let facts = model::license_facts(license);
 
     let license_button = view()

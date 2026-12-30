@@ -227,6 +227,14 @@ mod tests {
             for (key, en_val) in en {
                 let val = &dict[key];
                 assert!(!val.trim().is_empty(), "empty {tag} value for {key}");
+                let bytes = val.as_bytes();
+                for i in 0..bytes.len() {
+                    if bytes[i] == b'{' && (i == 0 || bytes[i - 1] != b'%') {
+                        panic!(
+                            "locale `{tag}` key `{key}` has bare `{{...}}` instead of `%{{...}}`: {val}"
+                        );
+                    }
+                }
                 assert_eq!(
                     extract_placeholders(en_val),
                     extract_placeholders(val),

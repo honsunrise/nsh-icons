@@ -5,16 +5,13 @@ use std::sync::{Arc, LazyLock};
 
 use crate::{
     search,
-    store::{
-        CollectionEntry, CollectionKind, MANIFEST, PackIndex, StoreSignals, cached_index,
-        inflate_bytes, inflate_utf8,
-    },
+    store::{CollectionEntry, CollectionKind, MANIFEST, PackIndex, StoreSignals, cached_index},
 };
 use nsh_core::{element::ImageSrc, prelude::*};
 use nsh_icons_core::{
     CompiledIcon, RenderOptions, Rgb as CoreRgb,
     animation::{
-        AnimationSpec, Easing, PlaybackHooks, PlaybackMode, PlaybackOptions, RepeatMode,
+        AnimationSpec, PlaybackHooks, PlaybackMode, PlaybackOptions, RepeatMode,
         animated_compiled_with_hooks, animated_frames_with_hooks, scrub_compiled_reactive,
         scrub_frames_reactive,
     },
@@ -63,6 +60,21 @@ pub const RECOMMENDED_KEYS: &[&str] = &[
     "mingcute",
     "material-symbols",
     "fluent",
+    "catppuccin",
+    "glyphs",
+    "streamline",
+    "energy-icons",
+    "boxicons",
+    "arcticons",
+    "at-icons",
+    "withicons-clay",
+    "withicons-glass",
+    "withicons-soft3d",
+    "withicons-bento",
+    "withicons-pastel",
+    "withicons-liquid",
+    "withicons-sticker",
+    "withicons-retro",
 ];
 
 impl Library {
@@ -496,7 +508,7 @@ fn inflate_kubai_json_cached(
         return Some(hit);
     }
 
-    let text = inflate_utf8(raw_slice).ok()?;
+    let text = std::str::from_utf8(raw_slice).ok()?;
     let bytes = text.len();
     let rc = Rc::<str>::from(text);
     if bytes <= MAX_ENTRY_BYTES {
@@ -653,8 +665,7 @@ impl Item {
                 Some((svg, true))
             }
             CollectionKind::Publisher => {
-                let bytes = inflate_bytes(raw_slice).ok()?;
-                let compiled = CompiledIcon::decode(&bytes).ok()?;
+                let compiled = CompiledIcon::decode(raw_slice).ok()?;
                 let allows_color =
                     compiled.supports_color() && !license_has_token(license_expression(self), "ND");
                 let color = match (allows_color, style.ink) {
@@ -700,10 +711,7 @@ impl Item {
             return false;
         };
         let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
-        let Ok(bytes) = inflate_bytes(raw_slice) else {
-            return false;
-        };
-        CompiledIcon::decode(&bytes).is_ok_and(|c| c.is_white_only())
+        CompiledIcon::decode(raw_slice).is_ok_and(|c| c.is_white_only())
     }
 
     /// Returns the icon's native animation timing and frame count once its payload chunk is resident.
@@ -724,16 +732,7 @@ impl Item {
                 let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
                 let json = inflate_kubai_json_cached(self.library.0, self.index, raw_slice)?;
-                let forward_ms = nsh_icons_kubai::duotone::record_duration_ms(&json) as f32;
-                Some(AnimationSpec::new(
-                    PlaybackMode::Reversible {
-                        forward_ms,
-                        reverse_ms: nsh_icons_kubai::duotone::RETURN_DURATION_MS as f32,
-                        forward_easing: Easing::Linear,
-                        reverse_easing: Easing::EaseOutCubic,
-                    },
-                    61,
-                ))
+                Some(nsh_icons_kubai::duotone::record_motion_spec(&json))
             }
             CollectionKind::KubaiLine => {
                 let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
@@ -756,8 +755,7 @@ impl Item {
             CollectionKind::Publisher => {
                 let chunk = store.get_or_fetch_chunk(self.library.0, rec.chunk_id)?;
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
-                let bytes = inflate_bytes(raw_slice).ok()?;
-                CompiledIcon::decode(&bytes).ok()?.animation_spec()
+                CompiledIcon::decode(raw_slice).ok()?.animation_spec()
             }
         }
     }
@@ -893,22 +891,17 @@ impl Item {
                 let raster = nsh_icons_core::needs_raster_supersample(&rest_svg)
                     || nsh_icons_kubai::duotone::record_uses_mask(&json);
                 let initial = ImageSrc::svg_markup(&rest_svg);
-                let forward_ms = nsh_icons_kubai::duotone::record_duration_ms(&json) as f32;
-                let spec = AnimationSpec::new(
-                    PlaybackMode::Reversible {
-                        forward_ms,
-                        reverse_ms: nsh_icons_kubai::duotone::RETURN_DURATION_MS as f32,
-                        forward_easing: Easing::Linear,
-                        reverse_easing: Easing::EaseOutCubic,
-                    },
-                    61,
-                );
+                let spec = nsh_icons_kubai::duotone::record_motion_spec(&json);
                 let build = move || {
                     let cur_style = style_src().kubai_duotone_style();
-                    nsh_icons_kubai::duotone::frames_record_json(&json, cur_style, tone.as_deref())
-                        .into_iter()
-                        .map(|svg| ImageSrc::svg_markup(&svg))
-                        .collect()
+                    nsh_icons_kubai::duotone::playback_frames_record_json(
+                        &json,
+                        cur_style,
+                        tone.as_deref(),
+                    )
+                    .into_iter()
+                    .map(|svg| ImageSrc::svg_markup(&svg))
+                    .collect()
                 };
                 Some(driver.drive_frames(initial, raster, spec, build))
             }
@@ -948,8 +941,7 @@ impl Item {
                 Some(driver.drive_frames(initial, raster, spec, build))
             }
             CollectionKind::Publisher => {
-                let bytes = inflate_bytes(raw_slice).ok()?;
-                let compiled = CompiledIcon::decode(&bytes).ok()?;
+                let compiled = CompiledIcon::decode(raw_slice).ok()?;
                 let allows_color =
                     compiled.supports_color() && !license_has_token(license_expression(self), "ND");
                 let supports_stroke = self.library.supports_stroke_width();
@@ -1088,11 +1080,27 @@ impl PreviewStyle {
         line_variant: KubaiLineVariant,
         line_shape: KubaiLineShape,
     ) -> Self {
+        Self::grid_with_styles(
+            ink,
+            dark_mode,
+            KubaiVariant::Color,
+            line_variant,
+            line_shape,
+        )
+    }
+
+    pub fn grid_with_styles(
+        ink: [u8; 3],
+        dark_mode: bool,
+        variant: KubaiVariant,
+        line_variant: KubaiLineVariant,
+        line_shape: KubaiLineShape,
+    ) -> Self {
         Self {
             kubai_accent: None,
             ink: Some(ink),
             stroke_width: 2.0,
-            variant: KubaiVariant::Color,
+            variant,
             line_variant,
             line_shape,
             background: if dark_mode {
@@ -1140,7 +1148,7 @@ impl PreviewStyle {
         }
     }
 
-    fn kubai_style(self) -> KubaiStyle {
+    pub(crate) fn kubai_style(self) -> KubaiStyle {
         match self.kubai_accent {
             Some([r, g, b]) => KubaiStyle {
                 accent: KubaiRgb::new(r, g, b),
@@ -1154,7 +1162,7 @@ impl PreviewStyle {
         }
     }
 
-    fn kubai_duotone_style(self) -> KubaiDuotoneStyle {
+    pub(crate) fn kubai_duotone_style(self) -> KubaiDuotoneStyle {
         match self.kubai_accent {
             Some([r, g, b]) => KubaiDuotoneStyle {
                 accent: KubaiRgb::new(r, g, b),
@@ -1164,7 +1172,7 @@ impl PreviewStyle {
         }
     }
 
-    fn kubai_line_style(self) -> KubaiLineStyle {
+    pub(crate) fn kubai_line_style(self) -> KubaiLineStyle {
         let [br, bg, bb] = self.background;
         let base = KubaiLineStyle {
             background: KubaiRgb::new(br, bg, bb),
@@ -1613,12 +1621,17 @@ pub fn filter(
     if !raw_trimmed.is_empty() && trimmed.is_empty() {
         return Vec::new();
     }
+    let haystacks = (!trimmed.is_empty()).then(|| idx.haystacks());
     idx.display_order
         .iter()
         .copied()
         .filter(|&i| motion_filter.matches_flag(idx.records[i as usize].is_animated()))
         .filter(|&i| category.is_none_or(|c| idx.has_category(i, c)))
-        .filter(|&i| trimmed.is_empty() || search::matches(&idx.haystacks[i as usize], trimmed))
+        .filter(|&i| {
+            haystacks
+                .as_ref()
+                .is_none_or(|h| search::matches(&h[i as usize], trimmed))
+        })
         .map(|index| Item { library, index })
         .collect()
 }
@@ -2276,11 +2289,8 @@ mod tests {
                     .find(|(_, r)| r.is_animated())
                 {
                     let c = load_chunk_sync(lib.0, false, rec.chunk_id);
-                    let bytes = inflate_bytes(
-                        &c[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize],
-                    )
-                    .expect("valid ni01 bytes");
-                    let compiled = CompiledIcon::decode(&bytes).unwrap_or_else(|e| {
+                    let raw_slice = &c[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+                    let compiled = CompiledIcon::decode(raw_slice).unwrap_or_else(|e| {
                         panic!("{key}/{} invalid NI01: {e}", idx.name(i as u32))
                     });
                     let anim = compiled.anim.unwrap_or_else(|| {
@@ -2444,10 +2454,8 @@ mod tests {
                 "{set_key}/{icon_name} must be flagged animated"
             );
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes =
-                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                    .expect("valid ni01");
-            let compiled = CompiledIcon::decode(&bytes).expect("decode ni01");
+            let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+            let compiled = CompiledIcon::decode(raw_slice).expect("decode ni01");
             let anim = compiled
                 .anim
                 .unwrap_or_else(|| panic!("{set_key}/{icon_name} must produce an AnimationSpec"));
@@ -2481,10 +2489,8 @@ mod tests {
                 .unwrap();
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes =
-                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                    .unwrap();
-            CompiledIcon::decode(&bytes).unwrap()
+            let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+            CompiledIcon::decode(raw_slice).unwrap()
         };
 
         // R3: All 12 cyclic fill="freeze" svg-spinners SMIL icons must loop continuously.
@@ -2754,10 +2760,8 @@ mod tests {
                 .unwrap_or_else(|| panic!("missing svg-spinners/{name}"));
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes =
-                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                    .expect("ni01 bytes");
-            CompiledIcon::decode(&bytes).expect("decode ni01")
+            let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+            CompiledIcon::decode(raw_slice).expect("decode ni01")
         };
 
         // 1. clock, dot-revolve & ring-resize emit clean SVG without CSS transform-origin leaks.
@@ -2862,10 +2866,8 @@ mod tests {
                 .expect(icon_name);
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes =
-                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                    .expect("ni01 bytes");
-            CompiledIcon::decode(&bytes).expect("decode ni01")
+            let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+            CompiledIcon::decode(raw_slice).expect("decode ni01")
         };
 
         // 1. lucide-animated/angry and animateicons/circle rest unclipped at base scale.
@@ -2921,8 +2923,7 @@ mod tests {
                     .entry(rec.chunk_id)
                     .or_insert_with(|| load_chunk_sync(lib.0, false, rec.chunk_id));
                 let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
-                let bytes = inflate_bytes(raw_slice).expect("ni01 bytes");
-                let compiled = CompiledIcon::decode(&bytes).unwrap_or_else(|e| {
+                let compiled = CompiledIcon::decode(raw_slice).unwrap_or_else(|e| {
                     panic!("{}/{} invalid NI01: {e}", lib.key(), idx.name(i as u32))
                 });
                 let raster_px = |time_secs: Option<f32>| -> Option<usize> {
@@ -3052,10 +3053,8 @@ mod tests {
                 .unwrap_or_else(|| panic!("{prefix}/{icon_name} missing"));
             let rec = idx.records[pos];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes =
-                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                    .expect("ni01 bytes");
-            CompiledIcon::decode(&bytes).expect("decode ni01")
+            let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+            CompiledIcon::decode(raw_slice).expect("decode ni01")
         };
 
         let bishop = load("lucide-animated", "chess-bishop");
@@ -3105,10 +3104,8 @@ mod tests {
             let name = idx.name(i as u32).to_owned();
             let rec = idx.records[i];
             let chunk = load_chunk_sync(lib.0, false, rec.chunk_id);
-            let bytes =
-                inflate_bytes(&chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize])
-                    .unwrap_or_else(|e| panic!("lucide-animated/{name} ni01 inflate: {e}"));
-            let compiled = CompiledIcon::decode(&bytes)
+            let raw_slice = &chunk[rec.raw_off as usize..(rec.raw_off + rec.raw_len) as usize];
+            let compiled = CompiledIcon::decode(raw_slice)
                 .unwrap_or_else(|e| panic!("lucide-animated/{name} ni01 decode: {e}"));
             let anim = compiled
                 .anim

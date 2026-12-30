@@ -10,7 +10,8 @@ use crate::{
     theme,
 };
 use nsh_base::{SelectItem, SelectValue};
-use nsh_core::prelude::*;
+use nsh_core::{element::layout_rtl, prelude::*};
+use nsh_icons_semantic::SemanticIcon;
 use std::time::Duration;
 
 fn group_heading(title: impl Into<SharedString>) -> AnyElement {
@@ -158,6 +159,7 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                     )
                 }),
         )
+        .child(semantic_nav_entry(state, open))
         .child(
             view()
                 .w_full()
@@ -380,7 +382,10 @@ fn browse_set_list(
                 library.name(),
                 detail,
                 model::count(shown_count),
-                move || state.library.get() == library || state.loading.get() == Some(library),
+                move || {
+                    !state.semantic_open.get()
+                        && (state.library.get() == library || state.loading.get() == Some(library))
+                },
             )
             .test_id(row_id.as_str())
             .accessibility_label(a11y)
@@ -406,10 +411,23 @@ fn search_set_list(
     matches: Vec<SetMatch>,
     content_height: Signal<f32>,
 ) -> AnyElement {
-    let mut navigation =
-        ui::set_navigation().child(group_heading(i18n::tr("nav.group.matching_sets")));
+    let mut navigation = ui::set_navigation();
+    let has_recommended = matches.iter().any(|entry| entry.library.is_recommended());
+    if has_recommended {
+        navigation = navigation.child(group_heading(i18n::tr("nav.group.recommended")));
+    }
+    let mut rest_started = false;
     for entry in matches {
         let library = entry.library;
+        if !library.is_recommended() && !rest_started {
+            rest_started = true;
+            let heading = if has_recommended {
+                i18n::tr("nav.group.more_sets")
+            } else {
+                i18n::tr("nav.group.matching_sets")
+            };
+            navigation = navigation.child(group_heading(heading));
+        }
         let detail = library_detail(library);
         let (badge, label) = match entry.icon_matches {
             Some(n) if n > 0 => (
@@ -437,7 +455,8 @@ fn search_set_list(
         let row_id = format!("set-row-{}", library.key());
         navigation = navigation.child(
             ui::set_row(library.name(), detail, badge, move || {
-                state.library.get() == library || state.loading.get() == Some(library)
+                !state.semantic_open.get()
+                    && (state.library.get() == library || state.loading.get() == Some(library))
             })
             .test_id(row_id.as_str())
             .accessibility_label(label)
@@ -488,6 +507,116 @@ fn empty_set_results(state: SiteState) -> AnyElement {
                 state.set_filter_mode(SetFilter::All);
                 state.set_motion_filter(MotionFilter::All);
             }),
+        )
+        .into_element()
+}
+
+fn semantic_nav_entry(state: SiteState, open: Signal<bool>) -> AnyElement {
+    let selected = move || state.semantic_open.get();
+    view()
+        .w_full()
+        .flex_shrink_0()
+        .px(px(10.0))
+        .pb(px(10.0))
+        .flex_col()
+        .gap(px(10.0))
+        .child(
+            nsh_base::button()
+                .test_id("semantic-toggle")
+                .selected(selected)
+                .w_full()
+                .h(px(34.0))
+                .px(px(10.0))
+                .flex_row()
+                .items_center()
+                .gap(px(8.0))
+                .rounded(px(7.0))
+                .selected_style(|s| s.bg(theme::accent_soft()))
+                .hover(move |s| {
+                    s.bg(move || {
+                        if selected() {
+                            theme::accent_soft()
+                        } else {
+                            theme::inset()
+                        }
+                    })
+                })
+                .active(|s| s.opacity(0.76))
+                .focus_visible(|s| {
+                    s.outline(px(2.0))
+                        .outline_color(theme::focus_ring())
+                        .outline_offset(px(2.0))
+                })
+                .tooltip(ui::text_tooltip_reactive(
+                    || {
+                        let sets = model::count(nsh_icons_semantic::IconSet::COUNT);
+                        i18n::tr_args("semantic.nav_tooltip", &[("sets", &sets)])
+                    },
+                    if layout_rtl() {
+                        Placement::Left
+                    } else {
+                        Placement::Right
+                    },
+                ))
+                .accessibility_label(move || SharedString::from(i18n::tr("semantic.nav_a11y")))
+                .on_press(move |_: &()| {
+                    state.open_semantic();
+                    open.set(false);
+                })
+                .child(dynamic(move || {
+                    ui::glyph(
+                        Lucide::Layers,
+                        14.0,
+                        if selected() {
+                            theme::ink
+                        } else {
+                            theme::secondary_ink
+                        },
+                    )
+                }))
+                .child(
+                    text(move || i18n::tr("semantic.nav_label"))
+                        .flex_1()
+                        .min_w(px(0.0))
+                        .number_of_lines(1)
+                        .font_family(theme::sans())
+                        .style_with(move |s| {
+                            s.font_weight(if selected() {
+                                FontWeight::MEDIUM
+                            } else {
+                                FontWeight::NORMAL
+                            })
+                        })
+                        .text_size(px(13.0))
+                        .line_height(px(18.0))
+                        .text_color(move || {
+                            if selected() {
+                                theme::ink()
+                            } else {
+                                theme::secondary_ink()
+                            }
+                        }),
+                )
+                .child(
+                    text(model::count(SemanticIcon::COUNT))
+                        .font_family(theme::sans())
+                        .font_weight(FontWeight::NORMAL)
+                        .tabular_nums()
+                        .text_size(px(11.0))
+                        .text_color(move || {
+                            if selected() {
+                                theme::secondary_ink()
+                            } else {
+                                theme::quiet()
+                            }
+                        }),
+                ),
+        )
+        .child(
+            view()
+                .w_full()
+                .px(px(4.0))
+                .child(view().w_full().h(px(1.0)).bg(theme::line())),
         )
         .into_element()
 }

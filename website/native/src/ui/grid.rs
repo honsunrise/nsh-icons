@@ -4,7 +4,7 @@ use super::components as ui;
 use super::thumbnails::{Thumbnail, Thumbnails};
 use crate::{
     i18n,
-    model::{self, Item, KubaiLineVariant, Library},
+    model::{self, Item, KubaiLineVariant, KubaiVariant, Library},
     state::{ClearScope, SiteState},
     store::CollectionKind,
     theme,
@@ -17,13 +17,117 @@ use std::{
     time::Duration,
 };
 
-const MAX_COLD_STYLE_TILES_PER_FRAME: usize = 10;
+const STYLE_FRAME_BUDGET: Duration = Duration::from_micros(3000);
+const MAX_COLD_KUBAI_LINE_PER_FRAME: usize = 4;
+const MAX_COLD_KUBAI_LAYERED_PER_FRAME: usize = 10;
+const MAX_WARM_STYLE_SWAPS_PER_FRAME: usize = 16;
 
-pub fn grid(state: SiteState) -> AnyElement {
+struct StyleFramePacer {
+    owner: Owner,
+    tick: Signal<u64>,
+    yield_first_frame: Cell<bool>,
+    frame_start: Cell<Option<nsh_core::time::Instant>>,
+    cold_count: Cell<usize>,
+    warm_count: Cell<usize>,
+    raf_armed: Cell<bool>,
+}
+
+impl StyleFramePacer {
+    fn new(owner: Owner) -> Rc<Self> {
+        Rc::new(Self {
+            owner,
+            tick: signal(0_u64),
+            yield_first_frame: Cell::new(false),
+            frame_start: Cell::new(None),
+            cold_count: Cell::new(0),
+            warm_count: Cell::new(0),
+            raf_armed: Cell::new(false),
+        })
+    }
+
+    fn on_style_change(&self) {
+        self.yield_first_frame.set(true);
+        self.frame_start.set(None);
+        self.cold_count.set(0);
+        self.warm_count.set(0);
+    }
+
+    fn defer_to_next_frame(self: &Rc<Self>) {
+        let _ = self.tick.get();
+        if !self.raf_armed.replace(true) {
+            let pacer = Rc::clone(self);
+            self.owner.run(|| {
+                request_animation_frame(move |_| {
+                    pacer.raf_armed.set(false);
+                    pacer.yield_first_frame.set(false);
+                    pacer.frame_start.set(None);
+                    pacer.cold_count.set(0);
+                    pacer.warm_count.set(0);
+                    if let Some(cur) = untracked(|| pacer.tick.try_get()) {
+                        let _ = pacer.tick.try_set(cur.wrapping_add(1));
+                    }
+                });
+            });
+        }
+    }
+
+    fn dom_cost(&self) -> usize {
+        self.cold_count.get() * 3 + self.warm_count.get()
+    }
+
+    fn budget_exceeded(&self) -> bool {
+        self.frame_start.get().is_some_and(|t| {
+            nsh_core::time::now().saturating_duration_since(t) >= STYLE_FRAME_BUDGET
+        })
+    }
+
+    fn claim_warm_swap(self: &Rc<Self>) -> bool {
+        if self.yield_first_frame.get() {
+            self.defer_to_next_frame();
+            return false;
+        }
+        let cost = self.dom_cost();
+        if cost >= MAX_WARM_STYLE_SWAPS_PER_FRAME || (cost > 0 && self.budget_exceeded()) {
+            self.defer_to_next_frame();
+            return false;
+        }
+        if self.frame_start.get().is_none() {
+            self.frame_start.set(Some(nsh_core::time::now()));
+        }
+        self.warm_count.set(self.warm_count.get() + 1);
+        true
+    }
+
+    fn claim_cold_slot(self: &Rc<Self>, is_kubai_line: bool) -> bool {
+        if self.yield_first_frame.get() {
+            self.defer_to_next_frame();
+            return false;
+        }
+        let cold = self.cold_count.get();
+        let max_cold = if is_kubai_line {
+            MAX_COLD_KUBAI_LINE_PER_FRAME
+        } else {
+            MAX_COLD_KUBAI_LAYERED_PER_FRAME
+        };
+        if cold >= max_cold
+            || (cold > 0
+                && (self.dom_cost() >= MAX_WARM_STYLE_SWAPS_PER_FRAME || self.budget_exceeded()))
+        {
+            self.defer_to_next_frame();
+            return false;
+        }
+        if self.frame_start.get().is_none() {
+            self.frame_start.set(Some(nsh_core::time::now()));
+        }
+        self.cold_count.set(cold + 1);
+        true
+    }
+}
+
+pub fn grid(state: SiteState, thumbnails: Rc<RefCell<Thumbnails>>) -> AnyElement {
     let grid_owner = Owner::current();
     let catalog = element_ref();
     let empty_seen = stored(false);
-    let thumbnails = Rc::new(RefCell::new(Thumbnails::default()));
     let fast_scrolling = signal(false);
     let last_scroll_y = stored(0.0_f32);
     let scroll_settle_seq = stored(0_u64);
@@ -49,17 +153,19 @@ pub fn grid(state: SiteState) -> AnyElement {
         next
     });
 
-    let bake_tick = signal(0_u64);
-    let bake_budget = Rc::new(Cell::new(0_usize));
-    let bake_raf_armed = Rc::new(Cell::new(false));
-    let budget_for_epoch = Rc::clone(&bake_budget);
+    let style_pacer = StyleFramePacer::new(grid_owner);
+    let style_epoch_seen = Cell::new(false);
+    let pacer_for_epoch = Rc::clone(&style_pacer);
     let style_epoch = computed(move || {
         let env = (
             dark(),
+            state.variant.get(),
             state.line_variant.get(),
             state.grid_line_shape.get(),
         );
-        budget_for_epoch.set(0);
+        if style_epoch_seen.replace(true) {
+            pacer_for_epoch.on_style_change();
+        }
         env
     });
 
@@ -72,7 +178,9 @@ pub fn grid(state: SiteState) -> AnyElement {
         );
         state.query.with(|_| {});
         last_scroll_y.replace(0.0);
-        fast_scrolling.set(false);
+        if fast_scrolling.get_untracked() {
+            fast_scrolling.set(false);
+        }
         catalog.scroll_to(point(px(0.0), px(0.0)), false);
     });
     effect(move || {
@@ -116,8 +224,7 @@ pub fn grid(state: SiteState) -> AnyElement {
                         untracked(|| state.filtered.with(|items| items.get(idx).copied()))
                     });
                     let thumbnails = Rc::clone(&thumbnails);
-                    let bake_budget = Rc::clone(&bake_budget);
-                    let bake_raf_armed = Rc::clone(&bake_raf_armed);
+                    let style_pacer = Rc::clone(&style_pacer);
                     let last_ready = Rc::new(RefCell::new(None::<(Item, Thumbnail)>));
                     let source = computed(move || {
                         if !row_owner.is_live() {
@@ -131,62 +238,55 @@ pub fn grid(state: SiteState) -> AnyElement {
                             return Thumbnail::pending();
                         }
                         let ink_rgb = ink.get();
-                        let (dark_mode, cur_line_variant, cur_line_shape) = style_epoch.get();
-                        let is_kubai_line = current.library.kind() == CollectionKind::KubaiLine;
+                        let (dark_mode, cur_kubai_variant, cur_line_variant, cur_line_shape) =
+                            style_epoch.get();
+                        let kind = current.library.kind();
+                        let is_kubai_line = kind == CollectionKind::KubaiLine;
+                        let is_kubai_layered = kind == CollectionKind::KubaiLayered;
+                        let kubai_variant = if is_kubai_layered {
+                            cur_kubai_variant
+                        } else {
+                            KubaiVariant::Color
+                        };
                         let (line_variant, line_shape) = if is_kubai_line {
                             (cur_line_variant, cur_line_shape)
                         } else {
                             (KubaiLineVariant::Outline, LineShape::ROUND)
                         };
+                        let prev_same = last_ready
+                            .borrow()
+                            .as_ref()
+                            .filter(|(prev_it, _)| *prev_it == current)
+                            .map(|(_, prev_th)| prev_th.clone());
                         // Cache hits skip fast-scroll deferral and avoid subscribing to `chunk_rev`.
                         if let Some(cached) = thumbnails.borrow_mut().get_cached(
                             current,
                             ink_rgb,
                             dark_mode,
+                            kubai_variant,
                             line_variant,
                             line_shape,
                         ) {
+                            if (is_kubai_line || is_kubai_layered)
+                                && let Some(prev_thumb) = prev_same
+                                && prev_thumb.source != cached.source
+                                && !style_pacer.claim_warm_swap()
+                            {
+                                return prev_thumb;
+                            }
                             *last_ready.borrow_mut() = Some((current, cached.clone()));
                             return cached;
                         }
                         if fast_scrolling.get() {
-                            return last_ready
-                                .borrow()
-                                .as_ref()
-                                .filter(|(prev_it, _)| *prev_it == current)
-                                .map(|(_, prev_th)| prev_th.clone())
-                                .unwrap_or_else(Thumbnail::pending);
+                            return prev_same.unwrap_or_else(Thumbnail::pending);
                         }
-                        // Budget cold in-place style transitions across VSync frames (~10 tiles/frame)
-                        // while keeping each tile's previous SVG crisp on screen.
-                        if is_kubai_line {
-                            let prev_same = last_ready
-                                .borrow()
-                                .as_ref()
-                                .filter(|(prev_it, _)| *prev_it == current)
-                                .map(|(_, prev_th)| prev_th.clone());
-                            if let Some(prev_thumb) = prev_same {
-                                let used = bake_budget.get();
-                                if used >= MAX_COLD_STYLE_TILES_PER_FRAME {
-                                    let _ = bake_tick.get();
-                                    if !bake_raf_armed.replace(true) {
-                                        let budget_cb = Rc::clone(&bake_budget);
-                                        let armed_cb = Rc::clone(&bake_raf_armed);
-                                        grid_owner.run(|| {
-                                            request_animation_frame(move |_| {
-                                                armed_cb.set(false);
-                                                budget_cb.set(0);
-                                                if let Some(cur) = untracked(|| bake_tick.try_get())
-                                                {
-                                                    let _ = bake_tick.try_set(cur.wrapping_add(1));
-                                                }
-                                            });
-                                        });
-                                    }
-                                    return prev_thumb;
-                                }
-                                bake_budget.set(used + 1);
-                            }
+                        // Pace cold in-place style transitions by wall-clock budget (4.5ms) and
+                        // tile cap while yielding Frame 0 so tab indicator transitions stay at 60fps.
+                        if (is_kubai_line || is_kubai_layered)
+                            && let Some(prev_thumb) = prev_same
+                            && !style_pacer.claim_cold_slot(is_kubai_line)
+                        {
+                            return prev_thumb;
                         }
                         let _chk = state.store.chunk_rev.get();
                         let rendered = thumbnails.borrow_mut().render_or_fetch(
@@ -194,6 +294,7 @@ pub fn grid(state: SiteState) -> AnyElement {
                             current,
                             ink_rgb,
                             dark_mode,
+                            kubai_variant,
                             line_variant,
                             line_shape,
                         );
@@ -526,23 +627,38 @@ fn tile(
         });
     }
 
-    let player_env = move || {
-        let is_kubai_line =
-            live_item().is_some_and(|it| it.library.kind() == CollectionKind::KubaiLine);
-        let line_env =
-            is_kubai_line.then(|| (state.line_variant.get(), state.grid_line_shape.get()));
-        (dark(), line_env)
-    };
-    let last_env = Rc::new(RefCell::new(untracked(&player_env)));
+    let last_env = Rc::new(RefCell::new(
+        None::<(
+            bool,
+            Option<KubaiVariant>,
+            Option<(KubaiLineVariant, LineShape)>,
+        )>,
+    ));
     effect(move || {
         if !tile_owner.is_live() {
             return;
         }
-        let cur_env = player_env();
-        if !tile_owner.is_live() || *last_env.borrow() == cur_env {
+        let Some(active_item) = mounted.try_get().flatten() else {
+            *last_env.borrow_mut() = None;
+            return;
+        };
+        let kind = active_item.library.kind();
+        let kubai_env = (kind == CollectionKind::KubaiLayered).then(|| state.variant.get());
+        let line_env = (kind == CollectionKind::KubaiLine)
+            .then(|| (state.line_variant.get(), state.grid_line_shape.get()));
+        let cur_env = (dark(), kubai_env, line_env);
+        if !tile_owner.is_live() {
             return;
         }
-        *last_env.borrow_mut() = cur_env;
+        let changed = {
+            let mut prev = last_env.borrow_mut();
+            let diff = prev.as_ref().is_some_and(|p| *p != cur_env);
+            *prev = Some(cur_env);
+            diff
+        };
+        if !changed {
+            return;
+        }
         // Theme or Kubai Line style flips rebuild `catalog_image`'s dynamic player; clear `mounted`
         // when the pointer already left so an interrupted settle never leaves an inactive player mounted.
         if untracked(|| pointer_inside.try_get()) != Some(true)
@@ -563,6 +679,7 @@ fn tile(
     {
         let cancel_hover_timer = cancel_hover_timer.clone();
         let trigger_hover = trigger_hover.clone();
+        let hover_timer_check = Rc::clone(&hover_timer);
         effect(move || {
             if !tile_owner.is_live() {
                 return;
@@ -572,15 +689,21 @@ fn tile(
                 return;
             }
             last_item.set(current);
-            cancel_hover_timer();
-            batch(|| {
-                if untracked(|| player_visible.try_get()) == Some(true) {
-                    let _ = player_visible.try_set(false);
-                }
-                if untracked(|| mounted.try_get()).flatten().is_some() {
-                    let _ = mounted.try_set(None);
-                }
-            });
+            if hover_timer_check.borrow().is_some() {
+                cancel_hover_timer();
+            }
+            let vis = untracked(|| player_visible.try_get()) == Some(true);
+            let mnt = untracked(|| mounted.try_get()).flatten().is_some();
+            if vis || mnt {
+                batch(|| {
+                    if vis {
+                        let _ = player_visible.try_set(false);
+                    }
+                    if mnt {
+                        let _ = mounted.try_set(None);
+                    }
+                });
+            }
             if untracked(|| pointer_inside.try_get()) == Some(true) {
                 if let Some(it) = current.filter(|c| c.supports_motion()) {
                     trigger_hover(it);
@@ -606,13 +729,13 @@ fn tile(
     });
 
     let animation_item = computed(move || {
+        if !tile_owner.is_live() {
+            return None;
+        }
+        let mounted_it = mounted.try_get().flatten()?;
         let current = live_item().filter(|c| c.supports_motion())?;
         let modal_inspect = state.inspect.get() && !crate::state::docked_inspector();
-        if !tile_owner.is_live()
-            || reduce_motion()
-            || modal_inspect
-            || mounted.try_get().flatten() != Some(current)
-        {
+        if !tile_owner.is_live() || reduce_motion() || modal_inspect || mounted_it != current {
             return None;
         }
         Some(current)

@@ -1447,13 +1447,28 @@ pub fn catalog_image(
     let thumb_raster =
         move || cell_owner.is_live() && source.try_get().is_some_and(|t| t.supersample);
     let thumb_hidden = move || !cell_owner.is_live() || player_visible.try_get() == Some(true);
+    let is_layered_thumb = move || {
+        cell_owner.is_live()
+            && item
+                .try_get()
+                .flatten()
+                .is_some_and(|it| it.library.kind() == crate::store::CollectionKind::KubaiLayered)
+    };
+    let layered_catalog_box = nsh_icons_kubai::layered_bleed_bounds(CATALOG_ICON_SIZE).0;
     let thumbnail = nsh_icons_core::reactive_keyed_svg_view::<Option<Item>>(
         thumb_key,
         thumb_src,
         thumb_raster,
         thumb_hidden,
     )
-    .size(px(CATALOG_ICON_SIZE));
+    .style_with(move |s| {
+        let sz = if is_layered_thumb() {
+            layered_catalog_box
+        } else {
+            CATALOG_ICON_SIZE
+        };
+        s.w(px(sz)).h(px(sz))
+    });
     let placeholder = view()
         .size(px(28.0))
         .rounded(px(RADIUS_SM))
@@ -1508,18 +1523,24 @@ pub fn catalog_image(
             if !cell_owner.is_live() || hover_ready.try_get() != Some(true) {
                 return view().into_element();
             }
-            let (line_variant, line_shape) =
-                if item.library.kind() == crate::store::CollectionKind::KubaiLine {
-                    (state.line_variant.get(), state.grid_line_shape.get())
-                } else {
-                    (
-                        crate::model::KubaiLineVariant::Outline,
-                        nsh_icons_kubai::line::LineShape::ROUND,
-                    )
-                };
-            let style = crate::model::PreviewStyle::grid_with_line(
+            let kind = item.library.kind();
+            let kubai_variant = if kind == crate::store::CollectionKind::KubaiLayered {
+                state.variant.get()
+            } else {
+                crate::model::KubaiVariant::Color
+            };
+            let (line_variant, line_shape) = if kind == crate::store::CollectionKind::KubaiLine {
+                (state.line_variant.get(), state.grid_line_shape.get())
+            } else {
+                (
+                    crate::model::KubaiLineVariant::Outline,
+                    nsh_icons_kubai::line::LineShape::ROUND,
+                )
+            };
+            let style = crate::model::PreviewStyle::grid_with_styles(
                 theme::ink_rgb(),
                 dark(),
+                kubai_variant,
                 line_variant,
                 line_shape,
             );
@@ -1528,12 +1549,18 @@ pub fn catalog_image(
             else {
                 return view().into_element();
             };
+            let (anim_size, anim_offset) = if kind == crate::store::CollectionKind::KubaiLayered {
+                let box_sz = nsh_icons_kubai::layered_bleed_bounds(CATALOG_ICON_SIZE).0;
+                (box_sz, (48.0 - box_sz) * 0.5)
+            } else {
+                (CATALOG_ICON_SIZE, CATALOG_ANIM_OFFSET)
+            };
             player
                 .test_id("catalog-animation")
-                .size(px(CATALOG_ICON_SIZE))
+                .size(px(anim_size))
                 .absolute()
-                .top(px(CATALOG_ANIM_OFFSET))
-                .left(px(CATALOG_ANIM_OFFSET))
+                .top(px(anim_offset))
+                .left(px(anim_offset))
                 .style_with(move |s| {
                     let show = cell_owner.is_live() && player_visible.try_get() == Some(true);
                     s.opacity(if show { 1.0 } else { 0.0 })

@@ -8,6 +8,8 @@ mod components;
 mod detail;
 mod grid;
 mod license;
+mod semantic;
+mod semantic_demo;
 mod sidebar;
 mod thumbnails;
 
@@ -21,6 +23,7 @@ use chrome_icons::Lucide;
 use nsh_base::SliderValue;
 use nsh_core::prelude::*;
 use nsh_icons_kubai::line::{LinePreset, LineShape};
+use std::{cell::RefCell, rc::Rc};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum MastheadMode {
@@ -44,6 +47,8 @@ pub fn content_horizontal_pad(state: SiteState) -> f32 {
 pub fn workbench(state: SiteState) -> AnyElement {
     let navigation_open = signal(false);
     let global_search = element_ref();
+    let thumbnails = Rc::new(RefCell::new(thumbnails::Thumbnails::default()));
+    let semantic_cache = Rc::new(RefCell::new(semantic::SemanticGlyphCache::default()));
     effect(move || {
         if wide() && navigation_open.get_untracked() {
             navigation_open.set(false);
@@ -57,9 +62,7 @@ pub fn workbench(state: SiteState) -> AnyElement {
         },
         move |_| {
             let modal_inspector = state.inspect.get_untracked() && !docked_inspector();
-            if modal_inspector
-                || state.license_sheet.get_untracked() != LicenseSheetMode::Closed
-            {
+            if modal_inspector || state.license_sheet.get_untracked() != LicenseSheetMode::Closed {
                 return;
             }
             if navigation_open.get_untracked() {
@@ -69,8 +72,7 @@ pub fn workbench(state: SiteState) -> AnyElement {
         },
     );
     effect(move || {
-        let active =
-            state.inspect.get() && state.license_sheet.get() == LicenseSheetMode::Closed;
+        let active = state.inspect.get() && state.license_sheet.get() == LicenseSheetMode::Closed;
         if !active {
             return;
         }
@@ -150,8 +152,24 @@ pub fn workbench(state: SiteState) -> AnyElement {
                                 .flex_1()
                                 .min_h(px(0.0))
                                 .flex_col()
-                                .child(masthead(state))
-                                .child(grid::grid(state)),
+                                .child(dynamic({
+                                    let thumbnails = Rc::clone(&thumbnails);
+                                    let semantic_cache = Rc::clone(&semantic_cache);
+                                    move || {
+                                        if state.semantic_open.get() {
+                                            semantic::panel(state, Rc::clone(&semantic_cache))
+                                        } else {
+                                            view()
+                                                .w_full()
+                                                .flex_1()
+                                                .min_h(px(0.0))
+                                                .flex_col()
+                                                .child(masthead(state))
+                                                .child(grid::grid(state, Rc::clone(&thumbnails)))
+                                                .into_element()
+                                        }
+                                    }
+                                })),
                         ),
                 ),
         )
@@ -170,30 +188,38 @@ pub fn workbench(state: SiteState) -> AnyElement {
                     .child(detail::detail(state))
             },
         ))
-        .child(
-            components::set_sheet()
-                .open(move || navigation_open.get() && !wide())
-                .on_open_change(move |event: &nsh_base::SheetEvent| {
-                    if let nsh_base::SheetEvent::OpenChange(false, _) = event {
-                        navigation_open.set(false);
-                    }
-                })
-                .child(dynamic(move || sidebar::panel(state, navigation_open, true))),
-        )
-        .child(
-            components::inspector()
-                .open(move || {
-                    state.inspect.get()
-                        && !docked_inspector()
-                        && state.license_sheet.get() == LicenseSheetMode::Closed
-                })
-                .on_open_change(move |event: &nsh_base::SheetEvent| {
-                    if let nsh_base::SheetEvent::OpenChange(false, _) = event {
-                        state.browse();
-                    }
-                })
-                .child(dynamic(move || detail::detail(state))),
-        )
+        .child(when(
+            move || !wide(),
+            move || {
+                components::set_sheet()
+                    .open(move || navigation_open.get() && !wide())
+                    .on_open_change(move |event: &nsh_base::SheetEvent| {
+                        if let nsh_base::SheetEvent::OpenChange(false, _) = event {
+                            navigation_open.set(false);
+                        }
+                    })
+                    .child(dynamic(move || {
+                        sidebar::panel(state, navigation_open, true)
+                    }))
+            },
+        ))
+        .child(when(
+            move || !docked_inspector(),
+            move || {
+                components::inspector()
+                    .open(move || {
+                        state.inspect.get()
+                            && !docked_inspector()
+                            && state.license_sheet.get() == LicenseSheetMode::Closed
+                    })
+                    .on_open_change(move |event: &nsh_base::SheetEvent| {
+                        if let nsh_base::SheetEvent::OpenChange(false, _) = event {
+                            state.browse();
+                        }
+                    })
+                    .child(dynamic(move || detail::detail(state)))
+            },
+        ))
         .child(
             components::inspector()
                 .open(move || state.license_sheet.get() != LicenseSheetMode::Closed)
@@ -211,10 +237,7 @@ pub fn workbench(state: SiteState) -> AnyElement {
 fn masthead_metadata(state: SiteState, mode: MastheadMode) -> AnyElement {
     dynamic(move || {
         let _lang = i18n::active_locale();
-        let library = state
-            .loading
-            .get()
-            .unwrap_or_else(|| state.library.get());
+        let library = state.loading.get().unwrap_or_else(|| state.library.get());
         let tier_label = library.license_tier().localized_label();
         let license_hint = i18n::tr_args("masthead.license_hint", &[("tier", &tier_label)]);
         let gap = if mode == MastheadMode::Standard {
@@ -297,10 +320,7 @@ fn masthead_title_row(state: SiteState, mode: MastheadMode) -> AnyElement {
         .justify_between()
         .gap(px(16.0))
         .child(dynamic(move || {
-            let library = state
-                .loading
-                .get()
-                .unwrap_or_else(|| state.library.get());
+            let library = state.loading.get().unwrap_or_else(|| state.library.get());
             let version = library.version();
             let mut identity = view()
                 .flex_1()
@@ -336,7 +356,10 @@ fn masthead_title_row(state: SiteState, mode: MastheadMode) -> AnyElement {
             }
             identity.into_element()
         }))
-        .child(components::install_pill(state, mode == MastheadMode::Narrow))
+        .child(components::install_pill(
+            state,
+            mode == MastheadMode::Narrow,
+        ))
         .into_element()
 }
 
@@ -364,69 +387,116 @@ fn masthead(state: SiteState) -> AnyElement {
         })
         .child(dynamic(move || {
             let current_mode = mode.get();
-            let show_line_bar = state
-                .loading
-                .get()
-                .unwrap_or_else(|| state.library.get())
-                .kind()
-                == CollectionKind::KubaiLine
-                && !state.inspect.get();
             match current_mode {
-                MastheadMode::Standard | MastheadMode::Compact => {
-                    let mut col = view()
-                        .w_full()
-                        .flex_col()
-                        .pt(px(12.0))
-                        .pb(px(16.0))
-                        .gap(px(6.0))
-                        .child(masthead_title_row(state, current_mode))
-                        .child(
-                            view()
-                                .w_full()
-                                .h(px(30.0))
-                                .flex_row()
-                                .items_center()
-                                .justify_between()
-                                .gap(px(12.0))
-                                .child(
-                                    view()
-                                        .flex_1()
-                                        .min_w(px(0.0))
-                                        .child(masthead_metadata(state, current_mode)),
-                                )
-                                .child(chrome::set_controls(state)),
-                        );
-                    if show_line_bar {
-                        col = col.child(kubai_line_masthead_bar(state, false));
-                    }
-                    col.into_element()
-                }
-                MastheadMode::Narrow => {
-                    let mut col = view()
-                        .w_full()
-                        .flex_col()
-                        .pt(px(10.0))
-                        .pb(px(14.0))
-                        .gap(px(6.0))
-                        .child(masthead_title_row(state, MastheadMode::Narrow))
-                        .child(masthead_metadata(state, MastheadMode::Narrow))
-                        .child(
-                            view()
-                                .w_full()
-                                .pt(px(2.0))
-                                .child(chrome::set_controls_split(state)),
-                        );
-                    if show_line_bar {
-                        col = col.child(kubai_line_masthead_bar(state, true));
-                    }
-                    col.into_element()
-                }
+                MastheadMode::Standard | MastheadMode::Compact => view()
+                    .w_full()
+                    .flex_col()
+                    .pt(px(12.0))
+                    .pb(px(16.0))
+                    .gap(px(6.0))
+                    .child(masthead_title_row(state, current_mode))
+                    .child(
+                        view()
+                            .w_full()
+                            .h(px(30.0))
+                            .flex_row()
+                            .items_center()
+                            .justify_between()
+                            .gap(px(12.0))
+                            .child(
+                                view()
+                                    .flex_1()
+                                    .min_w(px(0.0))
+                                    .child(masthead_metadata(state, current_mode)),
+                            )
+                            .child(chrome::set_controls(state)),
+                    )
+                    .child(masthead_kubai_controls(state, false))
+                    .into_element(),
+                MastheadMode::Narrow => view()
+                    .w_full()
+                    .flex_col()
+                    .pt(px(10.0))
+                    .pb(px(14.0))
+                    .gap(px(6.0))
+                    .child(masthead_title_row(state, MastheadMode::Narrow))
+                    .child(masthead_metadata(state, MastheadMode::Narrow))
+                    .child(
+                        view()
+                            .w_full()
+                            .pt(px(2.0))
+                            .child(chrome::set_controls_split(state)),
+                    )
+                    .child(masthead_kubai_controls(state, true))
+                    .into_element(),
             }
         }))
         .into_element()
 }
 
+fn masthead_kubai_controls(state: SiteState, stacked: bool) -> AnyElement {
+    let active_bar = computed(move || {
+        if state.inspect.get() {
+            return None;
+        }
+        match state
+            .loading
+            .get()
+            .unwrap_or_else(|| state.library.get())
+            .kind()
+        {
+            CollectionKind::KubaiLayered => Some(CollectionKind::KubaiLayered),
+            CollectionKind::KubaiLine => Some(CollectionKind::KubaiLine),
+            CollectionKind::KubaiDuotone | CollectionKind::Publisher => None,
+        }
+    });
+    dynamic(move || match active_bar.get() {
+        Some(CollectionKind::KubaiLayered) => kubai_layered_masthead_bar(state),
+        Some(CollectionKind::KubaiLine) => kubai_line_masthead_bar(state, stacked),
+        _ => view().into_element(),
+    })
+    .into_element()
+}
+
+fn kubai_layered_masthead_bar(state: SiteState) -> AnyElement {
+    let mut variant_tabs = components::compact_segmented_tabs();
+    for (variant, tid) in [
+        (crate::model::KubaiVariant::Color, "masthead-kubai-color"),
+        (crate::model::KubaiVariant::Soft, "masthead-kubai-soft"),
+    ] {
+        variant_tabs = variant_tabs.child(
+            components::compact_option_tab_reactive(move || variant.localized_label())
+                .test_id(tid)
+                .selected(move || state.variant.get() == variant)
+                .on_press(move |_: &()| state.set_variant(variant)),
+        );
+    }
+
+    view()
+        .test_id("masthead-kubai-style-bar")
+        .w_full()
+        .pt(px(4.0))
+        .flex_row()
+        .flex_wrap()
+        .items_center()
+        .gap(px(10.0))
+        .child(components::field_label_reactive(|| {
+            i18n::tr("inspector.palette_style")
+        }))
+        .child(variant_tabs)
+        .into_element()
+}
+
 fn kubai_line_masthead_bar(state: SiteState, stacked: bool) -> AnyElement {
+    let mut variant_tabs = components::compact_segmented_tabs();
+    for variant in crate::model::KubaiLineVariant::ALL {
+        variant_tabs = variant_tabs.child(
+            components::compact_option_tab_reactive(move || variant.localized_label())
+                .selected(move || state.line_variant.get() == variant)
+                .on_press(move |_: &()| state.set_line_variant(variant)),
+        );
+    }
+
     let mut preset_tabs = components::compact_segmented_tabs();
     for (preset, tid) in [
         (LinePreset::Round, "masthead-line-preset-round"),
@@ -450,10 +520,11 @@ fn kubai_line_masthead_bar(state: SiteState, stacked: bool) -> AnyElement {
         .step(1.0)
         .value(move || {
             let s = state.line_shape.get();
-            let v = s
-                .slider_point()
-                .map(f64::from)
-                .unwrap_or_else(|| f64::from((1.0 - s.corner) * 100.0).round().clamp(0.0, 100.0));
+            let v = s.slider_point().map(f64::from).unwrap_or_else(|| {
+                f64::from((1.0 - s.corner) * 100.0)
+                    .round()
+                    .clamp(0.0, 100.0)
+            });
             Some(SliderValue::Single(v))
         })
         .accessibility_label(move || SharedString::from(i18n::tr("inspector.shape_slider_a11y")))
@@ -479,6 +550,11 @@ fn kubai_line_masthead_bar(state: SiteState, stacked: bool) -> AnyElement {
         .flex_wrap()
         .items_center()
         .gap(px(10.0))
+        .child(components::field_label_reactive(|| {
+            i18n::tr("inspector.line_style")
+        }))
+        .child(variant_tabs)
+        .child(view().w(px(1.0)).h(px(16.0)).bg(theme::line()))
         .child(components::field_label_reactive(|| {
             i18n::tr("inspector.style_engine")
         }))

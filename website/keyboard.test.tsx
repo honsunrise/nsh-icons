@@ -1,8 +1,9 @@
-import { open, test } from "nsh/test";
+import { expect, open, test } from "nsh/test";
 
 test("Sidebar arrows move focus and Enter switches the icon set", async () => {
   const app = await open(".", { platform: "macos", width: 1440, height: 900 });
   await app.waitFor("label:Kubai icon, folder");
+  await app.keyboard.press("tab"); // Semantic Icons sidebar entry
   await app.keyboard.press("tab"); // Motion filter tabs (All / Animated / Static)
   await app.keyboard.press("tab"); // License tier filter
   await app.keyboard.press("tab"); // First navigation row (Kubai in Recommended)
@@ -22,13 +23,22 @@ test("Single global search finds icons across sets and lets users switch sets", 
   await app.type("id:search-input", "folder");
   // Desktop uses the left sidebar for matching sets rather than a duplicate top bar
   await app.waitFor("id:search-sets-bar", { state: "gone" });
+  await app.waitFor("text:Recommended");
+  await app.waitFor("text:More sets");
   await app.waitFor("id:set-row-vscode-icons");
   // Switching to a matching set from sidebar search results preserves the active search query
   await app.press("id:set-row-vscode-icons");
   await app.waitFor("label:VSCode Icons icon, default-folder");
   await app.waitFor("id:search-sets-bar", { state: "gone" });
+  // Query matching only non-recommended sets omits Recommended and shows Matching sets
+  await app.press("id:search-clear");
+  await app.type("id:search-input", "vscode-icons");
+  await app.waitFor("text:Matching sets");
+  await app.waitFor("text:Recommended", { state: "gone" });
+  await app.waitFor("id:set-row-vscode-icons");
   // Clear search restores full set navigation
   await app.press("id:search-clear");
+  await app.waitFor("text:267 sets shown");
   await app.waitFor("text:Recommended");
 });
 
@@ -310,4 +320,143 @@ test("Language selector switches UI copy reactively across locales and preserves
   await app.waitFor("text:Recommended");
   await app.waitFor("text:Built with");
   await app.waitFor("text:Blue  #2563eb");
+});
+
+test("Standard Icons playground switches curated sets live, tunes Kubai Line style engine, and updates TSX/Rust usage", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Kubai icon, folder");
+  await app.press("id:semantic-toggle");
+  await app.waitFor("id:semantic-view");
+  await app.waitFor("id:semantic-live-demo");
+  await app.waitFor("id:semantic-comparison");
+  await app.waitFor("id:semantic-explorer");
+  await app.waitFor("text:243 icons");
+
+  // Default set is Kubai Line: style engine panel is visible and interactive
+  await app.waitFor("id:semantic-kubai-line-style-panel");
+  await app.waitFor("id:demo-studio-window");
+  await app.waitFor("id:demo-pane-studio");
+  await app.press("id:demo-studio-rocket");
+  await app.waitFor("text:v2.4.2");
+  await app.waitFor("text:SemanticIcon::Rocket  ·  \"rocket\"");
+  await app.press("id:demo-studio-bug");
+  await app.waitFor("text:2 open issues");
+  await app.press("id:demo-toggle-privacy");
+  await app.waitFor("text:v•.•.•");
+  await app.press("id:demo-toggle-privacy");
+  await app.waitFor("text:v2.4.2");
+  await app.press("id:demo-media-play");
+  await app.waitFor("text:Playing · Synth Pulse");
+  await app.press("id:demo-tab-files");
+  await app.waitFor("id:demo-pane-files");
+  await app.press("id:demo-tab-inbox");
+  await app.waitFor("id:demo-pane-inbox");
+  await app.press("id:demo-tab-store");
+  await app.waitFor("id:demo-pane-store");
+  await app.press("id:demo-store-add");
+  await app.waitFor("text:3 items · $107");
+  await app.press("id:demo-tab-studio");
+  await app.waitFor("id:demo-pane-studio");
+
+  await app.press("id:line-preset-sharp");
+  await app.press("id:line-preset-round");
+
+  // Switch across Kubai, Kubai Duotone, Lucide, Tabler and verify style controls & code snippets
+  await app.press("id:semantic-set-kubai");
+  await app.waitFor("id:semantic-kubai-variant-panel");
+  await app.waitFor("text:/setIconSet\\(\"kubai\"\\)/");
+  await app.press("id:semantic-set-kubai-duotone");
+  await app.waitFor("text:/setIconSet\\(\"kubai-duotone\"\\)/");
+  await app.press("id:semantic-set-lucide");
+  await app.waitFor("text:/setIconSet\\(\"lucide\"\\)/");
+  await app.press("id:semantic-tab-rust");
+  await app.waitFor("text:/IconSet::Lucide/");
+  await app.press("id:semantic-set-tabler");
+  await app.waitFor("text:/IconSet::Tabler/");
+  await app.press("id:semantic-set-energy-icons");
+  await app.waitFor("text:/IconSet::EnergyIcons/");
+  await app.press("id:semantic-set-boxicons");
+  await app.waitFor("text:/IconSet::Boxicons/");
+  await app.press("id:semantic-set-withicons-clay");
+  await app.waitFor("text:/IconSet::WithiconsClay/");
+  await app.press("id:semantic-set-withicons-glass");
+  await app.waitFor("text:/IconSet::WithiconsGlass/");
+
+  // Filter explorer by category and select an icon to update the 12-set comparison badge
+  await app.press("id:semantic-cat-navigation");
+  await app.press("id:semantic-icon-home");
+  await app.waitFor("text:SemanticIcon::Home  ·  \"home\"");
+
+  // Switch to Animated Standard Icons mode (5 curated animated sets · 149 icons)
+  await app.press("id:semantic-mode-animated");
+  await app.waitFor("text:AnimatedSemanticIcon::Home  ·  \"home\"");
+  await app.waitFor("id:semantic-kubai-line-style-panel");
+  await app.press("id:semantic-anim-set-kubai");
+  await app.waitFor("text:/AnimatedIconSet::Kubai/");
+  await app.press("id:semantic-anim-set-kubai-duotone");
+  await app.waitFor("text:/AnimatedIconSet::KubaiDuotone/");
+  await app.press("id:semantic-anim-set-animateicons");
+  await app.waitFor("text:/AnimatedIconSet::AnimateIcons/");
+  await app.press("id:semantic-tab-tsx");
+  await app.waitFor("text:/setAnimatedIconSet\\(\"animateicons\"\\)/");
+  await app.press("id:semantic-anim-set-heroicons-animated");
+  await app.waitFor("text:/setAnimatedIconSet\\(\"heroicons-animated\"\\)/");
+  await app.press("id:semantic-play-all");
+  await app.press("id:semantic-play-all");
+  await app.press("id:semantic-mode-static");
+
+  // Clicking any icon set row in the left sidebar exits Standard Icons cleanly
+  await app.press("id:set-row-lucide");
+  await app.waitFor("id:semantic-view", { state: "gone" });
+  await app.waitFor("label:Lucide icon, folder");
+  // Re-open Standard Icons and return via the Back button
+  await app.press("id:semantic-toggle");
+  await app.waitFor("id:semantic-view");
+  await app.press("id:semantic-back");
+  await app.waitFor("id:semantic-view", { state: "gone" });
+  await app.waitFor("label:Lucide icon, folder");
+});
+
+test("System appearance follows OS color scheme on startup and live changes", async () => {
+  const app = await open(".", {
+    platform: "macos",
+    width: 1440,
+    height: 900,
+    colorScheme: "dark",
+  });
+  await app.waitFor("id:workbench");
+  const darkBg = (await app.viewStyle("id:workbench")).backgroundColor;
+  expect(darkBg).toEqual("#101011ff");
+
+  // Switching to explicit Light overrides dark OS
+  await app.press("id:theme-light");
+  await app.waitUntil(
+    async () => (await app.viewStyle("id:workbench")).backgroundColor === "#ffffffff",
+  );
+  const lightBg = (await app.viewStyle("id:workbench")).backgroundColor;
+
+  // Returning to System restores OS dark mode
+  await app.press("id:theme-system");
+  await app.waitUntil(
+    async () => (await app.viewStyle("id:workbench")).backgroundColor === darkBg,
+  );
+
+  // Live OS color scheme change updates the page while on System
+  await app.setColorScheme("light");
+  await app.waitUntil(
+    async () => (await app.viewStyle("id:workbench")).backgroundColor === lightBg,
+  );
+  await app.setColorScheme("dark");
+  await app.waitUntil(
+    async () => (await app.viewStyle("id:workbench")).backgroundColor === darkBg,
+  );
+
+  // Explicit Dark ignores OS switch back to light until System is selected again
+  await app.press("id:theme-dark");
+  await app.setColorScheme("light");
+  expect((await app.viewStyle("id:workbench")).backgroundColor).toEqual(darkBg);
+  await app.press("id:theme-system");
+  await app.waitUntil(
+    async () => (await app.viewStyle("id:workbench")).backgroundColor === lightBg,
+  );
 });

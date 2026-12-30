@@ -7,6 +7,7 @@ mod clipboard;
 mod i18n;
 mod icon_licenses;
 mod model;
+mod route;
 mod search;
 mod state;
 mod store;

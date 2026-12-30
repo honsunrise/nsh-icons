@@ -97,7 +97,49 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
             );
         }
 
+        if props.animated.get() {
+            let playback = crate::PlaybackOptions {
+                repeat: props.repeat.get().map_or(crate::RepeatMode::Auto, |r| {
+                    crate::RepeatMode::parse(r.as_str())
+                }),
+                speed: props.speed.get(),
+                start_frame: props.start_frame.get().unwrap_or(0.0),
+                end_frame: props.end_frame.get().unwrap_or(1.0),
+            };
+            if let Some(elem) = registry::resolve_custom_animated(
+                &src,
+                explicit_color,
+                stroke_width,
+                size,
+                label.clone(),
+                playback,
+            ) {
+                return elem;
+            }
+        }
+
         if let Some(markup) = registry::resolve_custom_svg(&src, explicit_color, stroke_width) {
+            if is_kubai_layered_bleed(&src, &markup) {
+                let unit = size / 31.0;
+                let box_size = 36.0 * unit;
+                let offset = -2.5 * unit;
+                let inner = view()
+                    .size(px(box_size))
+                    .absolute()
+                    .left(px(offset))
+                    .top(px(offset))
+                    .pointer_events(nsh_core::PointerEvents::None)
+                    .child(render_static_markup(&markup, box_size, None));
+                return crate::animation::apply_view_accessibility(
+                    view()
+                        .size(px(size))
+                        .relative()
+                        .flex_shrink_0()
+                        .child(inner),
+                    label,
+                )
+                .into_element();
+            }
             return render_static_markup(&markup, size, label);
         }
 
@@ -125,4 +167,39 @@ pub fn Icon(props: IconProps) -> impl IntoElement {
         };
         crate::nsh::render_svg_view(image_src, false, size, label)
     })
+}
+
+fn is_kubai_layered_bleed(src: &str, markup: &str) -> bool {
+    src.starts_with("nsh-icon://kubai/")
+        || ((src.starts_with("nsh-icon://semantic/")
+            || src.starts_with("nsh-icon://semantic-animated/"))
+            && markup.contains("viewBox=\"-2.5 -5.5 36 36\""))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_kubai_layered_bleed;
+
+    #[test]
+    fn kubai_layered_bleed_matches_direct_and_semantic_uris() {
+        let layered = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2.5 -5.5 36 36" width="96" height="96"></svg>"#;
+        let standard = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"></svg>"#;
+        assert!(is_kubai_layered_bleed("nsh-icon://kubai/search", layered));
+        assert!(is_kubai_layered_bleed(
+            "nsh-icon://semantic/search",
+            layered
+        ));
+        assert!(is_kubai_layered_bleed(
+            "nsh-icon://semantic-animated/search",
+            layered
+        ));
+        assert!(!is_kubai_layered_bleed(
+            "nsh-icon://semantic/search",
+            standard
+        ));
+        assert!(!is_kubai_layered_bleed(
+            "nsh-icon://kubai-duotone/search",
+            standard
+        ));
+    }
 }

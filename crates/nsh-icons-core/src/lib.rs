@@ -44,7 +44,12 @@ pub use glyph::{Glyph, with_stroke_width};
 pub use icon::Icon;
 pub use registry::{
     COLLECTION_URI_SCHEME, CustomIconResolver, register_collection, register_custom_resolver,
-    registered_collections, resolve_custom_svg, resolve_icon,
+    registered_collections, registered_custom_prefixes, resolve_custom_svg, resolve_icon,
+};
+#[cfg(feature = "nsh")]
+pub use registry::{
+    CustomAnimatedIconResolver, register_custom_animated_resolver,
+    registered_custom_animated_prefixes, resolve_custom_animated,
 };
 pub use render::{RenderOptions, emit_compiled_svg, rasterize_compiled_rgba};
 pub use svg_lite::{ensure_view_box, needs_raster_supersample};

@@ -96,10 +96,10 @@ pub(crate) fn render_svg_view_with_tint(
 ) -> AnyElement {
     #[cfg(target_arch = "wasm32")]
     {
-        let _ = (raster, tint_current_color);
-        let factor = crate::animation::WEB_AA_SUPERSAMPLE;
-        let off = 0.5 - factor * 0.5;
-        let container = view().size(px(size)).flex_shrink_0().relative().child(
+        let _ = tint_current_color;
+        let child = if raster {
+            let factor = crate::animation::WEB_AA_SUPERSAMPLE;
+            let off = 0.5 - factor * 0.5;
             svg(src)
                 .test_id(crate::animation::WEB_AA_SVG_TEST_ID)
                 .absolute()
@@ -107,8 +107,15 @@ pub(crate) fn render_svg_view_with_tint(
                 .left(relative(off))
                 .size(relative(factor))
                 .scale(1.0 / factor)
-                .accessible(false),
-        );
+                .accessible(false)
+        } else {
+            svg(src).absolute().inset_0().size_full().accessible(false)
+        };
+        let container = view()
+            .size(px(size))
+            .flex_shrink_0()
+            .relative()
+            .child(child);
         crate::animation::apply_view_accessibility(container, label).into_element()
     }
     #[cfg(not(target_arch = "wasm32"))]
@@ -201,8 +208,9 @@ pub(crate) fn compiled_frame_image_src(
                 ..opts
             },
         );
+        let raster = compiled.needs_raster();
         let tint = eff_color.is_none() && compiled.is_pure_current_color();
-        (ImageSrc::svg_markup(&markup), false, tint)
+        (ImageSrc::svg_markup(&markup), raster, tint)
     }
 }
 
@@ -237,15 +245,8 @@ pub(crate) fn render_static_svg_markup(
     size: f32,
     label: Option<SharedString>,
 ) -> AnyElement {
-    #[cfg(not(target_arch = "wasm32"))]
-    {
-        let raster = svg_lite::needs_raster_supersample(markup);
-        render_svg_view_with_tint(svg_image_src(markup), raster, false, size, label)
-    }
-    #[cfg(target_arch = "wasm32")]
-    {
-        render_svg_view_with_tint(svg_image_src(markup), false, false, size, label)
-    }
+    let raster = svg_lite::needs_raster_supersample(markup);
+    render_svg_view_with_tint(svg_image_src(markup), raster, false, size, label)
 }
 
 /// Renders a collection icon's static pose at `size` points via Stage 2 `VA01` rendering.

@@ -228,12 +228,11 @@ impl FrontMask {
                 {
                     return -accel.distance(p) < w - e;
                 }
-                let far = if *butt_line {
-                    butt_dist(p, polys, e)
+                if *butt_line {
+                    butt_dist(p, polys, e) < w - e
                 } else {
-                    accel.distance(p)
-                };
-                far < w - e
+                    accel.distance_lt(p, w - e)
+                }
             }
         }
     }
@@ -292,7 +291,7 @@ pub(crate) fn tidy_layers(
 
         if has_marks
             && !mark_ink.is_empty()
-            && trim_for_badge(&l.d, &|p| mark_ink.distance(p) < clear, 2.5, 1.5).is_some()
+            && trim_for_badge(&l.d, &|p| mark_ink.distance_lt(p, clear), 2.5, 1.5).is_some()
         {
             let own = ends_of(&l.d);
             let cut_ends = |d_cand: &str| -> Vec<[f64; 2]> {
@@ -364,7 +363,7 @@ pub(crate) fn tidy_layers(
                 };
                 tidy_runs(
                     &l.d,
-                    &|p, _| mark_ink.distance(p) < clear + extra,
+                    &|p, _| mark_ink.distance_lt(p, clear + extra),
                     TidyRunParams {
                         hook: opts.hook,
                         scrap: opts.scrap,

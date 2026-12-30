@@ -19,8 +19,8 @@ use super::{
     ActiveStyle, LineShape, band_cap, clear_of, counter_of, gap_of,
     geom::{
         AccelPolys, FitTransform, RawArea, RawCut, RawLayer, SvgCmd, away_from,
-        away_from_with_start_dec, circ_path, distance, ends_with_z, fit_ends, flatten,
-        flatten_grouped_strict, heights_meet, ink_box_of, ink_middle, inside,
+        away_from_with_start_dec, bbox_dist_sq, circ_path, distance, ends_with_z, fit_ends,
+        flatten, flatten_grouped_strict, heights_meet, ink_box_of, ink_middle, inside,
         is_dot_subpath_with_start_dec, less_disc, level_ends_of_layer, mass_of, parse_path, placed,
         sample_of, scale_path_exact, scale_path_exact_with_precision, segments_of_strict,
         trim_corners_of_layer, trim_for_badge,
@@ -131,7 +131,7 @@ fn canonical_stroke_bits(v: f64) -> u64 {
     }
 }
 
-const SNAP_CACHE_CAP: usize = 256;
+const SNAP_CACHE_CAP: usize = 1024;
 const SNAP_CACHE_MAX_ENTRY_BYTES: usize = 512 * 1024;
 const SNAP_CACHE_MAX_TOTAL_BYTES: usize = 16 * 1024 * 1024;
 
@@ -233,11 +233,122 @@ struct SnapCacheState {
     total_bytes: usize,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct WholeFitCacheKey {
+    record_hash: u64,
+    geo_bits: u64,
+    shape_bits: u64,
+}
+
+const WHOLE_FIT_CACHE_CAP: usize = 2048;
+
+struct WholeFitCacheState {
+    entries: HashMap<WholeFitCacheKey, (Option<FitTransform>, u64)>,
+    tick: u64,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct BaseLayersCacheKey {
+    record_hash: u64,
+    s_bits: u64,
+    fill: bool,
+    shape_bits: u64,
+}
+
+const BASE_LAYERS_CACHE_CAP: usize = 512;
+
+struct BaseLayersCacheState {
+    entries: HashMap<BaseLayersCacheKey, (Rc<Vec<RawLayer>>, u64)>,
+    tick: u64,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum LayerStyleTag {
+    None,
+    Active,
+    SquaredCentre,
+    SquaredRefs,
+}
+
+#[derive(Default)]
+struct PrepMemo {
+    spaced_shift: HashMap<u64, Option<Rc<SpacedShift>>>,
+    layers_raw: HashMap<(u64, bool, LayerStyleTag), Rc<Vec<RawLayer>>>,
+    part_fits: HashMap<u64, Option<Rc<HashMap<String, PartFitEntry>>>>,
+    layers_unfitted: HashMap<(u64, bool, bool), Rc<Vec<RawLayer>>>,
+}
+
 thread_local! {
     static SNAP_CACHE: RefCell<SnapCacheState> = RefCell::new(SnapCacheState {
         entries: HashMap::new(),
         tick: 0,
         total_bytes: 0,
+    });
+    static WHOLE_FIT_CACHE: RefCell<WholeFitCacheState> = RefCell::new(WholeFitCacheState {
+        entries: HashMap::new(),
+        tick: 0,
+    });
+    static BASE_LAYERS_CACHE: RefCell<BaseLayersCacheState> = RefCell::new(BaseLayersCacheState {
+        entries: HashMap::new(),
+        tick: 0,
+    });
+}
+
+fn lookup_base_layers_cached(key: BaseLayersCacheKey) -> Option<Rc<Vec<RawLayer>>> {
+    BASE_LAYERS_CACHE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        guard.tick = guard.tick.wrapping_add(1);
+        let tick = guard.tick;
+        guard.entries.get_mut(&key).map(|entry| {
+            entry.1 = tick;
+            Rc::clone(&entry.0)
+        })
+    })
+}
+
+fn store_base_layers_cached(key: BaseLayersCacheKey, layers: Rc<Vec<RawLayer>>) {
+    BASE_LAYERS_CACHE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        if guard.entries.len() >= BASE_LAYERS_CACHE_CAP && !guard.entries.contains_key(&key) {
+            let mut order: Vec<(u64, BaseLayersCacheKey)> =
+                guard.entries.iter().map(|(k, (_, ts))| (*ts, *k)).collect();
+            order.sort_unstable_by_key(|(ts, _)| *ts);
+            for &(_, k) in order.iter().take(64) {
+                guard.entries.remove(&k);
+            }
+        }
+        guard.tick = guard.tick.wrapping_add(1);
+        let tick = guard.tick;
+        guard.entries.insert(key, (layers, tick));
+    });
+}
+
+fn lookup_whole_fit_cached(key: WholeFitCacheKey) -> Option<Option<FitTransform>> {
+    WHOLE_FIT_CACHE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        guard.tick = guard.tick.wrapping_add(1);
+        let tick = guard.tick;
+        guard.entries.get_mut(&key).map(|entry| {
+            entry.1 = tick;
+            entry.0
+        })
+    })
+}
+
+fn store_whole_fit_cached(key: WholeFitCacheKey, fit: Option<FitTransform>) {
+    WHOLE_FIT_CACHE.with(|cell| {
+        let mut guard = cell.borrow_mut();
+        if guard.entries.len() >= WHOLE_FIT_CACHE_CAP && !guard.entries.contains_key(&key) {
+            let mut order: Vec<(u64, WholeFitCacheKey)> =
+                guard.entries.iter().map(|(k, (_, ts))| (*ts, *k)).collect();
+            order.sort_unstable_by_key(|(ts, _)| *ts);
+            for &(_, k) in order.iter().take(128) {
+                guard.entries.remove(&k);
+            }
+        }
+        guard.tick = guard.tick.wrapping_add(1);
+        let tick = guard.tick;
+        guard.entries.insert(key, (fit, tick));
     });
 }
 
@@ -290,8 +401,15 @@ pub(crate) fn prepare_snap_cached(
         variant: variant as u8,
         shape_bits: shape.cache_bits(),
     };
-    let snap = Rc::new(prepare_snap(
-        recipe, fx, geo_fx, s_stroke, s_geo, variant, shape,
+    let snap = Rc::new(prepare_snap_with_hash(
+        Some(record_hash),
+        recipe,
+        fx,
+        geo_fx,
+        s_stroke,
+        s_geo,
+        variant,
+        shape,
     ));
     let entry_bytes = approx_snap_bytes(&snap);
     if entry_bytes <= SNAP_CACHE_MAX_ENTRY_BYTES {
@@ -645,7 +763,12 @@ fn record_sample_contact_against_seg(
     };
     let vx = sign * (x0 + t * ux - pt[0]);
     let vy = sign * (y0 + t * uy - pt[1]);
-    let d = vx.hypot(vy);
+    let d2 = vx * vx + vy * vy;
+    let lim = *g_min + 0.5 + r_sum;
+    if lim.is_finite() && (lim < 0.0 || d2 > lim * lim + 1e-11) {
+        return;
+    }
+    let d = d2.sqrt();
     let w = d - r_sum;
     if w > *g_min + 0.5 {
         return;
@@ -798,29 +921,17 @@ fn gap_between_samples(a: &[&SpaceSample], b: &[&SpaceSample]) -> (f64, Vec<Cont
                     return;
                 }
                 let r_sum = sp_r + sq.r;
-                if sq.accel.distance(pt) - r_sum > *g_min + 0.5 {
-                    return;
-                }
-                let mut sq_seg_idx = 0usize;
-                for s_poly in &sq.polys {
-                    for i in 1..s_poly.len() {
+                sq.accel
+                    .visit_segs_near(pt, *g_min + 0.5 + r_sum, |q0, q1, sq_seg_idx| {
                         let key = ContactTieKey {
                             sq_seg_idx,
                             ..base_key
                         };
                         record_sample_contact_against_seg(
-                            pt,
-                            s_poly[i - 1],
-                            s_poly[i],
-                            r_sum,
-                            sign,
-                            key,
-                            g_min,
-                            seen,
+                            pt, q0, q1, r_sum, sign, key, g_min, seen,
                         );
-                        sq_seg_idx += 1;
-                    }
-                }
+                        *g_min + 0.5 + r_sum
+                    });
             };
 
         for (sp_idx, sp) in p_set.iter().enumerate() {
@@ -1338,15 +1449,35 @@ fn compute_spaced_shift(
     Some(out)
 }
 
+fn compute_spaced_shift_memo(
+    recipe: &IconRecipe,
+    s: f64,
+    style: Option<&ActiveStyle>,
+    memo: &mut PrepMemo,
+) -> Option<Rc<SpacedShift>> {
+    let near = style.map(|st| st.space.near).unwrap_or(0.0);
+    if !(near > 0.0) {
+        return None;
+    }
+    let key = s.to_bits();
+    if let Some(hit) = memo.spaced_shift.get(&key) {
+        return hit.clone();
+    }
+    let res = compute_spaced_shift(recipe, s, style).map(Rc::new);
+    memo.spaced_shift.insert(key, res.clone());
+    res
+}
+
 fn draw_spaced(
     recipe: &IconRecipe,
     s: f64,
     variant_is_fill: bool,
     draw_style: Option<&ActiveStyle>,
     space_style: Option<&ActiveStyle>,
+    memo: &mut PrepMemo,
 ) -> Vec<RawLayer> {
     let raw = recipe.draw_raw(s, variant_is_fill, draw_style);
-    if let Some(shift) = compute_spaced_shift(recipe, s, space_style) {
+    if let Some(shift) = compute_spaced_shift_memo(recipe, s, space_style, memo) {
         shift.apply_layers(raw)
     } else {
         raw
@@ -1359,10 +1490,16 @@ fn layers_raw_with_space(
     s: f64,
     variant_is_fill: bool,
     style: Option<&ActiveStyle>,
+    style_tag: LayerStyleTag,
     space_style: Option<&ActiveStyle>,
-) -> Vec<RawLayer> {
+    memo: &mut PrepMemo,
+) -> Rc<Vec<RawLayer>> {
+    let memo_key = (s.to_bits(), variant_is_fill, style_tag);
+    if let Some(hit) = memo.layers_raw.get(&memo_key) {
+        return Rc::clone(hit);
+    }
     let mut layers = if style.and_then(|st| st.corner).is_some() {
-        let raw = draw_spaced(recipe, s, variant_is_fill, style, space_style);
+        let raw = draw_spaced(recipe, s, variant_is_fill, style, space_style, memo);
         let tidy_opts = recipe
             .icon_tidy
             .as_ref()
@@ -1389,7 +1526,7 @@ fn layers_raw_with_space(
             })
             .collect()
     } else {
-        draw_spaced(recipe, s, variant_is_fill, style, space_style)
+        draw_spaced(recipe, s, variant_is_fill, style, space_style, memo)
     };
 
     let want_variant = if variant_is_fill { "fill" } else { "outline" };
@@ -1540,7 +1677,9 @@ fn layers_raw_with_space(
     }
 
     if !variant_is_fill {
-        return layers;
+        let out = Rc::new(layers);
+        memo.layers_raw.insert(memo_key, Rc::clone(&out));
+        return out;
     }
 
     let snapshot = layers.clone();
@@ -1570,7 +1709,9 @@ fn layers_raw_with_space(
             }
         }
     }
-    layers
+    let out = Rc::new(layers);
+    memo.layers_raw.insert(memo_key, Rc::clone(&out));
+    out
 }
 
 // ---- kit.mjs::partFits & fitOf -----------------------------------------------------------------
@@ -1580,12 +1721,21 @@ fn centre_of_lone(
     s: f64,
     ix: &[usize],
     space_style: Option<&ActiveStyle>,
+    memo: &mut PrepMemo,
 ) -> Option<[f64; 2]> {
     if ix.len() != 1 {
         return None;
     }
     let sq = ActiveStyle::squared_for_centre();
-    let raw = layers_raw_with_space(recipe, s, false, Some(&sq), space_style);
+    let raw = layers_raw_with_space(
+        recipe,
+        s,
+        false,
+        Some(&sq),
+        LayerStyleTag::SquaredCentre,
+        space_style,
+        memo,
+    );
     let l = raw.get(ix[0])?;
     if !l.d.is_empty() && l.k != "solid" {
         heights_meet(l)
@@ -1599,15 +1749,21 @@ fn refs_of(
     s: f64,
     style: Option<&ActiveStyle>,
     space_style: Option<&ActiveStyle>,
+    memo: &mut PrepMemo,
 ) -> Vec<Option<[f64; 2]>> {
+    let tag = if style.is_some() {
+        LayerStyleTag::SquaredRefs
+    } else {
+        LayerStyleTag::SquaredCentre
+    };
     let sq = ActiveStyle::squared_for_refs(style);
-    layers_raw_with_space(recipe, s, false, Some(&sq), space_style)
-        .into_iter()
+    layers_raw_with_space(recipe, s, false, Some(&sq), tag, space_style, memo)
+        .iter()
         .map(|l| {
             if l.d.is_empty() {
                 return None;
             }
-            let b = ink_box_of(std::slice::from_ref(&l), 0.0, None, None);
+            let b = ink_box_of(std::slice::from_ref(l), 0.0, None, None);
             if b[2] >= b[0] {
                 Some([(b[0] + b[2]) * 0.5, (b[1] + b[3]) * 0.5])
             } else {
@@ -1630,14 +1786,28 @@ fn part_fits(
     s: f64,
     drawn_opt: Option<&[RawLayer]>,
     style: Option<&ActiveStyle>,
-) -> Option<HashMap<String, PartFitEntry>> {
+    memo: &mut PrepMemo,
+) -> Option<Rc<HashMap<String, PartFitEntry>>> {
     let st = style.filter(|st| st.fit)?;
-    let a_layers = layers_raw_with_space(recipe, s, false, None, Some(st));
+    let memo_key = s.to_bits();
+    if let Some(hit) = memo.part_fits.get(&memo_key) {
+        return hit.clone();
+    }
+    let a_layers =
+        layers_raw_with_space(recipe, s, false, None, LayerStyleTag::None, Some(st), memo);
     let b_owned;
     let b_layers: &[RawLayer] = match drawn_opt {
         Some(d) => d,
         None => {
-            b_owned = layers_raw_with_space(recipe, s, false, Some(st), Some(st));
+            b_owned = layers_raw_with_space(
+                recipe,
+                s,
+                false,
+                Some(st),
+                LayerStyleTag::Active,
+                Some(st),
+                memo,
+            );
             &b_owned
         }
     };
@@ -1650,6 +1820,7 @@ fn part_fits(
             .enumerate()
             .any(|(i, l)| key_of(l, i) != key_of(&b_layers[i], i))
     {
+        memo.part_fits.insert(memo_key, None);
         return None;
     }
 
@@ -1669,6 +1840,27 @@ fn part_fits(
             } else {
                 Vec::new()
             }
+        })
+        .collect();
+    let pts_bounds: Vec<Option<[f64; 4]>> = pts_a
+        .iter()
+        .map(|pts| {
+            if pts.is_empty() {
+                return None;
+            }
+            let mut b = [
+                f64::INFINITY,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+                f64::NEG_INFINITY,
+            ];
+            for &[x, y] in pts {
+                b[0] = b[0].min(x);
+                b[1] = b[1].min(y);
+                b[2] = b[2].max(x);
+                b[3] = b[3].max(y);
+            }
+            Some(b)
         })
         .collect();
     let polys_a: Vec<AccelPolys> = a_layers
@@ -1700,9 +1892,17 @@ fn part_fits(
                 continue;
             }
             let lim = reach_of(&a_layers[i]) + reach_of(&a_layers[j]) + 0.1;
-            if pts_a[i].iter().any(|&p| polys_a[j].distance(p) < lim)
-                || pts_a[j].iter().any(|&p| polys_a[i].distance(p) < lim)
-            {
+            let lim2 = lim * lim;
+            let i_hits_j = pts_bounds[i]
+                .zip(polys_a[j].bounds())
+                .is_some_and(|(pb, qb)| bbox_dist_sq(pb, qb) < lim2)
+                && pts_a[i].iter().any(|&p| polys_a[j].distance_lt(p, lim));
+            let j_hits_i = !i_hits_j
+                && pts_bounds[j]
+                    .zip(polys_a[i].bounds())
+                    .is_some_and(|(pb, qb)| bbox_dist_sq(pb, qb) < lim2)
+                && pts_a[j].iter().any(|&p| polys_a[i].distance_lt(p, lim));
+            if i_hits_j || j_hits_i {
                 let ri = find_top(i, &root);
                 let rj = find_top(j, &root);
                 root[rj] = ri;
@@ -1752,6 +1952,7 @@ fn part_fits(
         }
     }
     if group_order.len() < 2 {
+        memo.part_fits.insert(memo_key, None);
         return None;
     }
 
@@ -1828,7 +2029,11 @@ fn part_fits(
         r: f64,
         off: [f64; 2],
     }
-    let ink_of_group = |gi: usize| -> Vec<InkPt> {
+    let ink_cache: RefCell<Vec<Option<Rc<Vec<InkPt>>>>> = RefCell::new(vec![None; groups.len()]);
+    let ink_of_group = |gi: usize| -> Rc<Vec<InkPt>> {
+        if let Some(hit) = &ink_cache.borrow()[gi] {
+            return Rc::clone(hit);
+        }
         let g = &groups[gi];
         let mut line = Vec::<InkPt>::new();
         for &i in &g.ix {
@@ -1844,7 +2049,9 @@ fn part_fits(
             }
         }
         if line.is_empty() {
-            return line;
+            let rc = Rc::new(line);
+            ink_cache.borrow_mut()[gi] = Some(Rc::clone(&rc));
+            return rc;
         }
         let sub_b: Vec<RawLayer> = g.ix.iter().map(|&i| b_layers[i].clone()).collect();
         let mut tips = Vec::new();
@@ -1853,9 +2060,11 @@ fn part_fits(
             let mut c = line[0].q;
             let mut best = f64::INFINITY;
             for pt in &line {
-                let d = (pt.q[0] - tip[0]).hypot(pt.q[1] - tip[1]);
-                if d < best {
-                    best = d;
+                let dx = pt.q[0] - tip[0];
+                let dy = pt.q[1] - tip[1];
+                let d2 = dx * dx + dy * dy;
+                if d2 < best {
+                    best = d2;
                     c = pt.q;
                 }
             }
@@ -1865,7 +2074,9 @@ fn part_fits(
                 off: [tip[0] - c[0], tip[1] - c[1]],
             });
         }
-        line
+        let rc = Rc::new(line);
+        ink_cache.borrow_mut()[gi] = Some(Rc::clone(&rc));
+        rc
     };
 
     let mut own = HashMap::<usize, FitTransform>::new();
@@ -1874,7 +2085,7 @@ fn part_fits(
         if !(g.now[2] > g.now[0]) && !(g.now[3] > g.now[1]) {
             continue;
         }
-        let lone = centre_of_lone(recipe, s, &g.ix, Some(st));
+        let lone = centre_of_lone(recipe, s, &g.ix, Some(st), memo);
         let sub_a: Vec<RawLayer> = g.ix.iter().map(|&i| a_layers[i].clone()).collect();
         let sub_b: Vec<RawLayer> = g.ix.iter().map(|&i| b_layers[i].clone()).collect();
         let (Some(m0), Some(m_cur)) = (
@@ -1898,8 +2109,8 @@ fn part_fits(
                     && let Some(mass_b) = mass_of(&b_layers[idx0], h)
                 {
                     has_mass_b = true;
-                    let ref_a = refs_of(recipe, s, None, Some(st));
-                    let ref_b = refs_of(recipe, s, Some(st), Some(st));
+                    let ref_a = refs_of(recipe, s, None, Some(st), memo);
+                    let ref_b = refs_of(recipe, s, Some(st), Some(st), memo);
                     if ref_a.len() == a_layers.len()
                         && ref_b.len() == a_layers.len()
                         && let (Some(ra), Some(rb)) = (ref_a[idx0], ref_b[idx0])
@@ -1930,18 +2141,19 @@ fn part_fits(
                 .iter()
                 .flat_map(|&oi| groups[oi].ix.iter().copied())
                 .collect();
-            let gap_to = |q: [f64; 2], r: f64| -> f64 {
-                host_layers
-                    .iter()
-                    .map(|&hi| polys_a[hi].distance(q) - reach_of(&a_layers[hi]))
-                    .fold(f64::INFINITY, f64::min)
-                    - r
-            };
             let mut d0 = f64::INFINITY;
             for &i in &g.ix {
                 let r_i = reach_of(&a_layers[i]);
                 for &q in &pts_a[i] {
-                    d0 = d0.min(gap_to(q, r_i));
+                    for &hi in &host_layers {
+                        let r_h = reach_of(&a_layers[hi]);
+                        let cap = d0 + r_i + r_h;
+                        let dist = polys_a[hi].distance_capped(q, cap);
+                        let v = dist - r_h - r_i;
+                        if v < d0 {
+                            d0 = v;
+                        }
+                    }
                 }
             }
             let least = (d0 - (clear_of(s, None) - clear_of(s, Some(st))).max(0.0))
@@ -1952,28 +2164,31 @@ fn part_fits(
             if ink_pts.is_empty() {
                 continue;
             }
-            let clear_with = |f: f64, [sx, sy]: [f64; 2]| -> f64 {
-                let mut d = f64::INFINITY;
-                for pt in &ink_pts {
-                    d = d.min(gap_to(
-                        [f * pt.q[0] + sx + pt.off[0], f * pt.q[1] + sy + pt.off[1]],
-                        pt.r,
-                    ));
+            let clear_at_least = |f: f64, [sx, sy]: [f64; 2], req: f64| -> bool {
+                for pt in ink_pts.iter() {
+                    let p = [f * pt.q[0] + sx + pt.off[0], f * pt.q[1] + sy + pt.off[1]];
+                    for &hi in &host_layers {
+                        let lim = req + pt.r + reach_of(&a_layers[hi]);
+                        if polys_a[hi].distance_lt(p, lim) {
+                            return false;
+                        }
+                    }
                 }
-                d
+                true
             };
 
             if !has_mass_b
-                && clear_with(1.0, [0.0, 0.0]).max(clear_with(1.0, shift_at(1.0))) >= least
+                && (clear_at_least(1.0, [0.0, 0.0], least)
+                    || clear_at_least(1.0, shift_at(1.0), least))
             {
                 continue;
             }
-            if clear_with(1.0, shift_at(1.0)) < least {
+            if !clear_at_least(1.0, shift_at(1.0), least) {
                 let mut lo = 0.5_f64;
                 let mut hi = 1.0_f64;
                 for _ in 0..12 {
                     let f = (lo + hi) * 0.5;
-                    if clear_with(f, shift_at(f)) >= least {
+                    if clear_at_least(f, shift_at(f), least) {
                         lo = f;
                     } else {
                         hi = f;
@@ -1984,7 +2199,7 @@ fn part_fits(
             } else {
                 let [fx, fy] = shift_at(1.0);
                 let snap = [js_round(fx * 2.0) * 0.5, js_round(fy * 2.0) * 0.5];
-                if clear_with(1.0, snap) >= least {
+                if clear_at_least(1.0, snap, least) {
                     final_shift = snap;
                 } else {
                     final_shift = [fx, fy];
@@ -1998,29 +2213,70 @@ fn part_fits(
             let space_to = |oi: usize, f: f64, sh: [f64; 2]| -> f64 {
                 let o = &groups[oi];
                 let mut d = f64::INFINITY;
-                for pt in &self_ink {
+                for pt in self_ink.iter() {
                     let p_mov = [
                         f * pt.q[0] + sh[0] + pt.off[0],
                         f * pt.q[1] + sh[1] + pt.off[1],
                     ];
-                    let min_t =
-                        o.ix.iter()
-                            .map(|&ti| polys_b[ti].distance(p_mov) - reach_of(&b_layers[ti]))
-                            .fold(f64::INFINITY, f64::min);
-                    d = d.min(min_t - pt.r);
+                    for &ti in &o.ix {
+                        let r_t = reach_of(&b_layers[ti]);
+                        let dist = polys_b[ti].distance_capped(p_mov, d + pt.r + r_t);
+                        let v = dist - r_t - pt.r;
+                        if v < d {
+                            d = v;
+                        }
+                    }
                 }
-                for pt in ink_of_group(oi) {
+                let o_ink = ink_of_group(oi);
+                for pt in o_ink.iter() {
                     let at_pt = [
                         (pt.q[0] + pt.off[0] - sh[0]) / f,
                         (pt.q[1] + pt.off[1] - sh[1]) / f,
                     ];
-                    let min_m =
-                        g.ix.iter()
-                            .map(|&mi| f * polys_b[mi].distance(at_pt) - reach_of(&b_layers[mi]))
-                            .fold(f64::INFINITY, f64::min);
-                    d = d.min(min_m - pt.r);
+                    for &mi in &g.ix {
+                        let r_m = reach_of(&b_layers[mi]);
+                        let cap = if d.is_finite() {
+                            (d + pt.r + r_m) / f
+                        } else {
+                            f64::INFINITY
+                        };
+                        let dist = polys_b[mi].distance_capped(at_pt, cap);
+                        let v = f * dist - r_m - pt.r;
+                        if v < d {
+                            d = v;
+                        }
+                    }
                 }
                 d
+            };
+            let space_at_least = |oi: usize, f: f64, sh: [f64; 2], req: f64| -> bool {
+                let o = &groups[oi];
+                for pt in self_ink.iter() {
+                    let p_mov = [
+                        f * pt.q[0] + sh[0] + pt.off[0],
+                        f * pt.q[1] + sh[1] + pt.off[1],
+                    ];
+                    for &ti in &o.ix {
+                        let lim = req + pt.r + reach_of(&b_layers[ti]);
+                        if polys_b[ti].distance_lt(p_mov, lim) {
+                            return false;
+                        }
+                    }
+                }
+                let o_ink = ink_of_group(oi);
+                for pt in o_ink.iter() {
+                    let at_pt = [
+                        (pt.q[0] + pt.off[0] - sh[0]) / f,
+                        (pt.q[1] + pt.off[1] - sh[1]) / f,
+                    ];
+                    for &mi in &g.ix {
+                        let lim = (req + pt.r + reach_of(&b_layers[mi])) / f;
+                        if polys_b[mi].distance_lt(at_pt, lim) {
+                            return false;
+                        }
+                    }
+                }
+                true
             };
 
             struct NearInfo {
@@ -2045,21 +2301,29 @@ fn part_fits(
                 }
                 let mut d0 = f64::INFINITY;
                 for &i in &g.ix {
+                    let r_i = reach_of(&a_layers[i]);
                     for &q in &pts_a[i] {
-                        let min_o =
-                            o.ix.iter()
-                                .map(|&ni| polys_a[ni].distance(q) - reach_of(&a_layers[ni]))
-                                .fold(f64::INFINITY, f64::min);
-                        d0 = d0.min(min_o - reach_of(&a_layers[i]));
+                        for &ni in &o.ix {
+                            let r_n = reach_of(&a_layers[ni]);
+                            let dist = polys_a[ni].distance_capped(q, d0 + r_i + r_n);
+                            let v = dist - r_n - r_i;
+                            if v < d0 {
+                                d0 = v;
+                            }
+                        }
                     }
                 }
                 for &ni in &o.ix {
+                    let r_n = reach_of(&a_layers[ni]);
                     for &q in &pts_a[ni] {
-                        let min_g =
-                            g.ix.iter()
-                                .map(|&i| polys_a[i].distance(q) - reach_of(&a_layers[i]))
-                                .fold(f64::INFINITY, f64::min);
-                        d0 = d0.min(min_g - reach_of(&a_layers[ni]));
+                        for &i in &g.ix {
+                            let r_i = reach_of(&a_layers[i]);
+                            let dist = polys_a[i].distance_capped(q, d0 + r_n + r_i);
+                            let v = dist - r_i - r_n;
+                            if v < d0 {
+                                d0 = v;
+                            }
+                        }
                     }
                 }
                 let apart = [
@@ -2113,10 +2377,10 @@ fn part_fits(
                     }
                 }) && near_list
                     .iter()
-                    .all(|v| space_to(v.oi, f, sh) >= v.least.min(v.had) - FIT_SLACK)
+                    .all(|v| space_at_least(v.oi, f, sh, v.least.min(v.had) - FIT_SLACK))
                     && bad
                         .iter()
-                        .all(|v| space_to(v.oi, f, sh) >= v.least - FIT_SLACK)
+                        .all(|v| space_at_least(v.oi, f, sh, v.least - FIT_SLACK))
             };
             let way = if !bad.is_empty()
                 && bad[0].way.is_some()
@@ -2255,7 +2519,13 @@ fn part_fits(
             }
         }
     }
-    if out.is_empty() { None } else { Some(out) }
+    let res = if out.is_empty() {
+        None
+    } else {
+        Some(Rc::new(out))
+    };
+    memo.part_fits.insert(memo_key, res.clone());
+    res
 }
 
 fn layers_of_unfitted_with_space(
@@ -2264,24 +2534,46 @@ fn layers_of_unfitted_with_space(
     variant_is_fill: bool,
     style: Option<&ActiveStyle>,
     space_style: Option<&ActiveStyle>,
-) -> Vec<RawLayer> {
-    let layers = layers_raw_with_space(recipe, s, variant_is_fill, style, space_style);
+    memo: &mut PrepMemo,
+) -> Rc<Vec<RawLayer>> {
+    let styled = style.is_some();
+    let memo_key = (s.to_bits(), variant_is_fill, styled);
+    if let Some(hit) = memo.layers_unfitted.get(&memo_key) {
+        return Rc::clone(hit);
+    }
+    let style_tag = if styled {
+        LayerStyleTag::Active
+    } else {
+        LayerStyleTag::None
+    };
+    let layers = layers_raw_with_space(
+        recipe,
+        s,
+        variant_is_fill,
+        style,
+        style_tag,
+        space_style,
+        memo,
+    );
     let parts = part_fits(
         recipe,
         s,
         if !variant_is_fill {
-            Some(&layers)
+            Some(layers.as_slice())
         } else {
             None
         },
         style,
+        memo,
     );
     let Some(parts_map) = parts else {
+        memo.layers_unfitted.insert(memo_key, Rc::clone(&layers));
         return layers;
     };
     let has_near = style.is_some_and(|st| st.space.near > 0.0);
-    layers
-        .into_iter()
+    let mapped: Vec<RawLayer> = layers
+        .iter()
+        .cloned()
         .enumerate()
         .map(|(i, l)| {
             let lookup = l.n.clone().unwrap_or_else(|| {
@@ -2311,7 +2603,10 @@ fn layers_of_unfitted_with_space(
             }
             m
         })
-        .collect()
+        .collect();
+    let out = Rc::new(mapped);
+    memo.layers_unfitted.insert(memo_key, Rc::clone(&out));
+    out
 }
 
 fn layers_of_unfitted(
@@ -2319,12 +2614,18 @@ fn layers_of_unfitted(
     s: f64,
     variant_is_fill: bool,
     style: Option<&ActiveStyle>,
-) -> Vec<RawLayer> {
-    layers_of_unfitted_with_space(recipe, s, variant_is_fill, style, style)
+    memo: &mut PrepMemo,
+) -> Rc<Vec<RawLayer>> {
+    layers_of_unfitted_with_space(recipe, s, variant_is_fill, style, style, memo)
 }
 
 /// Direct port of `kit.mjs::fitOf` (on `icon = spaced(icon)` wrapped under `style`).
-fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Option<FitTransform> {
+fn fit_of_whole(
+    recipe: &IconRecipe,
+    s: f64,
+    style: Option<&ActiveStyle>,
+    memo: &mut PrepMemo,
+) -> Option<FitTransform> {
     if !recipe.fit_w {
         return None;
     }
@@ -2338,7 +2639,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
         ]
     };
     let mut own = ink_box_of(
-        &layers_of_unfitted_with_space(recipe, s, false, None, Some(st)),
+        &layers_of_unfitted_with_space(recipe, s, false, None, Some(st), memo),
         s,
         None,
         None,
@@ -2349,7 +2650,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
         own[2].max(23.0),
         own[3].max(23.0),
     ];
-    let l_base = layers_of_unfitted_with_space(recipe, s, false, Some(st), Some(st));
+    let l_base = layers_of_unfitted_with_space(recipe, s, false, Some(st), Some(st), memo);
     let line_box = ink_box_of(&l_base, s, Some(st), None);
 
     let is_out = |v: f64, i: usize, want_ref: &[f64; 4]| {
@@ -2372,17 +2673,14 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
     let is_past = |b: [f64; 4], want_ref: &[f64; 4]| (0..4).any(|i| is_out(b[i], i, want_ref));
 
     let fill_box_cache = RefCell::new(HashMap::<(u64, bool), Option<[f64; 4]>>::new());
-    let fill_box = |q: f64, styled: bool| -> Option<[f64; 4]> {
+    let fill_box = |q: f64, styled: bool, memo: &mut PrepMemo| -> Option<[f64; 4]> {
         let key = (q.to_bits(), styled);
         if let Some(hit) = fill_box_cache.borrow().get(&key) {
             return *hit;
         }
         let st_arg = if styled { Some(st) } else { None };
-        let fl: Vec<RawLayer> =
-            layers_of_unfitted_with_space(recipe, s / q, true, st_arg, Some(st))
-                .into_iter()
-                .filter(|l| l.on.is_none())
-                .collect();
+        let fl_rc = layers_of_unfitted_with_space(recipe, s / q, true, st_arg, Some(st), memo);
+        let fl: Vec<RawLayer> = fl_rc.iter().filter(|l| l.on.is_none()).cloned().collect();
         let b = ink_box_of(&fl, s / q, st_arg, None);
         let res = (b[2] > b[0]).then_some(b);
         fill_box_cache.borrow_mut().insert(key, res);
@@ -2397,8 +2695,16 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
             .collect()
     };
 
-    let solve = |wide: bool, own_cur: [f64; 4], want_cur: [f64; 4]| -> Option<FitTransform> {
-        let f1_opt = if wide { fill_box(1.0, true) } else { None };
+    let solve = |wide: bool,
+                 own_cur: [f64; 4],
+                 want_cur: [f64; 4],
+                 memo: &mut PrepMemo|
+     -> Option<FitTransform> {
+        let f1_opt = if wide {
+            fill_box(1.0, true, memo)
+        } else {
+            None
+        };
         let got = match f1_opt {
             Some(fb) => join_box(line_box, fb),
             None => line_box,
@@ -2406,18 +2712,18 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
         if !(got[2] > got[0]) || !is_past(got, &want_cur) {
             return None;
         }
-        let mid0 = centre_of_lone(recipe, s, &seen_ix(&l_base), Some(st));
+        let mid0 = centre_of_lone(recipe, s, &seen_ix(&l_base), Some(st), memo);
 
         struct NeedRes {
             ok: bool,
             d: [f64; 2],
             b: [f64; 4],
         }
-        let need = |q: f64| -> NeedRes {
+        let need = |q: f64, memo: &mut PrepMemo| -> NeedRes {
             let lq = if (q - 1.0).abs() < 1e-12 {
-                l_base.clone()
+                Rc::clone(&l_base)
             } else {
-                layers_of_unfitted_with_space(recipe, s / q, false, Some(st), Some(st))
+                layers_of_unfitted_with_space(recipe, s / q, false, Some(st), Some(st), memo)
             };
             let mut b = ink_box_of(&lq, s / q, Some(st), None);
             if !(b[2] > b[0]) {
@@ -2428,7 +2734,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
                 };
             }
             if wide {
-                let Some(fb) = fill_box(q, true) else {
+                let Some(fb) = fill_box(q, true, memo) else {
                     return NeedRes {
                         ok: false,
                         d: [0.0, 0.0],
@@ -2438,7 +2744,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
                 b = join_box(b, fb);
             }
             if let Some(m0) = mid0 {
-                let m = centre_of_lone(recipe, s / q, &seen_ix(&lq), Some(st));
+                let m = centre_of_lone(recipe, s / q, &seen_ix(&lq), Some(st), memo);
                 let mut r = 1.0_f64;
                 if let Some(mv) = m {
                     for a in [0, 1] {
@@ -2487,7 +2793,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
         let tried = |q: f64| if wide { round4(q) } else { q };
         let mut lo = tried((s / FIT_HEAVIEST).max(0.5));
         let mut hi = 1.0_f64;
-        let mut at = need(1.0);
+        let mut at = need(1.0, memo);
         let mut passes = 9usize;
         let mut k = 1.0_f64;
 
@@ -2511,7 +2817,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
                     - 0.0005;
                 let q1 = tried(q1_raw);
                 if q1 > lo && q1 < 1.0 {
-                    let r1 = need(q1);
+                    let r1 = need(q1, memo);
                     if r1.ok {
                         let fn_sz = size_of(r1.b, q1);
                         let q2_raw = [0, 1]
@@ -2528,7 +2834,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
                             - 0.0003;
                         let q2 = tried(q2_raw);
                         if q2 > q1 + 0.0008 && q2 < 1.0 {
-                            let r2 = need(q2);
+                            let r2 = need(q2, memo);
                             if r2.ok {
                                 lo = q2;
                                 at = r2;
@@ -2547,7 +2853,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
                     } else {
                         let q0 = tried(q1 - 0.01);
                         if q0 > lo {
-                            let r0 = need(q0);
+                            let r0 = need(q0, memo);
                             if r0.ok {
                                 lo = q0;
                                 at = r0;
@@ -2560,10 +2866,10 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
                 }
             }
             if !guessed {
-                at = need(lo);
+                at = need(lo, memo);
                 while !at.ok && lo < 0.95 {
                     lo += 0.05;
-                    at = need(lo);
+                    at = need(lo, memo);
                 }
                 if !at.ok {
                     return None;
@@ -2571,7 +2877,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
             }
             for _ in 0..passes {
                 let q = tried((lo + hi) * 0.5);
-                let r = need(q);
+                let r = need(q, memo);
                 if r.ok {
                     lo = q;
                     at = r;
@@ -2607,9 +2913,9 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
         })
     };
 
-    let mut fit = solve(false, own, want);
+    let mut fit = solve(false, own, want, memo);
     let fk = fit.map_or(1.0, |f| f.k);
-    if let Some(f_cur) = fill_box(fk, true) {
+    if let Some(f_cur) = fill_box(fk, true, memo) {
         let under = |b: [f64; 4], ft: Option<FitTransform>| -> [f64; 4] {
             let k = ft.map_or(1.0, |x| x.k);
             let dx = ft.map_or(0.0, |x| x.dx);
@@ -2617,7 +2923,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
             [b[0] * k + dx, b[1] * k + dy, b[2] * k + dx, b[3] * k + dy]
         };
         if is_past(under(f_cur, fit), &want) {
-            if let Some(f0) = fill_box(1.0, false) {
+            if let Some(f0) = fill_box(1.0, false, memo) {
                 own = join_box(own, f0);
                 want = [
                     own[0].min(1.0),
@@ -2627,7 +2933,7 @@ fn fit_of_whole(recipe: &IconRecipe, s: f64, style: Option<&ActiveStyle>) -> Opt
                 ];
             }
             if is_past(under(f_cur, fit), &want)
-                && let Some(wide_fit) = solve(true, own, want)
+                && let Some(wide_fit) = solve(true, own, want, memo)
             {
                 fit = Some(wide_fit);
             }
@@ -4483,6 +4789,13 @@ struct BlockBvhNode {
 }
 
 enum GridNear {
+    Dense {
+        min_i: i32,
+        min_j: i32,
+        w: usize,
+        h: usize,
+        cells: Vec<Vec<[f64; 4]>>,
+    },
     Cells(HashMap<(i32, i32), Vec<[f64; 4]>>),
     Blocks {
         segs: Vec<[f64; 4]>,
@@ -4501,10 +4814,11 @@ fn block_near_pad(px: f64, py: f64, bbox: [f64; 4], thr: f64) -> f64 {
 
 #[inline]
 fn segment_within_threshold(&[ax, ay, bx, by]: &[f64; 4], px: f64, py: f64, thr: f64) -> bool {
-    if ax.max(bx).floor() < (px - thr).floor()
-        || ax.min(bx).floor() > (px + thr).floor()
-        || ay.max(by).floor() < (py - thr).floor()
-        || ay.min(by).floor() > (py + thr).floor()
+    let pad = thr + 1e-9 * (1.0 + thr);
+    if ax.max(bx) < px - pad
+        || ax.min(bx) > px + pad
+        || ay.max(by) < py - pad
+        || ay.min(by) > py + pad
     {
         return false;
     }
@@ -4513,7 +4827,15 @@ fn segment_within_threshold(&[ax, ay, bx, by]: &[f64; 4], px: f64, py: f64, thr:
     let ll = dx * dx + dy * dy;
     let denom = if ll != 0.0 { ll } else { 1.0 };
     let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
-    (px - ax - t * dx).hypot(py - ay - t * dy) <= thr
+    let ex = px - ax - t * dx;
+    let ey = py - ay - t * dy;
+    let d2 = ex * ex + ey * ey;
+    let thr2 = thr * thr;
+    if (d2 - thr2).abs() <= 1e-11 * (1.0 + thr2) {
+        ex.hypot(ey) <= thr
+    } else {
+        d2 <= thr2
+    }
 }
 
 fn build_block_bvh(
@@ -4573,6 +4895,10 @@ impl GridNear {
     fn new(polys: &[Vec<[f64; 2]>]) -> Self {
         let mut total_cells = 0usize;
         let mut use_grid = true;
+        let mut min_i = i64::MAX;
+        let mut max_i = i64::MIN;
+        let mut min_j = i64::MAX;
+        let mut max_j = i64::MIN;
         'scan: for q in polys {
             for k in 1..q.len() {
                 let [ax, ay] = q[k - 1];
@@ -4593,6 +4919,10 @@ impl GridNear {
                 let i1 = ax.max(bx).floor() as i64;
                 let j0 = ay.min(by).floor() as i64;
                 let j1 = ay.max(by).floor() as i64;
+                min_i = min_i.min(i0);
+                max_i = max_i.max(i1);
+                min_j = min_j.min(j0);
+                max_j = max_j.max(j1);
                 let nx = (i1 - i0 + 1) as usize;
                 let ny = (j1 - j0 + 1) as usize;
                 let Some(span) = nx.checked_mul(ny) else {
@@ -4611,6 +4941,39 @@ impl GridNear {
             }
         }
         if use_grid {
+            if min_i <= max_i && min_j <= max_j {
+                let w = (max_i - min_i + 1) as usize;
+                let h = (max_j - min_j + 1) as usize;
+                if w.saturating_mul(h) <= 4096 {
+                    let mut cells = vec![Vec::<[f64; 4]>::new(); w * h];
+                    let oi = min_i as i32;
+                    let oj = min_j as i32;
+                    for q in polys {
+                        for k in 1..q.len() {
+                            let [ax, ay] = q[k - 1];
+                            let [bx, by] = q[k];
+                            let sg = [ax, ay, bx, by];
+                            let i0 = ax.min(bx).floor() as i32;
+                            let i1 = ax.max(bx).floor() as i32;
+                            let j0 = ay.min(by).floor() as i32;
+                            let j1 = ay.max(by).floor() as i32;
+                            for j in j0..=j1 {
+                                let row = (j - oj) as usize * w;
+                                for i in i0..=i1 {
+                                    cells[row + (i - oi) as usize].push(sg);
+                                }
+                            }
+                        }
+                    }
+                    return Self::Dense {
+                        min_i: oi,
+                        min_j: oj,
+                        w,
+                        h,
+                        cells,
+                    };
+                }
+            }
             let mut cells = HashMap::<(i32, i32), Vec<[f64; 4]>>::new();
             for q in polys {
                 for k in 1..q.len() {
@@ -4703,6 +5066,40 @@ impl GridNear {
             return false;
         }
         match self {
+            Self::Dense {
+                min_i,
+                min_j,
+                w,
+                h,
+                cells,
+            } => {
+                let max_i = *min_i + *w as i32 - 1;
+                let max_j = *min_j + *h as i32 - 1;
+                let i0 = ((px - thr).floor() as i64).clamp(*min_i as i64, max_i as i64 + 1) as i32;
+                let i1 = ((px + thr).floor() as i64).clamp(*min_i as i64 - 1, max_i as i64) as i32;
+                if i0 > i1 {
+                    return false;
+                }
+                let j0 = ((py - thr).floor() as i64).clamp(*min_j as i64, max_j as i64 + 1) as i32;
+                let j1 = ((py + thr).floor() as i64).clamp(*min_j as i64 - 1, max_j as i64) as i32;
+                if j0 > j1 {
+                    return false;
+                }
+                for j in j0..=j1 {
+                    let row = (j - *min_j) as usize * *w;
+                    for i in i0..=i1 {
+                        let list = &cells[row + (i - *min_i) as usize];
+                        if !list.is_empty()
+                            && list
+                                .iter()
+                                .any(|sg| segment_within_threshold(sg, px, py, thr))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                false
+            }
             Self::Cells(cells) => {
                 if cells.is_empty() {
                     return false;
@@ -6562,7 +6959,9 @@ fn fx_scales_layer(fx: &[LineFx], key: &str) -> bool {
     })
 }
 
-pub(crate) fn prepare_snap(
+#[allow(clippy::too_many_arguments)]
+fn prepare_snap_with_hash(
+    record_hash: Option<u64>,
     recipe: &IconRecipe,
     fx: &[LineFx],
     geo_fx: &[LineFx],
@@ -6574,8 +6973,25 @@ pub(crate) fn prepare_snap(
     let shape = shape.normalized();
     let style = style_at(shape);
     let style_ref = style.as_ref();
+    let mut memo = PrepMemo::default();
 
-    let whole_fit = fit_of_whole(recipe, s_geo, style_ref);
+    let whole_fit = match record_hash {
+        Some(rh) => {
+            let wf_key = WholeFitCacheKey {
+                record_hash: rh,
+                geo_bits: s_geo.to_bits(),
+                shape_bits: shape.cache_bits(),
+            };
+            if let Some(cached) = lookup_whole_fit_cached(wf_key) {
+                cached
+            } else {
+                let computed = fit_of_whole(recipe, s_geo, style_ref, &mut memo);
+                store_whole_fit_cached(wf_key, computed);
+                computed
+            }
+        }
+        None => fit_of_whole(recipe, s_geo, style_ref, &mut memo),
+    };
     let (s_eff, at_eff) = match whole_fit {
         Some(f) => (s_stroke / f.k, s_geo / f.k),
         None => (s_stroke, s_geo),
@@ -6585,7 +7001,24 @@ pub(crate) fn prepare_snap(
     let duo = variant == Variant::SolidTint;
     let two = variant == Variant::LineDuo;
 
-    let base_layers = layers_of_unfitted(recipe, at_eff, fill, style_ref);
+    let base_layers = match record_hash {
+        Some(rh) => {
+            let bl_key = BaseLayersCacheKey {
+                record_hash: rh,
+                s_bits: at_eff.to_bits(),
+                fill,
+                shape_bits: shape.cache_bits(),
+            };
+            if let Some(cached) = lookup_base_layers_cached(bl_key) {
+                cached
+            } else {
+                let computed = layers_of_unfitted(recipe, at_eff, fill, style_ref, &mut memo);
+                store_base_layers_cached(bl_key, Rc::clone(&computed));
+                computed
+            }
+        }
+        None => layers_of_unfitted(recipe, at_eff, fill, style_ref, &mut memo),
+    };
     let keys: Vec<String> = base_layers
         .iter()
         .enumerate()
@@ -6604,9 +7037,10 @@ pub(crate) fn prepare_snap(
     };
 
     let extra_fill_shells: Vec<RawLayer> = if duo {
-        layers_of_unfitted(recipe, at_eff, true, style_ref)
-            .into_iter()
+        layers_of_unfitted(recipe, at_eff, true, style_ref, &mut memo)
+            .iter()
             .filter(|l| l.only.as_deref() == Some("fill") && l.k == "shell")
+            .cloned()
             .collect()
     } else {
         Vec::new()
@@ -6681,7 +7115,7 @@ pub(crate) fn prepare_snap(
                 .cloned()
                 .collect()
         } else {
-            base_layers.clone()
+            base_layers.to_vec()
         };
         Some(ink_box_of(&for_box, s_eff, None, None))
     } else {
@@ -6877,7 +7311,7 @@ pub(crate) fn prepare_snap(
             });
         }
         let mut raw_areas = recipe.draw_areas(at_eff, style_ref);
-        if let Some(shift) = compute_spaced_shift(recipe, at_eff, style_ref) {
+        if let Some(shift) = compute_spaced_shift_memo(recipe, at_eff, style_ref, &mut memo) {
             raw_areas = shift.apply_areas(raw_areas);
         }
         for a in raw_areas {
@@ -6918,8 +7352,9 @@ pub(crate) fn probe_snap_uses_mask(
     let shape = shape.normalized();
     let style = style_at(shape);
     let style_ref = style.as_ref();
+    let mut memo = PrepMemo::default();
 
-    let whole_fit = fit_of_whole(recipe, s_geo, style_ref);
+    let whole_fit = fit_of_whole(recipe, s_geo, style_ref, &mut memo);
     let at_eff = match whole_fit {
         Some(f) => s_geo / f.k,
         None => s_geo,
@@ -6929,7 +7364,7 @@ pub(crate) fn probe_snap_uses_mask(
     let duo = variant == Variant::SolidTint;
     let two = variant == Variant::LineDuo;
 
-    let base_layers = layers_of_unfitted(recipe, at_eff, fill, style_ref);
+    let base_layers = layers_of_unfitted(recipe, at_eff, fill, style_ref, &mut memo);
     if base_layers.len() < 2 {
         return false;
     }
@@ -6999,10 +7434,12 @@ pub(crate) fn probe_snap_uses_mask(
     }
 
     if duo {
-        let extra_fill_shells: Vec<RawLayer> = layers_of_unfitted(recipe, at_eff, true, style_ref)
-            .into_iter()
-            .filter(|l| l.only.as_deref() == Some("fill") && l.k == "shell")
-            .collect();
+        let extra_fill_shells: Vec<RawLayer> =
+            layers_of_unfitted(recipe, at_eff, true, style_ref, &mut memo)
+                .iter()
+                .filter(|l| l.only.as_deref() == Some("fill") && l.k == "shell")
+                .cloned()
+                .collect();
         let base_len = base_layers.len();
         let mut combined = Vec::with_capacity(base_len + extra_fill_shells.len());
         combined.extend(base_layers.iter().cloned());
@@ -7073,14 +7510,14 @@ mod cache_tests {
         let len_at_cap = SNAP_CACHE.with(|cell| cell.borrow().entries.len());
         assert_eq!(len_at_cap, SNAP_CACHE_CAP);
 
-        // One more distinct key triggers a batch eviction of 64 entries (`256 - 64 + 1 = 193`).
-        render_w(2.0);
+        // One more distinct key triggers a batch eviction of 64 entries (`SNAP_CACHE_CAP - 64 + 1`).
+        render_w(10.0);
         let len_after_evict = SNAP_CACHE.with(|cell| cell.borrow().entries.len());
         assert_eq!(len_after_evict, SNAP_CACHE_CAP - 64 + 1);
 
         // Next 63 distinct inserts fill back up to `SNAP_CACHE_CAP` without re-evicting.
         for i in 1..=63 {
-            render_w(2.0 + i as f32 * 0.001);
+            render_w(10.0 + i as f32 * 0.001);
         }
         let len_after_refill = SNAP_CACHE.with(|cell| cell.borrow().entries.len());
         assert_eq!(len_after_refill, SNAP_CACHE_CAP);
@@ -7094,5 +7531,18 @@ mod cache_tests {
         });
         assert_eq!(len_after_hit, SNAP_CACHE_CAP);
         assert_eq!(tick_after, tick_before + 1);
+    }
+
+    #[test]
+    fn segment_within_threshold_does_not_false_reject_at_float_boundary() {
+        let seg = [
+            2.0,
+            0.499_999_999_999_999_94,
+            18.0,
+            0.499_999_999_999_999_94,
+        ];
+        assert!(segment_within_threshold(&seg, 10.0, 1.52, 1.02));
+        assert!(segment_within_threshold(&seg, 10.0, 1.51, 1.02));
+        assert!(!segment_within_threshold(&seg, 10.0, 1.53, 1.02));
     }
 }

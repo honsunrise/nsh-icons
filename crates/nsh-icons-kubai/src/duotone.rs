@@ -36,6 +36,9 @@ const STEP_DURATION_MS: f64 = 110.0;
 /// Return-to-rest duration matching upstream `packages/core/src/duotone.js`.
 pub const RETURN_DURATION_MS: f64 = 360.0;
 
+const FORWARD_FRAME_COUNT: usize = 61;
+const RETURN_FRAME_COUNT: usize = 31;
+
 /// Colours used to render a two-tone solid icon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct IconStyle {
@@ -526,10 +529,100 @@ fn record_duration_from(record: &DuoRecord) -> f64 {
     })
 }
 
+fn record_holds_offset(record: &DuoRecord) -> bool {
+    record.moves.values().any(|mv| {
+        let rest = mv.rest.as_ref();
+        let axes = [
+            (&mv.x, rest.and_then(|r| r.x).unwrap_or(0.0)),
+            (&mv.y, rest.and_then(|r| r.y).unwrap_or(0.0)),
+            (&mv.r, rest.and_then(|r| r.r).unwrap_or(0.0)),
+            (&mv.s, rest.and_then(|r| r.s).unwrap_or(1.0)),
+            (&mv.sx, rest.and_then(|r| r.sx).unwrap_or(1.0)),
+            (&mv.sy, rest.and_then(|r| r.sy).unwrap_or(1.0)),
+            (&mv.a, rest.and_then(|r| r.a).unwrap_or(1.0)),
+            (&mv.w, rest.and_then(|r| r.w).unwrap_or(1.0)),
+        ];
+        axes.into_iter().any(|(targets, rest_val)| {
+            targets
+                .as_ref()
+                .and_then(|vs| vs.last())
+                .is_some_and(|&held| (held - rest_val).abs() > 1e-4)
+        })
+    })
+}
+
+fn record_motion_spec_from(record: &DuoRecord) -> nsh_icons_core::AnimationSpec {
+    use nsh_icons_core::{AnimationSpec, PlaybackMode};
+
+    let forward_ms = record_duration_from(record) as f32;
+    if record_holds_offset(record) {
+        AnimationSpec::new(
+            PlaybackMode::Phased {
+                forward_ms,
+                reverse_ms: RETURN_DURATION_MS as f32,
+                forward_count: FORWARD_FRAME_COUNT,
+            },
+            FORWARD_FRAME_COUNT + RETURN_FRAME_COUNT,
+        )
+    } else {
+        AnimationSpec::new(
+            PlaybackMode::OneShot {
+                duration_ms: forward_ms,
+                reset_on_end: true,
+            },
+            FORWARD_FRAME_COUNT,
+        )
+    }
+}
+
+fn record_playback_frames_from(
+    tone: Option<&str>,
+    record: &DuoRecord,
+    style: IconStyle,
+) -> Vec<String> {
+    let holds = record_holds_offset(record);
+    let total = if holds {
+        FORWARD_FRAME_COUNT + RETURN_FRAME_COUNT
+    } else {
+        FORWARD_FRAME_COUNT
+    };
+    let mut frames = Vec::with_capacity(total);
+    let fwd_den = (FORWARD_FRAME_COUNT - 1) as f64;
+    for i in 0..FORWARD_FRAME_COUNT {
+        frames.push(render_svg(
+            tone,
+            record,
+            style,
+            Some((i as f64 / fwd_den, true)),
+        ));
+    }
+    if holds {
+        let ret_den = (RETURN_FRAME_COUNT - 1) as f64;
+        for i in 0..RETURN_FRAME_COUNT {
+            frames.push(render_svg(
+                tone,
+                record,
+                style,
+                Some((i as f64 / ret_den, false)),
+            ));
+        }
+    }
+    frames
+}
+
 /// Hover-in duration in milliseconds for a single JSON-encoded Duotone record.
 pub fn record_duration_ms(record_json: &str) -> f64 {
     let record: DuoRecord = serde_json::from_str(record_json).expect("valid duotone record JSON");
     record_duration_from(&record)
+}
+
+/// Returns the native [`nsh_icons_core::AnimationSpec`] for a single JSON-encoded
+/// Duotone record: `OneShot` when the hover choreography returns to rest, or
+/// `Phased` (61 forward + 31 direct held-to-rest return frames) when it holds an
+/// offset pose while hovered.
+pub fn record_motion_spec(record_json: &str) -> nsh_icons_core::AnimationSpec {
+    let record: DuoRecord = serde_json::from_str(record_json).expect("valid duotone record JSON");
+    record_motion_spec_from(&record)
 }
 
 /// Returns `true` when the raw duotone record JSON can emit an SVG `<mask>` in
@@ -550,12 +643,24 @@ pub fn render_record_json(record_json: &str, style: IconStyle, tone: Option<&str
     render_svg(tone, &record, style, None)
 }
 
-/// Renders 61 sampled animation frames from a single JSON-encoded Duotone record.
+/// Renders 61 sampled forward animation frames from a single JSON-encoded Duotone record.
 pub fn frames_record_json(record_json: &str, style: IconStyle, tone: Option<&str>) -> Vec<String> {
     let record: DuoRecord = serde_json::from_str(record_json).expect("valid duotone record JSON");
     (0..=60)
         .map(|i| render_svg(tone, &record, style, Some((i as f64 / 60.0, true))))
         .collect()
+}
+
+/// Renders playback frames matching [`record_motion_spec`]: 61 forward frames for
+/// icons that end at rest, or 61 forward + 31 direct return frames for icons that
+/// hold an offset pose while hovered.
+pub fn playback_frames_record_json(
+    record_json: &str,
+    style: IconStyle,
+    tone: Option<&str>,
+) -> Vec<String> {
+    let record: DuoRecord = serde_json::from_str(record_json).expect("valid duotone record JSON");
+    record_playback_frames_from(tone, &record, style)
 }
 
 #[cfg(feature = "data")]
@@ -573,6 +678,12 @@ impl Icon {
     pub fn duration_ms(self) -> f64 {
         let record = load_record(self);
         record_duration_from(&record)
+    }
+
+    /// Native playback specification matching upstream hover-in and direct return physics.
+    pub fn motion_spec(self) -> nsh_icons_core::AnimationSpec {
+        let record = load_record(self);
+        record_motion_spec_from(&record)
     }
 
     /// Renders this icon as a complete, standalone static SVG document (16×16 viewBox).
@@ -595,6 +706,13 @@ impl Icon {
             .map(|i| render_svg(self.tone(), &record, style, Some((i as f64 / 60.0, true))))
             .collect()
     }
+
+    /// Renders playback frames matching [`Self::motion_spec`].
+    #[cfg(feature = "animation")]
+    pub fn playback_frames(self, style: IconStyle) -> Vec<String> {
+        let record = load_record(self);
+        record_playback_frames_from(self.tone(), &record, style)
+    }
 }
 
 #[cfg(all(feature = "nsh", feature = "data"))]
@@ -604,3 +722,58 @@ pub use crate::nsh::{
 
 #[cfg(all(feature = "nsh", feature = "data", feature = "animation"))]
 pub use crate::nsh::{duotone_animated_icon as animated_icon, duotone_hover_icon as hover_icon};
+
+#[cfg(all(test, feature = "data", feature = "animation"))]
+mod tests {
+    use super::*;
+    use nsh_icons_core::PlaybackMode;
+
+    #[test]
+    fn duotone_motion_spec_avoids_rewinding_one_shot_and_uses_direct_return_for_held_poses() {
+        let style = IconStyle::default();
+
+        let one_shot = Icon::from_name("abacus").expect("abacus exists");
+        let one_shot_spec = one_shot.motion_spec();
+        assert!(
+            matches!(
+                one_shot_spec.mode,
+                PlaybackMode::OneShot {
+                    reset_on_end: true,
+                    ..
+                }
+            ),
+            "icons returning to rest at q=1 must play as OneShot, got {:?}",
+            one_shot_spec.mode
+        );
+        let one_shot_frames = one_shot.playback_frames(style);
+        assert_eq!(one_shot_frames.len(), one_shot_spec.frame_count);
+        assert_eq!(one_shot_frames.len(), FORWARD_FRAME_COUNT);
+
+        let held = Icon::from_name("archive").expect("archive exists");
+        let held_spec = held.motion_spec();
+        assert!(
+            matches!(
+                held_spec.mode,
+                PlaybackMode::Phased {
+                    forward_count: FORWARD_FRAME_COUNT,
+                    ..
+                }
+            ),
+            "icons holding an offset pose at q=1 must use Phased direct return, got {:?}",
+            held_spec.mode
+        );
+        let held_frames = held.playback_frames(style);
+        assert_eq!(held_frames.len(), held_spec.frame_count);
+        assert_eq!(held_frames.len(), FORWARD_FRAME_COUNT + RETURN_FRAME_COUNT);
+        assert_eq!(
+            held_frames[FORWARD_FRAME_COUNT - 1],
+            held_frames[FORWARD_FRAME_COUNT],
+            "return pass must start at the exact held hover pose"
+        );
+        assert_eq!(
+            held_frames[0],
+            held_frames[held_frames.len() - 1],
+            "return pass must settle cleanly back to rest"
+        );
+    }
+}

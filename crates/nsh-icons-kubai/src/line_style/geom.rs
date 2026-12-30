@@ -114,9 +114,59 @@ enum RawTok<'a> {
     Comma,
 }
 
+#[inline]
+fn fast_parse_f64(s: &str) -> Result<f64, std::num::ParseFloatError> {
+    let bytes = s.as_bytes();
+    if bytes.is_empty() || bytes.len() > 16 {
+        return s.parse::<f64>();
+    }
+    let mut i = 0usize;
+    let neg = if bytes[0] == b'-' {
+        i = 1;
+        true
+    } else if bytes[0] == b'+' {
+        i = 1;
+        false
+    } else {
+        false
+    };
+    let mut acc: u64 = 0;
+    let mut digits = 0u32;
+    let mut frac_digits = 0i32;
+    let mut seen_dot = false;
+    while i < bytes.len() {
+        let b = bytes[i];
+        if b.is_ascii_digit() {
+            acc = acc * 10 + (b - b'0') as u64;
+            digits += 1;
+            if seen_dot {
+                frac_digits += 1;
+            }
+            i += 1;
+        } else if b == b'.' && !seen_dot {
+            seen_dot = true;
+            i += 1;
+        } else {
+            return s.parse::<f64>();
+        }
+    }
+    if digits == 0 || digits > 15 || frac_digits > 12 {
+        return s.parse::<f64>();
+    }
+    const POW10: [f64; 13] = [
+        1.0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12,
+    ];
+    let v = if frac_digits == 0 {
+        acc as f64
+    } else {
+        (acc as f64) / POW10[frac_digits as usize]
+    };
+    Ok(if neg { -v } else { v })
+}
+
 fn lex_svg_inner(d: &str) -> (Vec<RawTok<'_>>, bool) {
     let bytes = d.as_bytes();
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(bytes.len() / 3 + 4);
     let mut i = 0usize;
     let mut lex_ok = true;
     while i < bytes.len() {
@@ -292,7 +342,7 @@ fn parse_path_inner(d: &str, strict: bool) -> (Vec<(SvgCmd, bool)>, bool) {
                 if bytes.len() > 1 {
                     pending = Some(&s[1..]);
                 }
-            } else if let Ok(v) = s.parse::<f64>() {
+            } else if let Ok(v) = fast_parse_f64(s) {
                 *slot = v;
             } else {
                 valid_args = false;
@@ -981,7 +1031,7 @@ pub(crate) fn away_from_with_start_dec(
                 if bytes.len() > 1 {
                     pending = Some(&s[1..]);
                 }
-            } else if let Ok(v) = s.parse::<f64>() {
+            } else if let Ok(v) = fast_parse_f64(s) {
                 a_raw[slot_idx] = v;
                 a_toks[slot_idx] = s;
             } else {
@@ -1493,7 +1543,7 @@ pub(crate) fn is_dot_subpath_with_start_dec(
                 if bytes.len() > 1 {
                     pending = Some(&s[1..]);
                 }
-            } else if let Ok(v) = s.parse::<f64>() {
+            } else if let Ok(v) = fast_parse_f64(s) {
                 a_raw[slot_idx] = v;
                 a_toks[slot_idx] = s;
             } else {
@@ -2062,6 +2112,13 @@ pub(crate) fn append_seg_capsule_interval(
     }
 }
 
+#[inline]
+pub(crate) fn bbox_dist_sq(a: [f64; 4], b: [f64; 4]) -> f64 {
+    let dx = (a[0] - b[2]).max(0.0).max(b[0] - a[2]);
+    let dy = (a[1] - b[3]).max(0.0).max(b[1] - a[3]);
+    dx * dx + dy * dy
+}
+
 const ACCEL_BLOCK: usize = 8;
 
 #[derive(Clone, Debug)]
@@ -2069,6 +2126,7 @@ struct PolyBlock {
     pts: Vec<[f64; 2]>,
     boxes: Vec<[f64; 4]>,
     bbox: [f64; 4],
+    seg_offset: usize,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -2087,10 +2145,13 @@ impl AccelPolys {
             f64::NEG_INFINITY,
         ];
         let mut items = Vec::with_capacity(polys.len());
+        let mut seg_offset = 0usize;
         for p in polys {
             if p.is_empty() {
                 continue;
             }
+            let cur_offset = seg_offset;
+            seg_offset += p.len().saturating_sub(1);
             let mut pb = [
                 f64::INFINITY,
                 f64::INFINITY,
@@ -2129,6 +2190,7 @@ impl AccelPolys {
                 pts: p.clone(),
                 boxes,
                 bbox: pb,
+                seg_offset: cur_offset,
             });
         }
         items.sort_by(|a, b| a.bbox[0].total_cmp(&b.bbox[0]));
@@ -2570,41 +2632,36 @@ impl AccelPolys {
 
     pub fn distance(&self, [px, py]: [f64; 2]) -> f64 {
         let mut best = f64::INFINITY;
-        let mut bx_best = f64::INFINITY;
-        let mut by_best = 0.0_f64;
-        let check_poly =
-            |poly: &PolyBlock, best: &mut f64, bx_best: &mut f64, by_best: &mut f64| {
-                let pox = (poly.bbox[0] - px).max(0.0).max(px - poly.bbox[2]);
-                let poy = (poly.bbox[1] - py).max(0.0).max(py - poly.bbox[3]);
-                if pox * pox + poy * poy > *best {
-                    return;
+        let check_poly = |poly: &PolyBlock, best: &mut f64| {
+            let pox = (poly.bbox[0] - px).max(0.0).max(px - poly.bbox[2]);
+            let poy = (poly.bbox[1] - py).max(0.0).max(py - poly.bbox[3]);
+            if pox * pox + poy * poy > *best {
+                return;
+            }
+            let m = poly.pts.len();
+            for (b, bbox) in poly.boxes.iter().enumerate() {
+                let ox = (bbox[0] - px).max(0.0).max(px - bbox[2]);
+                let oy = (bbox[1] - py).max(0.0).max(py - bbox[3]);
+                if ox * ox + oy * oy > *best {
+                    continue;
                 }
-                let m = poly.pts.len();
-                for (b, bbox) in poly.boxes.iter().enumerate() {
-                    let ox = (bbox[0] - px).max(0.0).max(px - bbox[2]);
-                    let oy = (bbox[1] - py).max(0.0).max(py - bbox[3]);
-                    if ox * ox + oy * oy > *best {
-                        continue;
-                    }
-                    let end = (m - 1).min((b + 1) * ACCEL_BLOCK);
-                    for k in (b * ACCEL_BLOCK + 1)..=end {
-                        let [ax, ay] = poly.pts[k - 1];
-                        let dx = poly.pts[k][0] - ax;
-                        let dy = poly.pts[k][1] - ay;
-                        let l2 = dx * dx + dy * dy;
-                        let denom = if l2 != 0.0 { l2 } else { 1.0 };
-                        let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
-                        let ex = px - ax - t * dx;
-                        let ey = py - ay - t * dy;
-                        let d2 = ex * ex + ey * ey;
-                        if d2 < *best {
-                            *best = d2;
-                            *bx_best = ex;
-                            *by_best = ey;
-                        }
+                let end = (m - 1).min((b + 1) * ACCEL_BLOCK);
+                for k in (b * ACCEL_BLOCK + 1)..=end {
+                    let [ax, ay] = poly.pts[k - 1];
+                    let dx = poly.pts[k][0] - ax;
+                    let dy = poly.pts[k][1] - ay;
+                    let l2 = dx * dx + dy * dy;
+                    let denom = if l2 != 0.0 { l2 } else { 1.0 };
+                    let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
+                    let ex = px - ax - t * dx;
+                    let ey = py - ay - t * dy;
+                    let d2 = ex * ex + ey * ey;
+                    if d2 < *best {
+                        *best = d2;
                     }
                 }
-            };
+            }
+        };
         let n = self.items.len();
         let center = self.items.partition_point(|it| it.bbox[0] < px);
         let mut left = center;
@@ -2615,7 +2672,7 @@ impl AccelPolys {
                 if dx_r * dx_r > best {
                     right = n;
                 } else {
-                    check_poly(&self.items[right], &mut best, &mut bx_best, &mut by_best);
+                    check_poly(&self.items[right], &mut best);
                     right += 1;
                 }
             }
@@ -2625,11 +2682,243 @@ impl AccelPolys {
                     left = 0;
                 } else {
                     left -= 1;
-                    check_poly(&self.items[left], &mut best, &mut bx_best, &mut by_best);
+                    check_poly(&self.items[left], &mut best);
                 }
             }
         }
-        bx_best.hypot(by_best)
+        best.sqrt()
+    }
+
+    pub fn distance_capped(&self, [px, py]: [f64; 2], cap: f64) -> f64 {
+        if self.items.is_empty() {
+            return f64::INFINITY;
+        }
+        if !cap.is_finite() {
+            return self.distance([px, py]);
+        }
+        if cap <= 0.0 {
+            return f64::INFINITY;
+        }
+        let cap2 = cap * cap;
+        let bx = (self.bounds[0] - px).max(0.0).max(px - self.bounds[2]);
+        let by = (self.bounds[1] - py).max(0.0).max(py - self.bounds[3]);
+        if bx * bx + by * by >= cap2 {
+            return f64::INFINITY;
+        }
+        let mut best = cap2;
+        let mut found = false;
+        let check_poly = |poly: &PolyBlock, best: &mut f64, found: &mut bool| {
+            let pox = (poly.bbox[0] - px).max(0.0).max(px - poly.bbox[2]);
+            let poy = (poly.bbox[1] - py).max(0.0).max(py - poly.bbox[3]);
+            if pox * pox + poy * poy >= *best {
+                return;
+            }
+            let m = poly.pts.len();
+            for (b, bbox) in poly.boxes.iter().enumerate() {
+                let ox = (bbox[0] - px).max(0.0).max(px - bbox[2]);
+                let oy = (bbox[1] - py).max(0.0).max(py - bbox[3]);
+                if ox * ox + oy * oy >= *best {
+                    continue;
+                }
+                let end = (m - 1).min((b + 1) * ACCEL_BLOCK);
+                for k in (b * ACCEL_BLOCK + 1)..=end {
+                    let [ax, ay] = poly.pts[k - 1];
+                    let dx = poly.pts[k][0] - ax;
+                    let dy = poly.pts[k][1] - ay;
+                    let l2 = dx * dx + dy * dy;
+                    let denom = if l2 != 0.0 { l2 } else { 1.0 };
+                    let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
+                    let ex = px - ax - t * dx;
+                    let ey = py - ay - t * dy;
+                    let d2 = ex * ex + ey * ey;
+                    if d2 < *best {
+                        *best = d2;
+                        *found = true;
+                    }
+                }
+            }
+        };
+        let n = self.items.len();
+        let center = self.items.partition_point(|it| it.bbox[0] < px);
+        let mut left = center;
+        let mut right = center;
+        while left > 0 || right < n {
+            if right < n {
+                let dx_r = (self.items[right].bbox[0] - px).max(0.0);
+                if dx_r * dx_r >= best {
+                    right = n;
+                } else {
+                    check_poly(&self.items[right], &mut best, &mut found);
+                    right += 1;
+                }
+            }
+            if left > 0 {
+                let dx_l = (px - self.prefix_max_x[left - 1]).max(0.0);
+                if dx_l * dx_l >= best {
+                    left = 0;
+                } else {
+                    left -= 1;
+                    check_poly(&self.items[left], &mut best, &mut found);
+                }
+            }
+        }
+        if found { best.sqrt() } else { f64::INFINITY }
+    }
+
+    pub fn distance_lt(&self, [px, py]: [f64; 2], limit: f64) -> bool {
+        if self.items.is_empty() || !(limit > 0.0) {
+            return false;
+        }
+        if !limit.is_finite() {
+            return true;
+        }
+        let lim2 = limit * limit;
+        let bx = (self.bounds[0] - px).max(0.0).max(px - self.bounds[2]);
+        let by = (self.bounds[1] - py).max(0.0).max(py - self.bounds[3]);
+        if bx * bx + by * by >= lim2 {
+            return false;
+        }
+        let check_poly = |poly: &PolyBlock| -> bool {
+            let pox = (poly.bbox[0] - px).max(0.0).max(px - poly.bbox[2]);
+            let poy = (poly.bbox[1] - py).max(0.0).max(py - poly.bbox[3]);
+            if pox * pox + poy * poy >= lim2 {
+                return false;
+            }
+            let m = poly.pts.len();
+            for (b, bbox) in poly.boxes.iter().enumerate() {
+                let ox = (bbox[0] - px).max(0.0).max(px - bbox[2]);
+                let oy = (bbox[1] - py).max(0.0).max(py - bbox[3]);
+                if ox * ox + oy * oy >= lim2 {
+                    continue;
+                }
+                let end = (m - 1).min((b + 1) * ACCEL_BLOCK);
+                for k in (b * ACCEL_BLOCK + 1)..=end {
+                    let [ax, ay] = poly.pts[k - 1];
+                    let dx = poly.pts[k][0] - ax;
+                    let dy = poly.pts[k][1] - ay;
+                    let l2 = dx * dx + dy * dy;
+                    let denom = if l2 != 0.0 { l2 } else { 1.0 };
+                    let t = (((px - ax) * dx + (py - ay) * dy) / denom).clamp(0.0, 1.0);
+                    let ex = px - ax - t * dx;
+                    let ey = py - ay - t * dy;
+                    let d2 = ex * ex + ey * ey;
+                    if d2 < lim2 {
+                        return true;
+                    }
+                }
+            }
+            false
+        };
+        let n = self.items.len();
+        let center = self.items.partition_point(|it| it.bbox[0] < px);
+        let mut left = center;
+        let mut right = center;
+        while left > 0 || right < n {
+            if right < n {
+                let dx_r = (self.items[right].bbox[0] - px).max(0.0);
+                if dx_r * dx_r >= lim2 {
+                    right = n;
+                } else if check_poly(&self.items[right]) {
+                    return true;
+                } else {
+                    right += 1;
+                }
+            }
+            if left > 0 {
+                let dx_l = (px - self.prefix_max_x[left - 1]).max(0.0);
+                if dx_l * dx_l >= lim2 {
+                    left = 0;
+                } else {
+                    left -= 1;
+                    if check_poly(&self.items[left]) {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
+    pub fn visit_segs_near<F>(&self, [px, py]: [f64; 2], mut max_d: f64, mut f: F)
+    where
+        F: FnMut([f64; 2], [f64; 2], usize) -> f64,
+    {
+        let n = self.items.len();
+        if n == 0 {
+            return;
+        }
+        if max_d.is_finite() {
+            if max_d < 0.0 {
+                return;
+            }
+            let bx = (self.bounds[0] - px).max(0.0).max(px - self.bounds[2]);
+            let by = (self.bounds[1] - py).max(0.0).max(py - self.bounds[3]);
+            if bx * bx + by * by > max_d * max_d + 1e-11 {
+                return;
+            }
+        }
+        let center = self.items.partition_point(|it| it.bbox[0] < px);
+        let mut left = center;
+        let mut right = center;
+        let mut visit_poly = |poly: &PolyBlock, max_d: &mut f64| {
+            if max_d.is_finite() {
+                if *max_d < 0.0 {
+                    return;
+                }
+                let pox = (poly.bbox[0] - px).max(0.0).max(px - poly.bbox[2]);
+                let poy = (poly.bbox[1] - py).max(0.0).max(py - poly.bbox[3]);
+                if pox * pox + poy * poy > (*max_d) * (*max_d) + 1e-11 {
+                    return;
+                }
+            }
+            let m = poly.pts.len();
+            for (b, bbox) in poly.boxes.iter().enumerate() {
+                if max_d.is_finite() {
+                    if *max_d < 0.0 {
+                        return;
+                    }
+                    let ox = (bbox[0] - px).max(0.0).max(px - bbox[2]);
+                    let oy = (bbox[1] - py).max(0.0).max(py - bbox[3]);
+                    if ox * ox + oy * oy > (*max_d) * (*max_d) + 1e-11 {
+                        continue;
+                    }
+                }
+                let end = (m - 1).min((b + 1) * ACCEL_BLOCK);
+                for k in (b * ACCEL_BLOCK + 1)..=end {
+                    *max_d = f(poly.pts[k - 1], poly.pts[k], poly.seg_offset + k - 1);
+                }
+            }
+        };
+        while left > 0 || right < n {
+            if right < n {
+                if max_d.is_finite() {
+                    let dx_r = (self.items[right].bbox[0] - px).max(0.0);
+                    if max_d < 0.0 || dx_r * dx_r > max_d * max_d + 1e-11 {
+                        right = n;
+                    } else {
+                        visit_poly(&self.items[right], &mut max_d);
+                        right += 1;
+                    }
+                } else {
+                    visit_poly(&self.items[right], &mut max_d);
+                    right += 1;
+                }
+            }
+            if left > 0 {
+                if max_d.is_finite() {
+                    let dx_l = (px - self.prefix_max_x[left - 1]).max(0.0);
+                    if max_d < 0.0 || dx_l * dx_l > max_d * max_d + 1e-11 {
+                        left = 0;
+                    } else {
+                        left -= 1;
+                        visit_poly(&self.items[left], &mut max_d);
+                    }
+                } else {
+                    left -= 1;
+                    visit_poly(&self.items[left], &mut max_d);
+                }
+            }
+        }
     }
 
     pub fn inside(&self, [px, py]: [f64; 2]) -> bool {
@@ -2653,8 +2942,6 @@ impl AccelPolys {
 
 pub(crate) fn distance(p: [f64; 2], polys: &[Vec<[f64; 2]>]) -> f64 {
     let mut best = f64::INFINITY;
-    let mut bx_best = f64::INFINITY;
-    let mut by_best = 0.0_f64;
     for poly in polys {
         for k in 1..poly.len() {
             let [ax, ay] = poly[k - 1];
@@ -2668,12 +2955,10 @@ pub(crate) fn distance(p: [f64; 2], polys: &[Vec<[f64; 2]>]) -> f64 {
             let d2 = ex * ex + ey * ey;
             if d2 < best {
                 best = d2;
-                bx_best = ex;
-                by_best = ey;
             }
         }
     }
-    bx_best.hypot(by_best)
+    best.sqrt()
 }
 
 pub(crate) fn inside([px, py]: [f64; 2], polys: &[Vec<[f64; 2]>]) -> bool {
@@ -3855,8 +4140,10 @@ pub(crate) fn ink_box_of(
         bbox[3] = bbox[3].max(y + r);
     };
     let unit = |p: [f64; 2], q: [f64; 2]| -> [f64; 2] {
-        let k = (q[0] - p[0]).hypot(q[1] - p[1]).max(1e-12);
-        [(q[0] - p[0]) / k, (q[1] - p[1]) / k]
+        let dx = q[0] - p[0];
+        let dy = q[1] - p[1];
+        let k = (dx * dx + dy * dy).sqrt().max(1e-12);
+        [dx / k, dy / k]
     };
 
     for l in layers {
@@ -3876,20 +4163,22 @@ pub(crate) fn ink_box_of(
             let placed_pts = placed(l.tf.as_deref(), raw_pts);
             let mut pts = Vec::<[f64; 2]>::with_capacity(placed_pts.len());
             for &p in &placed_pts {
-                if pts
-                    .last()
-                    .is_none_or(|prev| (p[0] - prev[0]).hypot(p[1] - prev[1]) > 1e-4)
-                {
+                if pts.last().is_none_or(|prev| {
+                    let dx = p[0] - prev[0];
+                    let dy = p[1] - prev[1];
+                    dx * dx + dy * dy > 1e-8
+                }) {
                     pts.push(p);
                 }
             }
             let closed = ends_with_z(sub);
-            if closed
-                && pts.len() > 1
-                && (pts[0][0] - pts.last().unwrap()[0]).hypot(pts[0][1] - pts.last().unwrap()[1])
-                    < 1e-4
-            {
-                pts.pop();
+            if closed && pts.len() > 1 {
+                let last = *pts.last().unwrap();
+                let dx = pts[0][0] - last[0];
+                let dy = pts[0][1] - last[1];
+                if dx * dx + dy * dy < 1e-8 {
+                    pts.pop();
+                }
             }
 
             let trimmed = if l.trim && l.tf.is_none() && miter {
@@ -3957,6 +4246,7 @@ pub(crate) fn ink_box_of(
             let miter_lim = st.miter_limit;
             let n = pts.len();
             let far = |i: usize, step: isize| -> Option<[f64; 2]> {
+                let pi = pts[i];
                 for k in 1..n {
                     let j = i as isize + step * (k as isize);
                     if !closed && (j < 0 || j >= n as isize) {
@@ -3964,7 +4254,9 @@ pub(crate) fn ink_box_of(
                     }
                     let idx = j.rem_euclid(n as isize) as usize;
                     let q = pts[idx];
-                    if (q[0] - pts[i][0]).hypot(q[1] - pts[i][1]) > 0.1 {
+                    let dx = q[0] - pi[0];
+                    let dy = q[1] - pi[1];
+                    if dx * dx + dy * dy > 0.01 {
                         return Some(q);
                     }
                 }
@@ -3982,11 +4274,15 @@ pub(crate) fn ink_box_of(
                 let u = unit(p, pa);
                 let v = unit(p, pb);
                 let half = (u[0] * v[0] + u[1] * v[1]).clamp(-1.0, 1.0).acos() * 0.5;
-                let bl = (u[0] + v[0]).hypot(u[1] + v[1]);
+                let bx = u[0] + v[0];
+                let by = u[1] + v[1];
+                let bl = (bx * bx + by * by).sqrt();
 
                 let near_pt = |j: isize| {
                     let q = pts[j.rem_euclid(n as isize) as usize];
-                    (q[0] - p[0]).hypot(q[1] - p[1]) < 0.05
+                    let dx = q[0] - p[0];
+                    let dy = q[1] - p[1];
+                    dx * dx + dy * dy < 0.0025
                 };
                 let through = |j: isize| {
                     let p0 = pts[(j - 1).rem_euclid(n as isize) as usize];

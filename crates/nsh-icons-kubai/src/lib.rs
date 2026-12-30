@@ -41,6 +41,28 @@ mod nsh;
 #[cfg(all(feature = "nsh", feature = "data"))]
 pub use nsh::*;
 
+/// Registers the `kubai`, `kubai-duotone`, and `kubai-line` custom SVG and
+/// animated resolvers in `nsh-icons-core` for runtime `nsh-icon://` and
+/// `nsh-icons-semantic` lookup in standalone Rust apps.
+///
+/// Calling this multiple times is a no-op; `nshm` TSX apps register automatically
+/// via the native module entry point.
+#[cfg(all(feature = "nsh", feature = "data"))]
+pub fn register() {
+    nsh_icons_core::register_custom_resolver("kubai", resolve_layered_svg);
+    nsh_icons_core::register_custom_resolver("kubai-duotone", resolve_duotone_svg);
+    nsh_icons_core::register_custom_resolver("kubai-line", resolve_line_svg);
+    #[cfg(feature = "animation")]
+    {
+        nsh_icons_core::register_custom_animated_resolver("kubai", resolve_layered_animated);
+        nsh_icons_core::register_custom_animated_resolver(
+            "kubai-duotone",
+            resolve_duotone_animated,
+        );
+        nsh_icons_core::register_custom_animated_resolver("kubai-line", resolve_line_animated);
+    }
+}
+
 /// Native module entry point registering `<KubaiIcon />`, `<KubaiDuotoneIcon />`,
 /// `<KubaiLineIcon />`, and unified `nsh-icon://kubai*` lookup resolvers for TSX apps
 /// when embedded catalog `data` is enabled.
@@ -52,9 +74,7 @@ fn native(_registry: &mut nsh_core::prelude::Registry) {
         _registry.register::<nsh::KubaiIcon>();
         _registry.register::<nsh::KubaiDuotoneIcon>();
         _registry.register::<nsh::KubaiLineIcon>();
-        nsh_icons_core::register_custom_resolver("kubai", resolve_layered_svg);
-        nsh_icons_core::register_custom_resolver("kubai-duotone", resolve_duotone_svg);
-        nsh_icons_core::register_custom_resolver("kubai-line", resolve_line_svg);
+        register();
     }
 }
 
@@ -106,11 +126,105 @@ fn resolve_line_svg(
     Some(icon.svg(style))
 }
 
+#[cfg(all(feature = "nsh", feature = "data", feature = "animation"))]
+fn resolve_layered_animated(
+    name: &str,
+    color: Option<nsh_icons_core::Rgb>,
+    _stroke_width: Option<f32>,
+    size: f32,
+    label: Option<nsh_core::prelude::SharedString>,
+    playback: nsh_icons_core::PlaybackOptions,
+) -> Option<nsh_core::prelude::AnyElement> {
+    use nsh_core::prelude::{IntoElement, ParentElement, Styled, px, view};
+    let icon = Icon::from_name(name)?;
+    let mut style = IconStyle::default();
+    if let Some(c) = color {
+        let [r, g, b] = c.channels();
+        style.accent = Rgb::new(r, g, b);
+    }
+    let (box_size, offset) = layered_bleed_bounds(size);
+    let inner = nsh::hover_icon_with(icon, style, playback)
+        .size(px(box_size))
+        .absolute()
+        .left(px(offset))
+        .top(px(offset));
+    let elem = view()
+        .size(px(size))
+        .relative()
+        .flex_shrink_0()
+        .child(inner);
+    Some(nsh_icons_core::apply_view_accessibility(elem, label).into_element())
+}
+
+#[cfg(all(feature = "nsh", feature = "data", feature = "animation"))]
+fn resolve_duotone_animated(
+    name: &str,
+    color: Option<nsh_icons_core::Rgb>,
+    _stroke_width: Option<f32>,
+    size: f32,
+    label: Option<nsh_core::prelude::SharedString>,
+    playback: nsh_icons_core::PlaybackOptions,
+) -> Option<nsh_core::prelude::AnyElement> {
+    use nsh_core::prelude::{IntoElement, Styled, px};
+    let icon = duotone::Icon::from_name(name)?;
+    let mut style = duotone::IconStyle::default();
+    if let Some(c) = color {
+        let [r, g, b] = c.channels();
+        style.accent = Rgb::new(r, g, b);
+    }
+    let elem = nsh::duotone_hover_icon_with(icon, style, playback)
+        .size(px(size))
+        .flex_shrink_0();
+    Some(nsh_icons_core::apply_view_accessibility(elem, label).into_element())
+}
+
+#[cfg(all(feature = "nsh", feature = "data", feature = "animation"))]
+fn resolve_line_animated(
+    name: &str,
+    color: Option<nsh_icons_core::Rgb>,
+    stroke_width: Option<f32>,
+    size: f32,
+    label: Option<nsh_core::prelude::SharedString>,
+    playback: nsh_icons_core::PlaybackOptions,
+) -> Option<nsh_core::prelude::AnyElement> {
+    use nsh_core::prelude::{IntoElement, Styled, px};
+    let icon = line::Icon::from_name(name)?;
+    let mut style = line::IconStyle::default();
+    if let Some(c) = color {
+        let [r, g, b] = c.channels();
+        style.color = Rgb::new(r, g, b);
+    }
+    if let Some(w) = stroke_width {
+        style.stroke_width = w;
+    }
+    let elem = nsh::line_hover_icon_with(icon, style, playback)
+        .size(px(size))
+        .flex_shrink_0();
+    Some(nsh_icons_core::apply_view_accessibility(elem, label).into_element())
+}
+
 #[cfg(feature = "data")]
 pub use catalog::{ALL_ICONS, Icon};
 pub use color::{BadgeColor, ColorError, IconStyle, Rgb, Variant};
 
 use color::{Palette, parse_token_hex, push_hex};
+
+/// Nominal upstream canvas side in SVG user units (`viewBox="0 -3 31 31"`).
+pub const LAYERED_CANVAS: f32 = 31.0;
+
+/// Shadow and hover-motion padding added to every side of standalone Layered SVGs.
+pub const LAYERED_PAD: f32 = 2.5;
+
+/// Total padded SVG viewBox side (`31 + 2 * 2.5 = 36`, `viewBox="-2.5 -5.5 36 36"`).
+pub const LAYERED_SIDE: f32 = LAYERED_CANVAS + 2.0 * LAYERED_PAD;
+
+/// Returns `(box_size, offset)` for rendering a padded `36×36` Kubai Layered SVG
+/// inside a nominal `size × size` layout box at upstream's `31×31` visual scale
+/// while letting the `2.5`-unit shadow and hover-motion room bleed outside unclipped.
+pub const fn layered_bleed_bounds(size: f32) -> (f32, f32) {
+    let unit = size / LAYERED_CANVAS;
+    (LAYERED_SIDE * unit, -LAYERED_PAD * unit)
+}
 
 /// The opening tag shared by every rendered document.
 const SVG_OPEN: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"-2.5 -5.5 36 36\" width=\"96\" height=\"96\" fill=\"none\">";
@@ -373,8 +487,10 @@ impl Icon {
     /// is up to the caller. Every document uses the same resolved palette.
     #[cfg(feature = "animation")]
     pub fn frames(self, style: IconStyle) -> Vec<String> {
-        let motion = self.motion_data();
-        render_layered_frames(&motion, style, self.tone())
+        match self.motion_data() {
+            Some(motion) => render_layered_frames(&motion, style, self.tone()),
+            None => vec![self.svg(style)],
+        }
     }
 }
 
@@ -489,9 +605,7 @@ mod tests {
     #[cfg(all(feature = "nsh", feature = "data"))]
     #[test]
     fn custom_resolvers_render_all_three_kubai_sets() {
-        nsh_icons_core::register_custom_resolver("kubai", resolve_layered_svg);
-        nsh_icons_core::register_custom_resolver("kubai-duotone", resolve_duotone_svg);
-        nsh_icons_core::register_custom_resolver("kubai-line", resolve_line_svg);
+        register();
 
         let accent = Some(nsh_icons_core::Rgb::new(0x25, 0x63, 0xeb));
         let layered = nsh_icons_core::resolve_custom_svg("nsh-icon://kubai/folder", accent, None)

@@ -857,7 +857,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-core"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "flate2",
  "nsh-core",
@@ -867,7 +867,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-kubai"
-version = "0.2.3"
+version = "0.2.2"
 dependencies = [
  "base64",
  "flate2",
@@ -880,7 +880,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-kubai-motion"
-version = "0.2.3"
+version = "0.2.4"
 
 [[package]]
 name = "nsh-icons-lucide"

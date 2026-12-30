@@ -48,13 +48,15 @@ fn static_image(uri: String) -> Image {
 
 #[cfg(feature = "animation")]
 use nsh_icons_core::animation::{
-    AnimationSpec, Easing, PlaybackMode, animated_frames_with_raster, apply_view_accessibility,
-    hover_frames_with_raster,
+    AnimationSpec, PlaybackMode, PlaybackOptions, animated_frames_with_raster,
+    apply_view_accessibility, hover_frames_with_playback,
 };
 
 #[cfg(feature = "animation")]
 fn layered_playback_frames(name: Icon, style: IconStyle) -> Vec<ImageSrc> {
-    let motion_bytes = name.motion_data();
+    let Some(motion_bytes) = name.motion_data() else {
+        return vec![ImageSrc::from(crate::data_uri(&name.svg(style)))];
+    };
     let motion = crate::render_layered_motion(&motion_bytes, style, name.tone());
     let mut out: Vec<ImageSrc> = motion
         .forward
@@ -76,10 +78,18 @@ fn layered_playback_frames(name: Icon, style: IconStyle) -> Vec<ImageSrc> {
 /// parent button's hover/focus state. Respects the system's reduce-motion setting.
 #[cfg(feature = "animation")]
 pub fn animated_icon(name: Icon, style: IconStyle, active: impl IntoReactive<bool>) -> View {
-    let spec = crate::layered_motion_spec(&name.motion_data());
     let rest_svg = name.svg(style);
     let raster = nsh_icons_core::needs_raster_supersample(&rest_svg);
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
+    let Some(motion_bytes) = name.motion_data() else {
+        return view().size(px(24.0)).accessible(false).child(
+            image(initial)
+                .size_full()
+                .accessible(false)
+                .fade_duration(0.0),
+        );
+    };
+    let spec = crate::layered_motion_spec(&motion_bytes);
     animated_frames_with_raster(
         initial,
         raster,
@@ -92,32 +102,39 @@ pub fn animated_icon(name: Icon, style: IconStyle, active: impl IntoReactive<boo
 /// Self-triggered layered hover animation: pointer hover, keyboard focus or held press.
 #[cfg(feature = "animation")]
 pub fn hover_icon(name: Icon, style: IconStyle) -> View {
-    let spec = crate::layered_motion_spec(&name.motion_data());
+    hover_icon_with(name, style, PlaybackOptions::default())
+}
+
+/// Self-triggered layered hover animation with custom [`PlaybackOptions`].
+#[cfg(feature = "animation")]
+pub fn hover_icon_with(name: Icon, style: IconStyle, playback: PlaybackOptions) -> View {
     let rest_svg = name.svg(style);
     let raster = nsh_icons_core::needs_raster_supersample(&rest_svg);
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
-    hover_frames_with_raster(initial, raster, spec, move || {
+    let Some(motion_bytes) = name.motion_data() else {
+        return view().size(px(24.0)).accessible(false).child(
+            image(initial)
+                .size_full()
+                .accessible(false)
+                .fade_duration(0.0),
+        );
+    };
+    let spec = crate::layered_motion_spec(&motion_bytes);
+    hover_frames_with_playback(initial, raster, spec, playback, move || {
         layered_playback_frames(name, style)
     })
 }
 
-/// Animates a two-tone solid (Duotone) icon toward its held hover pose while
-/// `active` is true, and returns smoothly to rest when false.
+/// Animates a two-tone solid (Duotone) icon using its upstream hover choreography
+/// (`OneShot` when it ends at rest, or `Phased` direct return when it holds an
+/// offset pose while `active` stays true).
 #[cfg(feature = "animation")]
 pub fn duotone_animated_icon(
     name: duotone::Icon,
     style: duotone::IconStyle,
     active: impl IntoReactive<bool>,
 ) -> View {
-    let spec = AnimationSpec::new(
-        PlaybackMode::Reversible {
-            forward_ms: name.duration_ms() as f32,
-            reverse_ms: duotone::RETURN_DURATION_MS as f32,
-            forward_easing: Easing::Linear,
-            reverse_easing: Easing::EaseOutCubic,
-        },
-        61,
-    );
+    let spec = name.motion_spec();
     let rest_svg = name.svg(style);
     let raster = nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask();
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
@@ -126,7 +143,7 @@ pub fn duotone_animated_icon(
         raster,
         spec,
         move || {
-            name.frames(style)
+            name.playback_frames(style)
                 .iter()
                 .map(|svg| ImageSrc::from(crate::data_uri(svg)))
                 .collect()
@@ -138,20 +155,22 @@ pub fn duotone_animated_icon(
 /// Self-triggered two-tone solid hover animation.
 #[cfg(feature = "animation")]
 pub fn duotone_hover_icon(name: duotone::Icon, style: duotone::IconStyle) -> View {
-    let spec = AnimationSpec::new(
-        PlaybackMode::Reversible {
-            forward_ms: name.duration_ms() as f32,
-            reverse_ms: duotone::RETURN_DURATION_MS as f32,
-            forward_easing: Easing::Linear,
-            reverse_easing: Easing::EaseOutCubic,
-        },
-        61,
-    );
+    duotone_hover_icon_with(name, style, PlaybackOptions::default())
+}
+
+/// Self-triggered two-tone solid hover animation with custom [`PlaybackOptions`].
+#[cfg(feature = "animation")]
+pub fn duotone_hover_icon_with(
+    name: duotone::Icon,
+    style: duotone::IconStyle,
+    playback: PlaybackOptions,
+) -> View {
+    let spec = name.motion_spec();
     let rest_svg = name.svg(style);
     let raster = nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask();
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
-    hover_frames_with_raster(initial, raster, spec, move || {
-        name.frames(style)
+    hover_frames_with_playback(initial, raster, spec, playback, move || {
+        name.playback_frames(style)
             .iter()
             .map(|svg| ImageSrc::from(crate::data_uri(svg)))
             .collect()
@@ -201,6 +220,16 @@ pub fn line_animated_icon(
 /// Self-triggered Line hover animation.
 #[cfg(feature = "animation")]
 pub fn line_hover_icon(name: line::Icon, style: line::IconStyle) -> View {
+    line_hover_icon_with(name, style, PlaybackOptions::default())
+}
+
+/// Self-triggered Line hover animation with custom [`PlaybackOptions`].
+#[cfg(feature = "animation")]
+pub fn line_hover_icon_with(
+    name: line::Icon,
+    style: line::IconStyle,
+    playback: PlaybackOptions,
+) -> View {
     let duration_ms = name.duration_ms(style.variant) as f32;
     let mode = if name.loops() {
         PlaybackMode::Loop { duration_ms }
@@ -215,7 +244,7 @@ pub fn line_hover_icon(name: line::Icon, style: line::IconStyle) -> View {
     let raster =
         nsh_icons_core::needs_raster_supersample(&rest_svg) || name.uses_mask_for_style(style);
     let initial = ImageSrc::from(crate::data_uri(&rest_svg));
-    hover_frames_with_raster(initial, raster, spec, move || {
+    hover_frames_with_playback(initial, raster, spec, playback, move || {
         name.frames(style)
             .iter()
             .map(|svg| ImageSrc::from(crate::data_uri(svg)))
@@ -263,19 +292,47 @@ pub fn KubaiIcon(props: KubaiIconProps) -> impl IntoElement {
         }
         let size = props.size.get();
         let label = props.label.get();
+        let (box_size, offset) = crate::layered_bleed_bounds(size);
         #[cfg(feature = "animation")]
         if props.animated.get() {
-            return apply_view_accessibility(hover_icon(glyph, style).size(px(size)), label)
-                .into_element();
+            let inner = hover_icon(glyph, style)
+                .size(px(box_size))
+                .absolute()
+                .left(px(offset))
+                .top(px(offset));
+            return apply_view_accessibility(
+                view()
+                    .size(px(size))
+                    .relative()
+                    .flex_shrink_0()
+                    .child(inner),
+                label,
+            )
+            .into_element();
         }
         let markup = glyph.svg(style);
         let raster = nsh_icons_core::needs_raster_supersample(&markup);
-        nsh_icons_core::render_svg_view(
-            ImageSrc::from(crate::data_uri(&markup)),
-            raster,
-            size,
+        let inner = view()
+            .size(px(box_size))
+            .absolute()
+            .left(px(offset))
+            .top(px(offset))
+            .pointer_events(nsh_core::PointerEvents::None)
+            .child(nsh_icons_core::render_svg_view(
+                ImageSrc::from(crate::data_uri(&markup)),
+                raster,
+                box_size,
+                None,
+            ));
+        nsh_icons_core::apply_view_accessibility(
+            view()
+                .size(px(size))
+                .relative()
+                .flex_shrink_0()
+                .child(inner),
             label,
         )
+        .into_element()
     })
 }
 

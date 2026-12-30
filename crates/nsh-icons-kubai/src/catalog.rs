@@ -28577,10 +28577,15 @@ impl Icon {
         crate::motion_codec::extract_block_record(REST_PACK, self as usize)
     }
 
-    /// Extracts the `KM01` delta-encoded motion payload from `nsh_icons_kubai_motion::MOTION_PACK`.
+    /// Extracts the `KM01` delta-encoded motion payload from `nsh_icons_kubai_motion::MOTION_PACK`
+    /// by stable kebab-case icon name.
     #[cfg(feature = "animation")]
-    pub(crate) fn motion_data(self) -> Vec<u8> {
-        crate::motion_codec::extract_block_record(nsh_icons_kubai_motion::MOTION_PACK, self as usize)
+    pub(crate) fn motion_data(self) -> Option<Vec<u8>> {
+        let index = nsh_icons_kubai_motion::index_of(self.name())?;
+        Some(crate::motion_codec::extract_block_record(
+            nsh_icons_kubai_motion::MOTION_PACK,
+            index,
+        ))
     }
 
     fn meta(self) -> &'static IconMeta {

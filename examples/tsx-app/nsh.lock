@@ -3,13 +3,13 @@
   "packages": [
     {
       "name": "nsh-icons-core",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "path": "../../crates/nsh-icons-core",
       "module": "nsh-icons-core"
     },
     {
       "name": "nsh-icons-kubai",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "path": "../../crates/nsh-icons-kubai",
       "module": "nsh-icons-kubai/native",
       "exports": {

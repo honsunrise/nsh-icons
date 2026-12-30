@@ -286,8 +286,8 @@ fn fnv1a_64(bytes: &[u8]) -> u64 {
     h
 }
 
-const RECORD_CACHE_CAP: usize = 256;
-const RECORD_CACHE_EVICT: usize = 64;
+const RECORD_CACHE_CAP: usize = 1536;
+const RECORD_CACHE_EVICT: usize = 128;
 const RECORD_CACHE_MAX_JSON_BYTES: usize = 256 * 1024;
 const RECORD_CACHE_MAX_ENTRY_BYTES: usize = 512 * 1024;
 const RECORD_CACHE_MAX_TOTAL_BYTES: usize = 16 * 1024 * 1024;

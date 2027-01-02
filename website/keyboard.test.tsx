@@ -321,7 +321,7 @@ test("Language selector switches UI copy reactively across locales and preserves
   await app.waitFor("text:Blue  #2563eb");
 });
 
-test("Standard Icons playground switches curated sets live, tunes Kubai Line style engine, and updates TSX/Rust usage", async () => {
+test("Standard Icons playground switches static sets live, tunes Kubai Line style engine, and updates TSX/Rust usage", async () => {
   const app = await open(".", { platform: "macos", width: 1440, height: 900 });
   await app.waitFor("label:Kubai icon, folder");
   await app.press("id:semantic-toggle");
@@ -381,15 +381,27 @@ test("Standard Icons playground switches curated sets live, tunes Kubai Line sty
   await app.press("id:semantic-set-withicons-glass");
   await app.waitFor("text:/IconSet::WithiconsGlass/");
 
-  // Filter explorer by category and select an icon to update the 12-set comparison badge
+  // Filter explorer by category and select an icon to update the comparison badge
+  await app.press("id:semantic-cat-navigation");
+  await app.press("id:semantic-icon-home");
+  await app.waitFor("text:SemanticIcon::Home  ·  \"home\"");
+});
+
+test("Standard Icons animated mode switches curated animated sets, toggles play-all, and returns to gallery", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Kubai icon, folder");
+  await app.press("id:semantic-toggle");
+  await app.waitFor("id:semantic-view");
+
   await app.press("id:semantic-cat-navigation");
   await app.press("id:semantic-icon-home");
   await app.waitFor("text:SemanticIcon::Home  ·  \"home\"");
 
-  // Switch to Animated Standard Icons mode (5 curated animated sets · 149 icons)
+  // Switch to Animated Standard Icons mode (5 curated animated sets)
   await app.press("id:semantic-mode-animated");
   await app.waitFor("text:AnimatedSemanticIcon::Home  ·  \"home\"");
   await app.waitFor("id:semantic-kubai-line-style-panel");
+  await app.press("id:semantic-tab-rust");
   await app.press("id:semantic-anim-set-kubai");
   await app.waitFor("text:/AnimatedIconSet::Kubai/");
   await app.press("id:semantic-anim-set-kubai-duotone");

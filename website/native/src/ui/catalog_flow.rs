@@ -11,11 +11,11 @@ use std::cell::Cell;
 const STRIDE: f32 = CATALOG_ROW_HEIGHT + CATALOG_GAP;
 const BOTTOM: f32 = 32.0;
 
-fn padding(width: f32) -> f32 {
+pub(super) fn padding(width: f32) -> f32 {
     ((width - 1440.0) * 0.5).max(if wide() { 32.0 } else { 16.0 })
 }
 
-fn inner(width: f32) -> f32 {
+pub(super) fn inner(width: f32) -> f32 {
     (width - 2.0 * padding(width)).max(0.0)
 }
 

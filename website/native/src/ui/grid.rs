@@ -1010,7 +1010,7 @@ pub fn grid(
                 Some(library) if crate::store::index_failed(library.0) => {
                     load_error_state(state, library).into_element()
                 }
-                Some(library) => loading_state(library).into_element(),
+                Some(library) => loading_state(state, library).into_element(),
                 None => {
                     let lib = state.library.get();
                     if crate::store::library_has_failed_chunks(lib.0) {
@@ -1029,7 +1029,7 @@ fn chunk_retry_banner(state: SiteState, library: Library) -> AnyElement {
         .test_id("chunk-error-banner")
         .absolute()
         .top(px(8.0))
-        .right(px(8.0))
+        .end(move || px(catalog_flow::padding(super::gallery_width())))
         .z_index(3)
         .px(px(12.0))
         .py(px(8.0))
@@ -1089,16 +1089,16 @@ fn load_error_state(state: SiteState, library: Library) -> AnyElement {
         .into_element()
 }
 
-fn loading_state(library: Library) -> AnyElement {
-    let columns = if crate::state::wide() { 8 } else { 3 };
-    let mut rows = view().w_full().flex_col().gap(px(8.0));
+fn loading_state(state: SiteState, library: Library) -> AnyElement {
+    let columns = catalog_flow::columns(catalog_flow::inner(super::gallery_width()));
+    let mut rows = view().w_full().flex_col().gap(px(ui::CATALOG_GAP));
     for _ in 0..4 {
-        let mut row = view().w_full().flex_row().gap(px(8.0));
+        let mut row = view().w_full().flex_row().gap(px(ui::CATALOG_GAP));
         for _ in 0..columns {
             row = row.child(
                 view()
                     .flex_1()
-                    .h(px(112.0))
+                    .h(px(ui::CATALOG_ROW_HEIGHT))
                     .flex_col()
                     .items_center()
                     .justify_center()
@@ -1106,7 +1106,7 @@ fn loading_state(library: Library) -> AnyElement {
                     .rounded(px(10.0))
                     .child(
                         view()
-                            .size(px(40.0))
+                            .size(px(ui::CATALOG_ICON_SIZE))
                             .rounded(px(ui::RADIUS_MD))
                             .bg(theme::raised()),
                     )
@@ -1126,30 +1126,42 @@ fn loading_state(library: Library) -> AnyElement {
         .absolute()
         .inset_0()
         .z_index(3)
+        .overflow_hidden()
         .bg(theme::background())
         .flex_col()
-        .gap(px(20.0))
+        .items_center()
+        .px(move || px(super::content_horizontal_pad(state)))
         .child(
             view()
                 .w_full()
-                .gap(px(4.0))
+                .max_w(px(1440.0))
+                .flex_col()
+                .gap(px(20.0))
                 .child(
-                    text(move || i18n::tr_args("grid.loading_title", &[("name", &library.name())]))
-                        .font_family(theme::sans())
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_size(px(14.0))
-                        .line_height(px(20.0))
-                        .text_color(theme::ink()),
+                    view()
+                        .w_full()
+                        .flex_col()
+                        .gap(px(4.0))
+                        .child(
+                            text(move || {
+                                i18n::tr_args("grid.loading_title", &[("name", &library.name())])
+                            })
+                            .font_family(theme::sans())
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_size(px(14.0))
+                            .line_height(px(20.0))
+                            .text_color(theme::ink()),
+                        )
+                        .child(
+                            text(move || i18n::tr("grid.loading_subtitle"))
+                                .font_family(theme::sans())
+                                .text_size(px(12.0))
+                                .line_height(px(18.0))
+                                .text_color(theme::quiet()),
+                        ),
                 )
-                .child(
-                    text(move || i18n::tr("grid.loading_subtitle"))
-                        .font_family(theme::sans())
-                        .text_size(px(12.0))
-                        .line_height(px(18.0))
-                        .text_color(theme::quiet()),
-                ),
+                .child(rows),
         )
-        .child(rows)
         .label(move || {
             SharedString::from(i18n::tr_args(
                 "grid.loading_a11y",

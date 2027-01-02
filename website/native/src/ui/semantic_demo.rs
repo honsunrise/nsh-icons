@@ -3,7 +3,7 @@
 //! present in all 22 static sets and all 5 animated sets) so switching packs or tuning
 //! Kubai Line's Style Engine transforms the entire live GUI in place.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use nsh_core::prelude::*;
 use nsh_icons_semantic::{AnimatedIconSet, AnimatedSemanticIcon, IconSet as SemanticSet};
@@ -31,6 +31,114 @@ impl DemoTab {
             Self::Store => "Store",
         }
     }
+
+    fn index(self) -> usize {
+        match self {
+            Self::Studio => 0,
+            Self::Files => 1,
+            Self::Inbox => 2,
+            Self::Store => 3,
+        }
+    }
+}
+
+fn demo_motion_ms(ms: f32) -> f32 {
+    if reduce_motion() { 0.0 } else { ms }
+}
+
+struct LayoutAnimGuard {
+    owner: Owner,
+    demo: DemoState,
+}
+
+impl LayoutAnimGuard {
+    fn acquire(owner: Owner, demo: DemoState) -> Self {
+        demo.layout_anim_active.with(|c| *c += 1);
+        demo.layout_anim_seq.with(|s| *s = s.wrapping_add(1));
+        let _ = demo.layout_animating.try_set(true);
+        Self { owner, demo }
+    }
+}
+
+impl Drop for LayoutAnimGuard {
+    fn drop(&mut self) {
+        let remaining = self.demo.layout_anim_active.with(|c| {
+            *c = c.saturating_sub(1);
+            *c
+        });
+        if remaining == 0 {
+            let seq = self.demo.layout_anim_seq.with(|s| {
+                *s = s.wrapping_add(1);
+                *s
+            });
+            let owner = self.owner;
+            let demo = self.demo;
+            if owner.is_live() {
+                owner.run(|| {
+                    set_timeout(Duration::from_millis(120), move || {
+                        if owner.is_live()
+                            && demo.layout_anim_active.with(|c| *c) == 0
+                            && demo.layout_anim_seq.with(|s| *s) == seq
+                        {
+                            let _ = demo.layout_animating.try_set(false);
+                        }
+                    });
+                });
+            }
+        }
+    }
+}
+
+/// Smoothly interpolates a Taffy layout dimension (`w` / `max_h`) using cubic ease-out
+/// while keeping `layout_animating` reference-counted so concurrent or rapidly toggled
+/// panels keep GPU icon layers promoted without races or leaked promotion state.
+fn animate_layout_px(
+    owner: Owner,
+    dim: Signal<f32>,
+    demo: DemoState,
+    active_task: &Rc<RefCell<Option<Spawned<()>>>>,
+    target: f32,
+    duration_ms: f32,
+) {
+    if let Some(prev) = active_task.borrow_mut().take() {
+        prev.cancel();
+    }
+    if reduce_motion() || duration_ms <= 0.0 {
+        let _ = dim.try_set(target);
+        return;
+    }
+    let from = untracked(|| dim.try_get()).unwrap_or(target);
+    if (target - from).abs() < 0.5 {
+        let _ = dim.try_set(target);
+        return;
+    }
+    let guard = LayoutAnimGuard::acquire(owner, demo);
+    let span_secs = (duration_ms / 1000.0).max(0.05);
+    let handle = owner.run(|| {
+        spawn(async move {
+            let _guard = guard;
+            // Yield one frame so scoped GPU icon layer promotion takes effect before resizing.
+            let start = next_frame().await;
+            if !owner.is_live() {
+                return;
+            }
+            loop {
+                let now = next_frame().await;
+                if !owner.is_live() {
+                    break;
+                }
+                let elapsed = now.saturating_duration_since(start).as_secs_f32();
+                let t = (elapsed / span_secs).min(1.0);
+                let eased = 1.0 - (1.0 - t).powi(3);
+                let next = from + (target - from) * eased;
+                if !dim.try_set(next) || t >= 1.0 {
+                    let _ = dim.try_set(target);
+                    break;
+                }
+            }
+        })
+    });
+    *active_task.borrow_mut() = Some(handle);
 }
 
 const TRACKS: &[(AnimatedSemanticIcon, &str, &str)] = &[
@@ -53,6 +161,9 @@ const SHIP_STEPS: &[&str] = &["Packed", "In transit", "Delivered"];
 struct DemoState {
     tab: Signal<DemoTab>,
     sidebar_open: Signal<bool>,
+    layout_animating: Signal<bool>,
+    layout_anim_active: Stored<usize>,
+    layout_anim_seq: Stored<u64>,
     tools_open: Signal<bool>,
     bell_mode: Signal<u8>,
     locked: Signal<bool>,
@@ -91,6 +202,9 @@ impl DemoState {
         Self {
             tab: signal(DemoTab::Studio),
             sidebar_open: signal(true),
+            layout_animating: signal(false),
+            layout_anim_active: stored(0usize),
+            layout_anim_seq: stored(0u64),
             tools_open: signal(false),
             bell_mode: signal(0),
             locked: signal(false),
@@ -384,10 +498,12 @@ pub(super) fn live_demo_card(
                         .gap(px(8.0))
                         .child(
                             text(move || i18n::tr("semantic.demo_title"))
+                                .role(AccessibilityRole::Header)
                                 .font_family(theme::sans())
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(px(14.0))
                                 .line_height(px(20.0))
+                                .letter_spacing(theme::type_scale::heading_tracking())
                                 .text_color(theme::ink()),
                         )
                         .child(
@@ -403,8 +519,8 @@ pub(super) fn live_demo_card(
                             .rounded(px(999.0))
                             .bg(theme::inset())
                             .font_family(theme::mono())
-                            .text_size(px(10.5))
-                            .line_height(px(14.0))
+                            .text_size(px(11.0))
+                            .line_height(px(15.0))
                             .text_color(theme::secondary_ink()),
                         ),
                 )
@@ -432,19 +548,51 @@ pub(super) fn live_demo_card(
                 budget: budget.clone(),
             };
 
+            let win_owner = Owner::current();
+            let dock_mounted = signal(false);
+            win_owner.run(|| {
+                request_animation_frame(move |_| {
+                    if !win_owner.is_live() {
+                        return;
+                    }
+                    win_owner.run(|| {
+                        request_animation_frame(move |_| {
+                            if win_owner.is_live() {
+                                let _ = dock_mounted.try_set(true);
+                            }
+                        });
+                    });
+                });
+            });
+            let ctx_dock = ctx.clone();
             view()
                 .test_id("demo-studio-window")
+                .relative()
                 .w_full()
                 .rounded(px(12.0))
                 .border_1()
                 .border_color(theme::line_strong())
                 .bg(theme::background())
                 .overflow_hidden()
+                .child(when(
+                    move || win_owner.is_live() && demo.layout_animating.try_get() == Some(true),
+                    || {
+                        view()
+                            .test_id("demo-animating")
+                            .size(px(0.0))
+                            .absolute()
+                            .pointer_events(PointerEvents::None)
+                            .accessible(false)
+                    },
+                ))
                 .flex_col()
                 .child(titlebar_and_toolbar(&ctx))
                 .child(quick_tools_drawer(&ctx))
                 .child(main_body(&ctx, compact))
-                .child(media_and_status_dock(&ctx, compact))
+                .child(when(
+                    move || dock_mounted.get(),
+                    move || media_and_status_dock(&ctx_dock, compact),
+                ))
                 .into_element()
         }))
         .into_element()
@@ -942,123 +1090,240 @@ fn titlebar_and_toolbar(ctx: &DemoCtx) -> AnyElement {
 }
 
 fn quick_tools_drawer(ctx: &DemoCtx) -> AnyElement {
-    let ctx = ctx.clone();
-    when(
-        move || ctx.demo.tools_open.get(),
-        move || {
-            let demo = ctx.demo;
-            let reveal = animated_value(if reduce_motion() { 1.0 } else { 0.0 });
-            let shift = animated_value(if reduce_motion() { 0.0 } else { -4.0 });
-            if !reduce_motion() {
+    let demo = ctx.demo;
+    let drawer_owner = Owner::current();
+    let initial_open = demo.tools_open.get_untracked();
+    let tools_mounted = signal(initial_open);
+    let drawer_max_h = signal(if initial_open { 84.0_f32 } else { 0.0_f32 });
+    let drawer_task: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
+    let reveal = animated_value(if initial_open { 1.0 } else { 0.0 });
+    let shift = animated_value(if initial_open { 0.0 } else { -6.0 });
+    let seen = stored(false);
+    {
+        let drawer_task = Rc::clone(&drawer_task);
+        effect(move || {
+            let open = demo.tools_open.get();
+            if open && !tools_mounted.get_untracked() {
+                tools_mounted.set(true);
+            }
+            let changed = seen.with(|s| {
+                let prev = *s;
+                *s = true;
+                prev
+            });
+            if !changed {
+                return;
+            }
+            let target_h = if open { 84.0 } else { 0.0 };
+            animate_layout_px(
+                drawer_owner,
+                drawer_max_h,
+                demo,
+                &drawer_task,
+                target_h,
+                200.0,
+            );
+            let target_op = if open { 1.0 } else { 0.0 };
+            let target_y = if open { 0.0 } else { -6.0 };
+            if reduce_motion() {
+                reveal.set(target_op);
+                shift.set(target_y);
+            } else {
                 request_animation_frame(move |_| {
-                    reveal.timing(1.0, 140.0, Easing::EaseOut);
-                    shift.timing(0.0, 140.0, Easing::EaseOut);
+                    reveal.timing(target_op, 180.0, Easing::EaseOut);
+                    shift.timing(target_y, 200.0, Easing::EaseOut);
                 });
             }
+        });
+    }
 
-            let tools: &[(AnimatedSemanticIcon, &str)] = &[
-                (AnimatedSemanticIcon::Cloud, "Fetched pack"),
-                (AnimatedSemanticIcon::EyeDropper, "Sampled #171717"),
-                (AnimatedSemanticIcon::Printer, "Queued print job"),
-                (AnimatedSemanticIcon::Link, "Copied deep link"),
-                (AnimatedSemanticIcon::ExternalLink, "Opened preview tab"),
-                (AnimatedSemanticIcon::ArrowLeftRight, "Swapped split view"),
-                (AnimatedSemanticIcon::ArrowUpDown, "Toggled sort order"),
-                (AnimatedSemanticIcon::Window, "Snapped window grid"),
-                (AnimatedSemanticIcon::Wrench, "Diagnostics ready"),
-                (AnimatedSemanticIcon::Power, "Sleep mode standby"),
-            ];
+    let ctx_strip = ctx.clone();
+    view()
+        .w_full()
+        .overflow_hidden()
+        .style_with(move |s| s.max_h(px(drawer_max_h.get())))
+        .child(when(
+            move || tools_mounted.get(),
+            move || {
+                let tools: &[(AnimatedSemanticIcon, &str)] = &[
+                    (AnimatedSemanticIcon::Cloud, "Fetched pack"),
+                    (AnimatedSemanticIcon::EyeDropper, "Sampled #171717"),
+                    (AnimatedSemanticIcon::Printer, "Queued print job"),
+                    (AnimatedSemanticIcon::Link, "Copied deep link"),
+                    (AnimatedSemanticIcon::ExternalLink, "Opened preview tab"),
+                    (AnimatedSemanticIcon::ArrowLeftRight, "Swapped split view"),
+                    (AnimatedSemanticIcon::ArrowUpDown, "Toggled sort order"),
+                    (AnimatedSemanticIcon::Window, "Snapped window grid"),
+                    (AnimatedSemanticIcon::Wrench, "Diagnostics ready"),
+                    (AnimatedSemanticIcon::Power, "Sleep mode standby"),
+                ];
 
-            let mut strip = view()
-                .test_id("demo-quick-tools")
-                .w_full()
-                .px(px(12.0))
-                .py(px(7.0))
-                .bg(theme::raised())
-                .border_b_1()
-                .border_color(theme::line())
-                .bind_opacity(&reveal)
-                .bind_translate_y(&shift)
-                .flex_row()
-                .flex_wrap()
-                .items_center()
-                .gap(px(6.0))
-                .child(
-                    text("Tools")
-                        .font_family(theme::mono())
-                        .text_size(px(10.5))
-                        .line_height(px(14.0))
-                        .text_color(theme::quiet()),
-                )
-                .child(ctx.icon_btn(
-                    AnimatedSemanticIcon::ZoomOut,
-                    14.0,
-                    26.0,
-                    false,
-                    None,
-                    || false,
-                    |d| {
-                        let next = d.zoom_pct.get_untracked().saturating_sub(25).max(50);
-                        d.zoom_pct.set(next);
-                        d.set_status(format!("Canvas zoom {next}%"));
-                    },
-                ))
-                .child(
-                    text(move || format!("{}%", demo.zoom_pct.get()))
-                        .font_family(theme::mono())
-                        .tabular_nums()
-                        .text_size(px(10.5))
-                        .line_height(px(14.0))
-                        .text_color(theme::ink()),
-                )
-                .child(ctx.icon_btn(
-                    AnimatedSemanticIcon::ZoomIn,
-                    14.0,
-                    26.0,
-                    false,
-                    None,
-                    || false,
-                    |d| {
-                        let next = (d.zoom_pct.get_untracked() + 25).min(200);
-                        d.zoom_pct.set(next);
-                        d.set_status(format!("Canvas zoom {next}%"));
-                    },
-                ));
+                let mut strip = view()
+                    .test_id("demo-quick-tools")
+                    .w_full()
+                    .px(px(12.0))
+                    .py(px(7.0))
+                    .bg(theme::raised())
+                    .border_b_1()
+                    .border_color(theme::line())
+                    .bind_opacity(&reveal)
+                    .bind_translate_y(&shift)
+                    .flex_row()
+                    .flex_wrap()
+                    .items_center()
+                    .gap(px(6.0))
+                    .child(
+                        text("Tools")
+                            .font_family(theme::mono())
+                            .text_size(px(10.5))
+                            .line_height(px(14.0))
+                            .text_color(theme::quiet()),
+                    )
+                    .child(ctx_strip.icon_btn(
+                        AnimatedSemanticIcon::ZoomOut,
+                        14.0,
+                        26.0,
+                        false,
+                        None,
+                        || false,
+                        |d| {
+                            let next = d.zoom_pct.get_untracked().saturating_sub(25).max(50);
+                            d.zoom_pct.set(next);
+                            d.set_status(format!("Canvas zoom {next}%"));
+                        },
+                    ))
+                    .child(
+                        text(move || format!("{}%", demo.zoom_pct.get()))
+                            .font_family(theme::mono())
+                            .tabular_nums()
+                            .text_size(px(10.5))
+                            .line_height(px(14.0))
+                            .text_color(theme::ink()),
+                    )
+                    .child(ctx_strip.icon_btn(
+                        AnimatedSemanticIcon::ZoomIn,
+                        14.0,
+                        26.0,
+                        false,
+                        None,
+                        || false,
+                        |d| {
+                            let next = (d.zoom_pct.get_untracked() + 25).min(200);
+                            d.zoom_pct.set(next);
+                            d.set_status(format!("Canvas zoom {next}%"));
+                        },
+                    ));
 
-            for &(icon, msg) in tools {
-                strip = strip.child(ctx.icon_btn(
-                    icon,
-                    14.0,
-                    26.0,
-                    false,
-                    None,
-                    || false,
-                    move |d| {
-                        d.set_status(msg);
-                    },
-                ));
-            }
-            strip.into_element()
-        },
-    )
-    .into_element()
+                for &(icon, msg) in tools {
+                    strip = strip.child(ctx_strip.icon_btn(
+                        icon,
+                        14.0,
+                        26.0,
+                        false,
+                        None,
+                        || false,
+                        move |d| {
+                            d.set_status(msg);
+                        },
+                    ));
+                }
+                strip
+            },
+        ))
+        .into_element()
 }
 
 fn main_body(ctx: &DemoCtx, compact: bool) -> AnyElement {
+    const RAIL_WIDTH: f32 = 164.0;
     let demo = ctx.demo;
-    let rail = {
-        let ctx = ctx.clone();
-        when(
-            move || ctx.demo.sidebar_open.get(),
-            move || navigation_rail(&ctx, compact),
-        )
+    let body_owner = Owner::current();
+    let initial_open = demo.sidebar_open.get_untracked();
+    let open_extent = if compact { 150.0_f32 } else { RAIL_WIDTH };
+    let rail_extent = signal(if initial_open { open_extent } else { 0.0_f32 });
+    let rail_task: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
+    let rail_opacity = animated_value(if initial_open { 1.0 } else { 0.0 });
+    let rail_shift = animated_value(if initial_open { 0.0 } else { -12.0 });
+    let rail_seen = stored(false);
+    {
+        let rail_task = Rc::clone(&rail_task);
+        effect(move || {
+            let open = demo.sidebar_open.get();
+            let changed = rail_seen.with(|s| {
+                let prev = *s;
+                *s = true;
+                prev
+            });
+            if !changed {
+                return;
+            }
+            let target_extent = if open { open_extent } else { 0.0 };
+            animate_layout_px(
+                body_owner,
+                rail_extent,
+                demo,
+                &rail_task,
+                target_extent,
+                220.0,
+            );
+            let target_op = if open { 1.0 } else { 0.0 };
+            let target_shift = if open { 0.0 } else { -12.0 };
+            if reduce_motion() {
+                rail_opacity.set(target_op);
+                rail_shift.set(0.0);
+            } else {
+                request_animation_frame(move |_| {
+                    rail_opacity.timing(target_op, 190.0, Easing::EaseOut);
+                    rail_shift.timing(target_shift, 220.0, Easing::EaseOut);
+                });
+            }
+        });
+    }
+
+    let rail = if compact {
+        view()
+            .test_id("demo-sidebar-shell")
+            .w_full()
+            .overflow_hidden()
+            .style_with(move |s| s.max_h(px(rail_extent.get())))
+            .child(
+                view()
+                    .w_full()
+                    .bind_opacity(&rail_opacity)
+                    .bind_translate_y(&rail_shift)
+                    .child(navigation_rail(ctx, true)),
+            )
+    } else {
+        view()
+            .test_id("demo-sidebar-shell")
+            .flex_shrink_0()
+            .overflow_hidden()
+            .style_with(move |s| s.w(px(rail_extent.get())))
+            .child(
+                view()
+                    .w(px(RAIL_WIDTH))
+                    .h_full()
+                    .bind_opacity(&rail_opacity)
+                    .bind_translate_x(&rail_shift)
+                    .child(navigation_rail(ctx, false)),
+            )
     };
+
+    let pane_mounted = signal(false);
+    body_owner.run(|| {
+        request_animation_frame(move |_| {
+            if body_owner.is_live() {
+                let _ = pane_mounted.try_set(true);
+            }
+        });
+    });
 
     let pane = {
         let ctx = ctx.clone();
         view()
+            .test_id("demo-pane-shell")
             .flex_1()
             .min_w(px(0.0))
+            .min_h(px(280.0))
             .p(px(14.0))
             .style_with(move |s| {
                 if demo.focus_tint.get() {
@@ -1068,6 +1333,9 @@ fn main_body(ctx: &DemoCtx, compact: bool) -> AnyElement {
                 }
             })
             .child(dynamic(move || {
+                if !pane_mounted.get() {
+                    return view().w_full().min_h(px(252.0)).into_element();
+                }
                 let reveal = animated_value(if reduce_motion() { 1.0 } else { 0.72 });
                 let shift = animated_value(if reduce_motion() { 0.0 } else { 3.0 });
                 if !reduce_motion() {
@@ -1111,6 +1379,27 @@ fn main_body(ctx: &DemoCtx, compact: bool) -> AnyElement {
 
 fn navigation_rail(ctx: &DemoCtx, compact: bool) -> AnyElement {
     let demo = ctx.demo;
+    const TAB_ROW_STRIDE: f32 = 33.0;
+    let pill_y = animated_value(demo.tab.get_untracked().index() as f32 * TAB_ROW_STRIDE);
+    if !compact {
+        let pill_seen = stored(false);
+        effect(move || {
+            let target_y = demo.tab.get().index() as f32 * TAB_ROW_STRIDE;
+            let changed = pill_seen.with(|s| {
+                let prev = *s;
+                *s = true;
+                prev
+            });
+            if !changed {
+                return;
+            }
+            if reduce_motion() {
+                pill_y.set(target_y);
+            } else {
+                pill_y.timing(target_y, 180.0, Easing::EaseOut);
+            }
+        });
+    }
 
     let tab_btn = |tab: DemoTab,
                    tid: &'static str,
@@ -1125,7 +1414,7 @@ fn navigation_rail(ctx: &DemoCtx, compact: bool) -> AnyElement {
             .rounded(px(ui::RADIUS_MD))
             .border_1()
             .style_with(move |s| {
-                if demo.tab.get() == tab {
+                if compact && demo.tab.get() == tab {
                     s.border_color(theme::line_strong())
                         .bg(theme::accent_soft())
                 } else {
@@ -1187,14 +1476,42 @@ fn navigation_rail(ctx: &DemoCtx, compact: bool) -> AnyElement {
             )
     };
 
-    let tabs_group = view()
-        .style_with(move |s| {
-            if compact {
-                s.w_full().flex_row().flex_wrap().gap(px(4.0))
-            } else {
-                s.w_full().flex_col().gap(px(3.0))
-            }
-        })
+    let mut tabs_group = view().relative().style_with(move |s| {
+        if compact {
+            s.w_full().flex_row().flex_wrap().gap(px(4.0))
+        } else {
+            s.w_full().flex_col().gap(px(3.0))
+        }
+    });
+    if !compact {
+        tabs_group = tabs_group.child(
+            view()
+                .test_id("demo-tab-indicator")
+                .absolute()
+                .top(px(0.0))
+                .left(px(0.0))
+                .right(px(0.0))
+                .h(px(30.0))
+                .rounded(px(ui::RADIUS_MD))
+                .border_1()
+                .border_color(theme::line_strong())
+                .bg(theme::accent_soft())
+                .pointer_events(PointerEvents::None)
+                .accessible(false)
+                .bind_translate_y(&pill_y)
+                .flex_row()
+                .items_center()
+                .child(
+                    view()
+                        .ml(px(2.0))
+                        .w(px(2.5))
+                        .h(px(14.0))
+                        .rounded(px(999.0))
+                        .bg(theme::primary()),
+                ),
+        );
+    }
+    let tabs_group = tabs_group
         .child(tab_btn(
             DemoTab::Studio,
             "demo-tab-studio",
@@ -3058,8 +3375,88 @@ fn store_pane(ctx: &DemoCtx) -> AnyElement {
 
 fn media_and_status_dock(ctx: &DemoCtx, compact: bool) -> AnyElement {
     let demo = ctx.demo;
+    let dock_owner = Owner::current();
     let track_hover = signal(false);
     let ticker_hover = signal(false);
+
+    // Subtle ticker micro-entrance whenever a demo action updates status.
+    let ticker_opacity = animated_value(1.0);
+    let ticker_shift = animated_value(0.0);
+    let ticker_seen = stored(false);
+    effect(move || {
+        let _status = demo.status.get();
+        let changed = ticker_seen.with(|s| {
+            let prev = *s;
+            *s = true;
+            prev
+        });
+        if changed && !reduce_motion() {
+            ticker_opacity.set(0.45);
+            ticker_shift.set(4.0);
+            request_animation_frame(move |_| {
+                ticker_opacity.timing(1.0, 140.0, Easing::EaseOut);
+                ticker_shift.timing(0.0, 140.0, Easing::EaseOut);
+            });
+        }
+    });
+
+    // Lightweight 3-bar equalizer pulse that ONLY ticks while Standard Icons & media playback are active.
+    let site = ctx.site;
+    let eq_phase = signal(0u8);
+    let eq_task: Rc<RefCell<Option<Spawned<()>>>> = Rc::new(RefCell::new(None));
+    {
+        let eq_task = Rc::clone(&eq_task);
+        effect(move || {
+            if let Some(prev) = eq_task.borrow_mut().take() {
+                prev.cancel();
+            }
+            if !site.semantic_open.get() || !demo.playing.get() || reduce_motion() {
+                return;
+            }
+            let handle = dock_owner.run(|| {
+                set_interval(Duration::from_millis(180), move || {
+                    if !dock_owner.is_live()
+                        || !site.semantic_open.get_untracked()
+                        || !demo.playing.get_untracked()
+                    {
+                        return;
+                    }
+                    if let Some(cur) = untracked(|| eq_phase.try_get()) {
+                        let _ = eq_phase.try_set(cur.wrapping_add(1) % 6);
+                    }
+                })
+            });
+            *eq_task.borrow_mut() = Some(handle);
+        });
+    }
+
+    let eq_bar = |heights: [f32; 6]| {
+        view()
+            .w(px(2.5))
+            .rounded(px(999.0))
+            .bg(theme::primary())
+            .transition()
+            .duration(demo_motion_ms(160.0))
+            .ease_out()
+            .style_with(move |s| {
+                let h = if demo.playing.get() && !demo.muted.get() {
+                    heights[usize::from(eq_phase.get()) % heights.len()]
+                } else {
+                    3.0
+                };
+                s.h(px(h))
+            })
+    };
+    let eq_bars = view()
+        .test_id("demo-media-eq")
+        .h(px(12.0))
+        .flex_row()
+        .items_end()
+        .gap(px(2.0))
+        .accessible(false)
+        .child(eq_bar([4.0, 11.0, 6.0, 10.0, 5.0, 9.0]))
+        .child(eq_bar([10.0, 5.0, 12.0, 6.0, 11.0, 4.0]))
+        .child(eq_bar([6.0, 9.0, 4.0, 11.0, 7.0, 10.0]));
 
     let media_deck = view()
         .flex_row()
@@ -3175,6 +3572,7 @@ fn media_and_status_dock(ctx: &DemoCtx, compact: bool) -> AnyElement {
                 d.set_status(format!("Next: {}", TRACKS[next].1));
             },
         ))
+        .child(eq_bars)
         .child(
             view()
                 .w(px(46.0))
@@ -3188,7 +3586,7 @@ fn media_and_status_dock(ctx: &DemoCtx, compact: bool) -> AnyElement {
                         .rounded(px(999.0))
                         .bg(theme::ink())
                         .transition()
-                        .duration(260.0)
+                        .duration(demo_motion_ms(260.0))
                         .ease_out()
                         .style_with(move |s| s.w(px(if demo.playing.get() { 36.0 } else { 14.0 }))),
                 ),
@@ -3241,6 +3639,8 @@ fn media_and_status_dock(ctx: &DemoCtx, compact: bool) -> AnyElement {
         .px(px(8.0))
         .rounded(px(999.0))
         .bg(theme::raised())
+        .bind_opacity(&ticker_opacity)
+        .bind_translate_y(&ticker_shift)
         .flex_row()
         .items_center()
         .gap(px(6.0))

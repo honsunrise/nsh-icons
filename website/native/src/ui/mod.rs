@@ -2,10 +2,12 @@
 //! centered search header, spacious editorial masthead, borderless 9-column gallery,
 //! and 384px monochrome specimen inspector.
 
+mod catalog_flow;
 mod chrome;
 mod chrome_icons;
 mod components;
 mod detail;
+mod dock;
 mod grid;
 mod license;
 mod semantic;
@@ -25,6 +27,8 @@ use nsh_core::prelude::*;
 use nsh_icons_kubai::line::{LinePreset, LineShape};
 use std::{cell::RefCell, rc::Rc};
 
+const SIDEBAR_WIDTH: f32 = 232.0;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum MastheadMode {
     Standard,
@@ -32,16 +36,12 @@ enum MastheadMode {
     Narrow,
 }
 
-pub fn content_horizontal_pad(state: SiteState) -> f32 {
-    if wide() {
-        if state.inspect.get() && docked_inspector() {
-            24.0
-        } else {
-            32.0
-        }
-    } else {
-        16.0
-    }
+fn gallery_width() -> f32 {
+    window().width.0 - if wide() { SIDEBAR_WIDTH } else { 0.0 }
+}
+
+pub fn content_horizontal_pad(_state: SiteState) -> f32 {
+    if wide() { 32.0 } else { 16.0 }
 }
 
 pub fn workbench(state: SiteState) -> AnyElement {
@@ -111,8 +111,12 @@ pub fn workbench(state: SiteState) -> AnyElement {
             move |_| state.browse(),
         );
     });
+    let dock = dock::Dock::new(state.inspect);
+
     view()
         .test_id("workbench")
+        .font_smoothing(nsh_core::FontSmoothing::Antialiased)
+        .font_feature_settings(theme::type_scale::SANS_FEATURES)
         .relative()
         .size_full()
         .bg(theme::background())
@@ -120,7 +124,7 @@ pub fn workbench(state: SiteState) -> AnyElement {
         .child(when(wide, move || {
             view()
                 .test_id("set-sidebar")
-                .w(px(232.0))
+                .w(px(SIDEBAR_WIDTH))
                 .h_full()
                 .flex_shrink_0()
                 .bg(theme::sidebar())
@@ -136,58 +140,107 @@ pub fn workbench(state: SiteState) -> AnyElement {
                 .min_h(px(0.0))
                 .h_full()
                 .flex_col()
-                .child(chrome::global_bar(state, navigation_open, global_search))
-                .child(
+                .child(chrome::global_bar(
+                    state,
+                    navigation_open,
+                    global_search,
+                    dock,
+                ))
+                .child(view().flex_1().min_h(px(0.0)).w_full().flex_col().child({
+                    let semantic_mounted = signal(state.semantic_open.get_untracked());
+                    let workbench_owner = Owner::current();
+                    effect(move || {
+                        if state.semantic_open.get() && !semantic_mounted.get_untracked() {
+                            // Yield 1 frame on first visit so hiding Gallery and
+                            // mounting Standard Icons never stack on the same click frame.
+                            workbench_owner.run(|| {
+                                request_animation_frame(move |_| {
+                                    if workbench_owner.is_live()
+                                        && state.semantic_open.get_untracked()
+                                        && !semantic_mounted.get_untracked()
+                                    {
+                                        let _ = semantic_mounted.try_set(true);
+                                    }
+                                });
+                            });
+                        }
+                    });
+                    let thumbnails = Rc::clone(&thumbnails);
+                    let semantic_cache = Rc::clone(&semantic_cache);
                     view()
+                        .w_full()
                         .flex_1()
                         .min_h(px(0.0))
-                        .w_full()
                         .flex_col()
-                        .items_center()
-                        .px(move || px(content_horizontal_pad(state)))
                         .child(
                             view()
                                 .w_full()
-                                .max_w(px(1440.0))
                                 .flex_1()
                                 .min_h(px(0.0))
                                 .flex_col()
-                                .child(dynamic({
-                                    let thumbnails = Rc::clone(&thumbnails);
-                                    let semantic_cache = Rc::clone(&semantic_cache);
-                                    move || {
-                                        if state.semantic_open.get() {
-                                            semantic::panel(state, Rc::clone(&semantic_cache))
-                                        } else {
-                                            view()
-                                                .w_full()
-                                                .flex_1()
-                                                .min_h(px(0.0))
-                                                .flex_col()
-                                                .child(masthead(state))
-                                                .child(grid::grid(state, Rc::clone(&thumbnails)))
-                                                .into_element()
-                                        }
+                                .style_with(move |s| {
+                                    if state.semantic_open.get() {
+                                        s.hidden()
+                                    } else {
+                                        s
                                     }
-                                })),
-                        ),
-                ),
+                                })
+                                .child(masthead(state, dock))
+                                .child(grid::grid(state, Rc::clone(&thumbnails), dock)),
+                        )
+                        .child(when(
+                            move || semantic_mounted.get(),
+                            move || {
+                                view()
+                                    .w_full()
+                                    .flex_1()
+                                    .min_h(px(0.0))
+                                    .flex_col()
+                                    .style_with(move |s| {
+                                        if state.semantic_open.get() {
+                                            s
+                                        } else {
+                                            s.hidden()
+                                        }
+                                    })
+                                    .child(semantic::panel(state, Rc::clone(&semantic_cache)))
+                            },
+                        ))
+                })),
         )
-        .child(when(
-            move || state.inspect.get() && docked_inspector(),
-            move || {
-                view()
-                    .test_id("inspector-dock")
-                    .w(move || px(docked_inspector_width()))
-                    .h_full()
-                    .flex_shrink_0()
-                    .flex_col()
-                    .bg(theme::sheet())
-                    .border_s(px(1.0))
-                    .border_s_color(theme::line())
-                    .child(detail::detail(state))
-            },
-        ))
+        .child(view().flex_shrink_0().w(move || {
+            px(if dock.open_layout.get() {
+                docked_inspector_width()
+            } else {
+                0.0
+            })
+        }))
+        .child(when(docked_inspector, move || {
+            view()
+                .test_id("inspector-dock-shell")
+                .absolute()
+                .end(px(0.0))
+                .top(px(0.0))
+                .h_full()
+                .w(move || px(docked_inspector_width()))
+                .bind_translate_x(&dock.translation)
+                .overflow_hidden()
+                .child(when(
+                    move || dock.mounted.get(),
+                    move || {
+                        view()
+                            .test_id("inspector-dock")
+                            .w(move || px(docked_inspector_width()))
+                            .h_full()
+                            .flex_col()
+                            .bg(theme::sheet())
+                            .border_s(px(1.0))
+                            .border_s_color(theme::line())
+                            .flex_shrink_0()
+                            .child(detail::detail(state, dock.moving))
+                    },
+                ))
+        }))
         .child(when(
             move || !wide(),
             move || {
@@ -217,7 +270,7 @@ pub fn workbench(state: SiteState) -> AnyElement {
                             state.browse();
                         }
                     })
-                    .child(dynamic(move || detail::detail(state)))
+                    .child(dynamic(move || detail::detail(state, dock.moving)))
             },
         ))
         .child(
@@ -306,11 +359,11 @@ fn masthead_metadata(state: SiteState, mode: MastheadMode) -> AnyElement {
     .into_element()
 }
 
-fn masthead_title_row(state: SiteState, mode: MastheadMode) -> AnyElement {
-    let title_size = match mode {
-        MastheadMode::Standard => 30.0,
-        MastheadMode::Compact => 26.0,
-        MastheadMode::Narrow => 24.0,
+fn masthead_title_row(state: SiteState, mode: MastheadMode, dock: dock::Dock) -> AnyElement {
+    let (title_size, title_leading, title_tracking) = match mode {
+        MastheadMode::Standard => (30.0, 34.0, theme::type_scale::DISPLAY_TRACKING),
+        MastheadMode::Compact => (26.0, 30.0, -0.5),
+        MastheadMode::Narrow => (24.0, 28.0, theme::type_scale::TITLE_TRACKING),
     };
     view()
         .w_full()
@@ -319,54 +372,72 @@ fn masthead_title_row(state: SiteState, mode: MastheadMode) -> AnyElement {
         .items_center()
         .justify_between()
         .gap(px(16.0))
-        .child(dynamic(move || {
-            let library = state.loading.get().unwrap_or_else(|| state.library.get());
-            let version = library.version();
-            let mut identity = view()
+        .child(
+            view()
                 .flex_1()
                 .min_w(px(0.0))
-                .flex_row()
-                .items_center()
-                .gap(px(10.0))
-                .tooltip(components::text_tooltip(
-                    format!("{} — {}", library.name(), library.crate_name()),
-                    Placement::Bottom,
-                ))
-                .child(
-                    text(library.name())
-                        .role(AccessibilityRole::Header)
+                .bind_translate_x(&dock.header_left_x)
+                .child(dynamic(move || {
+                    let library = state.loading.get().unwrap_or_else(|| state.library.get());
+                    let version = library.version();
+                    let mut identity = view()
+                        .w_full()
                         .min_w(px(0.0))
-                        .number_of_lines(1)
-                        .font_family(theme::sans())
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_size(px(title_size))
-                        .line_height(px(36.0))
-                        .text_color(theme::ink()),
-                );
-            if !version.is_empty() {
-                identity = identity.child(
-                    text(format!("v{version}"))
-                        .flex_shrink_0()
-                        .pt(px(6.0))
-                        .font_family(theme::mono())
-                        .text_size(px(12.0))
-                        .line_height(px(18.0))
-                        .text_color(theme::quiet()),
-                );
-            }
-            identity.into_element()
-        }))
-        .child(components::install_pill(
-            state,
-            mode == MastheadMode::Narrow,
-        ))
+                        .flex_row()
+                        .items_center()
+                        .gap(px(10.0))
+                        .tooltip(components::text_tooltip(
+                            format!("{} — {}", library.name(), library.crate_name()),
+                            Placement::Bottom,
+                        ))
+                        .child(
+                            text(library.name())
+                                .role(AccessibilityRole::Header)
+                                .min_w(px(0.0))
+                                .number_of_lines(1)
+                                .font_family(theme::sans())
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_size(px(title_size))
+                                .line_height(px(title_leading))
+                                .letter_spacing(px(title_tracking))
+                                .text_color(theme::ink()),
+                        );
+                    if !version.is_empty() {
+                        identity = identity.child(
+                            text(format!("v{version}"))
+                                .flex_shrink_0()
+                                .pt(px(5.0))
+                                .font_family(theme::mono())
+                                .tabular_nums()
+                                .text_size(px(11.5))
+                                .line_height(px(16.0))
+                                .text_color(theme::quiet()),
+                        );
+                    }
+                    identity.into_element()
+                })),
+        )
+        .child(
+            view()
+                .flex_shrink_0()
+                .bind_translate_x(&dock.header_right_x)
+                .child(components::install_pill(
+                    state,
+                    mode == MastheadMode::Narrow,
+                )),
+        )
         .into_element()
 }
 
-fn masthead(state: SiteState) -> AnyElement {
-    let measured_width = signal(1120.0_f32);
+fn masthead(state: SiteState, dock: dock::Dock) -> AnyElement {
     let mode = computed(move || {
-        let w = measured_width.get();
+        // Choose a header that fits both endpoints so the grid keeps its vertical origin.
+        let dock = if docked_inspector() {
+            docked_inspector_width()
+        } else {
+            0.0
+        };
+        let w = gallery_width() - dock - 2.0 * content_horizontal_pad(state);
         if w >= 780.0 {
             MastheadMode::Standard
         } else if w >= 560.0 {
@@ -376,69 +447,90 @@ fn masthead(state: SiteState) -> AnyElement {
         }
     });
     view()
-        .test_id("set-masthead")
         .w_full()
         .flex_shrink_0()
-        .on_layout(move |bounds: &Bounds<Points>| {
-            let w = bounds.size.width.0;
-            if w > 0.0 && (measured_width.get_untracked() - w).abs() > 1.0 {
-                measured_width.set(w);
-            }
-        })
-        .child(dynamic(move || {
-            let current_mode = mode.get();
-            match current_mode {
-                MastheadMode::Standard | MastheadMode::Compact => view()
-                    .w_full()
-                    .flex_col()
-                    .pt(px(12.0))
-                    .pb(px(16.0))
-                    .gap(px(6.0))
-                    .child(masthead_title_row(state, current_mode))
-                    .child(
-                        view()
+        .flex_col()
+        .items_center()
+        .px(move || px(content_horizontal_pad(state)))
+        .child(
+            view()
+                .test_id("set-masthead")
+                .w_full()
+                .max_w(px(1440.0))
+                .child(dynamic(move || {
+                    let current_mode = mode.get();
+                    match current_mode {
+                        MastheadMode::Standard | MastheadMode::Compact => view()
                             .w_full()
-                            .h(px(30.0))
-                            .flex_row()
-                            .items_center()
-                            .justify_between()
-                            .gap(px(12.0))
+                            .flex_col()
+                            .pt(px(12.0))
+                            .pb(px(16.0))
+                            .gap(px(6.0))
+                            .child(masthead_title_row(state, current_mode, dock))
                             .child(
                                 view()
-                                    .flex_1()
-                                    .min_w(px(0.0))
-                                    .child(masthead_metadata(state, current_mode)),
+                                    .w_full()
+                                    .h(px(30.0))
+                                    .flex_row()
+                                    .items_center()
+                                    .justify_between()
+                                    .gap(px(12.0))
+                                    .child(
+                                        view()
+                                            .flex_1()
+                                            .min_w(px(0.0))
+                                            .bind_translate_x(&dock.header_left_x)
+                                            .child(masthead_metadata(state, current_mode)),
+                                    )
+                                    .child(
+                                        view()
+                                            .flex_shrink_0()
+                                            .bind_translate_x(&dock.header_right_x)
+                                            .child(chrome::set_controls(state)),
+                                    ),
                             )
-                            .child(chrome::set_controls(state)),
-                    )
-                    .child(masthead_kubai_controls(state, false))
-                    .into_element(),
-                MastheadMode::Narrow => view()
-                    .w_full()
-                    .flex_col()
-                    .pt(px(10.0))
-                    .pb(px(14.0))
-                    .gap(px(6.0))
-                    .child(masthead_title_row(state, MastheadMode::Narrow))
-                    .child(masthead_metadata(state, MastheadMode::Narrow))
-                    .child(
-                        view()
+                            .child(
+                                view()
+                                    .w_full()
+                                    .bind_translate_x(&dock.header_left_x)
+                                    .child(masthead_kubai_controls(state, false)),
+                            )
+                            .into_element(),
+                        MastheadMode::Narrow => view()
                             .w_full()
-                            .pt(px(2.0))
-                            .child(chrome::set_controls_split(state)),
-                    )
-                    .child(masthead_kubai_controls(state, true))
-                    .into_element(),
-            }
-        }))
+                            .flex_col()
+                            .pt(px(10.0))
+                            .pb(px(14.0))
+                            .gap(px(6.0))
+                            .child(masthead_title_row(state, MastheadMode::Narrow, dock))
+                            .child(
+                                view()
+                                    .w_full()
+                                    .bind_translate_x(&dock.header_left_x)
+                                    .child(masthead_metadata(state, MastheadMode::Narrow)),
+                            )
+                            .child(
+                                view()
+                                    .w_full()
+                                    .pt(px(2.0))
+                                    .bind_translate_x(&dock.header_left_x)
+                                    .child(chrome::set_controls_split(state)),
+                            )
+                            .child(
+                                view()
+                                    .w_full()
+                                    .bind_translate_x(&dock.header_left_x)
+                                    .child(masthead_kubai_controls(state, true)),
+                            )
+                            .into_element(),
+                    }
+                })),
+        )
         .into_element()
 }
 
 fn masthead_kubai_controls(state: SiteState, stacked: bool) -> AnyElement {
     let active_bar = computed(move || {
-        if state.inspect.get() {
-            return None;
-        }
         match state
             .loading
             .get()
@@ -450,12 +542,68 @@ fn masthead_kubai_controls(state: SiteState, stacked: bool) -> AnyElement {
             CollectionKind::KubaiDuotone | CollectionKind::Publisher => None,
         }
     });
-    dynamic(move || match active_bar.get() {
-        Some(CollectionKind::KubaiLayered) => kubai_layered_masthead_bar(state),
-        Some(CollectionKind::KubaiLine) => kubai_line_masthead_bar(state, stacked),
-        _ => view().into_element(),
-    })
-    .into_element()
+    let bar_owner = Owner::current();
+    let layered_mounted = signal(active_bar.get_untracked() == Some(CollectionKind::KubaiLayered));
+    let line_mounted = signal(active_bar.get_untracked() == Some(CollectionKind::KubaiLine));
+    effect(move || match active_bar.get() {
+        Some(CollectionKind::KubaiLayered) => {
+            if !layered_mounted.get_untracked() {
+                bar_owner.run(|| {
+                    request_animation_frame(move |_| {
+                        if bar_owner.is_live() && !layered_mounted.get_untracked() {
+                            let _ = layered_mounted.try_set(true);
+                        }
+                    });
+                });
+            }
+        }
+        Some(CollectionKind::KubaiLine) => {
+            if !line_mounted.get_untracked() {
+                bar_owner.run(|| {
+                    request_animation_frame(move |_| {
+                        if bar_owner.is_live() && !line_mounted.get_untracked() {
+                            let _ = line_mounted.try_set(true);
+                        }
+                    });
+                });
+            }
+        }
+        _ => {}
+    });
+
+    view()
+        .w_full()
+        .child(when(
+            move || layered_mounted.get(),
+            move || {
+                view()
+                    .w_full()
+                    .style_with(move |s| {
+                        if active_bar.get() == Some(CollectionKind::KubaiLayered) {
+                            s
+                        } else {
+                            s.hidden()
+                        }
+                    })
+                    .child(kubai_layered_masthead_bar(state))
+            },
+        ))
+        .child(when(
+            move || line_mounted.get(),
+            move || {
+                view()
+                    .w_full()
+                    .style_with(move |s| {
+                        if active_bar.get() == Some(CollectionKind::KubaiLine) {
+                            s
+                        } else {
+                            s.hidden()
+                        }
+                    })
+                    .child(kubai_line_masthead_bar(state, stacked))
+            },
+        ))
+        .into_element()
 }
 
 fn kubai_layered_masthead_bar(state: SiteState) -> AnyElement {

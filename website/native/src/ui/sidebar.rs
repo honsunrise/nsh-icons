@@ -15,20 +15,22 @@ use nsh_icons_semantic::SemanticIcon;
 use std::time::Duration;
 
 fn group_heading(title: impl Into<SharedString>) -> AnyElement {
-    view()
-        .w_full()
-        .px(px(10.0))
-        .pt(px(16.0))
-        .pb(px(5.0))
-        .child(
-            text(title.into())
-                .font_family(theme::sans())
-                .font_weight(FontWeight::MEDIUM)
-                .text_size(px(11.0))
-                .line_height(px(15.0))
-                .text_color(theme::quiet()),
-        )
-        .into_element()
+    let title = title.into();
+    group_heading_reactive(move || title.clone()).into_element()
+}
+
+fn group_heading_reactive<T: Into<SharedString> + 'static>(
+    title: impl Fn() -> T + 'static,
+) -> View {
+    view().w_full().px(px(10.0)).pt(px(18.0)).pb(px(5.0)).child(
+        text(move || title().into())
+            .font_family(theme::sans())
+            .font_weight(FontWeight::MEDIUM)
+            .text_size(px(11.0))
+            .line_height(px(15.0))
+            .letter_spacing(theme::type_scale::label_tracking())
+            .text_color(theme::quiet()),
+    )
 }
 
 fn library_detail(library: Library) -> String {
@@ -149,6 +151,7 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(px(15.0))
                                 .line_height(px(20.0))
+                                .letter_spacing(theme::type_scale::heading_tracking())
                                 .text_color(theme::ink()),
                         ),
                 )
@@ -256,21 +259,36 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
                             offset.set(event.offset.y.0);
                             viewport.set(event.size.height.0);
                         })
-                        .child(dynamic(move || {
-                            let _lang = i18n::active_locale();
-                            if has_query.get() {
-                                let matches = state.search_set_matches.get();
-                                if matches.is_empty() {
-                                    return empty_set_results(state);
-                                }
-                                return search_set_list(state, open, matches, content_height);
-                            }
-                            let libraries = browse_sets.get();
-                            if libraries.is_empty() {
-                                return empty_set_results(state);
-                            }
-                            browse_set_list(state, open, libraries, content_height)
-                        })),
+                        .child(
+                            view()
+                                .w_full()
+                                .child(persistent_browse_set_list(
+                                    state,
+                                    open,
+                                    has_query,
+                                    browse_sets,
+                                    content_height,
+                                ))
+                                .child(dynamic(move || {
+                                    let _lang = i18n::active_locale();
+                                    if has_query.get() {
+                                        let matches = state.search_set_matches.get();
+                                        if matches.is_empty() {
+                                            return empty_set_results(state);
+                                        }
+                                        return search_set_list(
+                                            state,
+                                            open,
+                                            matches,
+                                            content_height,
+                                        );
+                                    }
+                                    if browse_sets.with(Vec::is_empty) {
+                                        return empty_set_results(state);
+                                    }
+                                    view().into_element()
+                                })),
+                        ),
                 )
                 .child(when(
                     move || more_above.get(),
@@ -347,59 +365,86 @@ pub fn panel(state: SiteState, open: Signal<bool>, compact: bool) -> AnyElement 
         .into_element()
 }
 
-fn browse_set_list(
+fn persistent_browse_set_list(
     state: SiteState,
     open: Signal<bool>,
-    libraries: Vec<Library>,
+    has_query: Memo<bool>,
+    browse_sets: Memo<Vec<Library>>,
     content_height: Signal<f32>,
 ) -> AnyElement {
+    let has_recommended = computed(move || {
+        browse_sets.with(|libs| libs.iter().any(|library| library.is_recommended()))
+    });
+    let has_other = computed(move || {
+        browse_sets.with(|libs| libs.iter().any(|library| !library.is_recommended()))
+    });
+
     let mut navigation = ui::set_navigation();
-    let has_recommended = libraries.iter().any(|library| library.is_recommended());
-    if has_recommended {
-        navigation = navigation.child(group_heading(i18n::tr("nav.group.recommended")));
-    }
+    navigation = navigation.child(
+        group_heading_reactive(|| i18n::tr("nav.group.recommended"))
+            .style_with(move |s| if has_recommended.get() { s } else { s.hidden() }),
+    );
+
     let mut rest_started = false;
-    let motion_filter = state.motion_filter.get();
-    for library in libraries {
+    for &library in Library::browse_order() {
         if !library.is_recommended() && !rest_started {
             rest_started = true;
-            let heading = if has_recommended {
-                i18n::tr("nav.group.more_sets")
-            } else {
-                i18n::tr("nav.group.all_sets")
-            };
-            navigation = navigation.child(group_heading(heading));
+            navigation = navigation.child(
+                group_heading_reactive(move || {
+                    if has_recommended.get() {
+                        i18n::tr("nav.group.more_sets")
+                    } else {
+                        i18n::tr("nav.group.all_sets")
+                    }
+                })
+                .style_with(move |s| if has_other.get() { s } else { s.hidden() }),
+            );
         }
-        let detail = library_detail(library);
-        let shown_count = motion_filter.library_count(library);
-        let a11y = i18n::tr_args(
-            "nav.select_set",
-            &[("name", &library.name()), ("detail", &detail)],
-        );
         let row_id = format!("set-row-{}", library.key());
         navigation = navigation.child(
-            ui::set_row(
+            ui::set_row_reactive(
                 library.name(),
-                detail,
-                model::count(shown_count),
+                move || library_detail(library),
+                move || model::count(state.motion_filter.get().library_count(library)),
                 move || {
                     !state.semantic_open.get()
                         && (state.library.get() == library || state.loading.get() == Some(library))
                 },
             )
             .test_id(row_id.as_str())
-            .accessibility_label(a11y)
+            .accessibility_label(move || {
+                let detail = library_detail(library);
+                SharedString::from(i18n::tr_args(
+                    "nav.select_set",
+                    &[("name", &library.name()), ("detail", &detail)],
+                ))
+            })
+            .style_with(move |s| {
+                let shown = state.set_filter.get().matches(library)
+                    && state.motion_filter.get().matches_library(library);
+                if shown { s } else { s.hidden() }
+            })
             .on_press(move |_: &()| {
                 state.set_library(library);
                 open.set(false);
             }),
         );
     }
+
     view()
         .w_full()
         .pb(px(10.0))
+        .style_with(move |s| {
+            if has_query.get() || browse_sets.with(Vec::is_empty) {
+                s.hidden()
+            } else {
+                s
+            }
+        })
         .on_layout(move |bounds: &Bounds<Points>| {
-            content_height.set(bounds.size.height.0);
+            if !has_query.get_untracked() && !browse_sets.with_untracked(Vec::is_empty) {
+                content_height.set(bounds.size.height.0);
+            }
         })
         .child(navigation)
         .into_element()

@@ -160,6 +160,43 @@ pub fn mono() -> SharedString {
         .unwrap_or_else(|| crate::assets::MONO.family.into())
 }
 
+/// Optical tracking (`letter_spacing`) calibrated by size for Inter UI typography:
+/// negative tracking tightens display/title headings, subtle negative tracking aligns
+/// 13-14px body copy, and slight positive tracking opens dense 11px micro labels.
+pub mod type_scale {
+    use nsh_core::prelude::*;
+
+    pub const DISPLAY_TRACKING: f32 = -0.6;
+    pub const TITLE_TRACKING: f32 = -0.4;
+    pub const HEADING_TRACKING: f32 = -0.2;
+    pub const UI_TRACKING: f32 = -0.08;
+    pub const LABEL_TRACKING: f32 = 0.25;
+    /// Optimal prose reading measure (~40ic CJK / ~60ch Latin).
+    pub const PROSE_MAX_W: f32 = 620.0;
+    /// OpenType feature set for Inter UI legibility (`I`/`l`/`1` disambiguation + single-story `a`).
+    pub const SANS_FEATURES: &str = "\"kern\" 1, \"cv02\" 1, \"cv03\" 1, \"cv04\" 1, \"cv11\" 1";
+
+    pub fn display_tracking() -> AbsoluteLength {
+        px(DISPLAY_TRACKING).into()
+    }
+
+    pub fn title_tracking() -> AbsoluteLength {
+        px(TITLE_TRACKING).into()
+    }
+
+    pub fn heading_tracking() -> AbsoluteLength {
+        px(HEADING_TRACKING).into()
+    }
+
+    pub fn ui_tracking() -> AbsoluteLength {
+        px(UI_TRACKING).into()
+    }
+
+    pub fn label_tracking() -> AbsoluteLength {
+        px(LABEL_TRACKING).into()
+    }
+}
+
 /// Applies the selected appearance mode (`Light`, `System`, or `Dark`).
 pub fn set_appearance(next: Appearance) {
     nsh_core::element::set_color_scheme(next);

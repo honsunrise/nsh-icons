@@ -6,6 +6,7 @@ use std::{collections::HashMap, sync::LazyLock, time::Duration};
 use nsh_base::{ToastManager, ToastMotion, ToastOptions, ToastStackState, ToastTransitionStatus};
 use nsh_core::{
     prelude::*,
+    storage::Storage,
     time::{Instant, now},
 };
 
@@ -253,6 +254,24 @@ pub(crate) fn collect_search_set_matches(
     results
 }
 
+const APPEARANCE_STORAGE_KEY: &str = "nsh-icons.appearance";
+
+fn appearance_storage_value(mode: Appearance) -> &'static str {
+    match mode {
+        Appearance::Light => "light",
+        Appearance::System => "system",
+        Appearance::Dark => "dark",
+    }
+}
+
+fn parse_stored_appearance(raw: Option<&str>) -> Appearance {
+    match raw.map(|s| s.trim().to_ascii_lowercase()).as_deref() {
+        Some("light") => Appearance::Light,
+        Some("dark") => Appearance::Dark,
+        Some("system") | None | Some(_) => Appearance::System,
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct SiteState {
     /// Lazy binary pack store revision signals.
@@ -296,7 +315,6 @@ pub struct SiteState {
     semantic_copy_seq: Stored<u64>,
     /// Selected appearance mode (`Light`, `System`, or `Dark`); defaults to `System`.
     pub appearance: Signal<Appearance>,
-    pub detail_revealed: Stored<bool>,
     pub size: Signal<f32>,
     pub ink_color: Signal<Option<InkColor>>,
     pub stroke_width: Signal<f32>,
@@ -365,7 +383,6 @@ impl SiteState {
         let category = signal(None::<String>);
         let selected = signal(initial_selected);
         let inspect = signal(false);
-        let detail_revealed = stored(false);
         let options = Options::default();
         let size = signal(options.size);
         let ink_color = signal(options.color);
@@ -509,6 +526,13 @@ impl SiteState {
                 .unwrap_or_default()
         });
 
+        crate::i18n::restore_saved_locale();
+        let initial_appearance =
+            parse_stored_appearance(Storage::get_item(APPEARANCE_STORAGE_KEY).as_deref());
+        if initial_appearance != Appearance::System {
+            crate::theme::set_appearance(initial_appearance);
+        }
+
         let state = Self {
             store,
             library,
@@ -530,8 +554,7 @@ impl SiteState {
             semantic_snippet_kind: signal(SnippetKind::default()),
             semantic_copy: signal(None),
             semantic_copy_seq: stored(0),
-            appearance: signal(Appearance::System),
-            detail_revealed,
+            appearance: signal(initial_appearance),
             size,
             ink_color,
             stroke_width,
@@ -577,6 +600,24 @@ impl SiteState {
             toast: ToastState::new(),
         };
 
+        // Synchronize persisted appearance and language changes made in other tabs or windows.
+        Storage::on_change(move |change| {
+            if change.key().is_none_or(|k| k == APPEARANCE_STORAGE_KEY) {
+                let next =
+                    parse_stored_appearance(Storage::get_item(APPEARANCE_STORAGE_KEY).as_deref());
+                if state.appearance.get_untracked() != next {
+                    state.appearance.set(next);
+                    crate::theme::set_appearance(next);
+                }
+            }
+            if change
+                .key()
+                .is_none_or(|k| k == crate::i18n::LOCALE_STORAGE_KEY)
+            {
+                crate::i18n::sync_locale_from_storage();
+            }
+        });
+
         // Resolve deferred deep-linked icon as soon as its collection's `index.pack` arrives.
         effect(move || {
             let _rev = state.store.index_rev.get();
@@ -603,6 +644,7 @@ impl SiteState {
         // Keep browser URL hash synchronized with the active library / icon / Standard Icon
         // once the startup URL has been read so direct deep-links are never overwritten on boot.
         let url_ready = signal(false);
+        let navigation_epoch = stored(0_u64);
         effect(move || {
             let _rev = state.store.index_rev.get();
             if !url_ready.get() {
@@ -618,13 +660,25 @@ impl SiteState {
             if prev.as_deref() == Some(hash.as_str()) {
                 return;
             }
-            let behavior = if prev.is_none() {
-                nsh_core::url_scheme::HistoryBehavior::Replace
-            } else {
-                nsh_core::url_scheme::HistoryBehavior::Push
-            };
+            use nsh_core::url_scheme::HistoryBehavior;
             state.last_pushed_hash.replace(Some(hash.clone()));
-            let _ = set_app_url_with(hash, behavior);
+            if prev.is_none() {
+                let _ = set_app_url_with(hash, HistoryBehavior::Replace);
+                return;
+            }
+            if os() != nsh_core::platform::Os::Web {
+                let _ = set_app_url_with(hash, HistoryBehavior::Push);
+                return;
+            }
+            // A mid-frame address bar update can cost Chrome the next BeginFrame.
+            let epoch = navigation_epoch.with(|value| *value);
+            app_owner.run(|| {
+                request_animation_frame(move |_| {
+                    if navigation_epoch.with(|value| *value) == epoch {
+                        let _ = set_app_url_with(hash, HistoryBehavior::Push);
+                    }
+                });
+            });
         });
 
         // Read initial deep-link URL on startup and follow browser Back/Forward hash changes.
@@ -639,6 +693,7 @@ impl SiteState {
             url_ready.set(true);
             loop {
                 let change = next_app_url_change().await;
+                navigation_epoch.with(|value| *value = value.wrapping_add(1));
                 state.page_url.replace(Some(change.url.clone()));
                 if let Some(route) = crate::route::Route::parse(&change.url) {
                     state.last_pushed_hash.replace(Some(route.to_hash()));
@@ -808,8 +863,11 @@ impl SiteState {
     }
 
     pub fn set_appearance(self, next: Appearance) {
-        self.appearance.set(next);
-        crate::theme::set_appearance(next);
+        batch(|| {
+            self.appearance.set(next);
+            crate::theme::set_appearance(next);
+        });
+        let _ = Storage::set_item(APPEARANCE_STORAGE_KEY, appearance_storage_value(next));
     }
 
     pub fn playback_options(self) -> PlaybackOptions {
@@ -890,7 +948,6 @@ impl SiteState {
     }
 
     pub fn browse(self) {
-        self.detail_revealed.replace(false);
         self.playing.set(false);
         self.play_seq.set(0);
         self.inspect.set(false);
@@ -1010,24 +1067,26 @@ impl SiteState {
         if self.motion_filter.get_untracked() == next {
             return;
         }
-        self.motion_filter.set(next);
-        let current = self.library.get_untracked();
-        if !next.matches_library(current) {
-            let license_filter = self.set_filter.get_untracked();
-            if let Some(replacement) = Library::browse_order()
-                .iter()
-                .copied()
-                .find(|&lib| license_filter.matches(lib) && next.matches_library(lib))
-                .or_else(|| {
-                    Library::browse_order()
-                        .iter()
-                        .copied()
-                        .find(|&lib| next.matches_library(lib))
-                })
-            {
-                self.set_library(replacement);
+        batch(|| {
+            self.motion_filter.set(next);
+            let current = self.library.get_untracked();
+            if !next.matches_library(current) {
+                let license_filter = self.set_filter.get_untracked();
+                if let Some(replacement) = Library::browse_order()
+                    .iter()
+                    .copied()
+                    .find(|&lib| license_filter.matches(lib) && next.matches_library(lib))
+                    .or_else(|| {
+                        Library::browse_order()
+                            .iter()
+                            .copied()
+                            .find(|&lib| next.matches_library(lib))
+                    })
+                {
+                    self.set_library(replacement);
+                }
             }
-        }
+        });
     }
 
     /// Switches library while keeping the active icon search query intact, unless
@@ -1589,5 +1648,18 @@ mod tests {
                 .iter()
                 .any(|m| m.library.key() == "vscode-icons")
         );
+    }
+
+    #[test]
+    fn appearance_storage_roundtrips_and_falls_back_to_system() {
+        for mode in [Appearance::Light, Appearance::System, Appearance::Dark] {
+            let encoded = appearance_storage_value(mode);
+            assert_eq!(parse_stored_appearance(Some(encoded)), mode);
+        }
+        assert_eq!(parse_stored_appearance(Some(" DARK ")), Appearance::Dark);
+        assert_eq!(parse_stored_appearance(Some("Light")), Appearance::Light);
+        assert_eq!(parse_stored_appearance(None), Appearance::System);
+        assert_eq!(parse_stored_appearance(Some("")), Appearance::System);
+        assert_eq!(parse_stored_appearance(Some("sepia")), Appearance::System);
     }
 }

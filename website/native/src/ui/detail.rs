@@ -20,32 +20,59 @@ use nsh_core::{
 use nsh_icons_core::animation::{AnimationSpec, PlaybackHooks, RepeatMode};
 use nsh_icons_kubai::line::{LineCap, LinePreset, LineShape};
 
-pub fn detail(state: SiteState) -> AnyElement {
-    let reveal = animated_value(1.0);
-    let rise = animated_value(0.0);
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Stage {
+    Preview,
+    Style,
+    Playback,
+    Sections,
+    Complete,
+}
+
+fn reveal_stages(inspect: Signal<bool>, dock_animating: Signal<bool>) -> Signal<Stage> {
+    let stage = signal(Stage::Preview);
+    let task = std::cell::RefCell::new(None::<Spawned<()>>);
+    effect(move || {
+        if let Some(previous) = task.take() {
+            previous.cancel();
+        }
+        if !inspect.get() || stage.get_untracked() == Stage::Complete {
+            return;
+        }
+        if reduce_motion() {
+            stage.set(Stage::Complete);
+            return;
+        }
+        let docked = crate::state::docked_inspector();
+        task.replace(Some(spawn(async move {
+            for next in [
+                Stage::Style,
+                Stage::Playback,
+                Stage::Sections,
+                Stage::Complete,
+            ] {
+                if stage.get_untracked() >= next {
+                    continue;
+                }
+                if !docked && next == Stage::Sections {
+                    timer(std::time::Duration::from_millis(175)).await;
+                }
+                next_frame().await;
+                while dock_animating.get_untracked() {
+                    next_frame().await;
+                }
+                stage.set(next);
+            }
+        })));
+    });
+    stage
+}
+
+pub fn detail(state: SiteState, dock_animating: Signal<bool>) -> AnyElement {
+    let content_stage = reveal_stages(state.inspect, dock_animating);
+    let motion_armed = computed(move || content_stage.get() == Stage::Complete);
     let detail_scroll = element_ref();
     let last_item = stored(None::<Item>);
-    effect(move || {
-        let open = state.inspect.get();
-        if open && !state.detail_revealed.with(|shown| *shown) {
-            state.detail_revealed.replace(true);
-            if reduce_motion() {
-                reveal.set(1.0);
-                rise.set(0.0);
-            } else {
-                reveal.set(0.0);
-                rise.set(6.0);
-                request_animation_frame(move |_| {
-                    reveal.timing(1.0, ui::motion::ENTER_MS, Easing::EaseOut);
-                    rise.timing(0.0, ui::motion::ENTER_MS, Easing::EaseOut);
-                });
-            }
-        } else if !open && state.detail_revealed.with(|shown| *shown) {
-            state.detail_revealed.replace(false);
-            reveal.set(1.0);
-            rise.set(0.0);
-        }
-    });
     effect(move || {
         let current = state.current();
         let changed = last_item.with(|prev| {
@@ -58,6 +85,7 @@ pub fn detail(state: SiteState) -> AnyElement {
         }
     });
     let current_item = computed(move || state.current());
+    let content_mounted = computed(move || content_stage.get() >= Stage::Preview);
     let layout_key = computed(move || {
         current_item.get().map(|item| InspectorLayoutKey {
             kind: item.library.kind(),
@@ -215,15 +243,17 @@ pub fn detail(state: SiteState) -> AnyElement {
                 .element_ref(&detail_scroll)
                 .flex_1()
                 .min_h(px(0.0))
-                .child(
-                    view()
-                        .bind_opacity(&reveal)
-                        .bind_translate_y(&rise)
-                        .child(dynamic(move || match layout_key.get() {
-                            Some(layout) => content(state, current_item, layout),
-                            None => view().into_element(),
-                        })),
-                ),
+                .child(view().child(dynamic(move || {
+                    if !content_mounted.get() {
+                        return view().into_element();
+                    }
+                    match layout_key.get() {
+                        Some(layout) => {
+                            content(state, current_item, layout, content_stage, motion_armed)
+                        }
+                        None => view().into_element(),
+                    }
+                }))),
         )
         .child(
             view()
@@ -286,6 +316,8 @@ fn content(
     state: SiteState,
     current_item: Memo<Option<Item>>,
     layout: InspectorLayoutKey,
+    content_stage: Signal<Stage>,
+    motion_armed: Memo<bool>,
 ) -> AnyElement {
     let kind = layout.kind;
     let supports_motion = layout.supports_motion;
@@ -312,36 +344,13 @@ fn content(
         }
     });
     let frame_count = computed(move || anim_spec.get().map_or(36, |s| s.frame_count));
-    let mut params = view().w_full().gap(px(12.0)).child(size_control(state));
-    if layout.supports_stroke {
-        params = params.child(stroke_control(state));
-    }
-    if layout.supports_color {
-        params = params.child(color_control(state));
-    }
-    if kind == CollectionKind::KubaiLayered {
-        params = params.child(variant_control(state));
-    }
-    if kind == CollectionKind::KubaiLine {
-        params = params
-            .child(line_variant_control(state))
-            .child(line_shape_control(state));
-    }
-    if supports_motion {
-        params = params.child(motion_control(
-            state,
-            anim_spec,
-            frame_count,
-            kind == CollectionKind::Publisher,
-        ));
-    }
 
     view()
         .w_full()
         .px(px(ui::PANEL_PAD))
         .pt(px(8.0))
-        .pb(px(20.0))
-        .gap(px(16.0))
+        .pb(px(24.0))
+        .gap(px(20.0))
         .child(identity_header(current_item))
         .child(light_table(
             state,
@@ -351,11 +360,58 @@ fn content(
             preview_ready,
             anim_spec,
             frame_count,
+            motion_armed,
         ))
-        .child(params)
-        .child(install_section(state))
-        .child(code_section(state))
-        .child(license_info(state, current_item))
+        .child(when(
+            move || content_stage.get() >= Stage::Style,
+            move || {
+                let mut params = view().w_full().gap(px(12.0)).child(size_control(state));
+                if layout.supports_stroke {
+                    params = params.child(stroke_control(state));
+                }
+                if layout.supports_color {
+                    params = params.child(color_control(state));
+                }
+                if kind == CollectionKind::KubaiLayered {
+                    params = params.child(variant_control(state));
+                }
+                if kind == CollectionKind::KubaiLine {
+                    params = params
+                        .child(line_variant_control(state))
+                        .child(line_shape_control(state));
+                }
+                if supports_motion {
+                    params = params.child(when(
+                        move || content_stage.get() >= Stage::Playback,
+                        move || {
+                            motion_control(
+                                state,
+                                anim_spec,
+                                frame_count,
+                                kind == CollectionKind::Publisher,
+                            )
+                        },
+                    ));
+                }
+                view()
+                    .w_full()
+                    .flex_col()
+                    .gap(px(20.0))
+                    .child(params)
+                    .child(when(
+                        move || content_stage.get() >= Stage::Sections,
+                        move || {
+                            view()
+                                .w_full()
+                                .flex_col()
+                                .gap(px(20.0))
+                                .child(install_section(state))
+                                .child(code_section(state))
+                                .child(license_info(state, current_item))
+                        },
+                    ))
+            },
+        ))
         .into_element()
 }
 
@@ -371,12 +427,14 @@ fn identity_header(current_item: Memo<Option<Item>>) -> AnyElement {
                     .unwrap_or_default()
             })
             .test_id("detail-name")
+            .role(AccessibilityRole::Header)
             .w_full()
             .number_of_lines(2)
             .font_family(theme::sans())
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(22.0))
-            .line_height(px(28.0))
+            .line_height(px(26.0))
+            .letter_spacing(theme::type_scale::title_tracking())
             .text_color(theme::ink()),
         )
         .child(
@@ -441,6 +499,7 @@ fn light_table(
     preview_ready: Memo<bool>,
     anim_spec: Memo<Option<AnimationSpec>>,
     frame_count: Memo<usize>,
+    motion_armed: Memo<bool>,
 ) -> AnyElement {
     let kind = layout.kind;
     let supports_motion = layout.supports_motion;
@@ -634,7 +693,7 @@ fn light_table(
                 ))
                 .child(dynamic(move || {
                     let motion = state.motion.get();
-                    if !(motion && supports_motion) {
+                    if !(motion && supports_motion && motion_armed.get()) {
                         if anim_visible.get_untracked() {
                             anim_visible.set(false);
                         }
@@ -1233,7 +1292,7 @@ fn install_section(state: SiteState) -> AnyElement {
                 .child(
                     text(move || state.install_snippet.get())
                         .font_family(theme::mono())
-                        .text_size(px(12.0))
+                        .text_size(px(11.5))
                         .line_height(px(18.0))
                         .text_color(theme::ink()),
                 ),
@@ -1281,8 +1340,8 @@ fn code_section(state: SiteState) -> AnyElement {
                 .child(
                     text(move || state.snippet.get())
                         .font_family(theme::mono())
-                        .text_size(px(12.0))
-                        .line_height(px(19.0))
+                        .text_size(px(11.5))
+                        .line_height(px(18.5))
                         .text_color(theme::ink()),
                 ),
         )
@@ -2103,8 +2162,15 @@ fn variant_control(state: SiteState) -> AnyElement {
 fn line_variant_control(state: SiteState) -> AnyElement {
     let mut tabs = ui::compact_segmented_tabs();
     for variant in KubaiLineVariant::ALL {
+        let tid = match variant {
+            KubaiLineVariant::Outline => "detail-line-variant-outline",
+            KubaiLineVariant::LineDuo => "detail-line-variant-duo",
+            KubaiLineVariant::Fill => "detail-line-variant-fill",
+            KubaiLineVariant::SolidTint => "detail-line-variant-tint",
+        };
         tabs = tabs.child(
             ui::compact_option_tab_reactive(move || variant.localized_label())
+                .test_id(tid)
                 .selected(move || state.line_variant.get() == variant)
                 .on_press(move |_: &()| state.set_line_variant(variant)),
         );

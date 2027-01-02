@@ -180,9 +180,8 @@ test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and
   await app.waitFor("id:masthead-line-style-bar");
   await app.press("label:Kubai Line icon, folder");
   await app.waitFor("id:detail");
-  await app.waitFor("id:masthead-line-style-bar", { state: "gone" });
   await app.waitFor("id:line-shape-control");
-  await app.press("text:Duo");
+  await app.press("id:detail-line-variant-duo");
   await app.press("label:Stroke width 1.5");
   await app.press("id:line-preset-crisp");
   await app.waitFor("text:/shape=\"crisp\"/");
@@ -210,7 +209,7 @@ test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and
   await app.press("label:Kubai Line icon, folder");
   await app.waitFor("id:detail");
   await app.type("id:search-input", "folder");
-  await app.waitFor("text:201 matching sets");
+  await app.waitFor("text:Reset");
   await app.press("id:set-row-vscode-icons");
   await app.waitFor("id:detail", { state: "gone" });
   await app.waitFor("label:VSCode Icons icon, default-folder");

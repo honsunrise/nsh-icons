@@ -4,7 +4,7 @@
 
 use std::{
     cell::{Cell, RefCell},
-    collections::HashMap,
+    collections::{HashMap, VecDeque},
     rc::Rc,
     sync::Arc,
     time::Duration,
@@ -66,9 +66,15 @@ fn current_ink() -> [u8; 3] {
 
 const MAX_SEMANTIC_GLYPHS: usize = 4096;
 const SEMANTIC_FRAME_BUDGET: Duration = Duration::from_micros(3000);
-const MAX_COLD_KUBAI_LINE_SEMANTIC_PER_FRAME: usize = 4;
-const MAX_COLD_LIGHT_SEMANTIC_PER_FRAME: usize = 14;
-const MAX_WARM_SEMANTIC_SWAPS_PER_FRAME: usize = 16;
+const MAX_COLD_HEAVY_SEMANTIC_PER_FRAME: usize = 2;
+const MAX_COLD_LIGHT_SEMANTIC_PER_FRAME: usize = 3;
+const MAX_WARM_SEMANTIC_SWAPS_PER_FRAME: usize = 8;
+const MAX_WARM_KUBAI_VARIANT_SEMANTIC_SWAPS_PER_FRAME: usize = 16;
+const MAX_PLAY_ALL_MOUNTS_PER_FRAME: usize = 2;
+const MAX_PLAY_ALL_UNMOUNTS_PER_FRAME: usize = 5;
+const SEMANTIC_LAYER_PROMOTION_SAFETY_MS: u64 = 350;
+const SEMANTIC_LAYER_PROMOTION_COLD_SETTLE_MS: u64 = 160;
+const SEMANTIC_LAYER_PROMOTION_WARM_SETTLE_MS: u64 = 120;
 const HOVER_INTENT_DELAY_MS: u64 = 45;
 const EXPLORER_CARD_W: f32 = 112.0;
 const EXPLORER_CARD_H: f32 = 86.0;
@@ -77,6 +83,13 @@ const EXPLORER_ROW_STRIDE: f32 = EXPLORER_CARD_H + EXPLORER_CARD_GAP;
 const EXPLORER_POOL_ROWS: usize = 28;
 const EXPLORER_DIRECT_LIMIT: usize = 48;
 
+fn is_heavy_semantic_glyph(pack: &SemanticPack, index: usize) -> bool {
+    matches!(
+        pack.kind,
+        CollectionKind::KubaiLine | CollectionKind::KubaiLayered
+    ) || pack.raw_bytes(index).is_some_and(|raw| raw.len() > 2048)
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum FramePriority {
     High,
@@ -84,17 +97,51 @@ pub(super) enum FramePriority {
 }
 
 #[derive(Clone)]
+struct GlyphWake {
+    owner: Owner,
+    wake: Signal<u64>,
+    queued_gen: Rc<Cell<u64>>,
+}
+
+impl GlyphWake {
+    fn new(owner: Owner) -> Self {
+        Self {
+            owner,
+            wake: signal(0u64),
+            queued_gen: Rc::new(Cell::new(0u64)),
+        }
+    }
+}
+
+struct PendingSemanticGlyph {
+    owner: Owner,
+    wake: Signal<u64>,
+    queued_gen: Rc<Cell<u64>>,
+    is_warm: bool,
+    is_heavy: bool,
+}
+
+#[derive(Clone)]
 pub(super) struct SemanticFrameBudget {
     owner: Owner,
     state: SiteState,
-    tick: Signal<u64>,
+    variant_switching: Signal<bool>,
+    variant_switch_seq: Rc<Cell<u64>>,
+    generation: Rc<Cell<u64>>,
     wave: Rc<Cell<u64>>,
+    style_wave: Rc<Cell<u64>>,
     yield_first_frame: Rc<Cell<bool>>,
+    had_cold_in_wave: Rc<Cell<bool>>,
     high_deferred: Rc<Cell<bool>>,
     frame_start: Rc<Cell<Option<nsh_core::time::Instant>>>,
     cold_count: Rc<Cell<usize>>,
     warm_count: Rc<Cell<usize>>,
     raf_armed: Rc<Cell<bool>>,
+    high_queue: Rc<RefCell<VecDeque<PendingSemanticGlyph>>>,
+    low_queue: Rc<RefCell<VecDeque<PendingSemanticGlyph>>>,
+    play_all_entries: Rc<RefCell<Vec<(Owner, Signal<bool>)>>>,
+    play_all_target: Rc<Cell<bool>>,
+    play_all_raf: Rc<Cell<bool>>,
 }
 
 impl SemanticFrameBudget {
@@ -102,18 +149,151 @@ impl SemanticFrameBudget {
         Self {
             owner,
             state,
-            tick: signal(0u64),
+            variant_switching: signal(false),
+            variant_switch_seq: Rc::new(Cell::new(0u64)),
+            generation: Rc::new(Cell::new(1u64)),
             wave: Rc::new(Cell::new(u64::MAX)),
+            style_wave: Rc::new(Cell::new(u64::MAX)),
             yield_first_frame: Rc::new(Cell::new(false)),
+            had_cold_in_wave: Rc::new(Cell::new(false)),
             high_deferred: Rc::new(Cell::new(false)),
             frame_start: Rc::new(Cell::new(None)),
             cold_count: Rc::new(Cell::new(0)),
             warm_count: Rc::new(Cell::new(0)),
             raf_armed: Rc::new(Cell::new(false)),
+            high_queue: Rc::new(RefCell::new(VecDeque::new())),
+            low_queue: Rc::new(RefCell::new(VecDeque::new())),
+            play_all_entries: Rc::new(RefCell::new(Vec::new())),
+            play_all_target: Rc::new(Cell::new(false)),
+            play_all_raf: Rc::new(Cell::new(false)),
         }
     }
 
-    fn page_wave(&self, dark_mode: bool) -> u64 {
+    fn register_play_all_slot(&self, owner: Owner) -> Signal<bool> {
+        let slot = owner.run(|| signal(false));
+        let mut entries = self.play_all_entries.borrow_mut();
+        entries.retain(|(o, _)| o.is_live());
+        entries.push((owner, slot));
+        drop(entries);
+        if self.play_all_target.get() {
+            self.arm_play_all_raf();
+        }
+        slot
+    }
+
+    fn set_play_all(&self, active: bool) {
+        if self.play_all_target.replace(active) != active {
+            self.arm_play_all_raf();
+        }
+    }
+
+    fn arm_play_all_raf(&self) {
+        if !self.play_all_raf.replace(true) {
+            let budget = self.clone();
+            self.owner.run(|| {
+                request_animation_frame(move |_| {
+                    budget.drain_play_all_frame();
+                });
+            });
+        }
+    }
+
+    fn drain_play_all_frame(&self) {
+        self.play_all_raf.set(false);
+        let target = self.play_all_target.get();
+        let cap = if target {
+            MAX_PLAY_ALL_MOUNTS_PER_FRAME
+        } else {
+            MAX_PLAY_ALL_UNMOUNTS_PER_FRAME
+        };
+        let mut to_flip: Vec<Signal<bool>> = Vec::with_capacity(cap);
+        let mut has_more = false;
+        {
+            let mut entries = self.play_all_entries.borrow_mut();
+            entries.retain(|(o, _)| o.is_live());
+            for (_, slot) in entries.iter() {
+                if untracked(|| slot.try_get()) != Some(target) {
+                    if to_flip.len() < cap {
+                        to_flip.push(*slot);
+                    } else {
+                        has_more = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if !to_flip.is_empty() {
+            batch(|| {
+                for slot in to_flip {
+                    let _ = slot.try_set(target);
+                }
+            });
+        }
+        if has_more {
+            self.arm_play_all_raf();
+        }
+    }
+
+    fn yield_mount_stage(&self) {
+        self.yield_first_frame.set(true);
+        self.frame_start.set(None);
+        self.cold_count.set(0);
+        self.warm_count.set(0);
+        self.high_deferred.set(false);
+        self.arm_raf();
+    }
+
+    fn arm_layer_promotion(&self, settle_ms: u64) {
+        if untracked(|| self.variant_switching.try_get()) != Some(true) {
+            let _ = self.variant_switching.try_set(true);
+        }
+        let seq = self.variant_switch_seq.get().wrapping_add(1);
+        self.variant_switch_seq.set(seq);
+        let budget = self.clone();
+        self.owner.run(|| {
+            set_timeout(Duration::from_millis(settle_ms), move || {
+                if budget.owner.is_live() && budget.variant_switch_seq.get() == seq {
+                    let _ = budget.variant_switching.try_set(false);
+                }
+            });
+        });
+    }
+
+    fn is_yielding_first_frame(&self) -> bool {
+        self.yield_first_frame.get()
+    }
+
+    fn on_transition(&self, dark_mode: bool) {
+        let (wave, promote_wave) = self.page_waves(dark_mode);
+        let prev = self.wave.get();
+        if prev == wave {
+            return;
+        }
+        let prev_promote = self.style_wave.get();
+        self.wave.set(wave);
+        self.style_wave.set(promote_wave);
+        let next_gen = self.generation.get().wrapping_add(1).max(1);
+        self.generation.set(next_gen);
+        self.high_queue.borrow_mut().clear();
+        self.low_queue.borrow_mut().clear();
+        self.frame_start.set(None);
+        self.cold_count.set(0);
+        self.warm_count.set(0);
+        self.high_deferred.set(false);
+        self.had_cold_in_wave.set(false);
+        if prev != u64::MAX {
+            self.yield_first_frame.set(true);
+            // Promote SVG layers only for set/mode/style switches — not for single
+            // Explorer icon clicks or full-page Dark/Light theme flips (where promoting
+            // 130 layers on top of a document-wide repaint adds ~5-9ms style/paint cost).
+            if prev_promote != promote_wave {
+                self.arm_layer_promotion(SEMANTIC_LAYER_PROMOTION_SAFETY_MS);
+            }
+            self.arm_raf();
+        }
+    }
+
+    fn page_waves(&self, dark_mode: bool) -> (u64, u64) {
         let animated = self.state.semantic_animated_mode.get_untracked();
         let static_set = self.state.semantic_set.get_untracked() as u64;
         let anim_set = self.state.semantic_animated_set.get_untracked() as u64;
@@ -137,67 +317,177 @@ impl SemanticFrameBudget {
             | (q(shape.corner) << 4)
             | (q(shape.smooth) << 16)
             | (q(shape.space) << 28);
-        let mut h = 0xcbf2_9ce4_8422_2325_u64;
-        for part in [
-            u64::from(dark_mode),
-            u64::from(animated),
-            static_set,
-            anim_set,
-            selected,
-            style_bits,
-        ] {
-            h ^= part;
-            h = h.wrapping_mul(0x1000_0000_01b3);
+        let mut promote_hash = 0xcbf2_9ce4_8422_2325_u64;
+        for part in [u64::from(animated), static_set, anim_set, style_bits] {
+            promote_hash ^= part;
+            promote_hash = promote_hash.wrapping_mul(0x1000_0000_01b3);
         }
-        h
+        let mut full_hash = (promote_hash ^ u64::from(dark_mode)).wrapping_mul(0x1000_0000_01b3);
+        full_hash = (full_hash ^ selected).wrapping_mul(0x1000_0000_01b3);
+        (full_hash, promote_hash)
     }
 
-    fn sync_wave(&self, dark_mode: bool, has_prev: bool) {
-        let wave = self.page_wave(dark_mode);
-        let prev = self.wave.get();
-        if prev != wave {
-            self.wave.set(wave);
-            self.frame_start.set(None);
-            self.cold_count.set(0);
-            self.warm_count.set(0);
-            self.high_deferred.set(false);
-            if prev != u64::MAX && has_prev {
-                self.yield_first_frame.set(true);
-            }
+    fn sync_wave(&self, dark_mode: bool) {
+        let (wave, _) = self.page_waves(dark_mode);
+        if self.wave.get() != wave {
+            self.on_transition(dark_mode);
         }
     }
 
-    fn defer_to_next_frame(&self, priority: FramePriority) {
-        if priority == FramePriority::High {
-            self.high_deferred.set(true);
-        }
-        let _ = self.tick.get();
+    fn arm_raf(&self) {
         if !self.raf_armed.replace(true) {
-            let yield_f0 = Rc::clone(&self.yield_first_frame);
-            let high_def = Rc::clone(&self.high_deferred);
-            let start = Rc::clone(&self.frame_start);
-            let cold = Rc::clone(&self.cold_count);
-            let warm = Rc::clone(&self.warm_count);
-            let armed = Rc::clone(&self.raf_armed);
-            let tick = self.tick;
+            let budget = self.clone();
             self.owner.run(|| {
                 request_animation_frame(move |_| {
-                    armed.set(false);
-                    yield_f0.set(false);
-                    high_def.set(false);
-                    start.set(None);
-                    cold.set(0);
-                    warm.set(0);
-                    if let Some(v) = untracked(|| tick.try_get()) {
-                        let _ = tick.try_set(v.wrapping_add(1));
-                    }
+                    budget.drain_frame();
                 });
             });
         }
     }
 
+    fn drain_frame(&self) {
+        self.raf_armed.set(false);
+        self.yield_first_frame.set(false);
+        self.high_deferred.set(false);
+        self.frame_start.set(None);
+        self.cold_count.set(0);
+        self.warm_count.set(0);
+
+        let cur_gen = self.generation.get();
+        let warm_cap = self.warm_cap();
+        let mut to_wake: Vec<Signal<u64>> = Vec::with_capacity(warm_cap);
+        let mut planned_cold = 0usize;
+        let mut planned_warm = 0usize;
+        let mut high_remaining = false;
+        {
+            let mut hq = self.high_queue.borrow_mut();
+            while let Some(item) = hq.pop_front() {
+                if !item.owner.is_live() || item.queued_gen.get() != cur_gen {
+                    continue;
+                }
+                let max_cold = if item.is_heavy {
+                    MAX_COLD_HEAVY_SEMANTIC_PER_FRAME
+                } else {
+                    MAX_COLD_LIGHT_SEMANTIC_PER_FRAME
+                };
+                let planned_cost = planned_cold * 3 + planned_warm;
+                let fits = if item.is_warm {
+                    planned_cost < warm_cap
+                } else {
+                    planned_cold < max_cold && (planned_cold == 0 || planned_cost < warm_cap)
+                };
+                if !fits {
+                    hq.push_front(item);
+                    high_remaining = true;
+                    break;
+                }
+                item.queued_gen.set(0);
+                if item.is_warm {
+                    planned_warm += 1;
+                } else {
+                    planned_cold += 1;
+                    self.had_cold_in_wave.set(true);
+                }
+                to_wake.push(item.wake);
+            }
+        }
+        if !high_remaining {
+            let mut lq = self.low_queue.borrow_mut();
+            while let Some(item) = lq.pop_front() {
+                if !item.owner.is_live() || item.queued_gen.get() != cur_gen {
+                    continue;
+                }
+                let max_cold = if item.is_heavy {
+                    MAX_COLD_HEAVY_SEMANTIC_PER_FRAME
+                } else {
+                    MAX_COLD_LIGHT_SEMANTIC_PER_FRAME
+                };
+                let planned_cost = planned_cold * 3 + planned_warm;
+                let fits = if item.is_warm {
+                    planned_cost < warm_cap
+                } else {
+                    planned_cold < max_cold && (planned_cold == 0 || planned_cost < warm_cap)
+                };
+                if !fits {
+                    lq.push_front(item);
+                    break;
+                }
+                item.queued_gen.set(0);
+                if item.is_warm {
+                    planned_warm += 1;
+                } else {
+                    planned_cold += 1;
+                    self.had_cold_in_wave.set(true);
+                }
+                to_wake.push(item.wake);
+            }
+        }
+
+        if !to_wake.is_empty() {
+            batch(|| {
+                for wake in to_wake {
+                    if let Some(v) = untracked(|| wake.try_get()) {
+                        let _ = wake.try_set(v.wrapping_add(1));
+                    }
+                }
+            });
+        }
+
+        let remaining = !self.high_queue.borrow().is_empty() || !self.low_queue.borrow().is_empty();
+        if remaining {
+            if untracked(|| self.variant_switching.try_get()) == Some(true) {
+                self.arm_layer_promotion(SEMANTIC_LAYER_PROMOTION_SAFETY_MS);
+            }
+            self.arm_raf();
+        } else if untracked(|| self.variant_switching.try_get()) == Some(true) {
+            let settle_ms = if self.had_cold_in_wave.get() {
+                SEMANTIC_LAYER_PROMOTION_COLD_SETTLE_MS
+            } else {
+                SEMANTIC_LAYER_PROMOTION_WARM_SETTLE_MS
+            };
+            self.arm_layer_promotion(settle_ms);
+        }
+    }
+
+    fn defer_glyph(
+        &self,
+        glyph: &GlyphWake,
+        priority: FramePriority,
+        is_warm: bool,
+        is_heavy: bool,
+    ) {
+        if priority == FramePriority::High {
+            self.high_deferred.set(true);
+        }
+        let _ = glyph.wake.get();
+        let cur_gen = self.generation.get();
+        if glyph.queued_gen.get() != cur_gen {
+            glyph.queued_gen.set(cur_gen);
+            let entry = PendingSemanticGlyph {
+                owner: glyph.owner,
+                wake: glyph.wake,
+                queued_gen: Rc::clone(&glyph.queued_gen),
+                is_warm,
+                is_heavy,
+            };
+            match priority {
+                FramePriority::High => self.high_queue.borrow_mut().push_back(entry),
+                FramePriority::Low => self.low_queue.borrow_mut().push_back(entry),
+            }
+        }
+        self.arm_raf();
+    }
+
     fn dom_cost(&self) -> usize {
         self.cold_count.get() * 3 + self.warm_count.get()
+    }
+
+    fn warm_cap(&self) -> usize {
+        if untracked(|| self.variant_switching.try_get()) == Some(true) {
+            MAX_WARM_KUBAI_VARIANT_SEMANTIC_SWAPS_PER_FRAME
+        } else {
+            MAX_WARM_SEMANTIC_SWAPS_PER_FRAME
+        }
     }
 
     fn budget_exceeded(&self) -> bool {
@@ -206,17 +496,17 @@ impl SemanticFrameBudget {
         })
     }
 
-    fn claim_warm_swap(&self, dark_mode: bool, priority: FramePriority) -> bool {
-        self.sync_wave(dark_mode, true);
+    fn claim_warm_swap(&self, glyph: &GlyphWake, dark_mode: bool, priority: FramePriority) -> bool {
+        self.sync_wave(dark_mode);
         if self.yield_first_frame.get()
             || (priority == FramePriority::Low && self.high_deferred.get())
         {
-            self.defer_to_next_frame(priority);
+            self.defer_glyph(glyph, priority, true, false);
             return false;
         }
         let cost = self.dom_cost();
-        if cost >= MAX_WARM_SEMANTIC_SWAPS_PER_FRAME || (cost > 0 && self.budget_exceeded()) {
-            self.defer_to_next_frame(priority);
+        if cost >= self.warm_cap() || (cost > 0 && self.budget_exceeded()) {
+            self.defer_glyph(glyph, priority, true, false);
             return false;
         }
         if self.frame_start.get().is_none() {
@@ -228,34 +518,34 @@ impl SemanticFrameBudget {
 
     fn claim_cold_slot(
         &self,
+        glyph: &GlyphWake,
         dark_mode: bool,
         priority: FramePriority,
         is_heavy: bool,
-        has_prev: bool,
     ) -> bool {
-        self.sync_wave(dark_mode, has_prev);
-        if (has_prev && self.yield_first_frame.get())
+        self.sync_wave(dark_mode);
+        if self.yield_first_frame.get()
             || (priority == FramePriority::Low && self.high_deferred.get())
         {
-            self.defer_to_next_frame(priority);
+            self.defer_glyph(glyph, priority, false, is_heavy);
             return false;
         }
         let cold = self.cold_count.get();
         let max_cold = if is_heavy {
-            MAX_COLD_KUBAI_LINE_SEMANTIC_PER_FRAME
+            MAX_COLD_HEAVY_SEMANTIC_PER_FRAME
         } else {
             MAX_COLD_LIGHT_SEMANTIC_PER_FRAME
         };
         if cold >= max_cold
-            || (cold > 0
-                && (self.dom_cost() >= MAX_WARM_SEMANTIC_SWAPS_PER_FRAME || self.budget_exceeded()))
+            || (cold > 0 && (self.dom_cost() >= self.warm_cap() || self.budget_exceeded()))
         {
-            self.defer_to_next_frame(priority);
+            self.defer_glyph(glyph, priority, false, is_heavy);
             return false;
         }
         if self.frame_start.get().is_none() {
             self.frame_start.set(Some(nsh_core::time::now()));
         }
+        self.had_cold_in_wave.set(true);
         self.cold_count.set(cold + 1);
         true
     }
@@ -523,12 +813,23 @@ pub(super) fn reactive_static_glyph(
     size: f32,
     budget: Option<SemanticFrameBudget>,
 ) -> AnyElement {
+    let glyph_wake = GlyphWake::new(Owner::current());
     let last_rendered: Rc<RefCell<Option<(ImageSrc, bool, bool)>>> = Rc::new(RefCell::new(None));
     let resolved = computed(move || {
+        if !state.semantic_open.get() || state.semantic_animated_mode.get() {
+            return last_rendered.borrow().clone();
+        }
         let set = set_src();
         let icon = icon_src();
-        let pack_key = format!("static-{}", set.prefix());
         let env = SemanticRenderEnv::for_static_set(state, set);
+        if let Some(ref frame_budget) = budget {
+            frame_budget.sync_wave(env.dark_mode);
+            if frame_budget.is_yielding_first_frame() {
+                frame_budget.defer_glyph(&glyph_wake, FramePriority::Low, false, false);
+                return last_rendered.borrow().clone();
+            }
+        }
+        let pack_key = format!("static-{}", set.prefix());
         let Some(pack) = state.store.get_or_fetch_semantic_pack(&pack_key) else {
             let _ = state.store.semantic_rev.get();
             return last_rendered.borrow().clone();
@@ -538,9 +839,10 @@ pub(super) fn reactive_static_glyph(
         let prev = last_rendered.borrow().clone();
         if let Some((source, supersample)) = cache.borrow().get_cached(&pack_key, &pack, idx, env) {
             if let Some(ref frame_budget) = budget
-                && let Some((ref prev_src, _, _)) = prev
-                && *prev_src != source
-                && !frame_budget.claim_warm_swap(env.dark_mode, FramePriority::Low)
+                && prev
+                    .as_ref()
+                    .is_none_or(|(prev_src, _, _)| *prev_src != source)
+                && !frame_budget.claim_warm_swap(&glyph_wake, env.dark_mode, FramePriority::Low)
             {
                 return prev;
             }
@@ -549,10 +851,10 @@ pub(super) fn reactive_static_glyph(
         }
         if let Some(ref frame_budget) = budget
             && !frame_budget.claim_cold_slot(
+                &glyph_wake,
                 env.dark_mode,
                 FramePriority::Low,
-                pack.kind == CollectionKind::KubaiLine,
-                prev.is_some(),
+                is_heavy_semantic_glyph(&pack, idx),
             )
         {
             return prev;
@@ -613,20 +915,32 @@ fn reactive_static_glyph_opt(
     budget: SemanticFrameBudget,
     fast_scrolling: Signal<bool>,
 ) -> AnyElement {
+    let glyph_wake = GlyphWake::new(Owner::current());
     let last_rendered: Rc<RefCell<Option<(SemanticIcon, ImageSrc, bool, bool)>>> =
         Rc::new(RefCell::new(None));
     let resolved = computed(move || {
+        if !state.semantic_open.get() || state.semantic_animated_mode.get() {
+            return last_rendered
+                .borrow()
+                .as_ref()
+                .map(|(_, src, ss, lay)| (src.clone(), *ss, *lay));
+        }
         let Some(icon) = icon_memo.get() else {
             return None;
         };
         let set = state.semantic_set.get();
-        let pack_key = format!("static-{}", set.prefix());
         let env = SemanticRenderEnv::for_static_set(state, set);
         let prev = last_rendered
             .borrow()
             .as_ref()
             .filter(|(prev_icon, _, _, _)| *prev_icon == icon)
             .map(|(_, src, ss, lay)| (src.clone(), *ss, *lay));
+        budget.sync_wave(env.dark_mode);
+        if budget.is_yielding_first_frame() {
+            budget.defer_glyph(&glyph_wake, FramePriority::Low, false, false);
+            return prev;
+        }
+        let pack_key = format!("static-{}", set.prefix());
         let Some(pack) = state.store.get_or_fetch_semantic_pack(&pack_key) else {
             let _ = state.store.semantic_rev.get();
             return prev;
@@ -634,9 +948,10 @@ fn reactive_static_glyph_opt(
         let is_layered = pack.kind == CollectionKind::KubaiLayered;
         let idx = icon as usize;
         if let Some((source, supersample)) = cache.borrow().get_cached(&pack_key, &pack, idx, env) {
-            if let Some((ref prev_src, _, _)) = prev
-                && *prev_src != source
-                && !budget.claim_warm_swap(env.dark_mode, FramePriority::Low)
+            if prev
+                .as_ref()
+                .is_none_or(|(prev_src, _, _)| *prev_src != source)
+                && !budget.claim_warm_swap(&glyph_wake, env.dark_mode, FramePriority::Low)
             {
                 return prev;
             }
@@ -647,10 +962,10 @@ fn reactive_static_glyph_opt(
             return prev;
         }
         if !budget.claim_cold_slot(
+            &glyph_wake,
             env.dark_mode,
             FramePriority::Low,
-            pack.kind == CollectionKind::KubaiLine,
-            prev.is_some(),
+            is_heavy_semantic_glyph(&pack, idx),
         ) {
             return prev;
         }
@@ -904,16 +1219,32 @@ pub(super) fn reactive_animated_glyph(
         mounted,
         settled,
         Rc::clone(&player_created),
-        || true,
+        move || state.semantic_open.get() && state.semantic_animated_mode.get(),
     );
 
+    let loop_slot = if allow_loop_all {
+        budget.as_ref().map(|b| b.register_play_all_slot(owner))
+    } else {
+        None
+    };
+    let glyph_wake = GlyphWake::new(owner);
     let cache_static = Rc::clone(&cache);
     let last_static = Rc::clone(&last_rendered);
     let resolved = computed(move || {
+        if !state.semantic_open.get() || !state.semantic_animated_mode.get() {
+            return last_static.borrow().clone();
+        }
         let set = set_src();
         let icon = icon_src();
-        let pack_key = format!("anim-{}", set.prefix());
         let env = SemanticRenderEnv::for_animated_set(state, set);
+        if let Some(ref frame_budget) = budget {
+            frame_budget.sync_wave(env.dark_mode);
+            if frame_budget.is_yielding_first_frame() {
+                frame_budget.defer_glyph(&glyph_wake, FramePriority::Low, false, false);
+                return last_static.borrow().clone();
+            }
+        }
+        let pack_key = format!("anim-{}", set.prefix());
         let Some(pack) = state.store.get_or_fetch_semantic_pack(&pack_key) else {
             let _ = state.store.semantic_rev.get();
             return last_static.borrow().clone();
@@ -925,9 +1256,10 @@ pub(super) fn reactive_animated_glyph(
             cache_static.borrow().get_cached(&pack_key, &pack, idx, env)
         {
             if let Some(ref frame_budget) = budget
-                && let Some((ref prev_src, _, _)) = prev
-                && *prev_src != source
-                && !frame_budget.claim_warm_swap(env.dark_mode, FramePriority::Low)
+                && prev
+                    .as_ref()
+                    .is_none_or(|(prev_src, _, _)| *prev_src != source)
+                && !frame_budget.claim_warm_swap(&glyph_wake, env.dark_mode, FramePriority::Low)
             {
                 return prev;
             }
@@ -936,10 +1268,10 @@ pub(super) fn reactive_animated_glyph(
         }
         if let Some(ref frame_budget) = budget
             && !frame_budget.claim_cold_slot(
+                &glyph_wake,
                 env.dark_mode,
                 FramePriority::Low,
-                pack.kind == CollectionKind::KubaiLine,
-                prev.is_some(),
+                is_heavy_semantic_glyph(&pack, idx),
             )
         {
             return prev;
@@ -954,7 +1286,20 @@ pub(super) fn reactive_animated_glyph(
         rendered
     });
 
-    let overlay_active = move || (allow_loop_all && state.semantic_play_all.get()) || mounted.get();
+    let is_loop_active = move || {
+        allow_loop_all
+            && state.semantic_open.get()
+            && state.semantic_animated_mode.get()
+            && match loop_slot {
+                Some(sig) => sig.get(),
+                None => state.semantic_play_all.get(),
+            }
+    };
+    let overlay_active = move || {
+        state.semantic_open.get()
+            && state.semantic_animated_mode.get()
+            && (is_loop_active() || mounted.get())
+    };
 
     let placeholder = view()
         .size(px(size))
@@ -1001,7 +1346,13 @@ pub(super) fn reactive_animated_glyph(
             if untracked(|| player_visible.try_get()) == Some(true) {
                 let _ = player_visible.try_set(false);
             }
-            let loop_active = allow_loop_all && state.semantic_play_all.get();
+            if !state.semantic_open.get() || !state.semantic_animated_mode.get() {
+                if untracked(|| mounted.try_get()) == Some(true) {
+                    let _ = mounted.try_set(false);
+                }
+                return view().into_element();
+            }
+            let loop_active = is_loop_active();
             if !loop_active && !mounted.get() {
                 return view().into_element();
             }
@@ -1092,28 +1443,42 @@ pub(super) fn reactive_live_semantic_glyph(
         mounted,
         settled,
         Rc::clone(&player_created),
-        move || state.semantic_animated_mode.get(),
+        move || state.semantic_open.get() && state.semantic_animated_mode.get(),
     );
 
+    let loop_slot = if allow_loop_all {
+        Some(budget.register_play_all_slot(owner))
+    } else {
+        None
+    };
+    let glyph_wake = GlyphWake::new(owner);
     let cache_static = Rc::clone(&cache);
     let budget_static = budget.clone();
     let last_static = Rc::clone(&last_rendered);
     let resolved = computed(move || {
+        if !state.semantic_open.get() {
+            return last_static.borrow().clone();
+        }
         let icon = icon_src();
         let animated = state.semantic_animated_mode.get();
-        let (pack_key, idx, env) = if animated {
+        let env = if animated {
+            SemanticRenderEnv::for_animated_set(state, state.semantic_animated_set.get())
+        } else {
+            SemanticRenderEnv::for_static_set(state, state.semantic_set.get())
+        };
+        budget_static.sync_wave(env.dark_mode);
+        if budget_static.is_yielding_first_frame() {
+            budget_static.defer_glyph(&glyph_wake, FramePriority::High, false, false);
+            return last_static.borrow().clone();
+        }
+        let (pack_key, idx) = if animated {
             let set = state.semantic_animated_set.get();
-            (
-                format!("anim-{}", set.prefix()),
-                icon as usize,
-                SemanticRenderEnv::for_animated_set(state, set),
-            )
+            (format!("anim-{}", set.prefix()), icon as usize)
         } else {
             let set = state.semantic_set.get();
             (
                 format!("static-{}", set.prefix()),
                 icon.as_semantic() as usize,
-                SemanticRenderEnv::for_static_set(state, set),
             )
         };
 
@@ -1127,9 +1492,10 @@ pub(super) fn reactive_live_semantic_glyph(
         if let Some((source, supersample)) =
             cache_static.borrow().get_cached(&pack_key, &pack, idx, env)
         {
-            if let Some((ref prev_src, _, _)) = prev
-                && *prev_src != source
-                && !budget_static.claim_warm_swap(env.dark_mode, FramePriority::High)
+            if prev
+                .as_ref()
+                .is_none_or(|(prev_src, _, _)| *prev_src != source)
+                && !budget_static.claim_warm_swap(&glyph_wake, env.dark_mode, FramePriority::High)
             {
                 return prev;
             }
@@ -1137,10 +1503,10 @@ pub(super) fn reactive_live_semantic_glyph(
             return Some((source, supersample, is_layered));
         }
         if !budget_static.claim_cold_slot(
+            &glyph_wake,
             env.dark_mode,
             FramePriority::High,
-            pack.kind == CollectionKind::KubaiLine,
-            prev.is_some(),
+            is_heavy_semantic_glyph(&pack, idx),
         ) {
             return prev;
         }
@@ -1154,9 +1520,16 @@ pub(super) fn reactive_live_semantic_glyph(
         rendered
     });
 
+    let is_loop_active = move || {
+        allow_loop_all
+            && state.semantic_open.get()
+            && state.semantic_animated_mode.get()
+            && loop_slot.is_some_and(|sig| sig.get())
+    };
     let overlay_active = move || {
-        state.semantic_animated_mode.get()
-            && ((allow_loop_all && state.semantic_play_all.get()) || mounted.get())
+        state.semantic_open.get()
+            && state.semantic_animated_mode.get()
+            && (is_loop_active() || mounted.get())
     };
 
     let placeholder = view()
@@ -1205,13 +1578,13 @@ pub(super) fn reactive_live_semantic_glyph(
             if untracked(|| player_visible.try_get()) == Some(true) {
                 let _ = player_visible.try_set(false);
             }
-            if !state.semantic_animated_mode.get() {
+            if !state.semantic_open.get() || !state.semantic_animated_mode.get() {
                 if untracked(|| mounted.try_get()) == Some(true) {
                     let _ = mounted.try_set(false);
                 }
                 return view().into_element();
             }
-            let loop_active = allow_loop_all && state.semantic_play_all.get();
+            let loop_active = is_loop_active();
             if !loop_active && !mounted.get() {
                 return view().into_element();
             }
@@ -1523,6 +1896,34 @@ fn filter_animated_icons(
 pub fn panel(state: SiteState, cache: Rc<RefCell<SemanticGlyphCache>>) -> AnyElement {
     let panel_owner = Owner::current();
     let page_budget = SemanticFrameBudget::new(panel_owner, state);
+    {
+        let budget_watch = page_budget.clone();
+        effect(move || {
+            if !state.semantic_open.get() {
+                return;
+            }
+            let dark_mode = dark();
+            let _ = (
+                state.semantic_animated_mode.get(),
+                state.semantic_set.get(),
+                state.semantic_animated_set.get(),
+                state.semantic_selected.get(),
+                state.variant.get(),
+                state.line_variant.get(),
+                state.grid_line_shape.get(),
+            );
+            budget_watch.on_transition(dark_mode);
+        });
+    }
+    {
+        let budget_play = page_budget.clone();
+        effect(move || {
+            let active = state.semantic_open.get()
+                && state.semantic_animated_mode.get()
+                && state.semantic_play_all.get();
+            budget_play.set_play_all(active);
+        });
+    }
     let measured_width = signal(1120.0_f32);
     let measured_height = signal(900.0_f32);
     let above_explorer_h = signal(1180.0_f32);
@@ -1533,6 +1934,7 @@ pub fn panel(state: SiteState, cache: Rc<RefCell<SemanticGlyphCache>>) -> AnyEle
     let mount_stage = signal(0_u8);
     let reveal = animated_value(if reduce_motion() { 1.0 } else { 0.0 });
     let rise = animated_value(if reduce_motion() { 0.0 } else { 8.0 });
+    let stage_budget = page_budget.clone();
     request_animation_frame(move |_| {
         if !panel_owner.is_live() {
             return;
@@ -1541,18 +1943,44 @@ pub fn panel(state: SiteState, cache: Rc<RefCell<SemanticGlyphCache>>) -> AnyEle
             reveal.timing(1.0, ui::motion::ENTER_MS, Easing::EaseOut);
             rise.timing(0.0, ui::motion::ENTER_MS, Easing::EaseOut);
         }
+        stage_budget.yield_mount_stage();
         let _ = mount_stage.try_set(1);
+        let stage_budget_2 = stage_budget.clone();
         panel_owner.run(|| {
+            // Stage 1 mounts the demo shell; its active pane mounts 1 frame later,
+            // so wait one extra frame before mounting the 22 comparison cards.
             request_animation_frame(move |_| {
                 if !panel_owner.is_live() {
                     return;
                 }
-                let _ = mount_stage.try_set(2);
+                stage_budget_2.yield_mount_stage();
+                let stage_budget_3 = stage_budget_2.clone();
                 panel_owner.run(|| {
                     request_animation_frame(move |_| {
-                        if panel_owner.is_live() {
-                            let _ = mount_stage.try_set(3);
+                        if !panel_owner.is_live() {
+                            return;
                         }
+                        stage_budget_3.yield_mount_stage();
+                        let _ = mount_stage.try_set(2);
+                        let stage_budget_4 = stage_budget_3.clone();
+                        panel_owner.run(|| {
+                            request_animation_frame(move |_| {
+                                if !panel_owner.is_live() {
+                                    return;
+                                }
+                                stage_budget_4.yield_mount_stage();
+                                let _ = mount_stage.try_set(3);
+                                let stage_budget_5 = stage_budget_4.clone();
+                                panel_owner.run(|| {
+                                    request_animation_frame(move |_| {
+                                        if panel_owner.is_live() {
+                                            stage_budget_5.yield_mount_stage();
+                                            let _ = mount_stage.try_set(4);
+                                        }
+                                    });
+                                });
+                            });
+                        });
                     });
                 });
             });
@@ -1563,26 +1991,35 @@ pub fn panel(state: SiteState, cache: Rc<RefCell<SemanticGlyphCache>>) -> AnyEle
     let budget_demo = page_budget.clone();
     let cache_compare = Rc::clone(&cache);
     let budget_compare = page_budget.clone();
+    let variant_switching_sig = page_budget.variant_switching;
     let cache_explorer = cache;
     let budget_explorer = page_budget;
 
     view()
         .test_id("semantic-view")
+        .relative()
         .w_full()
         .flex_1()
         .min_h(px(0.0))
         .bind_opacity(&reveal)
         .bind_translate_y(&rise)
         .on_layout(move |bounds: &Bounds<Points>| {
-            let w = bounds.size.width.0;
-            if w > 0.0 && (measured_width.get_untracked() - w).abs() > 1.0 {
-                measured_width.set(w);
-            }
             let h = bounds.size.height.0;
             if h > 0.0 && (measured_height.get_untracked() - h).abs() > 1.0 {
                 measured_height.set(h);
             }
         })
+        .child(when(
+            move || panel_owner.is_live() && variant_switching_sig.try_get() == Some(true),
+            || {
+                view()
+                    .test_id("nsh-style-switching")
+                    .size(px(0.0))
+                    .absolute()
+                    .pointer_events(PointerEvents::None)
+                    .accessible(false)
+            },
+        ))
         .child(
             scroll()
                 .flex_1()
@@ -1623,65 +2060,81 @@ pub fn panel(state: SiteState, cache: Rc<RefCell<SemanticGlyphCache>>) -> AnyEle
                     view()
                         .w_full()
                         .flex_col()
-                        .pt(px(12.0))
-                        .pb(px(40.0))
-                        .gap(px(18.0))
+                        .items_center()
+                        .px(move || px(super::content_horizontal_pad(state)))
                         .child(
                             view()
                                 .w_full()
+                                .max_w(px(1440.0))
                                 .flex_col()
+                                .pt(px(12.0))
+                                .pb(px(40.0))
                                 .gap(px(18.0))
                                 .on_layout(move |bounds: &Bounds<Points>| {
-                                    let h = bounds.size.height.0;
-                                    if h > 0.0 && (above_explorer_h.get_untracked() - h).abs() > 4.0
-                                    {
-                                        above_explorer_h.set(h);
+                                    let w = bounds.size.width.0;
+                                    if w > 0.0 && (measured_width.get_untracked() - w).abs() > 1.0 {
+                                        measured_width.set(w);
                                     }
                                 })
-                                .child(masthead(state))
-                                .child(set_switcher_bar(state))
-                                .child(kubai_style_controls_bar(state))
-                                .child(when(
-                                    move || mount_stage.get() >= 1,
-                                    move || {
-                                        super::semantic_demo::live_demo_card(
-                                            state,
-                                            Rc::clone(&cache_demo),
-                                            budget_demo.clone(),
-                                            measured_width,
-                                        )
-                                    },
-                                ))
-                                .child(when(
-                                    move || mount_stage.get() >= 2,
-                                    move || {
-                                        cross_set_comparison(
-                                            state,
-                                            Rc::clone(&cache_compare),
-                                            budget_compare.clone(),
-                                        )
-                                    },
-                                ))
-                                .child(when(
-                                    move || mount_stage.get() >= 3,
-                                    move || usage_code_card(state),
-                                )),
-                        )
-                        .child(when(
-                            move || mount_stage.get() >= 3,
-                            move || {
-                                explorer_section(
-                                    state,
-                                    Rc::clone(&cache_explorer),
-                                    budget_explorer.clone(),
-                                    measured_width,
-                                    measured_height,
-                                    above_explorer_h,
-                                    scroll_y_bucket,
-                                    fast_scrolling,
+                                .child(
+                                    view()
+                                        .w_full()
+                                        .flex_col()
+                                        .gap(px(18.0))
+                                        .on_layout(move |bounds: &Bounds<Points>| {
+                                            let h = bounds.size.height.0;
+                                            if h > 0.0
+                                                && (above_explorer_h.get_untracked() - h).abs()
+                                                    > 4.0
+                                            {
+                                                above_explorer_h.set(h);
+                                            }
+                                        })
+                                        .child(masthead(state))
+                                        .child(set_switcher_bar(state))
+                                        .child(kubai_style_controls_bar(state))
+                                        .child(when(
+                                            move || mount_stage.get() >= 1,
+                                            move || {
+                                                super::semantic_demo::live_demo_card(
+                                                    state,
+                                                    Rc::clone(&cache_demo),
+                                                    budget_demo.clone(),
+                                                    measured_width,
+                                                )
+                                            },
+                                        ))
+                                        .child(when(
+                                            move || mount_stage.get() >= 2,
+                                            move || {
+                                                cross_set_comparison(
+                                                    state,
+                                                    Rc::clone(&cache_compare),
+                                                    budget_compare.clone(),
+                                                )
+                                            },
+                                        ))
+                                        .child(when(
+                                            move || mount_stage.get() >= 3,
+                                            move || usage_code_card(state),
+                                        )),
                                 )
-                            },
-                        )),
+                                .child(when(
+                                    move || mount_stage.get() >= 4,
+                                    move || {
+                                        explorer_section(
+                                            state,
+                                            Rc::clone(&cache_explorer),
+                                            budget_explorer.clone(),
+                                            measured_width,
+                                            measured_height,
+                                            above_explorer_h,
+                                            scroll_y_bucket,
+                                            fast_scrolling,
+                                        )
+                                    },
+                                )),
+                        ),
                 ),
         )
         .into_element()
@@ -1737,7 +2190,8 @@ fn masthead(state: SiteState) -> AnyElement {
                                 .font_family(theme::sans())
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(px(28.0))
-                                .line_height(px(34.0))
+                                .line_height(px(33.0))
+                                .letter_spacing(theme::type_scale::display_tracking())
                                 .text_color(theme::ink()),
                         )
                         .child(
@@ -1785,7 +2239,7 @@ fn masthead(state: SiteState) -> AnyElement {
                                 .child(
                                     text(install_cmd)
                                         .font_family(theme::mono())
-                                        .text_size(px(12.0))
+                                        .text_size(px(11.5))
                                         .line_height(px(16.0))
                                         .text_color(theme::ink()),
                                 )
@@ -1824,10 +2278,13 @@ fn masthead(state: SiteState) -> AnyElement {
                     i18n::tr_args("semantic.subtitle", &[("icons", &icons), ("sets", &sets)])
                 }
             })
+            .test_id("semantic-subtitle")
             .w_full()
+            .max_w(px(theme::type_scale::PROSE_MAX_W))
             .font_family(theme::sans())
             .text_size(px(14.0))
-            .line_height(px(20.0))
+            .line_height(px(22.0))
+            .letter_spacing(theme::type_scale::ui_tracking())
             .text_color(theme::secondary_ink()),
         )
         .into_element()
@@ -1871,21 +2328,80 @@ fn set_switcher_bar(state: SiteState) -> AnyElement {
                     .text_color(theme::quiet()),
                 ),
         )
-        .child(dynamic(move || {
-            let mut pills = view()
-                .test_id("semantic-set-switcher")
-                .w_full()
-                .flex_row()
-                .flex_wrap()
-                .items_center()
-                .gap(px(6.0));
-
-            if state.semantic_animated_mode.get() {
-                for &set in AnimatedIconSet::ALL {
-                    let tid = format!("semantic-anim-set-{}", set.prefix());
-                    pills = pills.child(
+        .child({
+            let switcher_owner = Owner::current();
+            let anim_pills_mounted = signal(state.semantic_animated_mode.get_untracked());
+            effect(move || {
+                if state.semantic_animated_mode.get() && !anim_pills_mounted.get_untracked() {
+                    switcher_owner.run(|| {
+                        request_animation_frame(move |_| {
+                            if switcher_owner.is_live() && !anim_pills_mounted.get_untracked() {
+                                let _ = anim_pills_mounted.try_set(true);
+                            }
+                        });
+                    });
+                }
+            });
+            let anim_pills = when(
+                move || anim_pills_mounted.get(),
+                move || {
+                    let mut pills = view()
+                        .w_full()
+                        .flex_row()
+                        .flex_wrap()
+                        .items_center()
+                        .gap(px(6.0))
+                        .style_with(move |s| {
+                            if state.semantic_animated_mode.get() {
+                                s
+                            } else {
+                                s.hidden()
+                            }
+                        });
+                    for &set in AnimatedIconSet::ALL {
+                        let tid = format!("semantic-anim-set-{}", set.prefix());
+                        pills = pills.child(
+                            nsh_base::button()
+                                .test_id(tid.as_str())
+                                .h(px(30.0))
+                                .px(px(10.0))
+                                .rounded(px(ui::RADIUS_MD))
+                                .border_1()
+                                .flex_row()
+                                .items_center()
+                                .gap(px(6.0))
+                                .style_with(move |s| {
+                                    if state.semantic_animated_set.get() == set {
+                                        s.bg(theme::ink()).border_color(theme::ink())
+                                    } else {
+                                        s.bg(theme::sheet()).border_color(theme::line())
+                                    }
+                                })
+                                .transition()
+                                .duration(hover_ms())
+                                .ease_out()
+                                .hover(|s| s.opacity(0.88).translate_y(px(-1.0)))
+                                .active(|s| s.scale(press_scale()))
+                                .on_press(move |_: &()| state.set_semantic_animated_set(set))
+                                .child(
+                                    text(set.name())
+                                        .font_family(theme::sans())
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_size(px(12.0))
+                                        .line_height(px(16.0))
+                                        .style_with(move |s| {
+                                            if state.semantic_animated_set.get() == set {
+                                                s.text_color(theme::background())
+                                            } else {
+                                                s.text_color(theme::ink())
+                                            }
+                                        }),
+                                ),
+                        );
+                    }
+                    pills.child(
                         nsh_base::button()
-                            .test_id(tid.as_str())
+                            .test_id("semantic-play-all")
                             .h(px(30.0))
                             .px(px(10.0))
                             .rounded(px(ui::RADIUS_MD))
@@ -1894,38 +2410,66 @@ fn set_switcher_bar(state: SiteState) -> AnyElement {
                             .items_center()
                             .gap(px(6.0))
                             .style_with(move |s| {
-                                if state.semantic_animated_set.get() == set {
-                                    s.bg(theme::ink()).border_color(theme::ink())
+                                if state.semantic_play_all.get() {
+                                    s.bg(theme::accent_soft()).border_color(theme::ink())
                                 } else {
-                                    s.bg(theme::sheet()).border_color(theme::line())
+                                    s.bg(theme::background()).border_color(theme::line())
                                 }
                             })
                             .transition()
                             .duration(hover_ms())
                             .ease_out()
-                            .hover(|s| s.opacity(0.88).translate_y(px(-1.0)))
+                            .hover(|s| s.bg(theme::inset()).translate_y(px(-1.0)))
                             .active(|s| s.scale(press_scale()))
-                            .on_press(move |_: &()| state.set_semantic_animated_set(set))
+                            .on_press(move |_: &()| state.toggle_semantic_play_all())
+                            .child(dynamic(move || {
+                                let active = state.semantic_play_all.get();
+                                ui::glyph(
+                                    if active { Lucide::Pause } else { Lucide::Play },
+                                    12.0,
+                                    if active {
+                                        theme::ink
+                                    } else {
+                                        theme::secondary_ink
+                                    },
+                                )
+                            }))
                             .child(
-                                text(set.name())
-                                    .font_family(theme::sans())
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_size(px(12.0))
-                                    .line_height(px(16.0))
-                                    .style_with(move |s| {
-                                        if state.semantic_animated_set.get() == set {
-                                            s.text_color(theme::background())
-                                        } else {
-                                            s.text_color(theme::ink())
-                                        }
-                                    }),
+                                text(move || {
+                                    if state.semantic_play_all.get() {
+                                        i18n::tr("semantic.play_all")
+                                    } else {
+                                        i18n::tr("semantic.hover_to_play")
+                                    }
+                                })
+                                .font_family(theme::sans())
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_size(px(12.0))
+                                .line_height(px(16.0))
+                                .text_color(theme::ink()),
                             ),
-                    );
-                }
+                    )
+                },
+            );
 
-                pills = pills.child(
+            let mut static_pills = view()
+                .w_full()
+                .flex_row()
+                .flex_wrap()
+                .items_center()
+                .gap(px(6.0))
+                .style_with(move |s| {
+                    if state.semantic_animated_mode.get() {
+                        s.hidden()
+                    } else {
+                        s
+                    }
+                });
+            for &set in SemanticSet::ALL {
+                let tid = format!("semantic-set-{}", set.prefix());
+                static_pills = static_pills.child(
                     nsh_base::button()
-                        .test_id("semantic-play-all")
+                        .test_id(tid.as_str())
                         .h(px(30.0))
                         .px(px(10.0))
                         .rounded(px(ui::RADIUS_MD))
@@ -1934,91 +2478,41 @@ fn set_switcher_bar(state: SiteState) -> AnyElement {
                         .items_center()
                         .gap(px(6.0))
                         .style_with(move |s| {
-                            if state.semantic_play_all.get() {
-                                s.bg(theme::accent_soft()).border_color(theme::ink())
+                            if state.semantic_set.get() == set {
+                                s.bg(theme::ink()).border_color(theme::ink())
                             } else {
-                                s.bg(theme::background()).border_color(theme::line())
+                                s.bg(theme::sheet()).border_color(theme::line())
                             }
                         })
                         .transition()
                         .duration(hover_ms())
                         .ease_out()
-                        .hover(|s| s.bg(theme::inset()).translate_y(px(-1.0)))
+                        .hover(|s| s.opacity(0.88).translate_y(px(-1.0)))
                         .active(|s| s.scale(press_scale()))
-                        .on_press(move |_: &()| state.toggle_semantic_play_all())
-                        .child(dynamic(move || {
-                            let active = state.semantic_play_all.get();
-                            ui::glyph(
-                                if active { Lucide::Pause } else { Lucide::Play },
-                                12.0,
-                                if active {
-                                    theme::ink
-                                } else {
-                                    theme::secondary_ink
-                                },
-                            )
-                        }))
+                        .on_press(move |_: &()| state.set_semantic_set(set))
                         .child(
-                            text(move || {
-                                if state.semantic_play_all.get() {
-                                    i18n::tr("semantic.play_all")
-                                } else {
-                                    i18n::tr("semantic.hover_to_play")
-                                }
-                            })
-                            .font_family(theme::sans())
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_size(px(12.0))
-                            .line_height(px(16.0))
-                            .text_color(theme::ink()),
+                            text(set.name())
+                                .font_family(theme::sans())
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_size(px(12.0))
+                                .line_height(px(16.0))
+                                .style_with(move |s| {
+                                    if state.semantic_set.get() == set {
+                                        s.text_color(theme::background())
+                                    } else {
+                                        s.text_color(theme::ink())
+                                    }
+                                }),
                         ),
                 );
-            } else {
-                for &set in SemanticSet::ALL {
-                    let tid = format!("semantic-set-{}", set.prefix());
-                    pills = pills.child(
-                        nsh_base::button()
-                            .test_id(tid.as_str())
-                            .h(px(30.0))
-                            .px(px(10.0))
-                            .rounded(px(ui::RADIUS_MD))
-                            .border_1()
-                            .flex_row()
-                            .items_center()
-                            .gap(px(6.0))
-                            .style_with(move |s| {
-                                if state.semantic_set.get() == set {
-                                    s.bg(theme::ink()).border_color(theme::ink())
-                                } else {
-                                    s.bg(theme::sheet()).border_color(theme::line())
-                                }
-                            })
-                            .transition()
-                            .duration(hover_ms())
-                            .ease_out()
-                            .hover(|s| s.opacity(0.88).translate_y(px(-1.0)))
-                            .active(|s| s.scale(press_scale()))
-                            .on_press(move |_: &()| state.set_semantic_set(set))
-                            .child(
-                                text(set.name())
-                                    .font_family(theme::sans())
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_size(px(12.0))
-                                    .line_height(px(16.0))
-                                    .style_with(move |s| {
-                                        if state.semantic_set.get() == set {
-                                            s.text_color(theme::background())
-                                        } else {
-                                            s.text_color(theme::ink())
-                                        }
-                                    }),
-                            ),
-                    );
-                }
             }
 
-            pills.into_element()
-        }))
+            view()
+                .test_id("semantic-set-switcher")
+                .w_full()
+                .child(static_pills)
+                .child(anim_pills)
+        })
         .into_element()
 }
 
@@ -2349,8 +2843,13 @@ fn kubai_style_controls_bar(state: SiteState) -> AnyElement {
 
         let mut tabs = ui::compact_segmented_tabs();
         for variant in [KubaiVariant::Color, KubaiVariant::Soft] {
+            let tid = match variant {
+                KubaiVariant::Color => "semantic-kubai-color",
+                KubaiVariant::Soft => "semantic-kubai-soft",
+            };
             tabs = tabs.child(
                 ui::compact_option_tab_reactive(move || variant.localized_label())
+                    .test_id(tid)
                     .selected(move || state.variant.get() == variant)
                     .on_press(move |_: &()| state.set_variant(variant)),
             );
@@ -2539,10 +3038,12 @@ fn cross_set_comparison(
                         .gap(px(8.0))
                         .child(
                             text(move || i18n::tr("semantic.compare_title"))
+                                .role(AccessibilityRole::Header)
                                 .font_family(theme::sans())
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(px(14.0))
                                 .line_height(px(20.0))
+                                .letter_spacing(theme::type_scale::heading_tracking())
                                 .text_color(theme::ink()),
                         )
                         .child(
@@ -2625,79 +3126,82 @@ fn cross_set_comparison(
                     .text_color(theme::quiet()),
                 ),
         )
-        .child(dynamic(move || {
-            let animated = state.semantic_animated_mode.get();
-            let mut row = view().w_full().flex_row().flex_wrap().gap(px(8.0));
-
-            if animated {
-                for &set in AnimatedIconSet::ALL {
-                    let tid = format!("semantic-compare-anim-{}", set.prefix());
-                    let hovered = signal(false);
-                    row = row.child(
-                        nsh_base::button()
-                            .test_id(tid.as_str())
-                            .w(px(164.0))
-                            .p(px(14.0))
-                            .rounded(px(10.0))
-                            .border_1()
-                            .style_with(move |s| {
-                                if state.semantic_animated_set.get() == set {
-                                    s.border_color(theme::ink()).bg(theme::inset())
-                                } else {
-                                    s.border_color(theme::line()).bg(theme::background())
-                                }
-                            })
-                            .transition()
-                            .duration(hover_ms())
-                            .ease_out()
-                            .hover(|s| {
-                                s.border_color(theme::line_strong())
-                                    .bg(theme::inset())
-                                    .translate_y(px(-1.0))
-                            })
-                            .active(|s| s.scale(press_scale()))
-                            .flex_col()
-                            .items_center()
-                            .gap(px(8.0))
-                            .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
-                            .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
-                            .on_press(move |_: &()| state.set_semantic_animated_set(set))
-                            .child(reactive_animated_glyph(
-                                state,
-                                Rc::clone(&cache),
-                                move || set,
-                                move || {
-                                    state
-                                        .semantic_selected
-                                        .get()
-                                        .to_animated()
-                                        .unwrap_or(AnimatedSemanticIcon::Search)
-                                },
-                                28.0,
-                                hovered,
-                                true,
-                                Some(budget.clone()),
-                            ))
-                            .child(
-                                text(set.name())
-                                    .w_full()
-                                    .text_center()
-                                    .number_of_lines(1)
-                                    .font_family(theme::sans())
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_size(px(12.0))
-                                    .line_height(px(16.0))
-                                    .text_color(theme::ink()),
-                            )
-                            .child(
-                                text(move || {
-                                    let a = state
-                                        .semantic_selected
-                                        .get()
-                                        .to_animated()
-                                        .unwrap_or(AnimatedSemanticIcon::Search);
-                                    a.name_in(set).to_owned()
-                                })
+        .child({
+            let compare_owner = Owner::current();
+            let second_half_mounted = signal(false);
+            compare_owner.run(|| {
+                request_animation_frame(move |_| {
+                    if compare_owner.is_live() {
+                        let _ = second_half_mounted.try_set(true);
+                    }
+                });
+            });
+            let animated_mounted = signal(state.semantic_animated_mode.get_untracked());
+            effect(move || {
+                if state.semantic_animated_mode.get() && !animated_mounted.get_untracked() {
+                    compare_owner.run(|| {
+                        request_animation_frame(move |_| {
+                            if compare_owner.is_live() && !animated_mounted.get_untracked() {
+                                let _ = animated_mounted.try_set(true);
+                            }
+                        });
+                    });
+                }
+            });
+            let cache_anim = Rc::clone(&cache);
+            let budget_anim = budget.clone();
+            let build_static_card =
+                move |set: SemanticSet,
+                      cache: Rc<RefCell<SemanticGlyphCache>>,
+                      budget: SemanticFrameBudget| {
+                    let tid = format!("semantic-compare-{}", set.prefix());
+                    nsh_base::button()
+                        .test_id(tid.as_str())
+                        .w(px(124.0))
+                        .p(px(10.0))
+                        .rounded(px(10.0))
+                        .border_1()
+                        .style_with(move |s| {
+                            if state.semantic_set.get() == set {
+                                s.border_color(theme::ink()).bg(theme::inset())
+                            } else {
+                                s.border_color(theme::line()).bg(theme::background())
+                            }
+                        })
+                        .transition()
+                        .duration(hover_ms())
+                        .ease_out()
+                        .hover(|s| {
+                            s.border_color(theme::line_strong())
+                                .bg(theme::inset())
+                                .translate_y(px(-1.0))
+                        })
+                        .active(|s| s.scale(press_scale()))
+                        .flex_col()
+                        .items_center()
+                        .gap(px(6.0))
+                        .on_press(move |_: &()| state.set_semantic_set(set))
+                        .child(reactive_static_glyph(
+                            state,
+                            cache,
+                            move || set,
+                            move || state.semantic_selected.get(),
+                            24.0,
+                            Some(budget),
+                        ))
+                        .child(
+                            text(set.name())
+                                .w_full()
+                                .text_center()
+                                .number_of_lines(1)
+                                .font_family(theme::sans())
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_size(px(11.0))
+                                .line_height(px(15.0))
+                                .text_color(theme::ink()),
+                        )
+                        .child(
+                            text(move || state.semantic_selected.get().name_in(set).to_owned())
                                 .w_full()
                                 .text_center()
                                 .number_of_lines(1)
@@ -2705,60 +3209,126 @@ fn cross_set_comparison(
                                 .text_size(px(10.0))
                                 .line_height(px(14.0))
                                 .text_color(theme::quiet()),
-                            ),
-                    );
-                }
-            } else {
-                for &set in SemanticSet::ALL {
-                    let tid = format!("semantic-compare-{}", set.prefix());
-                    row = row.child(
-                        nsh_base::button()
-                            .test_id(tid.as_str())
-                            .w(px(124.0))
-                            .p(px(10.0))
-                            .rounded(px(10.0))
-                            .border_1()
-                            .style_with(move |s| {
-                                if state.semantic_set.get() == set {
-                                    s.border_color(theme::ink()).bg(theme::inset())
-                                } else {
-                                    s.border_color(theme::line()).bg(theme::background())
-                                }
-                            })
-                            .transition()
-                            .duration(hover_ms())
-                            .ease_out()
-                            .hover(|s| {
-                                s.border_color(theme::line_strong())
-                                    .bg(theme::inset())
-                                    .translate_y(px(-1.0))
-                            })
-                            .active(|s| s.scale(press_scale()))
-                            .flex_col()
-                            .items_center()
-                            .gap(px(6.0))
-                            .on_press(move |_: &()| state.set_semantic_set(set))
-                            .child(reactive_static_glyph(
-                                state,
-                                Rc::clone(&cache),
-                                move || set,
-                                move || state.semantic_selected.get(),
-                                24.0,
-                                Some(budget.clone()),
-                            ))
-                            .child(
-                                text(set.name())
-                                    .w_full()
-                                    .text_center()
-                                    .number_of_lines(1)
-                                    .font_family(theme::sans())
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_size(px(11.0))
-                                    .line_height(px(15.0))
-                                    .text_color(theme::ink()),
-                            )
-                            .child(
-                                text(move || state.semantic_selected.get().name_in(set).to_owned())
+                        )
+                };
+            let split = SemanticSet::ALL.len() / 2;
+            let mut static_first = view().w_full().flex_row().flex_wrap().gap(px(8.0));
+            for &set in &SemanticSet::ALL[..split] {
+                static_first =
+                    static_first.child(build_static_card(set, Rc::clone(&cache), budget.clone()));
+            }
+            let cache_second = Rc::clone(&cache);
+            let budget_second = budget.clone();
+            let static_row = view()
+                .w_full()
+                .flex_col()
+                .gap(px(8.0))
+                .style_with(move |s| {
+                    if state.semantic_animated_mode.get() {
+                        s.hidden()
+                    } else {
+                        s
+                    }
+                })
+                .child(static_first)
+                .child(when(
+                    move || second_half_mounted.get(),
+                    move || {
+                        let mut static_second = view().w_full().flex_row().flex_wrap().gap(px(8.0));
+                        for &set in &SemanticSet::ALL[split..] {
+                            static_second = static_second.child(build_static_card(
+                                set,
+                                Rc::clone(&cache_second),
+                                budget_second.clone(),
+                            ));
+                        }
+                        static_second
+                    },
+                ));
+
+            view().w_full().child(static_row).child(when(
+                move || animated_mounted.get(),
+                move || {
+                    let mut anim_row = view()
+                        .w_full()
+                        .flex_row()
+                        .flex_wrap()
+                        .gap(px(8.0))
+                        .style_with(move |s| {
+                            if state.semantic_animated_mode.get() {
+                                s
+                            } else {
+                                s.hidden()
+                            }
+                        });
+                    for &set in AnimatedIconSet::ALL {
+                        let tid = format!("semantic-compare-anim-{}", set.prefix());
+                        let hovered = signal(false);
+                        anim_row = anim_row.child(
+                            nsh_base::button()
+                                .test_id(tid.as_str())
+                                .w(px(164.0))
+                                .p(px(14.0))
+                                .rounded(px(10.0))
+                                .border_1()
+                                .style_with(move |s| {
+                                    if state.semantic_animated_set.get() == set {
+                                        s.border_color(theme::ink()).bg(theme::inset())
+                                    } else {
+                                        s.border_color(theme::line()).bg(theme::background())
+                                    }
+                                })
+                                .transition()
+                                .duration(hover_ms())
+                                .ease_out()
+                                .hover(|s| {
+                                    s.border_color(theme::line_strong())
+                                        .bg(theme::inset())
+                                        .translate_y(px(-1.0))
+                                })
+                                .active(|s| s.scale(press_scale()))
+                                .flex_col()
+                                .items_center()
+                                .gap(px(8.0))
+                                .on_mouse_enter(move |_: &MouseEvent| hovered.set(true))
+                                .on_mouse_leave(move |_: &MouseEvent| hovered.set(false))
+                                .on_press(move |_: &()| state.set_semantic_animated_set(set))
+                                .child(reactive_animated_glyph(
+                                    state,
+                                    Rc::clone(&cache_anim),
+                                    move || set,
+                                    move || {
+                                        state
+                                            .semantic_selected
+                                            .get()
+                                            .to_animated()
+                                            .unwrap_or(AnimatedSemanticIcon::Search)
+                                    },
+                                    28.0,
+                                    hovered,
+                                    true,
+                                    Some(budget_anim.clone()),
+                                ))
+                                .child(
+                                    text(set.name())
+                                        .w_full()
+                                        .text_center()
+                                        .number_of_lines(1)
+                                        .font_family(theme::sans())
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_size(px(12.0))
+                                        .line_height(px(16.0))
+                                        .text_color(theme::ink()),
+                                )
+                                .child(
+                                    text(move || {
+                                        let a = state
+                                            .semantic_selected
+                                            .get()
+                                            .to_animated()
+                                            .unwrap_or(AnimatedSemanticIcon::Search);
+                                        a.name_in(set).to_owned()
+                                    })
                                     .w_full()
                                     .text_center()
                                     .number_of_lines(1)
@@ -2766,13 +3336,13 @@ fn cross_set_comparison(
                                     .text_size(px(10.0))
                                     .line_height(px(14.0))
                                     .text_color(theme::quiet()),
-                            ),
-                    );
-                }
-            }
-
-            row.into_element()
-        }))
+                                ),
+                        );
+                    }
+                    anim_row
+                },
+            ))
+        })
         .into_element()
 }
 
@@ -3074,10 +3644,12 @@ fn explorer_section(
                         .gap(px(8.0))
                         .child(
                             text(move || i18n::tr("semantic.explorer_title"))
+                                .role(AccessibilityRole::Header)
                                 .font_family(theme::sans())
                                 .font_weight(FontWeight::SEMIBOLD)
                                 .text_size(px(15.0))
-                                .line_height(px(22.0))
+                                .line_height(px(21.0))
+                                .letter_spacing(theme::type_scale::heading_tracking())
                                 .text_color(theme::ink()),
                         )
                         .child(

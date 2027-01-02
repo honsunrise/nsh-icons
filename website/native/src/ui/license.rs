@@ -68,6 +68,13 @@ pub fn sheet_content(state: SiteState) -> AnyElement {
         LicenseSheetMode::PolicyOverview => i18n::tr("license.title_policy"),
         LicenseSheetMode::Closed => return view().into_element(),
     };
+    let sheet_owner = Owner::current();
+    let body_ready = signal(false);
+    request_animation_frame(move |_| {
+        if sheet_owner.is_live() {
+            let _ = body_ready.try_set(true);
+        }
+    });
     view()
         .test_id("license-reader")
         .size_full()
@@ -88,11 +95,14 @@ pub fn sheet_content(state: SiteState) -> AnyElement {
                         .on_press(move |_: &()| state.close_license()),
                 ),
         )
-        .child(scroll().flex_1().min_h(px(0.0)).child(match mode {
-            LicenseSheetMode::Library(library) => library_body(state, library),
-            LicenseSheetMode::PolicyOverview => policy_body(state),
-            LicenseSheetMode::Closed => view().into_element(),
-        }))
+        .child(scroll().flex_1().min_h(px(0.0)).child(when(
+            move || body_ready.get(),
+            move || match mode {
+                LicenseSheetMode::Library(library) => library_body(state, library),
+                LicenseSheetMode::PolicyOverview => policy_body(state),
+                LicenseSheetMode::Closed => view().into_element(),
+            },
+        )))
         .into_element()
 }
 
@@ -113,11 +123,13 @@ fn library_body(state: SiteState, library: Library) -> AnyElement {
                 .gap(px(6.0))
                 .child(
                     text(library.name())
+                        .role(AccessibilityRole::Header)
                         .w_full()
                         .font_family(theme::sans())
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_size(px(22.0))
-                        .line_height(px(28.0))
+                        .line_height(px(26.0))
+                        .letter_spacing(theme::type_scale::title_tracking())
                         .text_color(theme::ink()),
                 )
                 .child(
@@ -348,7 +360,7 @@ fn policy_body(state: SiteState) -> AnyElement {
                         })
                         .font_family(theme::sans())
                         .text_size(px(12.0))
-                        .line_height(px(18.0))
+                        .line_height(px(19.0))
                         .text_color(theme::quiet()),
                 ),
         );
@@ -357,18 +369,19 @@ fn policy_body(state: SiteState) -> AnyElement {
     view()
         .w_full()
         .px(px(ui::PANEL_PAD))
-        .py(px(18.0))
-        .gap(px(16.0))
+        .py(px(20.0))
+        .gap(px(20.0))
         .child(
             view()
-                .gap(px(8.0))
+                .gap(px(6.0))
                 .child(label(i18n::tr("license.wrapper_vs_artwork")))
                 .child(
                     text(i18n::tr("license.wrapper_vs_artwork_body"))
                         .w_full()
                         .font_family(theme::sans())
                         .text_size(px(13.0))
-                        .line_height(px(20.0))
+                        .line_height(px(21.0))
+                        .letter_spacing(theme::type_scale::ui_tracking())
                         .text_color(theme::quiet()),
                 ),
         )

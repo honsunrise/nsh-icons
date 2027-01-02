@@ -1,9 +1,9 @@
 //! Seamless 56px top bar with centered spotlight search and ghost controls,
 //! narrow-viewport match-count menu pill, and borderless category filter.
-use super::{chrome_icons::Lucide, components as ui, content_horizontal_pad};
+use super::{chrome_icons::Lucide, components as ui, content_horizontal_pad, dock::Dock};
 use crate::{
     i18n, model,
-    state::{SiteState, docked_inspector, wide},
+    state::{SiteState, wide},
     theme,
 };
 use nsh_base::{SelectItem, SelectValue};
@@ -11,10 +11,11 @@ use nsh_core::prelude::*;
 
 /// Seamless top bar on canvas background: single centered 56px row on desktop/tablet,
 /// clean two-row stack below 520px so mobile search always has full input width.
-pub fn global_bar(
+pub(super) fn global_bar(
     state: SiteState,
     navigation_open: Signal<bool>,
     search_ref: ElementRef,
+    dock: Dock,
 ) -> AnyElement {
     let has_query = computed(move || !state.query.with(|q| q.trim().is_empty()));
     let stacked_mobile = move || window().width.0 < 520.0;
@@ -130,14 +131,14 @@ pub fn global_bar(
                                 .child(
                                     view()
                                         .style_with(move |s| {
-                                            let balance_spacer = wide()
-                                                && (!(state.inspect.get() && docked_inspector())
-                                                    || window().width.0 >= 1360.0);
+                                            let balance_spacer =
+                                                wide() && window().width.0 >= 1360.0;
                                             if balance_spacer { s.w(px(180.0)) } else { s }
                                         })
                                         .flex_shrink_0()
                                         .flex_row()
                                         .items_center()
+                                        .bind_translate_x(&dock.header_left_x)
                                         .child(when(move || !wide(), menu_button)),
                                 )
                                 .child(when(
@@ -148,6 +149,7 @@ pub fn global_bar(
                                             .min_w(px(0.0))
                                             .flex_row()
                                             .justify_center()
+                                            .bind_translate_x(&dock.header_center_x)
                                             .child(view().w_full().max_w(px(500.0)).child(
                                                 ui::search_field(
                                                     state.query,
@@ -164,6 +166,7 @@ pub fn global_bar(
                                         .items_center()
                                         .justify_end()
                                         .gap(px(8.0))
+                                        .bind_translate_x(&dock.header_right_x)
                                         .child(ui::language_toggle())
                                         .child(ui::theme_toggle(state)),
                                 ),

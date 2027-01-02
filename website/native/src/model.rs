@@ -1455,11 +1455,7 @@ pub fn localized_line_preset(preset: KubaiLinePreset) -> String {
 
 pub fn format_line_shape_readout(shape: KubaiLineShape) -> String {
     if let Some(preset) = shape.preset() {
-        format!(
-            "{}  {:.0}",
-            localized_line_preset(preset),
-            preset.slider_stop()
-        )
+        format!("{:.0}", preset.slider_stop())
     } else if let Some(pt) = shape.slider_point() {
         format!("{pt:.0}")
     } else {

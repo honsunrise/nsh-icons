@@ -7,7 +7,10 @@ use nsh_core::{
     element::{locale, locale_settings},
     i18n::{set_locale, translate},
     platform::Locale,
+    storage::Storage,
 };
+
+pub const LOCALE_STORAGE_KEY: &str = "nsh-icons.locale";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum SupportedLocale {
@@ -156,11 +159,37 @@ pub fn active_locale() -> SupportedLocale {
     SupportedLocale::from_tag(current.as_str()).unwrap_or(SupportedLocale::En)
 }
 
-/// Switches the active UI language to `target`.
-pub fn select_locale(target: SupportedLocale) {
+fn apply_locale(target: SupportedLocale) {
     if let Some(parsed) = Locale::parse(target.tag()) {
         set_locale(Some(parsed));
     }
+}
+
+/// Restores a previously saved UI language from persistent storage on startup.
+/// Leaves the platform/browser default locale untouched when no valid value is stored.
+pub fn restore_saved_locale() {
+    if let Some(raw) = Storage::get_item(LOCALE_STORAGE_KEY)
+        && let Some(saved) = SupportedLocale::from_tag(&raw)
+    {
+        apply_locale(saved);
+    }
+}
+
+/// Synchronizes the active UI language with an external storage update (e.g. another tab).
+pub fn sync_locale_from_storage() {
+    match Storage::get_item(LOCALE_STORAGE_KEY)
+        .as_deref()
+        .and_then(SupportedLocale::from_tag)
+    {
+        Some(saved) => apply_locale(saved),
+        None => set_locale(None),
+    }
+}
+
+/// Switches the active UI language to `target` and persists the preference.
+pub fn select_locale(target: SupportedLocale) {
+    apply_locale(target);
+    let _ = Storage::set_item(LOCALE_STORAGE_KEY, target.tag());
 }
 
 /// Translates `key` in the active UI language and subscribes to locale changes.

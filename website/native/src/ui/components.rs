@@ -20,9 +20,9 @@ pub const INSPECTOR_WIDTH: f32 = 440.0;
 pub const CATALOG_ICON_SIZE: f32 = 40.0;
 const CATALOG_STAGE_SIZE: f32 = 48.0;
 const CATALOG_ANIM_OFFSET: f32 = (CATALOG_STAGE_SIZE - CATALOG_ICON_SIZE) / 2.0;
-const CATALOG_ROW_HEIGHT: f32 = 112.0;
-const CATALOG_COLUMN_TARGET: f32 = 120.0;
-const CATALOG_GAP: f32 = 8.0;
+pub(super) const CATALOG_ROW_HEIGHT: f32 = 112.0;
+pub(super) const CATALOG_COLUMN_TARGET: f32 = 120.0;
+pub(super) const CATALOG_GAP: f32 = 8.0;
 
 pub const RADIUS_SM: f32 = 6.0;
 pub const RADIUS_MD: f32 = 8.0;
@@ -102,6 +102,7 @@ pub fn label(value: impl Into<SharedString>) -> AnyElement {
         .font_family(theme::sans())
         .text_size(px(13.0))
         .line_height(px(18.0))
+        .letter_spacing(px(-0.12))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(theme::ink())
         .into_element()
@@ -112,6 +113,7 @@ pub fn label_reactive(value: impl Fn() -> String + 'static) -> AnyElement {
         .font_family(theme::sans())
         .text_size(px(13.0))
         .line_height(px(18.0))
+        .letter_spacing(px(-0.12))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(theme::ink())
         .into_element()
@@ -123,6 +125,7 @@ pub fn field_label(value: impl Into<SharedString>) -> AnyElement {
         .font_family(theme::sans())
         .text_size(px(12.0))
         .line_height(px(16.0))
+        .letter_spacing(px(0.1))
         .font_weight(FontWeight::MEDIUM)
         .text_color(theme::quiet())
         .into_element()
@@ -133,6 +136,7 @@ pub fn field_label_reactive(value: impl Fn() -> String + 'static) -> AnyElement 
         .font_family(theme::sans())
         .text_size(px(12.0))
         .line_height(px(16.0))
+        .letter_spacing(px(0.1))
         .font_weight(FontWeight::MEDIUM)
         .text_color(theme::quiet())
         .into_element()
@@ -414,8 +418,8 @@ pub fn install_pill(state: SiteState, narrow: bool) -> AnyElement {
             btn.child(
                 text("$")
                     .font_family(theme::mono())
-                    .text_size(px(12.0))
-                    .line_height(px(18.0))
+                    .text_size(px(11.5))
+                    .line_height(px(16.0))
                     .text_color(theme::quiet()),
             )
             .child(
@@ -423,8 +427,8 @@ pub fn install_pill(state: SiteState, narrow: bool) -> AnyElement {
                     .min_w(px(0.0))
                     .font_family(theme::mono())
                     .font_weight(FontWeight::MEDIUM)
-                    .text_size(px(12.0))
-                    .line_height(px(18.0))
+                    .text_size(px(11.5))
+                    .line_height(px(16.0))
                     .number_of_lines(1)
                     .text_color(theme::ink()),
             )
@@ -998,6 +1002,22 @@ pub fn set_row(
     count: String,
     selected: impl Fn() -> bool + Copy + 'static,
 ) -> nsh_base::ButtonElement {
+    set_row_reactive(
+        name,
+        move || detail.clone(),
+        move || count.clone(),
+        selected,
+    )
+}
+
+pub fn set_row_reactive(
+    name: &'static str,
+    detail: impl Fn() -> String + Clone + 'static,
+    count: impl Fn() -> String + Clone + 'static,
+    selected: impl Fn() -> bool + Copy + 'static,
+) -> nsh_base::ButtonElement {
+    let tooltip_detail = detail;
+    let tooltip_count = count.clone();
     nsh_base::button()
         .selected(selected)
         .w_full()
@@ -1023,8 +1043,8 @@ pub fn set_row(
             view()
                 .flex_1()
                 .min_w(px(0.0))
-                .tooltip(text_tooltip(
-                    format!("{name} ({detail}) — {count}"),
+                .tooltip(text_tooltip_reactive(
+                    move || format!("{name} ({}) — {}", tooltip_detail(), tooltip_count()),
                     if layout_rtl() {
                         Placement::Left
                     } else {
@@ -1034,6 +1054,7 @@ pub fn set_row(
                 .child(
                     text(name)
                         .w_full()
+                        .h(px(18.0))
                         .number_of_lines(1)
                         .font_family(theme::sans())
                         .style_with(move |s| {
@@ -1045,6 +1066,7 @@ pub fn set_row(
                         })
                         .text_size(px(13.0))
                         .line_height(px(18.0))
+                        .letter_spacing(theme::type_scale::ui_tracking())
                         .text_color(move || {
                             if selected() {
                                 theme::ink()
@@ -1060,6 +1082,7 @@ pub fn set_row(
                 .font_weight(FontWeight::NORMAL)
                 .tabular_nums()
                 .text_size(px(11.0))
+                .line_height(px(15.0))
                 .text_color(move || {
                     if selected() {
                         theme::secondary_ink()
@@ -1299,30 +1322,6 @@ pub fn color_option(
         )
 }
 
-pub fn catalog_flow<R: IntoElement>(
-    count: impl Fn() -> usize + 'static,
-    render: impl Fn(Position) -> R + 'static,
-) -> nsh_core::element::List {
-    let width = signal(0.0_f32);
-    let columns = computed(move || {
-        let available = width.get();
-        let pitch = CATALOG_COLUMN_TARGET + CATALOG_GAP;
-        (((available + CATALOG_GAP) / pitch).round() as u32).max(2)
-    });
-    list(count, render)
-        .columns(columns)
-        .estimated_item_size(px(CATALOG_ROW_HEIGHT))
-        .row_gap(px(CATALOG_GAP))
-        .column_gap(px(CATALOG_GAP))
-        .content_padding_bottom(px(32.0))
-        .w_full()
-        .flex_1()
-        .min_h(px(0.0))
-        .on_layout(move |bounds: &Bounds<Points>| {
-            width.set(bounds.size.width.0.max(0.0));
-        })
-}
-
 /// Borderless high-density gallery specimen tile (no resting box or repetitive category clutter).
 pub fn catalog_tile(
     name: impl Fn() -> String + 'static,
@@ -1378,6 +1377,7 @@ pub fn catalog_tile(
         .child(
             text(name)
                 .w_full()
+                .h(px(17.0))
                 .text_center()
                 .number_of_lines(1)
                 .font_family(theme::sans())
@@ -1389,7 +1389,8 @@ pub fn catalog_tile(
                     })
                 })
                 .text_size(px(12.0))
-                .line_height(px(16.0))
+                .line_height(px(17.0))
+                .letter_spacing(px(-0.05))
                 .text_color(move || {
                     if selected() {
                         theme::ink()
@@ -1454,7 +1455,11 @@ pub fn catalog_image(
                 .flatten()
                 .is_some_and(|it| it.library.kind() == crate::store::CollectionKind::KubaiLayered)
     };
-    let layered_catalog_box = nsh_icons_kubai::layered_bleed_bounds(CATALOG_ICON_SIZE).0;
+    // Snap both edges relative to the center so moving cells keep the same SVG raster size.
+    let layered_catalog_box = || {
+        let side = nsh_icons_kubai::layered_bleed_bounds(CATALOG_ICON_SIZE).0;
+        2.0 * round_to_nearest_pixel(px(side * 0.5)).0
+    };
     let thumbnail = nsh_icons_core::reactive_keyed_svg_view::<Option<Item>>(
         thumb_key,
         thumb_src,
@@ -1463,7 +1468,7 @@ pub fn catalog_image(
     )
     .style_with(move |s| {
         let sz = if is_layered_thumb() {
-            layered_catalog_box
+            layered_catalog_box()
         } else {
             CATALOG_ICON_SIZE
         };
@@ -1481,6 +1486,7 @@ pub fn catalog_image(
             s.opacity(if ready { 0.0 } else { 0.7 })
         });
     view()
+        .test_id("catalog-thumbnail")
         .size(px(48.0))
         .rounded(px(RADIUS_MD))
         .items_center()
@@ -1550,8 +1556,8 @@ pub fn catalog_image(
                 return view().into_element();
             };
             let (anim_size, anim_offset) = if kind == crate::store::CollectionKind::KubaiLayered {
-                let box_sz = nsh_icons_kubai::layered_bleed_bounds(CATALOG_ICON_SIZE).0;
-                (box_sz, (48.0 - box_sz) * 0.5)
+                let box_sz = layered_catalog_box();
+                (box_sz, (CATALOG_STAGE_SIZE - box_sz) * 0.5)
             } else {
                 (CATALOG_ICON_SIZE, CATALOG_ANIM_OFFSET)
             };

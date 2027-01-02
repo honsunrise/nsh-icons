@@ -225,11 +225,20 @@ test("Kubai Line masthead presets, open inspector search shrink, and set switch 
   await app.waitFor("id:detail");
   await app.waitFor("id:install-section");
   await app.type("id:search-input", "folder");
+  await app.waitUntil(() => app.value("id:search-input") === "folder");
   await app.waitFor("text:/\\d+ matching sets/");
   await app.waitFor("text:More sets");
   await app.waitFor("id:search-set-row-lucide");
   await app.press("id:search-set-row-lucide");
-  await app.waitFor("id:detail", { state: "gone" });
+  try {
+    await app.waitFor("id:detail", { state: "gone" });
+  } catch (err) {
+    console.error("DIAG_VAL:", JSON.stringify(app.value("id:search-input")));
+    console.error("DIAG_LUCIDE_LAYOUT:", JSON.stringify(app.layout("id:search-set-row-lucide")));
+    console.error("DIAG_DOCK_LAYOUT:", JSON.stringify(app.layout("id:inspector-dock-shell")));
+    console.error("DIAG_TAIL_TEXTS:", JSON.stringify(app.texts().slice(-30)));
+    throw err;
+  }
   await app.waitFor("label:Lucide icon, folder");
   await app.press("id:search-clear");
   await app.waitFor("text:Recommended");

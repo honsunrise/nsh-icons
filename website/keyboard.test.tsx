@@ -209,8 +209,11 @@ test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and
   await app.press("id:masthead-line-preset-sharp");
   await app.press("label:Kubai Line icon, folder");
   await app.waitFor("id:detail");
+  await app.waitFor("id:install-section");
+  await app.waitFor("text:/^[1-9]\\d*\\/\\d+$/");
   await app.type("id:search-input", "folder");
   await app.waitFor("text:/\\d+ matching sets/");
+  await app.waitFor("text:More sets");
   await app.waitFor("id:set-row-vscode-icons");
   await app.press("id:set-row-vscode-icons");
   await app.waitFor("id:detail", { state: "gone" });

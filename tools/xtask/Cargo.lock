@@ -776,7 +776,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-core"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "flate2",
  "vecanim",
@@ -785,7 +785,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-semantic"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]

@@ -1246,7 +1246,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-academicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1254,7 +1254,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-akar-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1262,7 +1262,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-andrsrxn"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1270,7 +1270,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-animateicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1278,7 +1278,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ant-design"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1286,7 +1286,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-arcticons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-arcticons-part1",
@@ -1296,21 +1296,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-arcticons-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-arcticons-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-at-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1318,7 +1318,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bi"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1326,7 +1326,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bitcoin-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1334,7 +1334,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-boxicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1342,7 +1342,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bpmn"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1350,7 +1350,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-brandico"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1358,7 +1358,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bubbles"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1366,7 +1366,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bx"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1374,7 +1374,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bxl"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1382,7 +1382,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bxs"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1390,7 +1390,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-bytesize"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1398,7 +1398,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-carbon"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1406,7 +1406,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-catalog"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-academicons",
  "nsh-icons-akar-icons",
@@ -1677,7 +1677,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-catppuccin"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1685,7 +1685,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-charm"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1693,7 +1693,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ci"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1701,7 +1701,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-cib"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1709,7 +1709,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-cif"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1717,7 +1717,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-cil"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1725,7 +1725,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-circle-flags"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1733,7 +1733,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-circum"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1741,7 +1741,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-clarity"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1749,7 +1749,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-codex"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1757,7 +1757,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-codicon"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1765,7 +1765,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-coolicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1773,7 +1773,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-core"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "flate2",
  "nsh-core",
@@ -1785,7 +1785,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-covid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1793,7 +1793,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-cryptocurrency"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1801,7 +1801,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-cryptocurrency-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1809,7 +1809,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-cuida"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1817,7 +1817,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-dashicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1825,7 +1825,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-devicon"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1833,7 +1833,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-devicon-line"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1841,7 +1841,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-devicon-original"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1849,7 +1849,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-devicon-plain"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1857,7 +1857,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-dinkie-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1865,7 +1865,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-doodle-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1873,7 +1873,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-duo-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1881,7 +1881,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ei"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1889,7 +1889,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-el"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1897,7 +1897,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-emblemicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-emojione"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1913,7 +1913,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-emojione-monotone"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1921,7 +1921,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-emojione-v1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1929,7 +1929,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-energy-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1937,7 +1937,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-entypo"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1945,7 +1945,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-entypo-social"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1953,7 +1953,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-eos-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1961,7 +1961,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ep"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1969,7 +1969,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-et"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1977,7 +1977,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-eva"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1985,7 +1985,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-f7"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1993,7 +1993,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2001,7 +2001,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa-brands"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2009,7 +2009,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa-regular"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2017,7 +2017,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa-solid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2025,7 +2025,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa6-brands"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2033,7 +2033,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa6-regular"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2041,7 +2041,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa6-solid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2049,7 +2049,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa7-brands"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2057,7 +2057,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa7-regular"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2065,7 +2065,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fa7-solid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2073,7 +2073,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fad"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2081,7 +2081,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-famicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2089,7 +2089,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fe"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2097,7 +2097,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-feather"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2105,7 +2105,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-file-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2113,7 +2113,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-flag"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2121,7 +2121,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-flagpack"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2129,7 +2129,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-flat-color-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2137,7 +2137,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-flat-ui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2145,7 +2145,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-flowbite"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2153,7 +2153,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fluent"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2163,7 +2163,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fluent-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2171,7 +2171,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fluent-emoji"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2195,7 +2195,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fluent-emoji-flat"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2203,7 +2203,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fluent-emoji-high-contrast"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2211,119 +2211,119 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part10"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part11"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part12"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part13"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part14"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part15"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part16"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part3"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part4"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part5"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part6"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part7"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part8"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-emoji-part9"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-mdl2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2331,21 +2331,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fluent-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fluent-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-fontelico"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2353,7 +2353,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fontisto"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2361,7 +2361,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-formkit"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2369,7 +2369,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-foundation"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2377,7 +2377,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-fxemoji"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2385,7 +2385,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-game-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2393,7 +2393,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-garden"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2401,7 +2401,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-geo"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2409,7 +2409,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ginetex"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2417,7 +2417,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-gis"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2425,7 +2425,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-glyphs"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2433,7 +2433,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-glyphs-poly"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2441,7 +2441,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-gravity-ui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2449,7 +2449,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-griddy-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2457,7 +2457,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-gridicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2465,7 +2465,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-grommet-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2473,7 +2473,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-guidance"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2481,7 +2481,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-healthicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2489,7 +2489,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-heroicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2497,7 +2497,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-heroicons-animated"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2505,7 +2505,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-heroicons-outline"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2513,7 +2513,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-heroicons-solid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2521,7 +2521,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-hugeicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2529,7 +2529,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-humbleicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2537,7 +2537,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ic"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2545,7 +2545,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-icomoon-free"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2553,7 +2553,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-icon-park"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2561,7 +2561,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-icon-park-outline"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2569,7 +2569,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-icon-park-solid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2577,7 +2577,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-icon-park-twotone"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2585,7 +2585,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-iconito"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2593,7 +2593,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-iconmind"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2603,21 +2603,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-iconmind-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-iconmind-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-iconoir"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2625,7 +2625,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-iconoven"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2633,7 +2633,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-icons8"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2641,7 +2641,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ion"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2649,7 +2649,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-iwwa"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2657,7 +2657,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ix"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2665,7 +2665,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-jam"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2673,7 +2673,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-k8s"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2681,7 +2681,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-keyline-icons"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2691,21 +2691,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-keyline-icons-part1"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-keyline-icons-part2"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-kubai"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "base64",
  "flate2",
@@ -2720,11 +2720,11 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-kubai-motion"
-version = "0.2.4"
+version = "0.3.0"
 
 [[package]]
 name = "nsh-icons-la"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2732,7 +2732,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-line-md"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2740,7 +2740,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-lineicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2748,7 +2748,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-logos"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2756,7 +2756,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ls"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2764,7 +2764,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-lsicon"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2772,7 +2772,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-lucide"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2780,7 +2780,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-lucide-animated"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2788,7 +2788,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-lucide-extended"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2796,7 +2796,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-lucide-lab"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2804,7 +2804,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-mage"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2812,7 +2812,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-majesticons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2820,7 +2820,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-maki"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2828,7 +2828,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-map"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2836,7 +2836,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-material-icon-theme"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2844,7 +2844,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-material-symbols"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2854,7 +2854,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-material-symbols-light"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2864,35 +2864,35 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-material-symbols-light-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-material-symbols-light-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-material-symbols-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-material-symbols-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-matita"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2900,7 +2900,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-mdi"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2908,7 +2908,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-mdi-light"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2916,7 +2916,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-medical-icon"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2924,7 +2924,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-memory"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2932,7 +2932,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-meteocons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2940,7 +2940,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-meteor-icons"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2948,7 +2948,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-mi"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2956,7 +2956,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-mingcute"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2964,7 +2964,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-mono-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2972,7 +2972,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-mynaui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2980,7 +2980,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-nimbus"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2988,7 +2988,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-nonicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -2996,7 +2996,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-noto"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3006,21 +3006,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-noto-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-noto-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-noto-v1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3028,7 +3028,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-octicon"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3036,7 +3036,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-oi"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3044,7 +3044,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ooui"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3052,7 +3052,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-openmoji"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3062,21 +3062,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-openmoji-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-openmoji-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-osmic"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3084,7 +3084,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-oui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3092,7 +3092,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-pajamas"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3100,7 +3100,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-pepicons-pencil"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3108,7 +3108,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-pepicons-pop"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3116,7 +3116,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-pepicons-print"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3124,7 +3124,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ph"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3132,7 +3132,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-picon"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3140,7 +3140,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-pinhead"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3148,7 +3148,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-pixel"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3156,7 +3156,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-pixelarticons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3164,7 +3164,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-prime"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3172,7 +3172,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-proicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3180,7 +3180,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ps"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3188,7 +3188,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-qlementine-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3196,7 +3196,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-quill"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3204,7 +3204,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-radix-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3212,7 +3212,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-ri"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3220,7 +3220,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-rivet-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3228,7 +3228,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-roentgen"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3236,7 +3236,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-selfhst"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3246,21 +3246,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-selfhst-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-selfhst-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-semantic"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3268,7 +3268,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-si"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3276,7 +3276,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-si-glyph"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3284,7 +3284,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-sidekickicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3292,7 +3292,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-simple-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3300,7 +3300,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-simple-line-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3308,7 +3308,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-skill-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3316,7 +3316,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-stash"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3324,7 +3324,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3332,7 +3332,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-block"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3340,7 +3340,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3348,7 +3348,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-cyber"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3356,7 +3356,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-cyber-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3364,7 +3364,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-emojis"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3372,7 +3372,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-flex"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3380,7 +3380,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-flex-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3388,7 +3388,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-freehand"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3396,7 +3396,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-freehand-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3404,7 +3404,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-guidance"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3412,7 +3412,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-kameleon-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3420,7 +3420,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-logos"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3428,7 +3428,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-memes"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3436,7 +3436,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-pixel"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3444,7 +3444,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-plump"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3452,7 +3452,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-plump-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3460,7 +3460,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-sharp"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3468,7 +3468,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-sharp-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3476,7 +3476,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-stickies-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3484,7 +3484,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-ultimate"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3492,7 +3492,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-streamline-ultimate-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3500,7 +3500,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-struq"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3508,7 +3508,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-subway"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3516,7 +3516,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-svg-loaders"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3524,7 +3524,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-svg-spinners"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3532,7 +3532,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-system-uicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3540,7 +3540,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-tabler"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3548,7 +3548,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-tabler-flags"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3556,7 +3556,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-tdesign"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3564,7 +3564,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-teenyicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3572,7 +3572,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-temaki"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3580,7 +3580,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-thesvg"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3588,7 +3588,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-thesvg-color"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3601,42 +3601,42 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-thesvg-color-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-thesvg-color-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-thesvg-color-part3"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-thesvg-color-part4"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-thesvg-color-part5"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-token"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3644,7 +3644,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-token-branded"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3654,21 +3654,21 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-token-branded-part1"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-token-branded-part2"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-icons-core",
 ]
 
 [[package]]
 name = "nsh-icons-topcoat"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3676,7 +3676,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-twemoji"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3684,7 +3684,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-typcn"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3692,7 +3692,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-uiw"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3700,7 +3700,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-vaadin"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3708,7 +3708,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-vadivam"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3716,7 +3716,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-vs"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3724,7 +3724,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-vscode-icons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3732,7 +3732,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-websymbol"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3740,7 +3740,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-weui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3748,7 +3748,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-whh"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3756,7 +3756,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-wi"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3764,7 +3764,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3772,7 +3772,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-anime"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3780,7 +3780,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-bauhaus"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3788,7 +3788,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-bento"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3796,7 +3796,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-brutal"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3804,7 +3804,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-christmas"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3812,7 +3812,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-chrome"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3820,7 +3820,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-clay"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3828,7 +3828,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-coquette"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3836,7 +3836,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-dock"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3844,7 +3844,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-glass"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3852,7 +3852,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-gothic"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3860,7 +3860,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-halloween"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3868,7 +3868,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-kawaii"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3876,7 +3876,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-liquid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3884,7 +3884,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-lunar"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3892,7 +3892,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-luxe"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3900,7 +3900,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-pastel"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3908,7 +3908,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-plush"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3916,7 +3916,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-rangoli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3924,7 +3924,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-retro"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3932,7 +3932,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-skeuo"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3940,7 +3940,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-soft3d"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3948,7 +3948,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-sticker"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3956,7 +3956,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-suite"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3964,7 +3964,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-utsav"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3972,7 +3972,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-withicons-valentine"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3980,7 +3980,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-wordpress"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -3988,7 +3988,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-zondicons"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",

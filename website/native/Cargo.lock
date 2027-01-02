@@ -1185,7 +1185,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-core"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "flate2",
  "nsh-core",
@@ -1195,7 +1195,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-kubai"
-version = "0.2.2"
+version = "0.3.0"
 dependencies = [
  "base64",
  "flate2",
@@ -1207,7 +1207,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-semantic"
-version = "0.1.0"
+version = "0.3.0"
 dependencies = [
  "nsh-core",
  "nsh-icons-core",
@@ -1215,7 +1215,7 @@ dependencies = [
 
 [[package]]
 name = "nsh-icons-site"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "nsh-base",
  "nsh-core",

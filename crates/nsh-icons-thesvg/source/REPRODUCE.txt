@@ -4,7 +4,7 @@ Publisher version: 3.1.0
 Reproduction metadata: source/manifest.json.gz (SHA-256 295be583a0a1bfa51f2bb2d92a6af156a46603cfe716c835620f5ec951d0a6e1)
 
 Generator archive and pinned dependency lock:
-- source/tools-collections.tar.gz (SHA-256 7d148979cc57e279d06945fd17e549a2e980c2a9adff0709e13a5db74d0bec6f)
+- source/tools-collections.tar.gz (SHA-256 4b9c4f4739a7cf1551e9fe8ab1d87bf3889a96b4308e49e08bcd59f2dfab7cf0)
 - source/LICENSE-MIT.txt (generator tooling license)
 
 Archive contents (SHA-256):
@@ -28,7 +28,7 @@ Archive contents (SHA-256):
 - tools/collections/src/css_pose.rs (SHA-256 2b7a4ff7ecab3f39288a8d7241a9017278bd3538f2fb911a4d6521d06ea85697)
 - tools/collections/src/deterministic_gzip.rs (SHA-256 1bf0a24f541f279a26b21759bfd0194f0ac4e816c984726a0818ee3832e5d807)
 - tools/collections/src/fetch.rs (SHA-256 8a0a62abbadc0d490ae6bd3b41c1696969d1f2b2a4089cf2842435f3b55148a4)
-- tools/collections/src/generate.rs (SHA-256 383e2d70e27f6f35f46d53865bec7adc70d7a611259634a7053f206585d41c40)
+- tools/collections/src/generate.rs (SHA-256 67057fb14a7f14b11501ccd7889f9dedf2582a307d70785b1cc6c9a020e682e9)
 - tools/collections/src/generator.rs (SHA-256 1a991aa28f3871b29c039ecd19d7ae14cdfba0a9956a99276b0b3202db55a778)
 - tools/collections/src/lib.rs (SHA-256 5d05825089ceaee58297b4ce4da37be3e829eb5269ec86e27b373c845f5b627e)
 - tools/collections/src/license_file.rs (SHA-256 882b7b05d02a815b6589b9d352b6a8aa902e15f3f4c5b746693b97fa96dd84b2)
@@ -36,7 +36,7 @@ Archive contents (SHA-256):
 - tools/collections/src/reproduce.rs (SHA-256 bef0926ab9f6c336418357ce8347de7a09141a1c9409eb155859c82cb2ccf2f1)
 - tools/collections/src/shard_verify.rs (SHA-256 c6d294ce32a502bf86fd5caec6ebeb348b44741c241c9ea625f7bb06cefa2594)
 - tools/collections/src/sources.rs (SHA-256 04f28f4bb3e675b4253d973360505c45eff5464f081d09ad907857b506278175)
-- tools/collections/src/sync_nshm.rs (SHA-256 d4fd2e17d93bea18dabd92458e42ebfcc8ddf2f3cbc4a7819f706b8eea80d817)
+- tools/collections/src/sync_nshm.rs (SHA-256 d86d04bb41f3be78219607eaf832b5110c81eea400cb487a34c33dad8235ed14)
 - tools/collections/src/unpack.rs (SHA-256 3a84cc8c7f689680fe9cba501e20b01145c536e30e8d8f009c5d8a9bdf60349b)
 
 Reproduce and verify data (from this extracted crate directory):

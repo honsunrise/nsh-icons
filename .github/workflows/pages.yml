@@ -102,7 +102,7 @@ jobs:
       - name: Build static website icon packs
         run: cargo run --manifest-path tools/xtask/Cargo.toml --release --locked -- website build-packs
       - name: Test native keyboard interaction
-        run: nsh test website/keyboard.test.tsx
+        run: nsh test --release website/keyboard.test.tsx
 
   build-site:
     runs-on: ubuntu-24.04

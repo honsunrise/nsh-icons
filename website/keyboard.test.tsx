@@ -23,6 +23,7 @@ test("Single global search finds icons across sets and lets users switch sets", 
   await app.type("id:search-input", "folder");
   // Desktop uses the left sidebar for matching sets rather than a duplicate top bar
   await app.waitFor("id:search-sets-bar", { state: "gone" });
+  await app.waitFor("text:/\\d+ matching sets/");
   await app.waitFor("text:Recommended");
   await app.waitFor("text:More sets");
   await app.waitFor("id:set-row-vscode-icons");
@@ -209,7 +210,8 @@ test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and
   await app.press("label:Kubai Line icon, folder");
   await app.waitFor("id:detail");
   await app.type("id:search-input", "folder");
-  await app.waitFor("text:Reset");
+  await app.waitFor("text:/\\d+ matching sets/");
+  await app.waitFor("id:set-row-vscode-icons");
   await app.press("id:set-row-vscode-icons");
   await app.waitFor("id:detail", { state: "gone" });
   await app.waitFor("label:VSCode Icons icon, default-folder");

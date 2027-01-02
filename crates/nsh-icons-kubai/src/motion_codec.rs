@@ -1,6 +1,7 @@
 //! Binary decoders for Kubai Layered block archives (`KB01`) and lossless
 //! delta-encoded motion payloads (`KM01`).
 
+use std::borrow::Cow;
 use std::fmt::Write as _;
 use std::io::Read as _;
 
@@ -72,13 +73,11 @@ pub(crate) fn extract_block_record(archive: &[u8], index: usize) -> Vec<u8> {
 
 /// Decodes a rest template from either raw SVG markup (`<...`) or a
 /// zlib-compressed UTF-8 buffer.
-pub(crate) fn decode_rest_template(bytes: &[u8]) -> String {
+pub(crate) fn decode_rest_template(bytes: &[u8]) -> Cow<'_, str> {
     if bytes.starts_with(b"<") {
-        std::str::from_utf8(bytes)
-            .expect("raw rest template is UTF-8")
-            .to_owned()
+        Cow::Borrowed(std::str::from_utf8(bytes).expect("raw rest template is UTF-8"))
     } else {
-        crate::inflate(bytes)
+        Cow::Owned(crate::inflate(bytes))
     }
 }
 

@@ -6,7 +6,9 @@
 //! `template.js` helpers so a rendered document matches the reference
 //! renderer for any accent.
 
+use std::cell::RefCell;
 use std::fmt;
+use std::sync::Arc;
 
 /// The reference accent every icon colour is authored against: `#5393FF`.
 const REF: [u8; 3] = [83, 147, 255];
@@ -152,6 +154,7 @@ impl Default for IconStyle {
 ///
 /// Frame sets resolve this once and reuse it for every frame, so palette and
 /// shadow arithmetic is not repeated 61 times.
+#[derive(Clone)]
 pub(crate) struct Palette {
     /// The fill colour.
     pub(crate) c: Rgb,
@@ -162,12 +165,27 @@ pub(crate) struct Palette {
     /// The resolved white mark colour.
     pub(crate) white: Rgb,
     /// The resolved portable drop-shadow filter body.
-    pub(crate) shadow: String,
+    pub(crate) shadow: Arc<str>,
+}
+
+thread_local! {
+    static LAST_PALETTE: RefCell<Option<(Rgb, Variant, Palette)>> = const { RefCell::new(None) };
 }
 
 impl Palette {
-    /// Resolves the palette for an accent and variant.
+    /// Resolves the palette for an accent and variant, reusing the most recent
+    /// `(accent, variant)` palette on this thread so grid-wide switches avoid
+    /// re-formatting the drop-shadow filter body on every icon.
     pub(crate) fn new(accent: Rgb, variant: Variant) -> Self {
+        if let Some(hit) = LAST_PALETTE.with(|slot| {
+            let guard = slot.borrow();
+            guard
+                .as_ref()
+                .filter(|(a, v, _)| *a == accent && *v == variant)
+                .map(|(_, _, pal)| pal.clone())
+        }) {
+            return hit;
+        }
         let (c, e, deep) = match variant {
             Variant::Soft => (soften(accent, 0.1), mute(accent, 0.0, 0.16), true),
             Variant::Color => (accent, accent, false),
@@ -177,14 +195,18 @@ impl Palette {
         } else {
             Rgb::new(255, 255, 255)
         };
-        let shadow = portable_shadow(tint(SHADOW_SOURCE, c), 0.21);
-        Self {
+        let shadow: Arc<str> = Arc::from(portable_shadow(tint(SHADOW_SOURCE, c), 0.21));
+        let pal = Self {
             c,
             e,
             deep,
             white,
             shadow,
-        }
+        };
+        LAST_PALETTE.with(|slot| {
+            *slot.borrow_mut() = Some((accent, variant, pal.clone()));
+        });
+        pal
     }
 
     /// Resolves a `{p...}` token.

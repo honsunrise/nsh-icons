@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `fa55e536a8682acf19fec9795c208665fe0a9ff6` (1.6.7);
+//! Generated directly from publisher release/commit `ca6184400ca6b7dd6bbb00820bd06d8bdc74c279` (1.6.7);
 //! do not edit by hand.
 #![deny(missing_docs)]
 

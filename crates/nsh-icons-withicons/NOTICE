@@ -1,8 +1,8 @@
 Publisher icon collection: Withicons (withicons)
-Icons: 7000 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 7000 icons + 0 aliases; 7000 included, 0 excluded.
+Icons: 8400 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 8400 icons + 0 aliases; 8400 included, 0 excluded.
 Source: https://www.npmjs.com/package/@withicons/core/v/0.6.0
-Upstream revision: 0.6.0 (0.6.0)
+Upstream revision: 0.7.3 (0.7.3)
 Author: with icons contributors (Evergrow)
 License: MIT
 License URL: https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE

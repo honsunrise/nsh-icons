@@ -520,6 +520,16 @@ pub(crate) struct IconMoves {
     pub tops: Vec<[f64; 2]>,
 }
 
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub(crate) struct AiFillSpec {
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub run_all: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub run: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_ends: Option<String>,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(crate) struct IconRecipe {
     pub sk: Vec<f64>,
@@ -547,6 +557,8 @@ pub(crate) struct IconRecipe {
     pub icon_tidy: Option<TidySpec>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub notched: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ai_fill: Option<AiFillSpec>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub moves: Option<IconMoves>,
     #[serde(default, skip_serializing_if = "is_false")]
@@ -676,6 +688,11 @@ impl IconRecipe {
 
         if self.notched && variant_is_fill {
             out = super::pipeline::apply_notched_fill(out, s, style);
+        }
+        if let Some(ai_fill) = &self.ai_fill
+            && variant_is_fill
+        {
+            out = super::pipeline::apply_ai_fill(out, s, style, ai_fill);
         }
         if let Some(own) = &self.own_tidy
             && !variant_is_fill

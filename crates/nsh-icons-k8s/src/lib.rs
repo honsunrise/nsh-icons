@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `307ae50e8e4246de172f195c73e3f026b4f0c7ff`;
+//! Generated directly from publisher release/commit `fe52063599ddeecef8f13aaa405d5d382e87ba49`;
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -40,7 +40,7 @@ const INDEX: &[u8] = include_bytes!("../data/index.bin");
 const NAMES: &[u8] = include_bytes!("../data/names.bin");
 const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
 
-const CATEGORY_SETS: &[&[&str]] = &[&[], &["Control Plane"], &["Resources"], &["Infrastructure"]];
+const CATEGORY_SETS: &[&[&str]] = &[&[], &["Control Plane"], &["Infrastructure"], &["Resources"]];
 
 const META: CollectionMeta = CollectionMeta {
     prefix: "k8s",
@@ -56,7 +56,7 @@ const META: CollectionMeta = CollectionMeta {
     version: "",
 };
 
-/// The `k8s` collection (39 icons).
+/// The `k8s` collection (41 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

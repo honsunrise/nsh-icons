@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Optional comma-separated prefixes to check (e.g. lucide,kubai,tabler). Empty = all Git sets."
+        description: "Optional comma-separated prefixes to check (e.g. lucide,kubai,tabler). Empty = all Git and npm sets."
         required: false
         default: ""
         type: string
@@ -42,7 +42,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  NSH_VERSION: v0.11.1
+  NSH_VERSION: v0.12.0
   CARGO_INCREMENTAL: "0"
   CARGO_PROFILE_DEV_DEBUG: "0"
   CARGO_PROFILE_TEST_DEBUG: "0"
@@ -89,9 +89,10 @@ jobs:
           key: collections-cache-${{ hashFiles('collections/sources.json', 'collections/sources.lock.json') }}
           restore-keys: collections-cache-
 
-      - name: Check and update Git-backed icon collections
+      - name: Check and update Git and npm icon collections
         id: update
         run: |
+          node --version
           args=(release update-icons --summary-file /tmp/update-summary.json --notes-file /tmp/release-notes.md)
           if [ -n "${{ inputs.only }}" ]; then
             args+=(--only "${{ inputs.only }}")

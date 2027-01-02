@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `1.1.2` (1.1.2);
+//! Generated directly from publisher release/commit `1.3.0` (1.3.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -40,7 +40,7 @@ const INDEX: &[u8] = include_bytes!("../data/index.bin");
 const NAMES: &[u8] = include_bytes!("../data/names.bin");
 const PAYLOAD: &[u8] = include_bytes!("../data/payload.bin");
 
-const CATEGORY_SETS: &[&[&str]] = &[&[], &["navigation"], &["people"], &["platform"], &["files"], &["knowledge"], &["conversation"], &["work"], &["status"], &["editor"], &["actions"], &["layout"], &["media"]];
+const CATEGORY_SETS: &[&[&str]] = &[&[], &["platform"], &["navigation"], &["people"], &["files"], &["knowledge"], &["conversation"], &["work"], &["status"], &["actions"], &["editor"], &["media"], &["layout"]];
 
 const META: CollectionMeta = CollectionMeta {
     prefix: "struq",
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "UI 24px",
     tags: &["Has Padding", "Uses Stroke"],
-    version: "1.1.2",
+    version: "1.3.0",
 };
 
-/// The `struq` collection (300 icons).
+/// The `struq` collection (393 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

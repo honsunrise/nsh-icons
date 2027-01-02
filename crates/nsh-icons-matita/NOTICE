@@ -1,8 +1,8 @@
 Publisher icon collection: Matita Icons (matita)
-Icons: 1149 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 1149 icons + 0 aliases; 1149 included, 0 excluded.
+Icons: 2550 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 2550 icons + 0 aliases; 2550 included, 0 excluded.
 Source: https://github.com/matita-dev/icons
-Upstream revision: @matita/icons 0.6.0 (0.6.0)
+Upstream revision: 0.8.0 (0.8.0)
 Author: matita.dev (herocreativ)
 License: MIT
 License URL: https://registry.npmjs.org/@matita/icons/-/icons-0.6.0.tgz

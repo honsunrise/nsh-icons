@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `9e2437ce2d46aa8054d8a00ac63370a44cf5e71a` (16.37.0);
+//! Generated directly from publisher release/commit `bdb4f106a53f2468024038146b41b590200caa87` (16.42.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -61,10 +61,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "",
     tags: &[],
-    version: "16.37.0",
+    version: "16.42.0",
 };
 
-/// The `simple-icons` collection (3447 icons).
+/// The `simple-icons` collection (3457 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD)
     .with_no_derivatives(NO_DERIVATIVES);
 

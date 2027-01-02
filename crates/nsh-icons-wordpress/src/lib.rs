@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `fc783ffd81e6c578d240f97a1a37f5431f81b8a3` (24.3.1);
+//! Generated directly from publisher release/commit `3106c399bc43575a1b38b61b044b18149a13fb92` (24.7.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "",
     tags: &[],
-    version: "24.3.1",
+    version: "24.7.0",
 };
 
-/// The `wordpress` collection (348 icons).
+/// The `wordpress` collection (338 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

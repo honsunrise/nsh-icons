@@ -1,8 +1,8 @@
 Publisher icon collection: Kubernetes Icons (k8s)
-Icons: 39 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 39 icons + 0 aliases; 39 included, 0 excluded.
+Icons: 41 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 41 icons + 0 aliases; 41 included, 0 excluded.
 Source: https://github.com/kubernetes/community/tree/main/icons
-Upstream revision: 307ae50e8e4246de172f195c73e3f026b4f0c7ff
+Upstream revision: fe52063599ddeecef8f13aaa405d5d382e87ba49
 Author: The Kubernetes Authors
 License: Apache-2.0
 License URL: https://github.com/kubernetes/community/blob/307ae50e8e4246de172f195c73e3f026b4f0c7ff/icons/README.md

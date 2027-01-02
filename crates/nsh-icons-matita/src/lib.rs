@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `@matita/icons 0.6.0` (0.6.0);
+//! Generated directly from publisher release/commit `0.8.0` (0.8.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "ui",
     tags: &["pencil", "hand-drawn"],
-    version: "0.6.0",
+    version: "0.8.0",
 };
 
-/// The `matita` collection (1149 icons).
+/// The `matita` collection (2550 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

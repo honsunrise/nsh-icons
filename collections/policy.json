@@ -50,7 +50,7 @@
         "Do not use the authors' names to endorse derived products without permission.",
         "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "e817d0165bea9ef857b75d854559f53936b8a26a4c110cf51508cdedb3e7211d"
+      "source_recipe_sha256": "f60fd8bec172d58b12e5edac60576d6814cb134d20721d0576825e60d1c07a3f"
     },
     "animateicons": {
       "status": "include",
@@ -99,7 +99,7 @@
         "The application code is GPL-3.0; this extraction uses only the icons, which the README licenses under CC BY-SA 4.0.",
         "Adaptations of the icons (including format/normalisation changes) must be shared under CC BY-SA 4.0 or a compatible license."
       ],
-      "source_recipe_sha256": "2a870f2b27af0a474a1da85d639b1482555354ab0d27a7e123c4b1b0feac318a"
+      "source_recipe_sha256": "db8a3d5c7d79a233a02a6ad83f48399ef2ae78ac7775760adb4d435e42a0f7a0"
     },
     "at-icons": {
       "status": "include",
@@ -303,7 +303,7 @@
         "State significant modifications (SVG extraction and normalisation) as required by section 4(b).",
         "Trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "ca5911ba9804636006e0cf4ef0d9543af1370d981f7a8ea0184ef081436f52e1"
+      "source_recipe_sha256": "d41e1d50cdf6982a415d3d81d5c07ff0d87dc243550cae061f1712e5dd878a45"
     },
     "catppuccin": {
       "status": "include",
@@ -469,7 +469,7 @@
         "Do not use the authors' names to endorse derived products without permission.",
         "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "7583084cca9ab5b073485b6fbc57f9fd9e0dc75945a66d1016181b3ef883ef92"
+      "source_recipe_sha256": "a2ccdc7948cf20d7aa89dad0bb977dfbcc18d4a21981d0e8d6437f6e32c2bd43"
     },
     "codicon": {
       "status": "include",
@@ -503,7 +503,7 @@
         "Do not use the authors' names to endorse derived products without permission.",
         "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "f9640fb9edba38699cb03cd38348ce9aff5e7286865e42bf7f85aa38de9ded7f"
+      "source_recipe_sha256": "2cb65c2289ed457286bf00f53373f922b1c7d7b8632d89c3f06684c550ffc426"
     },
     "covid": {
       "status": "include",
@@ -1194,7 +1194,7 @@
         "Do not use the authors' names to endorse derived products without permission.",
         "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "3b3e660d38df720978c05fdd4c4cd4b4ff00d05a895c801ef088f5a64a83a5ba"
+      "source_recipe_sha256": "aaafa870435426b90695c800796d7209df5d6117c4b928d8082377085122ea64"
     },
     "flagpack": {
       "status": "include",
@@ -1259,7 +1259,7 @@
         "Do not use the authors' names to endorse derived products without permission.",
         "Copyright and trademark rights are not granted; brand names and logos remain their owners' property."
       ],
-      "source_recipe_sha256": "278f1825a88811ebb91eec94eefe0ccd01eda15f8a02b334502e874dfc8fcefc"
+      "source_recipe_sha256": "9d4be792966c760c74f79bf0c5160130749d3a037439bd81bb76dab9e810fe2d"
     },
     "fluent": {
       "status": "include",
@@ -1356,7 +1356,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "eb067e6ee9c669d421f4e4913920c75ea2c714c5a0527e83f35fedd2c03d5d72"
+      "source_recipe_sha256": "a5c0a26f85dabf5ae50bc47ae41d76defd62d1d9230913eddb38e453577cfbbc"
     },
     "fontelico": {
       "status": "include",
@@ -1476,7 +1476,7 @@
         "State significant modifications (normalization and SVG extraction) in the package NOTICE.",
         "Apache-2.0 grants no trademark rights; brand names remain their owners’ property."
       ],
-      "source_recipe_sha256": "016dd9e7969ae9941d51ca1c08bd6da1f4769503afb9b14a4d50eb242afa4582"
+      "source_recipe_sha256": "906aaf05e9d8aa5c359d24e1e25d669366edd160891cabbec19450d6f2fc65e3"
     },
     "gcp": {
       "status": "exclude",
@@ -1700,7 +1700,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "bf05a94b916f154022adc523d92061e0dae136dd4f09906324adee4bdc6b2bd7"
+      "source_recipe_sha256": "8eabcc90e04c961966fd47f4c950b9342c57680d5fb6cba79d0b5b313e45dc25"
     },
     "heroicons-outline": {
       "status": "include",
@@ -1747,7 +1747,7 @@
         "Do not use the publisher name to endorse a derived product without written permission.",
         "Only the free Hugeicons set is included; Pro assets are not."
       ],
-      "source_recipe_sha256": "75e5ec713c5a900980aa7295a57f41f56d36f5c784dba66bcafef86766836621"
+      "source_recipe_sha256": "f1940a4f1000d604b66a2d76da7f45b27a0343d140b54676ad9703f50e183527"
     },
     "humbleicons": {
       "status": "include",
@@ -2036,7 +2036,7 @@
         "The Kubernetes logo is a registered trademark of The Linux Foundation; use of it is subject to the Linux Foundation trademark guidelines at https://www.linuxfoundation.org/trademark-usage/.",
         "Apache-2.0 grants no trademark rights."
       ],
-      "source_recipe_sha256": "cace313f1674b0a09db8be15eb10730d2842bfd4ce10d8b2b8bf141660c35e4a"
+      "source_recipe_sha256": "99c16575d92d4a2ae68db059e7261448e51c83b0d5db7f05f5288e5890a160d1"
     },
     "keyline-icons": {
       "status": "include",
@@ -2051,7 +2051,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "be9bef2d3facb52df28196d2863c5020a89ef4989b43691d15c132a6996fd00b"
+      "source_recipe_sha256": "1c271b64cbb820172e4d7d81bc1c781d72b1bb4c2a0bf7cdf8cf39800cc68d70"
     },
     "la": {
       "status": "include",
@@ -2066,7 +2066,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "c7c4ac485bd81a68331b9edd90c3c054b9c9054f10ae90fadfce08e282934c6a"
+      "source_recipe_sha256": "00970f59eb9e67aeca0cc5469bd82acfe732458c1d64617e2f8cc20e30e97243"
     },
     "lets-icons": {
       "status": "exclude",
@@ -2168,7 +2168,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "bc37172e7443f9b917539ffcac1c796c3ed52bde8199a417160c5ddd6ceddab2"
+      "source_recipe_sha256": "2d0c87ff0c88ccf42fd1fe40665c18a639bfddf6a67c0af0772fb7e77620f544"
     },
     "lucide-animated": {
       "status": "include",
@@ -2297,7 +2297,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "305b6b9ae5b79cd8957ae7b8e43c2f0f5ae2ca9d8217dfc4b097a3431dd96cf9"
+      "source_recipe_sha256": "711bd61b0eacce4f52c2266b5d153072bedb7e2e108e1e7a13daf2175e8fb53e"
     },
     "material-symbols": {
       "status": "include",
@@ -2346,7 +2346,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "9e396280cdce5345d31541525e62427d5b24e6538e07736459eeee4118d02d36"
+      "source_recipe_sha256": "7f56cbd4c5e8ea6ee33b37fd38044465ee2551c72add538dafcac5b264cacde9"
     },
     "mdi": {
       "status": "include",
@@ -2515,7 +2515,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "7c4cda276774565fd25b3e6e5e398a998af065cccf7ddebee88bcbda8ff130be"
+      "source_recipe_sha256": "d59afcb2b5dfe2ad6768d198fd7e3c569a1ba069b571a1eef5f956ccb2fbc559"
     },
     "nonicons": {
       "status": "include",
@@ -2619,7 +2619,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "89b208a24a781ec5e2a321088785c76b95be26dd45a2eb83e7a517debc3c1cb1"
+      "source_recipe_sha256": "bc0e8ca33b1a9e45c21a9a39989d029516902bca56ccc8e2c4cc9cd5dae2ee47"
     },
     "openmoji": {
       "status": "include",
@@ -2881,7 +2881,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "98e8a74ca4171fc7b52f0c43cd94e777ee77e7850dd13dbc02bf9f2fac67ec2d"
+      "source_recipe_sha256": "bed5a48fd933024558f4d8905557d1a437bfdd6dba61938935559dd2ff40dde9"
     },
     "quill": {
       "status": "include",
@@ -3006,7 +3006,7 @@
         "Do not imply endorsement by the upstream author.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "10e31a28e466bc66aeba43eac1692bc251a259c6e648660cc9bfb3013c508353"
+      "source_recipe_sha256": "ae598391239cf06e730ccb277aec60e29c9b5bc0f93039bcfab63547dc3e6eed"
     },
     "si": {
       "status": "include",
@@ -3024,7 +3024,7 @@
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
         "Upstream uses a modified MIT text: reproduce LICENSE.txt verbatim rather than substituting the canonical MIT template."
       ],
-      "source_recipe_sha256": "9f801426290a59b0a1c71e34b763342ef33c9bc0311a29f14db10b95f3536281"
+      "source_recipe_sha256": "924d66ef5665108cfada42571ffc923d7c8ab948f895b7fecd2d3dea07ca097f"
     },
     "si-glyph": {
       "status": "include",
@@ -3081,7 +3081,7 @@
         "23 'custom' icons are excluded per asset after reviewing the linked pages: they are brand terms of service, trademark policies, logo-request forms, or inclusion-only approvals (Qase, MiniMax) and grant no artwork redistribution licence. The exact URLs and observations are recorded in the licence bundle's per-asset appendix."
       ],
       "gpl_source_required": true,
-      "source_recipe_sha256": "ac30b21e01b9dd22f813d5c7077469f94839602a5fb338c5ed7ecbc34a4cab38"
+      "source_recipe_sha256": "aa2f7ec0af64c6553778066890ff7649c063c1cb2f6a18929bbadbf6b6ba7ba6"
     },
     "simple-line-icons": {
       "status": "include",
@@ -3556,7 +3556,7 @@
         "Retain the publisher copyright line and the MIT permission notice in all copies of the generated package.",
         "Do not use the publisher name to endorse a derived product without written permission."
       ],
-      "source_recipe_sha256": "9142e63e2ff9b89e4f7d5c1cfe56dfe0d355f0071cf7d666005b6596677bbe12"
+      "source_recipe_sha256": "7a5cea76dc53728b065b1659e64188b803411c435ebe5132fb14d72e64b536c7"
     },
     "subway": {
       "status": "include",
@@ -3639,7 +3639,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "9600de73be869813666b9ec4de2e1875214fe48020c74eaaad3cbb78f5e4c015"
+      "source_recipe_sha256": "2937c207d1fdd60f3779792bf18337abe4b7cf98713b602d0a74f2843158fe83"
     },
     "tabler-flags": {
       "status": "include",
@@ -3656,7 +3656,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "d083abfbc321738f1059254d272d6d0cf26ab5fef011a98be5c7763b33015f97"
+      "source_recipe_sha256": "708243a6559a6c94dbdc5100808d17d050344e7978fb32ea901f18012ebe4acf"
     },
     "tdesign": {
       "status": "include",
@@ -3673,7 +3673,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "7df07c9391ffdac0e89cf3f1c192663a0bc176046d35cebe205337ac584a946f"
+      "source_recipe_sha256": "3e8185f7a2eae89bf5aef37b828b7478c549fb0a4fc0df59382f0bdcf4840236"
     },
     "teenyicons": {
       "status": "include",
@@ -3772,7 +3772,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "0f53f00a99b251639a7266d9bb6f2dde9be738233b098c44e339b0e639269b27"
+      "source_recipe_sha256": "127ae775a60086e33489b362ce6a69df47d00960160b38c7b9b8ffcfe5dde25c"
     },
     "token-branded": {
       "status": "include",
@@ -3789,7 +3789,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "e0a2333d259d5976fb32c25bb2cff8f102db1485c5bbaa074044f29cb7eda52c"
+      "source_recipe_sha256": "22ca9f601861bc22ca12e70a5f2692533b5463e5c0fad905df55319bbbb162fb"
     },
     "topcoat": {
       "status": "include",
@@ -3903,7 +3903,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "7ed46564dacd89cc1468ce4d2bb655dbc4ae7c43912b69a1c8643ebde6654e13"
+      "source_recipe_sha256": "f7dd0da5559419b33c7a7cb43d4766d81c3d37e67442b4fbe9c840c08bec8aba"
     },
     "unjs": {
       "status": "exclude",
@@ -3932,7 +3932,7 @@
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement.",
         "The Apache-2.0 licence text is retained for the upstream source code; it does not replace the CC BY 4.0 icon grant."
       ],
-      "source_recipe_sha256": "ca15b0ac11be74abc364cbc7513331bd91ac0e85cfaf32fdf2fcf56b950b506e"
+      "source_recipe_sha256": "37a7c9615441c23d8747a5e59edb09281b68400f64809c17b684a757197ab163"
     },
     "vadivam": {
       "status": "include",
@@ -3949,7 +3949,7 @@
         "Do not use the authors’ names to endorse derived products without permission.",
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
-      "source_recipe_sha256": "42481949bbfdd822687b4c2fc161105aaf14acffa054416bb4ff8e4e6383d9c8"
+      "source_recipe_sha256": "d3cdea746ff2ff0541864b995f01217a60883545285bea0188be58acc027de61"
     },
     "vs": {
       "status": "include",
@@ -4079,7 +4079,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "f81a291386689fafc02bdb9e6e4c626080a1b904fab1aaaa8e08e2049d45d04b"
+      "source_recipe_sha256": "bc4c095ad74b5603ba2138920f0c4f9736e5d3e7e7d66927ea1c38af85be817a"
     },
     "withicons-anime": {
       "status": "include",
@@ -4095,7 +4095,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "26f22dfccbdd72030436492c1c7d886d91dda99a4b296c2969f8983733f5cc23"
+      "source_recipe_sha256": "a941bebf5f38f524e1f78f953e18d531f056b8723fbcdedeb0013fb81e8783d6"
     },
     "withicons-bauhaus": {
       "status": "include",
@@ -4111,7 +4111,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "3b47acf12ad870c809eb412b20e13db518e8a8c42e6529990359c4a38580a2ed"
+      "source_recipe_sha256": "521551277ca71acccd1222ed60dda151406bededbd670f33c4621a6c22083d28"
     },
     "withicons-bento": {
       "status": "include",
@@ -4127,7 +4127,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "07bbea9024c4380c9d41e7a086eea89244a9e22ebebe8d879e9030ba6b4b1233"
+      "source_recipe_sha256": "f9538554f8691111ee13872e61757d335ecef2fe766def9c0af99d5d87f39c5d"
     },
     "withicons-brutal": {
       "status": "include",
@@ -4143,7 +4143,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "ab065284e193e897725c7b14f0f69ab39fa3f5589f549b3b14e4265936a0b018"
+      "source_recipe_sha256": "0d3055a24e316121678ec1d97ca76e2428113c95a50f16fd7cfab04d58770f58"
     },
     "withicons-christmas": {
       "status": "include",
@@ -4159,7 +4159,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "3a1050501f6847736ac64cbd30abe2454a59ed7dfca00a847e59264de3a7d27c"
+      "source_recipe_sha256": "122b9d86fbe6313ae0b9b3d42ff779f830beebbd20bfbe128ba9687016f0f1a2"
     },
     "withicons-chrome": {
       "status": "include",
@@ -4175,7 +4175,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "e715f124d2623fabd94809463c8406829487561f4b4e747c9b1b0af0ccea3632"
+      "source_recipe_sha256": "09fccc31c72f45b4c6175c7e71dffadf337e2171f92a001266f9282530feaa5b"
     },
     "withicons-clay": {
       "status": "include",
@@ -4191,7 +4191,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "0e9dc80219501e7579f38523a3e489234196d4b386a509a547c3a07dd4fa50ae"
+      "source_recipe_sha256": "201b1296f47ae3665944e7c464187070198ba1e64d0eeacaa478310699cd0cf5"
     },
     "withicons-coquette": {
       "status": "include",
@@ -4207,7 +4207,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "495a8b8c2c93f1c0b800707033cfd179feb2048c59f0ffa3b4bd48bd5d7f8c00"
+      "source_recipe_sha256": "32ef69314284eeb45bd2a2ff54bcd7a4118602cbc2c3092c25ac660b68815c36"
     },
     "withicons-dock": {
       "status": "include",
@@ -4223,7 +4223,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "6dd5eacb7e400f8c61a65fdc2cb0b1b048e5dbb6267dd62bc8d68d162f3c9434"
+      "source_recipe_sha256": "a9d331c69a252e337afeac9995821d52f0a5ed82c5ea46762c1b222c2e4b5ca3"
     },
     "withicons-glass": {
       "status": "include",
@@ -4239,7 +4239,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "13347165831c7db13c7de0818c3d9a5ac54bf2f69606fb4945b76fa0a254ea38"
+      "source_recipe_sha256": "e9e06f053bf071c9c1c763f7df67dcbe26d271be273bc1f2d7885e66fa7a20f8"
     },
     "withicons-gothic": {
       "status": "include",
@@ -4255,7 +4255,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "68bddbb156bf14f73d9d4066624a34fdb3e37c8169c2a2b1d86d908e6c37a0ad"
+      "source_recipe_sha256": "b6ceb43d3fb26304b8c64ad6476dbe7b5014f81606b99ee210e826f736c01862"
     },
     "withicons-halloween": {
       "status": "include",
@@ -4271,7 +4271,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "229aaf28a0f6bcf07a39e368c559e8299d205297b5a6d51e73b08a79a39ef534"
+      "source_recipe_sha256": "9d528eb130cbd16dfbf578d647b93e772ad46881d9c9f8e1ceb4a61d45c4bfa6"
     },
     "withicons-kawaii": {
       "status": "include",
@@ -4287,7 +4287,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "ca469cd752a83e2376fcd135001df3c305393c8fae99145703b7f5904d8f7f7f"
+      "source_recipe_sha256": "1c8f49f67fd89b6440ea7bd2ab61b336fbdc75b874d6f41c179adb0d8343ce36"
     },
     "withicons-liquid": {
       "status": "include",
@@ -4303,7 +4303,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "a4a54fa1308035d1249b904b3cbb0d0056cc904489e3310140b9aaf3f12ca7da"
+      "source_recipe_sha256": "ae678a2a86f8961cf151e6ce13285a83ca7c95fb5206e265b3c59b9bf08752fe"
     },
     "withicons-lunar": {
       "status": "include",
@@ -4319,7 +4319,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "c51165fd1b665097d6aef083f9660141af46f4bdccfb572018aa0905f088462e"
+      "source_recipe_sha256": "6376f3ccd37cf61500749e1c1ccf0568467a8864f1526de91e60fccd424cf0a0"
     },
     "withicons-luxe": {
       "status": "include",
@@ -4335,7 +4335,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "2c72315b902d5da56e8811973beb72dcc9bc0cc0aef0da57cbc8710019611766"
+      "source_recipe_sha256": "7aecbfcee56b18a66ba2a332e8307cc0b565762e160378989509bc4d13eaa7d8"
     },
     "withicons-pastel": {
       "status": "include",
@@ -4351,7 +4351,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "2a1146e8ad565512eb67a2728a175cb3ae5c38e328fe7fab5e9874a734360089"
+      "source_recipe_sha256": "3f3bf2f49d26a328c0323793137fe6b2a57461b99a86f6d3f4b325f772387039"
     },
     "withicons-plush": {
       "status": "include",
@@ -4367,7 +4367,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "cf4eaa6e416953f411591aa9e4a47b0fbd07b592909162034e8aba8074b8fd2d"
+      "source_recipe_sha256": "9e655fefd5e78dcb508d1c9d3730eb672c61724d1f6863f8eb8a5b7c1a1354be"
     },
     "withicons-rangoli": {
       "status": "include",
@@ -4383,7 +4383,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "d40fab6ed5e86c1f7aaa9f5c7d3db5d01657f8f3859d59618ed4f9f3223b3f51"
+      "source_recipe_sha256": "fadcf61722cda5858d6c77eda4e6a9c9c9ee187ec97f2929794e65a0fa37cec6"
     },
     "withicons-retro": {
       "status": "include",
@@ -4399,7 +4399,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "af90471ca43db70aa24e8c352eb7c6eba1ca6daf7755bb3182f10ff8af2d7f2e"
+      "source_recipe_sha256": "966243fadb39c57142e5c8192a8e021cbccf4436d6e1e87a1d4f516a5a87dea9"
     },
     "withicons-skeuo": {
       "status": "include",
@@ -4415,7 +4415,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "e3b8580bd4147ae0aebf39684f37dde996c0643551fa38ad12936340200ca71e"
+      "source_recipe_sha256": "9193a1e8dff31a57d26980b09677ee03cce3e1ce16f2df57629bab2bc60c784f"
     },
     "withicons-soft3d": {
       "status": "include",
@@ -4431,7 +4431,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "f16b99839bf83bae393cb54791e58d6cc1e4a30d95ab486a2a56fc9ef271ec21"
+      "source_recipe_sha256": "474b9a19161ecac9627aafbdce3e924eb9d383de7bacfe6f6c51ffc5e1671e58"
     },
     "withicons-sticker": {
       "status": "include",
@@ -4447,7 +4447,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "69e0d3af0e13d2b1bf5e4250f6fdd2f5095ac0e9fc72a4fda2f76dc21b60876f"
+      "source_recipe_sha256": "f00f1924dfafaa85b20819591dffb0da812dea81c3adaab9b7654ae957de8636"
     },
     "withicons-suite": {
       "status": "include",
@@ -4463,7 +4463,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "cfa6b5cbf7e5169a78b6a03770b82873a9ebe0508619c7cff0e52cdd9c7939ad"
+      "source_recipe_sha256": "0827bdfc14e3f7f2a661b6222cb3d32a60de6a32cb215e9f72addca0cd4fc417"
     },
     "withicons-utsav": {
       "status": "include",
@@ -4479,7 +4479,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "e7d17f4eb5493896775d4600c5c5546dc42aacc4a6eefe90fe21488f08f3ba08"
+      "source_recipe_sha256": "3e33c37d3dd47d8af40ee726912f260836f6df25c0776a99e515853aaf27cb68"
     },
     "withicons-valentine": {
       "status": "include",
@@ -4495,7 +4495,7 @@
         "Retain the upstream copyright notice and permission text when redistributing the icons.",
         "Do not use the authors’ names to endorse derived products without permission."
       ],
-      "source_recipe_sha256": "cbe6a51200975df47f486c951bf8bc4ccf02b0135683e7511cedf0420fb64665"
+      "source_recipe_sha256": "e069f8689998d40ff78ab7bba9c5d89a224ed1feba4942072fc0e9aa54555267"
     },
     "wordpress": {
       "status": "include",
@@ -4513,7 +4513,7 @@
         "Copyright and Creative Commons licences do not grant trademark rights; brand names, logos and other marks remain the property of their owners. Use them only to identify the entity they represent and do not imply endorsement."
       ],
       "gpl_source_required": true,
-      "source_recipe_sha256": "6ff2a8239f5e6435d94e8b717d0f89e64db3864f33d8c6b2b83ae16006aa14b6"
+      "source_recipe_sha256": "e09d7bfcd02d41d35094b4206eeb44fc029d0a91c630212a565de815045d12d4"
     },
     "wpf": {
       "status": "exclude",

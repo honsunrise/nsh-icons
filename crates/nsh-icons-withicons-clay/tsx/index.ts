@@ -11,7 +11,7 @@ export const meta = {
   name: "Withicons Clay",
   author: "with icons contributors (Evergrow)",
   license: "MIT",
-  count: 1000,
+  count: 1200,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

@@ -11,7 +11,7 @@ export const meta = {
   name: "Matita Icons",
   author: "matita.dev (herocreativ)",
   license: "MIT",
-  count: 1149,
+  count: 2550,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

@@ -11,7 +11,7 @@ export const meta = {
   name: "Arcticons",
   author: "Donnnno",
   license: "CC-BY-SA-4.0",
-  count: 15476,
+  count: 16007,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

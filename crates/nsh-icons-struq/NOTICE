@@ -1,8 +1,8 @@
 Publisher icon collection: Struq Icons (struq)
-Icons: 300 icons (aliases and hidden icons included; 118 with a static pose).
-Upstream inventory: 300 icons + 0 aliases; 300 included, 0 excluded.
+Icons: 393 icons (aliases and hidden icons included; 158 with a static pose).
+Upstream inventory: 393 icons + 0 aliases; 393 included, 0 excluded.
 Source: https://struq.nl/iconen
-Upstream revision: 1.1.2 (1.1.2)
+Upstream revision: 1.3.0 (1.3.0)
 Author: Roy Heilbron (Struq)
 License: MIT
 License URL: https://www.npmjs.com/package/@struq/icons/v/1.1.2

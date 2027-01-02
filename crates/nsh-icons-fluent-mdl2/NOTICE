@@ -2,7 +2,7 @@ Publisher icon collection: Fluent UI MDL2 Icons (fluent-mdl2)
 Icons: 1736 icons (aliases and hidden icons included; 0 with a static pose).
 Upstream inventory: 1736 icons + 0 aliases; 1736 included, 0 excluded.
 Source: https://github.com/microsoft/fluentui/tree/6d3e9d686434d69ac8fc9ca4c4a93f3afaa3d676/packages/react-icons-mdl2
-Upstream revision: 1.4.9 (1.4.9)
+Upstream revision: 1.4.10 (1.4.10)
 Author: Microsoft Corporation
 License: MIT
 License URL: https://github.com/microsoft/fluentui/blob/6d3e9d686434d69ac8fc9ca4c4a93f3afaa3d676/packages/react-icons-mdl2/LICENSE

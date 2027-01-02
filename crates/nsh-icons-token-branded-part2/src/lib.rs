@@ -4,7 +4,7 @@
 //! https://github.com/0xa3k5/web3icons. Retained license text and attribution are in `NOTICE` and
 //! `THIRD-PARTY-LICENSE.txt`.
 //! 
-//! Generated directly from publisher release/commit `4087af940ce828302449f6c560e3704a065d40ef` (4.0.62);
+//! Generated directly from publisher release/commit `a894e5907b2ecb96802ccf743e439ac8806e7e86` (4.1.1);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -27,8 +27,8 @@ const META: CollectionMeta = CollectionMeta {
     palette: true,
     category: "",
     tags: &[],
-    version: "4.0.62",
+    version: "4.1.1",
 };
 
-/// The `token-branded` collection (1494 icons, part 2 of 2).
+/// The `token-branded` collection (1496 icons, part 2 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

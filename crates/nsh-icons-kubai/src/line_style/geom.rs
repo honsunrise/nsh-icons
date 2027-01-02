@@ -3366,6 +3366,9 @@ pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
     let mut y = 0.0_f64;
     let mut x0 = 0.0_f64;
     let mut y0 = 0.0_f64;
+    let mut prev_cmd = 0u8;
+    let mut prev_c2 = [0.0_f64; 2];
+    let mut prev_q = [0.0_f64; 2];
     while i < toks.len() {
         if let RawTok::Cmd(ch) = toks[i] {
             c = ch;
@@ -3394,6 +3397,7 @@ pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
                     closed: false,
                 });
                 c = b'L';
+                prev_cmd = b'M';
             }
             b'L' | b'H' | b'V' => {
                 let b = match c {
@@ -3406,6 +3410,7 @@ pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
                 }
                 x = b[0];
                 y = b[1];
+                prev_cmd = c;
             }
             b'C' => {
                 let q = [
@@ -3424,8 +3429,73 @@ pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
                         b: [q[4], q[5]],
                     });
                 }
+                prev_c2 = [q[2], q[3]];
                 x = q[4];
                 y = q[5];
+                prev_cmd = b'C';
+            }
+            b'S' => {
+                let c1 = if matches!(prev_cmd, b'C' | b'S') {
+                    [2.0 * x - prev_c2[0], 2.0 * y - prev_c2[1]]
+                } else {
+                    [x, y]
+                };
+                let c2 = [next_num(&mut i), next_num(&mut i)];
+                let b = [next_num(&mut i), next_num(&mut i)];
+                if let Some(cur) = subs.last_mut() {
+                    cur.segs.push(PathSeg::Cubic {
+                        a: [x, y],
+                        c1,
+                        c2,
+                        b,
+                    });
+                }
+                prev_c2 = c2;
+                x = b[0];
+                y = b[1];
+                prev_cmd = b'S';
+            }
+            b'Q' => {
+                let qx = next_num(&mut i);
+                let qy = next_num(&mut i);
+                let bx = next_num(&mut i);
+                let by = next_num(&mut i);
+                if let Some(cur) = subs.last_mut() {
+                    cur.segs.push(PathSeg::Cubic {
+                        a: [x, y],
+                        c1: [x + (2.0 / 3.0) * (qx - x), y + (2.0 / 3.0) * (qy - y)],
+                        c2: [bx + (2.0 / 3.0) * (qx - bx), by + (2.0 / 3.0) * (qy - by)],
+                        b: [bx, by],
+                    });
+                }
+                prev_q = [qx, qy];
+                x = bx;
+                y = by;
+                prev_cmd = b'Q';
+            }
+            b'T' => {
+                let q = if matches!(prev_cmd, b'Q' | b'T') {
+                    [2.0 * x - prev_q[0], 2.0 * y - prev_q[1]]
+                } else {
+                    [x, y]
+                };
+                let bx = next_num(&mut i);
+                let by = next_num(&mut i);
+                if let Some(cur) = subs.last_mut() {
+                    cur.segs.push(PathSeg::Cubic {
+                        a: [x, y],
+                        c1: [x + (2.0 / 3.0) * (q[0] - x), y + (2.0 / 3.0) * (q[1] - y)],
+                        c2: [
+                            bx + (2.0 / 3.0) * (q[0] - bx),
+                            by + (2.0 / 3.0) * (q[1] - by),
+                        ],
+                        b: [bx, by],
+                    });
+                }
+                prev_q = q;
+                x = bx;
+                y = by;
+                prev_cmd = b'T';
             }
             b'A' => {
                 let q = [
@@ -3443,6 +3513,7 @@ pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
                 }
                 x = q[5];
                 y = q[6];
+                prev_cmd = b'A';
             }
             b'Z' => {
                 if let Some(cur) = subs.last_mut() {
@@ -3456,6 +3527,7 @@ pub(crate) fn segments_of_strict(d: &str) -> Option<Vec<SubSegs>> {
                 }
                 x = x0;
                 y = y0;
+                prev_cmd = b'Z';
                 if i < toks.len() && matches!(toks[i], RawTok::Cmd(_)) {
                     continue;
                 } else {
@@ -4077,11 +4149,8 @@ fn trim_corners_sub(sub: &str, r: f64) -> Vec<TrimCorner> {
         return Vec::new();
     };
     let mut p_filt = Vec::<[f64; 2]>::with_capacity(raw_pts.len());
-    for &pt in raw_pts {
-        if p_filt
-            .last()
-            .is_none_or(|prev| (pt[0] - prev[0]).hypot(pt[1] - prev[1]) > 0.2)
-        {
+    for (i, &pt) in raw_pts.iter().enumerate() {
+        if i == 0 || (pt[0] - raw_pts[i - 1][0]).hypot(pt[1] - raw_pts[i - 1][1]) > 0.2 {
             p_filt.push(pt);
         }
     }

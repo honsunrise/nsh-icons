@@ -11,7 +11,7 @@ export const meta = {
   name: "Vadivam",
   author: "Praveen Juge",
   license: "MIT",
-  count: 4040,
+  count: 4408,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

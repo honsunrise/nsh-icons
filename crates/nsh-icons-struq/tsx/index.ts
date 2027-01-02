@@ -11,7 +11,7 @@ export const meta = {
   name: "Struq Icons",
   author: "Roy Heilbron (Struq)",
   license: "MIT",
-  count: 300,
+  count: 393,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

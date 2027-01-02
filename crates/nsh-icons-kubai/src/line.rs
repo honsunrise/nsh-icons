@@ -1327,6 +1327,7 @@ fn legacy_to_prepared(record: &LineRecord, s: f64, variant: Variant) -> Prepared
             cut: l.cut.as_ref().map(|c| PreparedCut {
                 d: c.d.clone(),
                 w: c.w,
+                ends: None,
             }),
             fit_by: None,
             level_clips: Vec::new(),
@@ -1756,6 +1757,27 @@ impl<'a> LineRenderCtx<'a> {
                     }
                 }
                 s_el.push_str("/>");
+                if let Some((ends_d, ends_w)) = &cut.ends {
+                    let ed = self.maybe_bend(key, ends_d, fit_by, has_tf);
+                    let _ = write!(
+                        s_el,
+                        "<path d=\"{ed}\" fill=\"none\" stroke=\"{band_ink}\" stroke-width=\"{}\" stroke-linecap=\"butt\"",
+                        fmt_num(round3(*ends_w))
+                    );
+                    if let Some(w) = draw_w {
+                        let len = path_length(&ed).max(1e-3);
+                        let _ = write!(
+                            s_el,
+                            " stroke-dasharray=\"{} {}\"",
+                            fmt_num(clamp01(w) * len),
+                            fmt_num(len * 2.0)
+                        );
+                        if w < 0.01 {
+                            s_el.push_str(" stroke-opacity=\"0\"");
+                        }
+                    }
+                    s_el.push_str("/>");
+                }
                 out.push(self.wrap_layer(key, ghost, fit_by, s_el));
             } else if m.gap || m.occ {
                 let filled = if m.occ { true } else { self.solid_form(m) };

@@ -11,7 +11,7 @@ export const meta = {
   name: "Kubernetes Icons",
   author: "The Kubernetes Authors",
   license: "Apache-2.0",
-  count: 39,
+  count: 41,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

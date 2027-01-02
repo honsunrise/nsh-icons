@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `d12716834ef2abe45c351e72f023ab69b6738fe2` (1.96.0);
+//! Generated directly from publisher release/commit `6f86565e1bb5cd31eac606e87aa40369bf71b652` (1.96.0);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -56,7 +56,7 @@ const META: CollectionMeta = CollectionMeta {
     version: "1.96.0",
 };
 
-/// The `lucide` collection (2212 icons).
+/// The `lucide` collection (2228 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

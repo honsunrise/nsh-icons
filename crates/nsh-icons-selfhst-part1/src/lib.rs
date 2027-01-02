@@ -4,7 +4,7 @@
 //! https://github.com/selfhst/icons. Retained license text and attribution are in `NOTICE` and
 //! `THIRD-PARTY-LICENSE.txt`.
 //! 
-//! Generated directly from publisher release/commit `2102cc3ccf73394541eab751c1bc8f35deb79e06` (4.0.3);
+//! Generated directly from publisher release/commit `d040c8a974cf543814b1fc10f403ebe0614295fd` (4.0.3);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "4.0.3",
 };
 
-/// The `selfhst` collection (6238 icons, part 1 of 2).
+/// The `selfhst` collection (6442 icons, part 1 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

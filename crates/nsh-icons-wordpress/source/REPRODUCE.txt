@@ -1,10 +1,10 @@
 Publisher collection: wordpress
-Publisher revision: fc783ffd81e6c578d240f97a1a37f5431f81b8a3
-Publisher version: 24.3.1
-Reproduction metadata: source/manifest.json.gz (SHA-256 bb60a56a331ef15243ad1040066cb6af02fc19f149c4123ddd65ef1d576d32b8)
+Publisher revision: 3106c399bc43575a1b38b61b044b18149a13fb92
+Publisher version: 24.7.0
+Reproduction metadata: source/manifest.json.gz (SHA-256 9fee370890f4b6c37f4fb6dcdfdbea9151f6193fb5730e074eaec1d630e6fc45)
 
 Generator archive and pinned dependency lock:
-- source/tools-collections.tar.gz (SHA-256 066387f473fced3b8a257b510dee17a3b69cf8ae001744c540b8da031d8b3212)
+- source/tools-collections.tar.gz (SHA-256 7d148979cc57e279d06945fd17e549a2e980c2a9adff0709e13a5db74d0bec6f)
 - source/LICENSE-MIT.txt (generator tooling license)
 
 Archive contents (SHA-256):
@@ -28,15 +28,15 @@ Archive contents (SHA-256):
 - tools/collections/src/css_pose.rs (SHA-256 2b7a4ff7ecab3f39288a8d7241a9017278bd3538f2fb911a4d6521d06ea85697)
 - tools/collections/src/deterministic_gzip.rs (SHA-256 1bf0a24f541f279a26b21759bfd0194f0ac4e816c984726a0818ee3832e5d807)
 - tools/collections/src/fetch.rs (SHA-256 8a0a62abbadc0d490ae6bd3b41c1696969d1f2b2a4089cf2842435f3b55148a4)
-- tools/collections/src/generate.rs (SHA-256 09b326834e199a8e33f1998a94ae6608cad7a784e4847871c06aec54d0525023)
+- tools/collections/src/generate.rs (SHA-256 383e2d70e27f6f35f46d53865bec7adc70d7a611259634a7053f206585d41c40)
 - tools/collections/src/generator.rs (SHA-256 1a991aa28f3871b29c039ecd19d7ae14cdfba0a9956a99276b0b3202db55a778)
 - tools/collections/src/lib.rs (SHA-256 5d05825089ceaee58297b4ce4da37be3e829eb5269ec86e27b373c845f5b627e)
-- tools/collections/src/license_file.rs (SHA-256 47f3159bc2fc48f6b2d82a1dba3b5a43fd6c0ba17938e2e9302e59ec7f4dd488)
+- tools/collections/src/license_file.rs (SHA-256 882b7b05d02a815b6589b9d352b6a8aa902e15f3f4c5b746693b97fa96dd84b2)
 - tools/collections/src/main.rs (SHA-256 9f2ff6a906d83972088e47d8dd8a1e581e9173a2a30723f7da223590393c04df)
 - tools/collections/src/reproduce.rs (SHA-256 bef0926ab9f6c336418357ce8347de7a09141a1c9409eb155859c82cb2ccf2f1)
 - tools/collections/src/shard_verify.rs (SHA-256 c6d294ce32a502bf86fd5caec6ebeb348b44741c241c9ea625f7bb06cefa2594)
 - tools/collections/src/sources.rs (SHA-256 04f28f4bb3e675b4253d973360505c45eff5464f081d09ad907857b506278175)
-- tools/collections/src/sync_nshm.rs (SHA-256 ffac74344c1682a27d9d4a3044b3c80e27a43bfd558b1e65f17e762c8e6524aa)
+- tools/collections/src/sync_nshm.rs (SHA-256 d4fd2e17d93bea18dabd92458e42ebfcc8ddf2f3cbc4a7819f706b8eea80d817)
 - tools/collections/src/unpack.rs (SHA-256 3a84cc8c7f689680fe9cba501e20b01145c536e30e8d8f009c5d8a9bdf60349b)
 
 Reproduce and verify data (from this extracted crate directory):

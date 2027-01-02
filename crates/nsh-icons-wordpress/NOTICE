@@ -1,8 +1,8 @@
 Publisher icon collection: WordPress Icons (wordpress)
-Icons: 348 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 348 icons + 0 aliases; 348 included, 0 excluded.
+Icons: 338 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 338 icons + 0 aliases; 338 included, 0 excluded.
 Source: https://github.com/WordPress/gutenberg
-Upstream revision: fc783ffd81e6c578d240f97a1a37f5431f81b8a3 (24.3.1)
+Upstream revision: 3106c399bc43575a1b38b61b044b18149a13fb92 (24.7.0)
 Author: WordPress contributors
 License: GPL-2.0-or-later
 License URL: https://github.com/WordPress/gutenberg/blob/fc783ffd81e6c578d240f97a1a37f5431f81b8a3/LICENSE.md

@@ -1,8 +1,8 @@
 Publisher icon collection: Material Icon Theme (material-icon-theme)
-Icons: 912 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 912 icons + 0 aliases; 912 included, 0 excluded.
+Icons: 917 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 917 icons + 0 aliases; 917 included, 0 excluded.
 Source: https://github.com/material-extensions/vscode-material-icon-theme
-Upstream revision: 1db3c7f4a0fa17b3b7ab7af45e483209afe6a6a7 (5.41.0)
+Upstream revision: 5522c846f8c7db9780bce97e2c7ccafc92f8a559 (5.41.0)
 Author: Material Extensions
 License: MIT
 License URL: https://github.com/material-extensions/vscode-material-icon-theme/blob/ced21b9b5241c1efa502a8c46ec7363a690a7058/LICENSE

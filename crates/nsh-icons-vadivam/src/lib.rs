@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `9de476fe73a35f9b6fd4070bc7c3361ea0f092d6` (0.0.81);
+//! Generated directly from publisher release/commit `65ab758b91717e8ea8a63c6cac54b5b70eac3f65` (0.0.91);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "",
     tags: &[],
-    version: "0.0.81",
+    version: "0.0.91",
 };
 
-/// The `vadivam` collection (4040 icons).
+/// The `vadivam` collection (4408 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

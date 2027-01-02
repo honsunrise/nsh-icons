@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `1.4.9` (1.4.9);
+//! Generated directly from publisher release/commit `1.4.10` (1.4.10);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,7 +53,7 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "UI",
     tags: &[],
-    version: "1.4.9",
+    version: "1.4.10",
 };
 
 /// The `fluent-mdl2` collection (1736 icons).

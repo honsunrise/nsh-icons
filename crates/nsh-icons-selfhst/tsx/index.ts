@@ -11,7 +11,7 @@ export const meta = {
   name: "selfh.st/icons",
   author: "selfh.st",
   license: "CC-BY-4.0",
-  count: 7377,
+  count: 7814,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

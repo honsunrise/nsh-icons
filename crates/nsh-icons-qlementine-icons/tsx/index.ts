@@ -11,7 +11,7 @@ export const meta = {
   name: "Qlementine Icons",
   author: "Olivier Cléro",
   license: "MIT",
-  count: 905,
+  count: 921,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

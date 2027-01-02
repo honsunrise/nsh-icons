@@ -1,8 +1,8 @@
 Publisher icon collection: Tabler Icons (tabler)
-Icons: 6287 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 6287 icons + 0 aliases; 6287 included, 0 excluded.
+Icons: 7114 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 7114 icons + 0 aliases; 7114 included, 0 excluded.
 Source: https://github.com/tabler/tabler-icons
-Upstream revision: 58f60538fe2fab2e1459a09198f9bd3b033bf90e (3.51.0)
+Upstream revision: 59afe5bd3e6b075454db1b1d65eea95f7418e043 (3.64.0)
 Author: Paweł Kuna
 License: MIT
 License URL: https://github.com/tabler/tabler-icons/blob/58f60538fe2fab2e1459a09198f9bd3b033bf90e/LICENSE

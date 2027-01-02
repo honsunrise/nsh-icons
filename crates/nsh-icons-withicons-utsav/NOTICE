@@ -1,8 +1,8 @@
 Publisher icon collection: Withicons Utsav (withicons-utsav)
-Icons: 1000 icons (aliases and hidden icons included; 0 with a static pose).
-Upstream inventory: 1000 icons + 0 aliases; 1000 included, 0 excluded.
+Icons: 1200 icons (aliases and hidden icons included; 0 with a static pose).
+Upstream inventory: 1200 icons + 0 aliases; 1200 included, 0 excluded.
 Source: https://www.npmjs.com/package/@withicons/holiday/v/0.6.0
-Upstream revision: 0.6.0 (0.6.0)
+Upstream revision: 0.7.3 (0.7.3)
 Author: with icons contributors (Evergrow)
 License: MIT
 License URL: https://github.com/withevergrow/withicons/blob/5ef485a16ca33ceb74a0208b6e0163e070f2ec32/LICENSE

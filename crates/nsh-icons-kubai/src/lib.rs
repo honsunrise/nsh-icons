@@ -285,18 +285,24 @@ fn fill_template(markup: &str, resolved: &Resolved, out: &mut String) {
     let bytes = markup.as_bytes();
     let mut index = 0;
     while index < bytes.len() {
-        if bytes[index] == b'{' {
-            if let Some(length) = emit_token(bytes, index, resolved, out) {
-                index += length;
-                continue;
+        match bytes[index..].iter().position(|&b| b == b'{') {
+            Some(rel) => {
+                if rel > 0 {
+                    out.push_str(&markup[index..index + rel]);
+                    index += rel;
+                }
+                if let Some(length) = emit_token(bytes, index, resolved, out) {
+                    index += length;
+                } else {
+                    out.push('{');
+                    index += 1;
+                }
+            }
+            None => {
+                out.push_str(&markup[index..]);
+                break;
             }
         }
-        let ch = markup[index..]
-            .chars()
-            .next()
-            .expect("index is within the string");
-        out.push(ch);
-        index += ch.len_utf8();
     }
 }
 

@@ -11,7 +11,7 @@ export const meta = {
   name: "WordPress Icons",
   author: "WordPress contributors",
   license: "GPL-2.0-or-later",
-  count: 348,
+  count: 338,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

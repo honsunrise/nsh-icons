@@ -11,7 +11,7 @@ export const meta = {
   name: "Tabler Icons",
   author: "Paweł Kuna",
   license: "MIT",
-  count: 6287,
+  count: 7114,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

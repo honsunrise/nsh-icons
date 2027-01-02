@@ -4,7 +4,7 @@
 //! https://github.com/keyline-icons/keyline-icons. Retained license text and attribution are in `NOTICE` and
 //! `THIRD-PARTY-LICENSE.txt`.
 //! 
-//! Generated directly from publisher release/commit `66e0f78eaff361db7d118c36d36c6364c4b98021` (0.0.1);
+//! Generated directly from publisher release/commit `ced1fb7c6b72b5ffcf017af3be7115f6524fc6ed` (0.0.1);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -30,5 +30,5 @@ const META: CollectionMeta = CollectionMeta {
     version: "0.0.1",
 };
 
-/// The `keyline-icons` collection (20418 icons, part 1 of 2).
+/// The `keyline-icons` collection (20107 icons, part 1 of 2).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);

@@ -26,7 +26,7 @@ use super::{
         trim_corners_of_layer, trim_for_badge,
     },
     js_round,
-    recipe::IconRecipe,
+    recipe::{AiFillSpec, IconRecipe},
     round3, round4, style_at,
     tidy::{HOOK, SCRAP, TidyOpts, tidy_layers},
 };
@@ -54,6 +54,7 @@ const CUSP_DEG: f64 = 12.0;
 pub(crate) struct PreparedCut {
     pub d: String,
     pub w: f64,
+    pub ends: Option<(String, f64)>,
 }
 
 #[derive(Clone, Debug)]
@@ -504,6 +505,322 @@ pub(crate) fn apply_notched_fill(
         .collect()
 }
 
+fn split_m_subpaths(d: &str) -> Vec<&str> {
+    let bytes = d.as_bytes();
+    let mut parts = Vec::new();
+    let mut start = 0usize;
+    for (i, &b) in bytes.iter().enumerate() {
+        if b == b'M' && i > start {
+            parts.push(&d[start..i]);
+            start = i;
+        }
+    }
+    if start < d.len() {
+        parts.push(&d[start..]);
+    }
+    parts
+}
+
+fn trim_each_for_ai(d: &str, near: &dyn Fn([f64; 2]) -> bool) -> Option<String> {
+    let was = split_m_subpaths(d);
+    let now: Vec<Option<String>> = was
+        .iter()
+        .map(|q| trim_for_badge(q, near, 2.5, 1.5))
+        .collect();
+    if now.iter().all(Option::is_none) {
+        return None;
+    }
+    let mut out = String::with_capacity(d.len());
+    for (i, piece) in now.into_iter().enumerate() {
+        match piece {
+            Some(s) => out.push_str(&s),
+            None => out.push_str(was[i]),
+        }
+    }
+    Some(out)
+}
+
+fn length_of_path(d: &str) -> f64 {
+    flatten(d)
+        .into_iter()
+        .map(|poly| {
+            poly.windows(2)
+                .map(|w| (w[1][0] - w[0][0]).hypot(w[1][1] - w[0][1]))
+                .sum::<f64>()
+        })
+        .sum()
+}
+
+fn parse_ai_numbers(rest: &str) -> Vec<f64> {
+    let bytes = rest.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < bytes.len() {
+        let b = bytes[i];
+        let is_start = b.is_ascii_digit()
+            || (b == b'-'
+                && i + 1 < bytes.len()
+                && (bytes[i + 1].is_ascii_digit() || bytes[i + 1] == b'.'))
+            || (b == b'.' && i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit());
+        if !is_start {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        if bytes[i] == b'-' {
+            i += 1;
+        }
+        while i < bytes.len() && bytes[i].is_ascii_digit() {
+            i += 1;
+        }
+        if i < bytes.len() && bytes[i] == b'.' {
+            i += 1;
+            while i < bytes.len() && bytes[i].is_ascii_digit() {
+                i += 1;
+            }
+        }
+        if let Ok(v) = rest[start..i].parse::<f64>() {
+            out.push(v);
+        }
+    }
+    out
+}
+
+fn fmt_js_plain_num(v: f64) -> String {
+    if v == 0.0 {
+        "0".to_string()
+    } else {
+        format!("{v}")
+    }
+}
+
+fn ai_ellipse_to_curves(from: [f64; 2], v: &[f64]) -> String {
+    let (x0, y0) = (from[0], from[1]);
+    let (rx, ry, large, sweep, x1, y1) = (v[0], v[1], v[3] != 0.0, v[4] != 0.0, v[5], v[6]);
+    let ax = x0 / rx;
+    let ay = y0 / ry;
+    let bx = x1 / rx;
+    let by = y1 / ry;
+    let mx = (ax - bx) * 0.5;
+    let my = (ay - by) * 0.5;
+    let q = mx * mx + my * my;
+    let m = 1.0_f64.max(q.sqrt());
+    let sign = if large == sweep { -1.0 } else { 1.0 };
+    let f = (0.0_f64.max((m * m) / q - 1.0)).sqrt() * sign;
+    let cx = (ax + bx) * 0.5 + f * my;
+    let cy = (ay + by) * 0.5 - f * mx;
+    let a0 = (ay - cy).atan2(ax - cx);
+    let mut turn = (by - cy).atan2(bx - cx) - a0;
+    if sweep && turn <= 1e-9 {
+        turn += TAU;
+    }
+    if !sweep && turn >= -1e-9 {
+        turn -= TAU;
+    }
+    let count = ((turn.abs() / (PI * 0.5)) - 1e-6).ceil().max(1.0) as usize;
+    let t = turn / count as f64;
+    let k = (4.0 / 3.0) * (t / 4.0).tan();
+    let at = |a: f64, e: f64| -> String {
+        let px = (cx + m * (a.cos() - e * a.sin())) * rx;
+        let py = (cy + m * (a.sin() + e * a.cos())) * ry;
+        format!("{} {}", fmt_num(px), fmt_num(py))
+    };
+    let mut out = String::new();
+    for i in 0..count {
+        let a = a0 + (i as f64) * t;
+        let end = if i + 1 == count {
+            format!("{} {}", fmt_js_plain_num(x1), fmt_js_plain_num(y1))
+        } else {
+            at(a + t, 0.0)
+        };
+        let _ = write!(out, "C{} {} {}", at(a, k), at(a + t, -k), end);
+    }
+    out
+}
+
+/// Direct port of `styles/line/ai.mjs::plain`.
+fn plain_for_ai(d: &str) -> String {
+    let bytes = d.as_bytes();
+    let is_cmd = |b: u8| matches!(b, b'M' | b'L' | b'H' | b'V' | b'C' | b'A' | b'Z');
+    let mut out = String::with_capacity(d.len());
+    let mut x = 0.0_f64;
+    let mut y = 0.0_f64;
+    let mut i = 0usize;
+    while i < bytes.len() {
+        if !is_cmd(bytes[i]) {
+            let start = i;
+            while i < bytes.len() && !is_cmd(bytes[i]) {
+                i += 1;
+            }
+            out.push_str(&d[start..i]);
+            continue;
+        }
+        let cmd = bytes[i];
+        let cmd_start = i;
+        i += 1;
+        let rest_start = i;
+        while i < bytes.len() && !is_cmd(bytes[i]) {
+            i += 1;
+        }
+        let all = &d[cmd_start..i];
+        let rest = &d[rest_start..i];
+        let v = parse_ai_numbers(rest);
+        let from = [x, y];
+        match cmd {
+            b'H' => {
+                if let Some(&nx) = v.last() {
+                    x = nx;
+                }
+                let _ = write!(out, "L{} {}", fmt_js_plain_num(x), fmt_js_plain_num(y));
+            }
+            b'V' => {
+                if let Some(&ny) = v.last() {
+                    y = ny;
+                }
+                let _ = write!(out, "L{} {}", fmt_js_plain_num(x), fmt_js_plain_num(y));
+            }
+            _ => {
+                if v.len() >= 2 {
+                    x = v[v.len() - 2];
+                    y = v[v.len() - 1];
+                }
+                if cmd == b'A' && v.len() >= 7 && v[0] != v[1] {
+                    out.push_str(&ai_ellipse_to_curves(from, &v));
+                } else {
+                    out.push_str(all);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Direct port of `styles/line/ai.mjs` fill post-processing (lines 89–119).
+pub(crate) fn apply_ai_fill(
+    layers: Vec<RawLayer>,
+    s: f64,
+    style: Option<&ActiveStyle>,
+    spec: &AiFillSpec,
+) -> Vec<RawLayer> {
+    let shell_names: Vec<Option<String>> = layers
+        .iter()
+        .filter(|m| m.k == "shell")
+        .map(|m| m.n.clone())
+        .collect();
+    let is_on_shell = |l: &RawLayer| shell_names.iter().any(|mn| mn == &l.on);
+
+    let open = open_notch(layers, s, style);
+    let Some(badge) = open.last() else {
+        return open;
+    };
+    let (Some([x, y]), Some(r)) = (badge.at, badge.cut_d.as_deref().and_then(parse_disc_radius))
+    else {
+        return open;
+    };
+    let ink = flatten(&badge.d);
+    let clear = s + gap_of(s, style);
+    let h = s * 0.5;
+    let styled = style.is_some();
+    let within = |reach: f64, p: [f64; 2]| (p[0] - x).hypot(p[1] - y) < reach;
+    let near = |p: [f64; 2]| distance(p, &ink) < clear;
+
+    let mut masked = false;
+    let mut cut = Vec::with_capacity(open.len());
+    for mut l in open {
+        if l.n.as_deref() == Some("badge") {
+            cut.push(l);
+            continue;
+        }
+        if l.tf.is_some() {
+            masked = true;
+            cut.push(l);
+            continue;
+        }
+        if l.k == "line" {
+            let on_shell = is_on_shell(&l);
+            if on_shell && l.ends.as_deref().or(spec.icon_ends.as_deref()) == Some("out") {
+                cut.push(l);
+                continue;
+            }
+            if on_shell
+                && (spec.run_all
+                    || l.n
+                        .as_deref()
+                        .is_some_and(|n| spec.run.iter().any(|rn| rn == n)))
+            {
+                if l.ends.is_none() {
+                    l.ends = Some("keep".to_string());
+                }
+                cut.push(l);
+                continue;
+            }
+            let trimmed = if on_shell {
+                trim_each_for_ai(&l.d, &|p| within(r + h + s, p))
+            } else {
+                trim_each_for_ai(&l.d, &near)
+            };
+            let Some(d) = trimmed else {
+                cut.push(l);
+                continue;
+            };
+            let left = if on_shell {
+                split_m_subpaths(&d)
+                    .into_iter()
+                    .filter(|q| length_of_path(q) > s)
+                    .collect::<String>()
+            } else {
+                d
+            };
+            if !left.is_empty() {
+                l.d = left;
+                cut.push(l);
+            }
+            continue;
+        }
+        if l.k == "solid" && l.n.as_deref() != Some("scrap") {
+            let on_shell = is_on_shell(&l);
+            let hit = flatten(&l.d).into_iter().flatten().any(|p| {
+                if on_shell {
+                    within(r + 0.75 * s, p)
+                } else {
+                    near(p)
+                }
+            });
+            if !hit {
+                cut.push(l);
+            }
+            continue;
+        }
+        let pts: Vec<[f64; 2]> = flatten(&l.d).into_iter().flatten().collect();
+        if l.on.as_deref().is_some_and(|v| !v.is_empty())
+            || l.n.as_deref() == Some("scrap")
+            || !pts.iter().any(|&p| within(r + h, p))
+        {
+            cut.push(l);
+            continue;
+        }
+        if pts.iter().all(|&p| within(r + h, p)) {
+            continue;
+        }
+        let whole = plain_for_ai(&l.d);
+        let d = less_disc(&whole, x, y, r + h, true, styled);
+        if d == whole {
+            masked = true;
+        }
+        l.only = Some("fill".to_string());
+        l.d = d;
+        cut.push(l);
+    }
+    if !masked {
+        for l in &mut cut {
+            if l.n.as_deref() == Some("badge") {
+                l.cut_d = None;
+            }
+        }
+    }
+    cut
+}
+
 fn miter_tips_of(layers: &[RawLayer], s: f64, style: Option<&ActiveStyle>) -> Vec<[f64; 2]> {
     let mut tips = Vec::new();
     if style.is_some_and(|st| st.join_miter) {
@@ -515,6 +832,94 @@ fn miter_tips_of(layers: &[RawLayer], s: f64, style: Option<&ActiveStyle>) -> Ve
         t[1] = round3(t[1]);
     }
     tips
+}
+
+/// Direct port of `kit.mjs::drawnCut`.
+fn drawn_cut(
+    layer_d: &str,
+    cut: &RawCut,
+    inked: Option<&str>,
+    style: Option<&ActiveStyle>,
+) -> PreparedCut {
+    let cut_polys = flatten(&cut.d);
+    let layer_polys = flatten(layer_d);
+    let (Some(cut_seg), Some(layer_seg)) = (cut_polys.first(), layer_polys.first()) else {
+        return PreparedCut {
+            d: cut.d.clone(),
+            w: cut.w,
+            ends: None,
+        };
+    };
+    if cut_seg.len() != 2 || layer_seg.is_empty() {
+        return PreparedCut {
+            d: cut.d.clone(),
+            w: cut.w,
+            ends: None,
+        };
+    }
+    let a = cut_seg[0];
+    let b = cut_seg[1];
+    let p = layer_seg[0];
+    let len = (b[0] - a[0]).hypot(b[1] - a[1]);
+    if len <= 1e-12 {
+        return PreparedCut {
+            d: cut.d.clone(),
+            w: cut.w,
+            ends: None,
+        };
+    }
+    let u = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+    let o = (a[1] - p[1]) * u[0] - (a[0] - p[0]) * u[1];
+    let v = if o < 0.0 {
+        [u[1], -u[0]]
+    } else {
+        [-u[1], u[0]]
+    };
+    let off = o.abs();
+    if off < 1e-3 {
+        return PreparedCut {
+            d: cut.d.clone(),
+            w: cut.w,
+            ends: None,
+        };
+    }
+    let w = off + cut.w * 0.5;
+    let mv = w * 0.5 - off;
+    let is_round = band_cap(style) == "round";
+    let on = ((cut.w - w) * 0.5)
+        * if is_round {
+            std::f64::consts::SQRT_2 - 1.0
+        } else {
+            1.0
+        };
+    let at = |e: [f64; 2], k: f64, m: f64| -> String {
+        format!(
+            "{} {}",
+            fmt_num(e[0] + v[0] * m + u[0] * k),
+            fmt_num(e[1] + v[1] * m + u[1] * k)
+        )
+    };
+    let drawn_d = format!("M{}L{}", at(a, -on, mv), at(b, on, mv));
+    let drawn_w = round3(w);
+    let ends = inked.and_then(|ink_str| {
+        let ink_polys = flatten(ink_str);
+        let ink = ink_polys.first()?;
+        let (&first, &last) = (ink.first()?, ink.last()?);
+        let r = cut.w * 0.5;
+        let ends_d = format!(
+            "M{}L{}M{}L{}",
+            at(a, -r, 0.0),
+            at(first, 0.0, off),
+            at(last, 0.0, off),
+            at(b, r, 0.0)
+        );
+        Some((ends_d, round3(cut.w)))
+    });
+    PreparedCut {
+        d: drawn_d,
+        w: drawn_w,
+        ends,
+    }
 }
 
 /// Direct port of `kit.mjs::openNotch`.
@@ -7290,9 +7695,13 @@ fn prepare_snap_with_hash(
             tf: l.tf.clone(),
             sc: l.sc,
             cut_d: l.cut_d.clone(),
-            cut: l.cut.as_ref().map(|c| PreparedCut {
-                d: c.d.clone(),
-                w: c.w,
+            cut: l.cut.as_ref().map(|c| {
+                let inked = if cap_flat && style_ref.is_some_and(|st| st.join_miter) {
+                    Some(flat_ends(d0, &free_ends[i], s_eff * 0.5, 0.0, ink_box_flat))
+                } else {
+                    None
+                };
+                drawn_cut(d0, c, inked.as_deref(), style_ref)
             }),
             fit_by: l.fit_by,
             level_clips: main_level_clips,

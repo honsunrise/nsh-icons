@@ -11,7 +11,7 @@ export const meta = {
   name: "Simple Icons",
   author: "Simple Icons contributors",
   license: "CC0-1.0 AND Apache-2.0 AND MIT AND BSD-3-Clause AND MPL-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-ND-4.0 AND CC-BY-NC-4.0 AND CC-BY-NC-SA-4.0 AND CC-BY-NC-SA-3.0 AND CC-BY-NC-ND-4.0 AND GPL-3.0-only AND GPL-3.0-or-later AND GPL-2.0-only AND GPL-2.0-or-later AND AGPL-3.0-only AND AGPL-3.0-or-later AND Unlicense",
-  count: 3447,
+  count: 3457,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

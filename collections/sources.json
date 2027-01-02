@@ -58,7 +58,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/andrsrxn/icons",
-        "revision": "c75d4d39fc6b4b8765495d28422f47d39f1d6e7d"
+        "revision": "43539709441817f9266de6c13f8eb59aaa16f76f"
       },
       "assets": [
         {
@@ -171,7 +171,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Arcticons-Team/Arcticons",
-        "revision": "4352d0e53c991111c5bca22d116aba227196ad7c"
+        "revision": "459a0113a626fa22c74929e544ef93844b2dba51"
       },
       "assets": [
         {
@@ -579,7 +579,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/carbon-design-system/carbon",
-        "revision": "ea5518fc152ca5574fcbcf456fe51b35eb337faa"
+        "revision": "c3747832faad3bfa8219b961ad6643e87718668d"
       },
       "assets": [
         {
@@ -912,7 +912,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/davidabou/icons",
-        "revision": "9d305d400a713b9cd0c843eec1c3aebbee9b9b72"
+        "revision": "13b873aae0a0573c583f27d26f71d9aade04584d"
       },
       "assets": [
         {
@@ -933,7 +933,7 @@
           "Has Padding",
           "Uses Stroke"
         ],
-        "version": "0.4.3"
+        "version": "0.4.4"
       }
     },
     "codicon": {
@@ -969,7 +969,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/krystonschwarze/coolicons",
-        "revision": "62ef0ffff59f5b1e270774e62a9dcb9f45206f81"
+        "revision": "4bc10c5a935ac87b172ad0118de9bf97508de382"
       },
       "assets": [
         {
@@ -990,7 +990,7 @@
           "Has Padding",
           "Uses Stroke"
         ],
-        "version": "5.6.0"
+        "version": "5.7.0"
       }
     },
     "covid": {
@@ -4193,7 +4193,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/lipis/flag-icons",
-        "revision": "a5c42303493da4afb43613011795c7910e115e0e"
+        "revision": "800b69b1fdc022f14592d15ee4335d1db3b0f723"
       },
       "assets": [
         {
@@ -4299,7 +4299,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/themesberg/flowbite-icons",
-        "revision": "4f85985690fdd553e029f7415d90d32142bb5452"
+        "revision": "7519c04b6aa222594a55619e674ec721bb5574c0"
       },
       "assets": [
         {
@@ -4482,9 +4482,9 @@
       "source": {
         "type": "archive",
         "repository": "https://github.com/microsoft/fluentui",
-        "revision": "1.4.9",
-        "url": "https://registry.npmjs.org/@fluentui/react-icons-mdl2/-/react-icons-mdl2-1.4.9.tgz",
-        "sha256": "91954183f592eb839095b90dfa8b575586f650e211ac691b25609224c2ac7431",
+        "revision": "1.4.10",
+        "url": "https://registry.npmjs.org/@fluentui/react-icons-mdl2/-/react-icons-mdl2-1.4.10.tgz",
+        "sha256": "3b1aa20d1966b2d5978b96e6296b8dd53c24ae9be847943d37b583af4fbd3809",
         "stripComponents": 1
       },
       "assets": [
@@ -4499,7 +4499,7 @@
         "name": "Fluent UI MDL2 Icons",
         "palette": false,
         "category": "UI",
-        "version": "1.4.9"
+        "version": "1.4.10"
       },
       "adapter": "families",
       "adapterOptions": {
@@ -4757,7 +4757,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/zendeskgarden/svg-icons",
-        "revision": "22ae28f9ee05849feab0e1c690a98c60ef82817b"
+        "revision": "1ee286dd5e7032db8d379583e772638864e9487f"
       },
       "assets": [
         {
@@ -5231,7 +5231,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Aniket-508/heroicons-animated",
-        "revision": "9530923ed7ba015d0e8eb270cf5a54c54f06eeb4"
+        "revision": "9f27f756847cdb9cbd1d09429719b487b217fa33"
       },
       "assets": [
         {
@@ -5323,7 +5323,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/hugeicons/hugeicons",
-        "revision": "cfb6a87635f19eb8c008a95f67806183fba52552"
+        "revision": "0d51a10541986050996f6b42daa896e371356b59"
       },
       "assets": [
         {
@@ -5904,7 +5904,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/kubernetes/community",
-        "revision": "307ae50e8e4246de172f195c73e3f026b4f0c7ff"
+        "revision": "fe52063599ddeecef8f13aaa405d5d382e87ba49"
       },
       "assets": [
         {
@@ -6305,7 +6305,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/keyline-icons/keyline-icons",
-        "revision": "66e0f78eaff361db7d118c36d36c6364c4b98021"
+        "revision": "ced1fb7c6b72b5ffcf017af3be7115f6524fc6ed"
       },
       "assets": [
         {
@@ -6374,7 +6374,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/icons8/line-awesome",
-        "revision": "e07cf1bd2631e14f7d0c56e75ebc4950351927e4"
+        "revision": "a6fb5915d05bc420e2b48ba9a6e93b5703d5c3e7"
       },
       "assets": [
         {
@@ -6537,7 +6537,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/lucide-icons/lucide",
-        "revision": "d12716834ef2abe45c351e72f023ab69b6738fe2"
+        "revision": "6f86565e1bb5cd31eac606e87aa40369bf71b652"
       },
       "assets": [
         {
@@ -6785,7 +6785,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/material-extensions/vscode-material-icon-theme",
-        "revision": "1db3c7f4a0fa17b3b7ab7af45e483209afe6a6a7"
+        "revision": "5522c846f8c7db9780bce97e2c7ccafc92f8a559"
       },
       "assets": [
         {
@@ -6982,9 +6982,9 @@
       "source": {
         "type": "archive",
         "repository": "https://github.com/matita-dev/icons",
-        "revision": "@matita/icons 0.6.0",
-        "url": "https://registry.npmjs.org/@matita/icons/-/icons-0.6.0.tgz",
-        "sha256": "4bbd24df0f95688c64e37a43faccd1f5c44cb6e3a69b9b6353c52eed6fadc352",
+        "revision": "0.8.0",
+        "url": "https://registry.npmjs.org/@matita/icons/-/icons-0.8.0.tgz",
+        "sha256": "2da181d4c58e5c27d5cc318f7557759e34589ded7650a7ae0f3dd56c32204c5d",
         "stripComponents": 1
       },
       "assets": [
@@ -7017,7 +7017,7 @@
           "pencil",
           "hand-drawn"
         ],
-        "version": "0.6.0"
+        "version": "0.8.0"
       }
     },
     "mdi": {
@@ -7315,7 +7315,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/TiendaNube/nimbus-design-system",
-        "revision": "f32a4501b8e570ebb156ec06baf6182567400c0e"
+        "revision": "724fc382d4718c2fcf2eb97d10bc47435803026a"
       },
       "assets": [
         {
@@ -7477,7 +7477,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/wikimedia/oojs-ui",
-        "revision": "27352cd6705a8e3bc353124e6c52948fc35de0b6"
+        "revision": "f666179b383c31c95ff9b31359b3cd9eec26fc9b"
       },
       "assets": [
         {
@@ -8016,7 +8016,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/oclero/qlementine-icons",
-        "revision": "e7cf96d0c60836b285f117cede9ed8c4113ebfa8"
+        "revision": "e4379c4aa703e1950e3846009af64e760dfe7b34"
       },
       "assets": [
         {
@@ -8037,7 +8037,7 @@
       "info": {
         "name": "Qlementine Icons",
         "palette": false,
-        "version": "1.16.1"
+        "version": "1.17.1"
       },
       "adapter": "qz",
       "adapterOptions": {
@@ -8172,7 +8172,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/selfhst/icons",
-        "revision": "2102cc3ccf73394541eab751c1bc8f35deb79e06"
+        "revision": "d040c8a974cf543814b1fc10f403ebe0614295fd"
       },
       "assets": [
         {
@@ -8194,7 +8194,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/planetabhi/sargam-icons",
-        "revision": "fa55e536a8682acf19fec9795c208665fe0a9ff6"
+        "revision": "ca6184400ca6b7dd6bbb00820bd06d8bdc74c279"
       },
       "assets": [
         {
@@ -8304,7 +8304,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/simple-icons/simple-icons",
-        "revision": "9e2437ce2d46aa8054d8a00ac63370a44cf5e71a"
+        "revision": "bdb4f106a53f2468024038146b41b590200caa87"
       },
       "assets": [
         {
@@ -8326,7 +8326,7 @@
       "info": {
         "name": "Simple Icons",
         "palette": false,
-        "version": "16.37.0"
+        "version": "16.42.0"
       },
       "adapter": "qz",
       "adapterOptions": {
@@ -9239,9 +9239,9 @@
       "source": {
         "type": "archive",
         "repository": "https://struq.nl/iconen",
-        "url": "https://registry.npmjs.org/@struq/icons/-/icons-1.1.2.tgz",
-        "sha256": "b8550671f9aca55f78ba6e28418da91b129302f17bb875508ea75c6be7984d22",
-        "revision": "1.1.2",
+        "url": "https://registry.npmjs.org/@struq/icons/-/icons-1.3.0.tgz",
+        "sha256": "732d516d04d143742dc52db1d8ff7cf0d8777fe3ff26d2193c490e1a12c554d8",
+        "revision": "1.3.0",
         "stripComponents": 1
       },
       "assets": [
@@ -9269,7 +9269,7 @@
           "Has Padding",
           "Uses Stroke"
         ],
-        "version": "1.1.2"
+        "version": "1.3.0"
       }
     },
     "subway": {
@@ -9385,7 +9385,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/tabler/tabler-icons",
-        "revision": "58f60538fe2fab2e1459a09198f9bd3b033bf90e"
+        "revision": "59afe5bd3e6b075454db1b1d65eea95f7418e043"
       },
       "assets": [
         {
@@ -9405,14 +9405,14 @@
       "info": {
         "name": "Tabler Icons",
         "palette": false,
-        "version": "3.51.0"
+        "version": "3.64.0"
       }
     },
     "tabler-flags": {
       "source": {
         "type": "git",
         "repository": "https://github.com/tabler/tabler-flags",
-        "revision": "d1e32af195f17ed270134dc5a26fcef8e4cb1d77"
+        "revision": "2c204eaa24e845b232c96cc125dd6054696b7a38"
       },
       "assets": [
         {
@@ -9434,7 +9434,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/Tencent/tdesign-icons",
-        "revision": "86810427bccda4a287df457f10729f0df0f6b1fb"
+        "revision": "ca44b032dc34c48ff9d0bf8661c87685c2eb4653"
       },
       "assets": [
         {
@@ -9645,7 +9645,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/0xa3k5/web3icons",
-        "revision": "4087af940ce828302449f6c560e3704a065d40ef"
+        "revision": "a894e5907b2ecb96802ccf743e439ac8806e7e86"
       },
       "assets": [
         {
@@ -9676,7 +9676,7 @@
       "info": {
         "name": "Web3 Icons",
         "palette": false,
-        "version": "4.0.62"
+        "version": "4.1.1"
       },
       "adapter": "qz",
       "adapterOptions": {
@@ -9687,7 +9687,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/0xa3k5/web3icons",
-        "revision": "4087af940ce828302449f6c560e3704a065d40ef"
+        "revision": "a894e5907b2ecb96802ccf743e439ac8806e7e86"
       },
       "assets": [
         {
@@ -9742,7 +9742,7 @@
       "info": {
         "name": "Web3 Icons Branded",
         "palette": true,
-        "version": "4.0.62"
+        "version": "4.1.1"
       },
       "adapter": "qz",
       "adapterOptions": {
@@ -9821,7 +9821,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/uiwjs/icons",
-        "revision": "3f8a0bdbd69bebf1e2c73757c10bd9cc6c994241"
+        "revision": "196a0dc3bf210791b04a596dc39a91699e76952b"
       },
       "assets": [
         {
@@ -9843,7 +9843,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/vaadin/web-components",
-        "revision": "e1bba5bcb450a1eaa3865753d92ef520c47e07ad"
+        "revision": "c0da967c030dadf66530d319312ed81127bea903"
       },
       "assets": [
         {
@@ -9865,7 +9865,7 @@
       "source": {
         "type": "git",
         "repository": "https://github.com/praveenjuge/vadivam",
-        "revision": "9de476fe73a35f9b6fd4070bc7c3361ea0f092d6"
+        "revision": "65ab758b91717e8ea8a63c6cac54b5b70eac3f65"
       },
       "assets": [
         {
@@ -9885,7 +9885,7 @@
       "info": {
         "name": "Vadivam",
         "palette": false,
-        "version": "0.0.81"
+        "version": "0.0.91"
       }
     },
     "vs": {
@@ -10067,9 +10067,9 @@
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10116,16 +10116,16 @@
         "name": "Withicons",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-anime": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10142,16 +10142,16 @@
         "name": "Withicons Anime",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-bauhaus": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10168,16 +10168,16 @@
         "name": "Withicons Bauhaus",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-bento": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
-        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.7.3.tgz",
+        "sha256": "24fbad1d7689497a9cdb749b44cd4a50207e64ae01dad258bab236ea8c12a62d",
         "stripComponents": 1
       },
       "assets": [
@@ -10194,16 +10194,16 @@
         "name": "Withicons Bento",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-brutal": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
-        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.7.3.tgz",
+        "sha256": "24fbad1d7689497a9cdb749b44cd4a50207e64ae01dad258bab236ea8c12a62d",
         "stripComponents": 1
       },
       "assets": [
@@ -10220,16 +10220,16 @@
         "name": "Withicons Brutal",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-christmas": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
-        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.7.3.tgz",
+        "sha256": "f62baeeceded10381841805eeb340c0a4136da375fddf2c97a60d645e72c184e",
         "stripComponents": 1
       },
       "assets": [
@@ -10246,16 +10246,16 @@
         "name": "Withicons Christmas",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-chrome": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
-        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.7.3.tgz",
+        "sha256": "24fbad1d7689497a9cdb749b44cd4a50207e64ae01dad258bab236ea8c12a62d",
         "stripComponents": 1
       },
       "assets": [
@@ -10272,16 +10272,16 @@
         "name": "Withicons Chrome",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-clay": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
-        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.7.3.tgz",
+        "sha256": "24fbad1d7689497a9cdb749b44cd4a50207e64ae01dad258bab236ea8c12a62d",
         "stripComponents": 1
       },
       "assets": [
@@ -10298,16 +10298,16 @@
         "name": "Withicons Clay",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-coquette": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10324,16 +10324,16 @@
         "name": "Withicons Coquette",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-dock": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
-        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.7.3.tgz",
+        "sha256": "24fbad1d7689497a9cdb749b44cd4a50207e64ae01dad258bab236ea8c12a62d",
         "stripComponents": 1
       },
       "assets": [
@@ -10350,16 +10350,16 @@
         "name": "Withicons Dock",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-glass": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10376,16 +10376,16 @@
         "name": "Withicons Glass",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-gothic": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10402,16 +10402,16 @@
         "name": "Withicons Gothic",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-halloween": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
-        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.7.3.tgz",
+        "sha256": "f62baeeceded10381841805eeb340c0a4136da375fddf2c97a60d645e72c184e",
         "stripComponents": 1
       },
       "assets": [
@@ -10428,16 +10428,16 @@
         "name": "Withicons Halloween",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-kawaii": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10454,16 +10454,16 @@
         "name": "Withicons Kawaii",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-liquid": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
-        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.7.3.tgz",
+        "sha256": "24fbad1d7689497a9cdb749b44cd4a50207e64ae01dad258bab236ea8c12a62d",
         "stripComponents": 1
       },
       "assets": [
@@ -10480,16 +10480,16 @@
         "name": "Withicons Liquid",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-lunar": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
-        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.7.3.tgz",
+        "sha256": "f62baeeceded10381841805eeb340c0a4136da375fddf2c97a60d645e72c184e",
         "stripComponents": 1
       },
       "assets": [
@@ -10506,16 +10506,16 @@
         "name": "Withicons Lunar",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-luxe": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10532,16 +10532,16 @@
         "name": "Withicons Luxe",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-pastel": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10558,16 +10558,16 @@
         "name": "Withicons Pastel",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-plush": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10584,16 +10584,16 @@
         "name": "Withicons Plush",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-rangoli": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
-        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.7.3.tgz",
+        "sha256": "f62baeeceded10381841805eeb340c0a4136da375fddf2c97a60d645e72c184e",
         "stripComponents": 1
       },
       "assets": [
@@ -10610,16 +10610,16 @@
         "name": "Withicons Rangoli",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-retro": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10636,16 +10636,16 @@
         "name": "Withicons Retro",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-skeuo": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10662,16 +10662,16 @@
         "name": "Withicons Skeuo",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-soft3d": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/soft3d/-/soft3d-0.6.0.tgz",
-        "sha256": "22d7b17e47f098127f6b09d9fef83d485aa05c1c31a337981a576a2cf44923f2",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/soft3d/-/soft3d-0.7.3.tgz",
+        "sha256": "53f5e92bb8fa40f6671206252347fe7cd44588ee2c395ae300a43ec050c6409f",
         "stripComponents": 1
       },
       "assets": [
@@ -10688,16 +10688,16 @@
         "name": "Withicons Soft 3D",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-sticker": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz",
-        "sha256": "f402b2427c757b932dada298eff3b6afce89b7b7053218d6b345973b607cf090",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core/-/core-0.7.3.tgz",
+        "sha256": "536b24b71524fff99949a541251a195f4f55b8dcdf07d1024f362515410e88a6",
         "stripComponents": 1
       },
       "assets": [
@@ -10714,16 +10714,16 @@
         "name": "Withicons Sticker",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-suite": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.6.0.tgz",
-        "sha256": "70ae9782ae2ae7c8a9f77fc8ba11c86caebe7b67a23fbcf3a6fdfe70ede14e7c",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/core-plus/-/core-plus-0.7.3.tgz",
+        "sha256": "24fbad1d7689497a9cdb749b44cd4a50207e64ae01dad258bab236ea8c12a62d",
         "stripComponents": 1
       },
       "assets": [
@@ -10740,16 +10740,16 @@
         "name": "Withicons Suite",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-utsav": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
-        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.7.3.tgz",
+        "sha256": "f62baeeceded10381841805eeb340c0a4136da375fddf2c97a60d645e72c184e",
         "stripComponents": 1
       },
       "assets": [
@@ -10766,16 +10766,16 @@
         "name": "Withicons Utsav",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "withicons-valentine": {
       "source": {
         "type": "archive",
         "repository": "https://github.com/withevergrow/withicons",
-        "revision": "0.6.0",
-        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.6.0.tgz",
-        "sha256": "dfc715ee148d4b86ec4fec5eb4185fa080c6c68efe62a6c8b76003c07939df18",
+        "revision": "0.7.3",
+        "url": "https://registry.npmjs.org/@withicons/holiday/-/holiday-0.7.3.tgz",
+        "sha256": "f62baeeceded10381841805eeb340c0a4136da375fddf2c97a60d645e72c184e",
         "stripComponents": 1
       },
       "assets": [
@@ -10792,14 +10792,14 @@
         "name": "Withicons Valentine",
         "palette": true,
         "category": "UI",
-        "version": "0.6.0"
+        "version": "0.7.3"
       }
     },
     "wordpress": {
       "source": {
         "type": "git",
         "repository": "https://github.com/WordPress/gutenberg",
-        "revision": "fc783ffd81e6c578d240f97a1a37f5431f81b8a3"
+        "revision": "3106c399bc43575a1b38b61b044b18149a13fb92"
       },
       "assets": [
         {
@@ -10814,7 +10814,7 @@
       "info": {
         "name": "WordPress Icons",
         "palette": false,
-        "version": "24.3.1"
+        "version": "24.7.0"
       }
     },
     "zondicons": {

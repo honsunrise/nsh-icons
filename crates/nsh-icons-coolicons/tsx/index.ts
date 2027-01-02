@@ -11,7 +11,7 @@ export const meta = {
   name: "coolicons",
   author: "Kryston Schwarze",
   license: "MIT",
-  count: 2084,
+  count: 2340,
 } as const;
 
 /** Returns an `nsh-icon://` URI resolved natively by `<Icon />` from `nsh-icons-core`. */

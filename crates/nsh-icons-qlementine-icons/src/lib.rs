@@ -27,7 +27,7 @@
 //! `nsh` is a default feature; with `default-features = false` the package still
 //! provides `Collection`, `Icon` and `Rgb` without the Native Shell adapter.
 //! 
-//! Generated directly from publisher release/commit `e7cf96d0c60836b285f117cede9ed8c4113ebfa8` (1.16.1);
+//! Generated directly from publisher release/commit `e4379c4aa703e1950e3846009af64e760dfe7b34` (1.17.1);
 //! do not edit by hand.
 #![deny(missing_docs)]
 
@@ -53,10 +53,10 @@ const META: CollectionMeta = CollectionMeta {
     palette: false,
     category: "",
     tags: &[],
-    version: "1.16.1",
+    version: "1.17.1",
 };
 
-/// The `qlementine-icons` collection (905 icons).
+/// The `qlementine-icons` collection (921 icons).
 pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, NAMES, PAYLOAD);
 
 #[cfg(feature = "nsh")]

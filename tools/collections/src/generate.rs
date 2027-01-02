@@ -170,6 +170,48 @@ fn caret_req_for(version: &str) -> String {
     }
 }
 
+/// Strips the per-file `files` array from a snapshot's `source` object before writing
+/// `tools/collections/generated/manifest.json`, replacing it with compact cryptographic
+/// summary fields (`fileCount`, `filesBytes`, `filesSha256`). Full per-file hashes remain
+/// covered by `snapshotSha256`, cached snapshots, and copyleft `source/manifest.json.gz`.
+fn compact_manifest_source(source: &Value) -> Value {
+    let Some(obj) = source.as_object() else {
+        return source.clone();
+    };
+    let mut compact = Map::new();
+    for (key, value) in obj {
+        if key == "files" {
+            if let Some(files) = value.as_array() {
+                let files_bytes: u64 = files
+                    .iter()
+                    .filter_map(|entry| entry.get("bytes").and_then(Value::as_u64))
+                    .sum();
+                let files_json = serde_json::to_vec(files).unwrap();
+                compact.insert("fileCount".to_string(), json!(files.len()));
+                compact.insert("filesBytes".to_string(), json!(files_bytes));
+                compact.insert(
+                    "filesSha256".to_string(),
+                    Value::String(sha256_hex(&files_json)),
+                );
+            }
+            continue;
+        }
+        compact.insert(key.clone(), value.clone());
+    }
+    Value::Object(compact)
+}
+
+fn compact_existing_report(report: &Value) -> Value {
+    let Some(obj) = report.as_object() else {
+        return report.clone();
+    };
+    let mut updated = obj.clone();
+    if let Some(src) = obj.get("source") {
+        updated.insert("source".to_string(), compact_manifest_source(src));
+    }
+    Value::Object(updated)
+}
+
 fn read_core_dep_version(
     project_root: &Path,
     package_name: &str,
@@ -1866,7 +1908,7 @@ Package all approved collections from hash-locked, directly acquired publisher s
             let prev_pkgs = existing_pkgs_by_prefix.get(prefix).ok_or_else(|| {
                 format!("{prefix}: not present in existing manifest.json; include it in --only")
             })?;
-            reports.push(prev_report.clone());
+            reports.push(compact_existing_report(prev_report));
             for pkg in prev_pkgs {
                 packages.push(pkg.clone());
                 if pkg.get("kind").and_then(Value::as_str) != Some("merged") {
@@ -2094,7 +2136,7 @@ Package all approved collections from hash-locked, directly acquired publisher s
             "prefix": prefix,
             "status": "include",
             "name": meta.name,
-            "source": snapshot["source"],
+            "source": compact_manifest_source(&snapshot["source"]),
             "snapshotSha256": sha256_hex(&raw),
             "license": entry.license,
             "licenseFile": entry.license_file,
@@ -2257,5 +2299,28 @@ mod tests {
             extract_no_derivatives_names("simple-icons", &snapshot, &records),
             vec!["jpeg".to_string(), "slint".to_string()]
         );
+    }
+
+    #[test]
+    fn compact_manifest_source_strips_file_list_and_keeps_digest_summary() {
+        let source = json!({
+            "type": "git",
+            "repository": "https://github.com/example/icons",
+            "revision": "0123456789abcdef0123456789abcdef01234567",
+            "recipeSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "files": [
+                { "file": "LICENSE", "sha256": "1111", "bytes": 100 },
+                { "file": "icons/home.svg", "sha256": "2222", "bytes": 250 }
+            ]
+        });
+        let compact = compact_manifest_source(&source);
+        assert!(compact.get("files").is_none());
+        assert_eq!(compact["type"], "git");
+        assert_eq!(compact["repository"], "https://github.com/example/icons");
+        assert_eq!(compact["fileCount"], 2);
+        assert_eq!(compact["filesBytes"], 350);
+        assert_eq!(compact["filesSha256"].as_str().map(str::len), Some(64));
+        // Idempotent when run again on an already-compacted source entry.
+        assert_eq!(compact_manifest_source(&compact), compact);
     }
 }

@@ -1,8 +1,10 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::thread;
+use std::time::Duration;
 
 use regex::Regex;
 use serde::Serialize;
@@ -27,8 +29,7 @@ const FROZEN_LEGACY_PREFIXES: &[&str] = &[
 ];
 
 fn is_frozen_collection(prefix: &str, entry: &Value) -> bool {
-    entry["source"]["frozen"].as_bool() == Some(true)
-        || FROZEN_LEGACY_PREFIXES.contains(&prefix)
+    entry["source"]["frozen"].as_bool() == Some(true) || FROZEN_LEGACY_PREFIXES.contains(&prefix)
 }
 
 fn parse_clean_version(raw: &str) -> Option<String> {
@@ -90,11 +91,9 @@ fn resolve_upstream_version(
     cwd: &Path,
     tags_cache: &mut HashMap<String, String>,
 ) -> Option<String> {
-    let tags_out = tags_cache
-        .entry(repository.to_string())
-        .or_insert_with(|| {
-            run_cmd_capture("git", &["ls-remote", "--tags", repository], cwd).unwrap_or_default()
-        });
+    let tags_out = tags_cache.entry(repository.to_string()).or_insert_with(|| {
+        run_cmd_capture("git", &["ls-remote", "--tags", repository], cwd).unwrap_or_default()
+    });
     if let Some(ver) = parse_version_from_ls_remote_tags(tags_out, revision) {
         return Some(ver);
     }
@@ -117,6 +116,169 @@ fn resolve_upstream_version(
         }
     }
     None
+}
+
+fn parse_npm_archive_url(url: &str) -> Option<(String, String)> {
+    let re = Regex::new(
+        r"^https://registry\.npmjs\.org/(@[^/]+/[^/]+|[^/]+)/-/[^/]+-(\d+\.\d+\.\d+(?:-[^/]+)?)\.tgz$",
+    )
+    .unwrap();
+    let caps = re.captures(url)?;
+    Some((caps[1].to_string(), caps[2].to_string()))
+}
+
+fn parse_semver_key(raw: &str) -> Option<(u64, u64, u64, bool, Vec<(bool, u64, String)>)> {
+    let trimmed = raw.trim().trim_start_matches(['v', 'V']);
+    let (core, pre) = match trimmed.split_once('-') {
+        Some((c, p)) => (c, Some(p)),
+        None => (trimmed, None),
+    };
+    let mut parts = core.split('.');
+    let major = parts.next()?.parse::<u64>().ok()?;
+    let minor = parts.next()?.parse::<u64>().ok()?;
+    let patch = parts.next()?.parse::<u64>().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    let pre_parts = pre
+        .map(|p| {
+            p.split('.')
+                .map(|seg| match seg.parse::<u64>() {
+                    Ok(n) => (false, n, String::new()),
+                    Err(_) => (true, 0, seg.to_string()),
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    Some((major, minor, patch, pre.is_none(), pre_parts))
+}
+
+fn semver_is_newer(candidate: &str, current: &str) -> bool {
+    match (parse_semver_key(candidate), parse_semver_key(current)) {
+        (Some(cand), Some(cur)) => cand > cur,
+        _ => false,
+    }
+}
+
+fn resolve_npm_latest(
+    pkg: &str,
+    current_version: &str,
+) -> Result<Option<(String, String)>, String> {
+    let encoded = pkg.replace('/', "%2f");
+    let url = format!("https://registry.npmjs.org/{encoded}");
+    let agent = ureq::Agent::new_with_config(
+        ureq::config::Config::builder()
+            .timeout_global(Some(Duration::from_secs(120)))
+            .build(),
+    );
+    let mut last_err = String::new();
+    let mut body = None;
+    for attempt in 0..3u64 {
+        let fetched: Result<String, String> = (|| {
+            let resp = agent.get(&url).call().map_err(|e| e.to_string())?;
+            let mut text = String::new();
+            resp.into_body()
+                .into_reader()
+                .read_to_string(&mut text)
+                .map_err(|e| e.to_string())?;
+            Ok(text)
+        })();
+        match fetched {
+            Ok(b) => {
+                body = Some(b);
+                break;
+            }
+            Err(e) => {
+                last_err = format!("GET {url}: {e}");
+                if attempt < 2 {
+                    thread::sleep(Duration::from_millis(300 * (attempt + 1)));
+                }
+            }
+        }
+    }
+    let body = body.ok_or(last_err)?;
+    let json: Value = serde_json::from_str(&body).map_err(|e| format!("parse {url}: {e}"))?;
+    let dist_tags = json
+        .get("dist-tags")
+        .and_then(Value::as_object)
+        .ok_or_else(|| format!("{pkg}: npm response missing dist-tags"))?;
+
+    let mut tags_to_check: Vec<&str> = vec!["latest"];
+    if let Some((_, pre)) = current_version.split_once('-')
+        && let Some(channel) = pre.split('.').next()
+        && !channel.is_empty()
+        && channel != "latest"
+    {
+        tags_to_check.push(channel);
+    }
+
+    let mut best_ver: Option<String> = None;
+    for tag in tags_to_check {
+        let Some(ver) = dist_tags.get(tag).and_then(Value::as_str) else {
+            continue;
+        };
+        if !semver_is_newer(ver, current_version) {
+            continue;
+        }
+        if best_ver
+            .as_deref()
+            .is_none_or(|prev| semver_is_newer(ver, prev))
+        {
+            best_ver = Some(ver.to_string());
+        }
+    }
+
+    let Some(new_ver) = best_ver else {
+        return Ok(None);
+    };
+    let tarball = json
+        .get("versions")
+        .and_then(|v| v.get(&new_ver))
+        .and_then(|v| v.get("dist"))
+        .and_then(|d| d.get("tarball"))
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("{pkg}@{new_ver}: missing dist.tarball"))?;
+    Ok(Some((new_ver, tarball.to_string())))
+}
+
+fn fetch_url_sha256(url: &str) -> Result<String, String> {
+    let agent = ureq::Agent::new_with_config(
+        ureq::config::Config::builder()
+            .timeout_global(Some(Duration::from_secs(600)))
+            .build(),
+    );
+    let mut last_err = String::new();
+    for attempt in 0..3u64 {
+        let fetched: Result<Vec<u8>, String> = (|| {
+            let resp = agent.get(url).call().map_err(|e| e.to_string())?;
+            let mut bytes = Vec::new();
+            resp.into_body()
+                .into_reader()
+                .read_to_end(&mut bytes)
+                .map_err(|e| e.to_string())?;
+            Ok(bytes)
+        })();
+        match fetched {
+            Ok(bytes) => {
+                return Ok(nsh_icons_collections_tool::deterministic_gzip::sha256_hex(
+                    &bytes,
+                ));
+            }
+            Err(e) => {
+                last_err = format!("GET {url}: {e}");
+                if attempt < 2 {
+                    thread::sleep(Duration::from_millis(300 * (attempt + 1)));
+                }
+            }
+        }
+    }
+    Err(last_err)
+}
+
+#[derive(Clone, Debug)]
+enum CandidateSourceUpdate {
+    Git,
+    NpmArchive { tarball_url: String },
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -195,14 +357,27 @@ pub fn format_release_notes(report: &UpdateReport) -> String {
 }
 
 fn resolve_remote_head(repository: &str, cwd: &Path) -> Result<String, String> {
-    let stdout = run_cmd_capture("git", &["ls-remote", repository, "HEAD"], cwd)?;
-    let first = stdout.trim().lines().next().unwrap_or("");
-    let sha = first.split_whitespace().next().unwrap_or("");
     let sha_re = Regex::new(r"(?i)^[0-9a-f]{40}$").unwrap();
-    if !sha_re.is_match(sha) {
-        return Err(format!("could not resolve HEAD commit from {repository}"));
+    let mut last_err = String::new();
+    for attempt in 0..3u64 {
+        match run_cmd_capture("git", &["ls-remote", repository, "HEAD"], cwd) {
+            Ok(stdout) => {
+                let first = stdout.trim().lines().next().unwrap_or("");
+                let sha = first.split_whitespace().next().unwrap_or("");
+                if sha_re.is_match(sha) {
+                    return Ok(sha.to_lowercase());
+                }
+                return Err(format!("could not resolve HEAD commit from {repository}"));
+            }
+            Err(err) => {
+                last_err = err;
+                if attempt < 2 {
+                    thread::sleep(std::time::Duration::from_millis(300 * (attempt + 1)));
+                }
+            }
+        }
     }
-    Ok(sha.to_lowercase())
+    Err(last_err)
 }
 
 fn shallow_checkout(repository: &str, commit: &str, dest: &Path, cwd: &Path) -> Result<(), String> {
@@ -212,8 +387,16 @@ fn shallow_checkout(repository: &str, commit: &str, dest: &Path, cwd: &Path) -> 
     fs::create_dir_all(dest).map_err(|e| format!("mkdir {}: {e}", dest.display()))?;
     let dest_s = dest.to_string_lossy().into_owned();
     run_cmd_capture("git", &["-C", &dest_s, "init", "-q"], cwd)?;
-    run_cmd_capture("git", &["-C", &dest_s, "remote", "add", "origin", repository], cwd)?;
-    run_cmd_capture("git", &["-C", &dest_s, "fetch", "--depth", "1", "origin", commit], cwd)?;
+    run_cmd_capture(
+        "git",
+        &["-C", &dest_s, "remote", "add", "origin", repository],
+        cwd,
+    )?;
+    run_cmd_capture(
+        "git",
+        &["-C", &dest_s, "fetch", "--depth", "1", "origin", commit],
+        cwd,
+    )?;
     run_cmd_capture("git", &["-C", &dest_s, "checkout", "-q", "FETCH_HEAD"], cwd)?;
     Ok(())
 }
@@ -265,7 +448,9 @@ fn restore_paths(rel_paths: &[&str], root: &Path) -> Result<(), String> {
     let tracked: Vec<&str> = rel_paths
         .iter()
         .copied()
-        .filter(|rel| run_cmd_capture("git", &["ls-files", "--error-unmatch", "--", rel], root).is_ok())
+        .filter(|rel| {
+            run_cmd_capture("git", &["ls-files", "--error-unmatch", "--", rel], root).is_ok()
+        })
         .collect();
     if !tracked.is_empty() {
         let mut args = vec!["checkout", "--"];
@@ -346,6 +531,8 @@ fn extract_prefix_icon_count(estimated: &Value, prefix: &str) -> Option<u64> {
 pub fn run(args: &[String]) -> Result<(), String> {
     let mut only: Vec<String> = Vec::new();
     let mut has_only_flag = false;
+    let mut skip_kubai = false;
+    let mut allow_dirty = false;
     let mut dry_run = false;
     let mut summary_file: Option<PathBuf> = None;
     let mut notes_file: Option<PathBuf> = None;
@@ -358,18 +545,24 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 println!(
                     "Usage: cargo xtask release update-icons [options]\n\
   --only PREFIX,...    Restrict update checks to named prefixes\n\
+  --skip-kubai         Skip checking/updating Kubai (publisher sets only)\n\
+  --allow-dirty        Allow updating when crates/ or collections/ have local edits\n\
   --dry-run            Check upstream revisions only; do not modify files\n\
   --summary-file PATH  Write machine-readable JSON update report\n\
   --notes-file PATH    Write Markdown release notes summary\n\
-  --concurrency N      Concurrent git ls-remote lookups (default: 8)"
+  --concurrency N      Concurrent remote lookups (default: 8)"
                 );
                 return Ok(());
             }
             "--dry-run" => dry_run = true,
+            "--skip-kubai" => skip_kubai = true,
+            "--allow-dirty" => allow_dirty = true,
             "--only" => {
                 has_only_flag = true;
                 i += 1;
-                let val = args.get(i).ok_or("--only requires a comma-separated list")?;
+                let val = args
+                    .get(i)
+                    .ok_or("--only requires a comma-separated list")?;
                 for part in val.split(',').map(str::trim).filter(|s| !s.is_empty()) {
                     only.push(part.to_string());
                 }
@@ -436,7 +629,27 @@ pub fn run(args: &[String]) -> Result<(), String> {
         .collect();
     git_prefixes.sort();
 
-    let check_kubai = only_set.as_ref().is_none_or(|set| set.contains("kubai"));
+    let mut npm_prefixes: Vec<(String, String, String)> = sources["collections"]
+        .as_object()
+        .ok_or("sources.json missing collections object")?
+        .iter()
+        .filter(|(_, entry)| entry["source"]["type"].as_str() == Some("archive"))
+        .filter(|(prefix, entry)| {
+            only_set
+                .as_ref()
+                .map_or(!is_frozen_collection(prefix, entry), |set| {
+                    set.contains(*prefix)
+                })
+        })
+        .filter_map(|(prefix, entry)| {
+            let url = entry["source"]["url"].as_str()?;
+            let (pkg, cur_ver) = parse_npm_archive_url(url)?;
+            Some((prefix.clone(), pkg, cur_ver))
+        })
+        .collect();
+    npm_prefixes.sort_by(|a, b| a.0.cmp(&b.0));
+
+    let check_kubai = !skip_kubai && only_set.as_ref().is_none_or(|set| set.contains("kubai"));
 
     let mut repo_set = BTreeSet::new();
     for prefix in &git_prefixes {
@@ -448,10 +661,19 @@ pub fn run(args: &[String]) -> Result<(), String> {
         repo_set.insert(KUBAI_REPO.to_string());
     }
     let repos: Vec<String> = repo_set.into_iter().collect();
+
+    let mut npm_pkg_set: BTreeSet<(String, String)> = BTreeSet::new();
+    for (_, pkg, cur_ver) in &npm_prefixes {
+        npm_pkg_set.insert((pkg.clone(), cur_ver.clone()));
+    }
+    let npm_pkgs: Vec<(String, String)> = npm_pkg_set.into_iter().collect();
+
     println!(
-        "Checking {} upstream Git repositories ({} publisher sets{})...",
+        "Checking {} upstream Git repositories and {} npm packages ({} Git sets, {} npm archive sets{})...",
         repos.len(),
+        npm_pkgs.len(),
         git_prefixes.len(),
+        npm_prefixes.len(),
         if check_kubai { " + kubai" } else { "" }
     );
 
@@ -462,41 +684,86 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let workers = concurrency.min(repos.len().max(1));
     thread::scope(|s| {
         for _ in 0..workers {
-            s.spawn(|| loop {
-                let idx = {
-                    let mut c = cursor.lock().unwrap();
-                    if *c >= repos.len() {
-                        return;
-                    }
-                    let cur = *c;
-                    *c += 1;
-                    cur
-                };
-                let repo = &repos[idx];
-                match resolve_remote_head(repo, &root) {
-                    Ok(sha) => {
-                        remote_heads.lock().unwrap().insert(repo.clone(), sha);
-                    }
-                    Err(err) => {
-                        repo_errors.lock().unwrap().insert(repo.clone(), err);
+            s.spawn(|| {
+                loop {
+                    let idx = {
+                        let mut c = cursor.lock().unwrap();
+                        if *c >= repos.len() {
+                            return;
+                        }
+                        let cur = *c;
+                        *c += 1;
+                        cur
+                    };
+                    let repo = &repos[idx];
+                    match resolve_remote_head(repo, &root) {
+                        Ok(sha) => {
+                            remote_heads.lock().unwrap().insert(repo.clone(), sha);
+                        }
+                        Err(err) => {
+                            repo_errors.lock().unwrap().insert(repo.clone(), err);
+                        }
                     }
                 }
             });
         }
     });
 
+    let npm_cursor = Mutex::new(0usize);
+    let npm_updates: Mutex<HashMap<(String, String), (String, String)>> =
+        Mutex::new(HashMap::new());
+    let npm_errors: Mutex<HashMap<(String, String), String>> = Mutex::new(HashMap::new());
+    let npm_workers = concurrency.min(npm_pkgs.len().max(1));
+    if !npm_pkgs.is_empty() {
+        thread::scope(|s| {
+            for _ in 0..npm_workers {
+                s.spawn(|| {
+                    loop {
+                        let idx = {
+                            let mut c = npm_cursor.lock().unwrap();
+                            if *c >= npm_pkgs.len() {
+                                return;
+                            }
+                            let cur = *c;
+                            *c += 1;
+                            cur
+                        };
+                        let (pkg, cur_ver) = &npm_pkgs[idx];
+                        match resolve_npm_latest(pkg, cur_ver) {
+                            Ok(Some(found)) => {
+                                npm_updates
+                                    .lock()
+                                    .unwrap()
+                                    .insert((pkg.clone(), cur_ver.clone()), found);
+                            }
+                            Ok(None) => {}
+                            Err(err) => {
+                                npm_errors
+                                    .lock()
+                                    .unwrap()
+                                    .insert((pkg.clone(), cur_ver.clone()), err);
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    }
+
     let remote_heads = remote_heads.into_inner().unwrap();
     let repo_errors = repo_errors.into_inner().unwrap();
+    let npm_updates = npm_updates.into_inner().unwrap();
+    let npm_errors = npm_errors.into_inner().unwrap();
 
     let mut report = UpdateReport {
-        checked_repos: repos.len(),
+        checked_repos: repos.len() + npm_pkgs.len(),
         updated: Vec::new(),
         skipped: Vec::new(),
         unchanged: 0,
         dry_run,
     };
 
-    let mut candidate_git: Vec<UpdatedItem> = Vec::new();
+    let mut candidate_publishers: Vec<(UpdatedItem, CandidateSourceUpdate)> = Vec::new();
     for prefix in &git_prefixes {
         let entry = &sources["collections"][prefix];
         let repo = entry["source"]["repository"].as_str().unwrap_or("");
@@ -516,17 +783,55 @@ pub fn run(args: &[String]) -> Result<(), String> {
             report.unchanged += 1;
             continue;
         }
-        candidate_git.push(UpdatedItem {
-            prefix: prefix.clone(),
-            repo: repo.to_string(),
-            old_revision: old_rev.to_string(),
-            new_revision: latest.clone(),
-            old_version: entry["info"]["version"].as_str().map(String::from),
-            new_version: None,
-            old_icons: lock["collections"][prefix]["icons"].as_u64(),
-            new_icons: None,
-        });
+        candidate_publishers.push((
+            UpdatedItem {
+                prefix: prefix.clone(),
+                repo: repo.to_string(),
+                old_revision: old_rev.to_string(),
+                new_revision: latest.clone(),
+                old_version: entry["info"]["version"].as_str().map(String::from),
+                new_version: None,
+                old_icons: lock["collections"][prefix]["icons"].as_u64(),
+                new_icons: None,
+            },
+            CandidateSourceUpdate::Git,
+        ));
     }
+
+    for (prefix, pkg, cur_ver) in &npm_prefixes {
+        let key = (pkg.clone(), cur_ver.clone());
+        if let Some(err) = npm_errors.get(&key) {
+            report.skipped.push(SkippedItem {
+                prefix: prefix.clone(),
+                reason: format!("npm lookup failed: {err}"),
+            });
+            continue;
+        }
+        let Some((new_ver, tarball_url)) = npm_updates.get(&key) else {
+            report.unchanged += 1;
+            continue;
+        };
+        let entry = &sources["collections"][prefix];
+        candidate_publishers.push((
+            UpdatedItem {
+                prefix: prefix.clone(),
+                repo: format!("https://www.npmjs.com/package/{pkg}"),
+                old_revision: cur_ver.clone(),
+                new_revision: new_ver.clone(),
+                old_version: entry["info"]["version"]
+                    .as_str()
+                    .map(String::from)
+                    .or_else(|| Some(cur_ver.clone())),
+                new_version: Some(new_ver.clone()),
+                old_icons: lock["collections"][prefix]["icons"].as_u64(),
+                new_icons: None,
+            },
+            CandidateSourceUpdate::NpmArchive {
+                tarball_url: tarball_url.clone(),
+            },
+        ));
+    }
+    candidate_publishers.sort_by(|a, b| a.0.prefix.cmp(&b.0.prefix));
 
     let mut candidate_kubai: Option<UpdatedItem> = None;
     if check_kubai {
@@ -558,7 +863,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
     println!(
         "Found {} publisher updates and {} Kubai update ({} unchanged, {} lookup errors).",
-        candidate_git.len(),
+        candidate_publishers.len(),
         usize::from(candidate_kubai.is_some()),
         report.unchanged,
         report.skipped.len()
@@ -566,7 +871,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
     if dry_run {
         println!(
-            "  [dry-run] Note: remote HEAD updates detected; upstream license-file verification and policy-binding checks run only without --dry-run."
+            "  [dry-run] Note: remote updates detected; upstream license-file verification and policy-binding checks run only without --dry-run."
         );
         if let Some(c) = candidate_kubai {
             println!(
@@ -577,12 +882,12 @@ pub fn run(args: &[String]) -> Result<(), String> {
             );
             report.updated.push(c);
         }
-        for c in candidate_git {
+        for (c, _) in candidate_publishers {
             println!(
                 "  [dry-run] {}: {} -> {}",
                 c.prefix,
-                &c.old_revision[..7.min(c.old_revision.len())],
-                &c.new_revision[..7.min(c.new_revision.len())]
+                &c.old_revision[..14.min(c.old_revision.len())],
+                &c.new_revision[..14.min(c.new_revision.len())]
             );
             report.updated.push(c);
         }
@@ -590,7 +895,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         return Ok(());
     }
 
-    if !candidate_git.is_empty() || candidate_kubai.is_some() {
+    if !allow_dirty && (!candidate_publishers.is_empty() || candidate_kubai.is_some()) {
         check_clean_paths(&["crates", "collections"], &root)?;
     }
 
@@ -603,7 +908,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
     let result: Result<(), String> = (|| {
         let mut verified_publisher_prefixes: Vec<String> = Vec::new();
         let mut tags_cache: HashMap<String, String> = HashMap::new();
-        for mut candidate in candidate_git {
+        let mut tarball_sha_cache: HashMap<String, String> = HashMap::new();
+        for (mut candidate, source_kind) in candidate_publishers {
             let prefix = candidate.prefix.clone();
             let saved_sources = fs::read_to_string(&sources_path).map_err(|e| e.to_string())?;
             let saved_lock = fs::read_to_string(&lock_path).map_err(|e| e.to_string())?;
@@ -661,14 +967,37 @@ pub fn run(args: &[String]) -> Result<(), String> {
                 };
 
                 let mut next_sources = old_sources_json;
-                next_sources["collections"][&prefix]["source"]["revision"] =
-                    Value::String(candidate.new_revision.clone());
-                let resolved_version = resolve_upstream_version(
-                    &candidate.repo,
-                    &candidate.new_revision,
-                    &root,
-                    &mut tags_cache,
-                );
+                let resolved_version = match &source_kind {
+                    CandidateSourceUpdate::Git => {
+                        next_sources["collections"][&prefix]["source"]["revision"] =
+                            Value::String(candidate.new_revision.clone());
+                        resolve_upstream_version(
+                            &candidate.repo,
+                            &candidate.new_revision,
+                            &root,
+                            &mut tags_cache,
+                        )
+                    }
+                    CandidateSourceUpdate::NpmArchive { tarball_url } => {
+                        let sha256 = if let Some(cached) = tarball_sha_cache.get(tarball_url) {
+                            cached.clone()
+                        } else {
+                            let computed = fetch_url_sha256(tarball_url)?;
+                            tarball_sha_cache.insert(tarball_url.clone(), computed.clone());
+                            computed
+                        };
+                        let src_obj = next_sources["collections"][&prefix]["source"]
+                            .as_object_mut()
+                            .ok_or_else(|| format!("{prefix}: source must be an object"))?;
+                        src_obj.insert("url".to_string(), Value::String(tarball_url.clone()));
+                        src_obj.insert("sha256".to_string(), Value::String(sha256));
+                        src_obj.insert(
+                            "revision".to_string(),
+                            Value::String(candidate.new_revision.clone()),
+                        );
+                        Some(candidate.new_revision.clone())
+                    }
+                };
                 if let Some(ref ver) = resolved_version
                     && let Some(info_obj) =
                         next_sources["collections"][&prefix]["info"].as_object_mut()
@@ -683,8 +1012,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
 
                 println!(
                     "Updating publisher set {prefix}: {} -> {}",
-                    &candidate.old_revision[..7.min(candidate.old_revision.len())],
-                    &candidate.new_revision[..7.min(candidate.new_revision.len())]
+                    &candidate.old_revision[..14.min(candidate.old_revision.len())],
+                    &candidate.new_revision[..14.min(candidate.new_revision.len())]
                 );
                 run_self_subcommand(&["collections", "fetch", "--only", &prefix], &root)?;
 
@@ -888,10 +1217,18 @@ mod tests {
 
         let upstream = tmp.path().join("upstream");
         fs::create_dir_all(upstream.join("licenses")).unwrap();
-        fs::write(upstream.join("licenses/LICENSE-ICONS"), "MIT License\r\nCopyright Kubai\r\n").unwrap();
+        fs::write(
+            upstream.join("licenses/LICENSE-ICONS"),
+            "MIT License\r\nCopyright Kubai\r\n",
+        )
+        .unwrap();
         assert!(verify_kubai_license_unchanged(&upstream, &approved).is_ok());
 
-        fs::write(upstream.join("licenses/LICENSE-ICONS"), "Proprietary License\n").unwrap();
+        fs::write(
+            upstream.join("licenses/LICENSE-ICONS"),
+            "Proprietary License\n",
+        )
+        .unwrap();
         assert!(verify_kubai_license_unchanged(&upstream, &approved).is_err());
 
         fs::remove_file(upstream.join("licenses/LICENSE-ICONS")).unwrap();
@@ -913,13 +1250,10 @@ mod tests {
                 .unwrap_err()
                 .contains("nonexistent")
         );
-        let valid = validate_only_filter(
-            true,
-            &["lucide".to_string(), "kubai".to_string()],
-            &sources,
-        )
-        .unwrap()
-        .unwrap();
+        let valid =
+            validate_only_filter(true, &["lucide".to_string(), "kubai".to_string()], &sources)
+                .unwrap()
+                .unwrap();
         assert!(valid.contains("lucide"));
         assert!(valid.contains("kubai"));
     }
@@ -960,8 +1294,14 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/tags/not-a-ver\n";
             github_owner_repo("https://github.com/tabler/tabler-icons.git"),
             Some(("tabler", "tabler-icons"))
         );
-        assert!(is_frozen_collection("ci", &serde_json::json!({"source": {}})));
-        assert!(is_frozen_collection("fa", &serde_json::json!({"source": {}})));
+        assert!(is_frozen_collection(
+            "ci",
+            &serde_json::json!({"source": {}})
+        ));
+        assert!(is_frozen_collection(
+            "fa",
+            &serde_json::json!({"source": {}})
+        ));
         assert!(is_frozen_collection(
             "custom",
             &serde_json::json!({"source": {"frozen": true}})
@@ -970,5 +1310,33 @@ bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\trefs/tags/not-a-ver\n";
             "lucide",
             &serde_json::json!({"source": {}})
         ));
+    }
+
+    #[test]
+    fn npm_archive_url_parsing_and_semver_ordering() {
+        assert_eq!(
+            parse_npm_archive_url("https://registry.npmjs.org/@withicons/core/-/core-0.6.0.tgz"),
+            Some(("@withicons/core".to_string(), "0.6.0".to_string()))
+        );
+        assert_eq!(
+            parse_npm_archive_url("https://registry.npmjs.org/teenyicons/-/teenyicons-0.4.1.tgz"),
+            Some(("teenyicons".to_string(), "0.4.1".to_string()))
+        );
+        assert_eq!(
+            parse_npm_archive_url(
+                "https://registry.npmjs.org/@meteocons/svg/-/svg-3.0.0-next.10.tgz"
+            ),
+            Some(("@meteocons/svg".to_string(), "3.0.0-next.10".to_string()))
+        );
+        assert_eq!(
+            parse_npm_archive_url("https://www.elegantthemes.com/icons/line-icons.zip"),
+            None
+        );
+
+        assert!(semver_is_newer("0.7.3", "0.6.0"));
+        assert!(semver_is_newer("3.0.0", "3.0.0-next.10"));
+        assert!(semver_is_newer("3.0.0-next.11", "3.0.0-next.10"));
+        assert!(!semver_is_newer("0.1.0", "3.0.0-next.10"));
+        assert!(!semver_is_newer("0.6.0", "0.6.0"));
     }
 }

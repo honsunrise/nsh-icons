@@ -93,7 +93,11 @@ fn cargo_license_field(license: &str) -> String {
     }
 }
 
-fn custom_license_bundle(prefix: &str, wrapper_license: &[u8], entry: &IncludedPolicyEntry) -> Vec<u8> {
+fn custom_license_bundle(
+    prefix: &str,
+    wrapper_license: &[u8],
+    entry: &IncludedPolicyEntry,
+) -> Vec<u8> {
     let mut out = Vec::new();
     out.extend_from_slice(
         format!(
@@ -177,10 +181,8 @@ fn read_core_dep_version(
         .join(package_name)
         .join("Cargo.toml");
     let existing = fs::read_to_string(manifest_path).ok().and_then(|text| {
-        let re = Regex::new(
-            r#"(?m)^nsh-icons-core\s*=\s*\{[^}]*version\s*=\s*"([^"]+)"[^}]*\}"#,
-        )
-        .unwrap();
+        let re = Regex::new(r#"(?m)^nsh-icons-core\s*=\s*\{[^}]*version\s*=\s*"([^"]+)"[^}]*\}"#)
+            .unwrap();
         re.captures(&text).map(|c| c[1].to_string())
     });
     if let Some(existing) = existing
@@ -327,10 +329,9 @@ fn read_catalog_dep_versions(project_root: &Path) -> HashMap<String, String> {
     let Ok(text) = fs::read_to_string(manifest_path) else {
         return map;
     };
-    let re = Regex::new(
-        r#"(?m)^(nsh-icons-[a-z0-9-]+)\s*=\s*\{[^}]*version\s*=\s*"([^"]+)"[^}]*\}"#,
-    )
-    .unwrap();
+    let re =
+        Regex::new(r#"(?m)^(nsh-icons-[a-z0-9-]+)\s*=\s*\{[^}]*version\s*=\s*"([^"]+)"[^}]*\}"#)
+            .unwrap();
     for cap in re.captures_iter(&text) {
         map.insert(cap[1].to_string(), cap[2].to_string());
     }
@@ -339,7 +340,7 @@ fn read_catalog_dep_versions(project_root: &Path) -> HashMap<String, String> {
 
 fn nshm_manifest_source(package_name: &str, core_req: &str) -> String {
     let val = json!({
-        "nsh": ">=0.11",
+        "nsh": ">=0.12",
         "exports": {
             package_name: "tsx/index.ts",
         },
@@ -415,8 +416,8 @@ fn collect_generator_bundle(project_root: &Path) -> Result<BTreeMap<String, Vec<
                 .map_err(|e| e.to_string())?
                 .to_string_lossy()
                 .replace('\\', "/");
-            let bytes =
-                fs::read(entry.path()).map_err(|e| format!("read {}: {e}", entry.path().display()))?;
+            let bytes = fs::read(entry.path())
+                .map_err(|e| format!("read {}: {e}", entry.path().display()))?;
             bundle.insert(rel, bytes);
         }
     }
@@ -462,7 +463,10 @@ pub fn build_generator_archive(project_root: &Path) -> Result<GeneratorArchive, 
 pub fn format_generator_section(archive: &GeneratorArchive) -> Vec<String> {
     let mut lines = vec![
         "Generator archive and pinned dependency lock:".to_string(),
-        format!("- source/{GENERATOR_ARCHIVE_REL} (SHA-256 {})", archive.sha256),
+        format!(
+            "- source/{GENERATOR_ARCHIVE_REL} (SHA-256 {})",
+            archive.sha256
+        ),
         "- source/LICENSE-MIT.txt (generator tooling license)".to_string(),
         String::new(),
         "Archive contents (SHA-256):".to_string(),
@@ -875,7 +879,9 @@ fn emit_gpl_source_bundle(
             "    tar -xzf \"../{pkg_name}-parts/${{name}}.crate\" -C \"../{pkg_name}-parts\""
         ));
         reproduce_lines.push("  done".to_string());
-        reproduce_lines.push(format!("  tar -xzf source/{GENERATOR_ARCHIVE_REL} -C source"));
+        reproduce_lines.push(format!(
+            "  tar -xzf source/{GENERATOR_ARCHIVE_REL} -C source"
+        ));
         reproduce_lines.push(format!(
             "  cargo run --manifest-path source/tools/collections/Cargo.toml --locked -- reproduce . --parts ../{pkg_name}-parts"
         ));
@@ -1010,12 +1016,16 @@ pub static COLLECTION: Collection = Collection::new(META, CATEGORY_SETS, INDEX, 
     let nsh_dep = if part.is_some() {
         ""
     } else {
-        "nsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }\n\n[dev-dependencies]\nnsh-core = { version = \"0.11.0\", features = [\"svg\"] }\n"
+        "nsh-core = { version = \"0.12.0\", features = [\"svg\"], optional = true }\n\n[dev-dependencies]\nnsh-core = { version = \"0.12.0\", features = [\"svg\"] }\n"
     };
     let pkg_ver = read_package_version(project_root, package_name);
     let core_ver = read_package_version(project_root, "nsh-icons-core");
-    let core_dep_ver =
-        read_core_dep_version(project_root, package_name, &core_ver, Some(MIN_NI01_CORE_VERSION));
+    let core_dep_ver = read_core_dep_version(
+        project_root,
+        package_name,
+        &core_ver,
+        Some(MIN_NI01_CORE_VERSION),
+    );
     let core_req = caret_req_for(&core_dep_ver);
     let manifest = format!(
         "[package]\n\
@@ -1176,8 +1186,12 @@ pub static COLLECTION: Collection = Collection::merged(META, PARTS);\n\
 
     let pkg_ver = read_package_version(project_root, package_name);
     let core_ver = read_package_version(project_root, "nsh-icons-core");
-    let core_dep_ver =
-        read_core_dep_version(project_root, package_name, &core_ver, Some(MIN_NI01_CORE_VERSION));
+    let core_dep_ver = read_core_dep_version(
+        project_root,
+        package_name,
+        &core_ver,
+        Some(MIN_NI01_CORE_VERSION),
+    );
     let core_req = caret_req_for(&core_dep_ver);
     let dependencies = part_names
         .iter()
@@ -1204,10 +1218,10 @@ default = [\"nsh\"]\n\
 nsh = [\"dep:nsh-core\", \"nsh-icons-core/nsh\"]\n\n\
 [dependencies]\n\
 nsh-icons-core = {{ path = \"../nsh-icons-core\", version = \"{core_dep_ver}\", default-features = false }}\n\
-nsh-core = {{ version = \"0.11.0\", features = [\"svg\"], optional = true }}\n\
+nsh-core = {{ version = \"0.12.0\", features = [\"svg\"], optional = true }}\n\
 {dependencies}\n\n\
 [dev-dependencies]\n\
-nsh-core = {{ version = \"0.11.0\", features = [\"svg\"] }}\n",
+nsh-core = {{ version = \"0.12.0\", features = [\"svg\"] }}\n",
         toml_string(package_name),
         toml_string(&format!(
             "{} for NSH: publisher SVG documents and static poses",
@@ -1298,8 +1312,9 @@ fn emit_umbrella(
     let existing_deps = read_catalog_dep_versions(project_root);
     let mut nsh_forwards = vec!["\"nsh-icons-core/nsh\"".to_string()];
     for p in prefixes {
-        nsh_forwards.push(rust_string(&format!("{}/nsh", collection_crate_name(p))
-            .replace("/nsh", "?/nsh")));
+        nsh_forwards.push(rust_string(
+            &format!("{}/nsh", collection_crate_name(p)).replace("/nsh", "?/nsh"),
+        ));
     }
     let all_list = prefixes
         .iter()
@@ -1458,7 +1473,10 @@ fn generated_roots(writes: &BTreeMap<String, Vec<u8>>) -> Vec<String> {
     list
 }
 
-fn owned_directories(writes: &BTreeMap<String, Vec<u8>>, project_root: &Path) -> Vec<(String, bool)> {
+fn owned_directories(
+    writes: &BTreeMap<String, Vec<u8>>,
+    project_root: &Path,
+) -> Vec<(String, bool)> {
     let expected: HashSet<String> = generated_roots(writes).into_iter().collect();
     let mut dirs: Vec<(String, bool)> = expected.iter().map(|r| (r.clone(), false)).collect();
     let crates_dir = project_root.join("crates");
@@ -1514,7 +1532,9 @@ fn owned_directories_for_only(
                 name == base
                     || name
                         .strip_prefix(&format!("{base}-part"))
-                        .is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit()))
+                        .is_some_and(|rest| {
+                            !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_digit())
+                        })
             });
             if !belongs_to_only {
                 continue;
@@ -1611,8 +1631,7 @@ fn apply_writes(
             continue;
         }
         if let Some(parent) = file.parent() {
-            fs::create_dir_all(parent)
-                .map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
+            fs::create_dir_all(parent).map_err(|e| format!("mkdir {}: {e}", parent.display()))?;
         }
         let temp = PathBuf::from(format!("{}.tmp-{}", file.display(), std::process::id()));
         fs::write(&temp, bytes).map_err(|e| format!("write {}: {e}", temp.display()))?;
@@ -1668,7 +1687,9 @@ Package all approved collections from hash-locked, directly acquired publisher s
             "--estimate" => estimate = true,
             "--only" => {
                 i += 1;
-                let v = args.get(i).ok_or("--only needs a comma-separated list of prefixes")?;
+                let v = args
+                    .get(i)
+                    .ok_or("--only needs a comma-separated list of prefixes")?;
                 if v.starts_with("--") {
                     return Err("--only needs a comma-separated list of prefixes".to_string());
                 }
@@ -1858,7 +1879,9 @@ Package all approved collections from hash-locked, directly acquired publisher s
                         .get("dataDirectory")
                         .and_then(Value::as_str)
                         .map(String::from)
-                        .unwrap_or_else(|| format!("crates/{}/data", pkg["package"].as_str().unwrap()));
+                        .unwrap_or_else(|| {
+                            format!("crates/{}/data", pkg["package"].as_str().unwrap())
+                        });
                     let data_dir = project.join(&data_dir_rel);
                     total_name_bytes += fs::metadata(data_dir.join("names.bin"))
                         .map(|m| m.len() as usize)
@@ -1907,7 +1930,12 @@ Package all approved collections from hash-locked, directly acquired publisher s
         };
         let package_prefix = collection_crate_name(prefix);
         let effective_max = if check && source_required {
-            committed_max_data_bytes_if_close(&project, &package_prefix, computed_max, max_data_bytes)
+            committed_max_data_bytes_if_close(
+                &project,
+                &package_prefix,
+                computed_max,
+                max_data_bytes,
+            )
         } else {
             computed_max
         };
@@ -1982,10 +2010,7 @@ Package all approved collections from hash-locked, directly acquired publisher s
                 "kind".to_string(),
                 Value::String(if merged { "part" } else { "collection" }.to_string()),
             );
-            pkg_obj.insert(
-                "part".to_string(),
-                json!(if merged { idx + 1 } else { 1 }),
-            );
+            pkg_obj.insert("part".to_string(), json!(if merged { idx + 1 } else { 1 }));
             pkg_obj.insert("parts".to_string(), json!(shards.len()));
             pkg_obj.insert("icons".to_string(), json!(records.len()));
             pkg_obj.insert("rawBytes".to_string(), json!(raw_sum));
@@ -2142,7 +2167,10 @@ Package all approved collections from hash-locked, directly acquired publisher s
             stale_generated_files(&writes, &project)
         };
         if !changed.is_empty() || !stale.is_empty() {
-            let mut msgs: Vec<String> = changed.into_iter().map(|f| format!("out of date: {f}")).collect();
+            let mut msgs: Vec<String> = changed
+                .into_iter()
+                .map(|f| format!("out of date: {f}"))
+                .collect();
             msgs.extend(stale.into_iter().map(|f| format!("stale: {f}")));
             return Err(msgs.join("\n"));
         }
@@ -2176,10 +2204,8 @@ mod tests {
 
     #[test]
     fn core_dep_version_preserves_compatible_pin_and_upgrades_incompatible() {
-        let dir = std::env::temp_dir().join(format!(
-            "nsh-gen-core-dep-test-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("nsh-gen-core-dep-test-{}", std::process::id()));
         let pkg_dir = dir.join("crates/nsh-icons-demo");
         fs::create_dir_all(&pkg_dir).unwrap();
         fs::write(

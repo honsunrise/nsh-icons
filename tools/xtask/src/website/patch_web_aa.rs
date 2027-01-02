@@ -11,8 +11,28 @@ use nsh_icons_collections_tool::deterministic_gzip::sha256_hex;
 const SITE_TITLE: &str = "NSH Icons";
 // Selective 2x supersampling (`scale(0.5)`) stays inside the 2x2 bilinear Nyquist band
 // so Retina displays render without GPU `filter: blur(...)` offscreen passes while preserving
-// crisp vector sampling on standard 1x displays.
-const RULE: &str = r#"[data-testid="nsh-aa-svg"]>img[src]:not([src=""]){image-rendering:auto;}"#;
+// crisp vector sampling on standard 1x displays. Promote Kubai Layered cells as a single
+// compositor layer so dock transitions translate pre-rasterized SVG filters without nested
+// thumbnail layers inflating Blink Layerize.
+// Semantic view, demo window, and docked inspector scope
+// `will-change` strictly to active transition windows. Typography rules enable macOS
+// antialiased smoothing, optical kerning, CJK-Latin auto-spacing, balanced headings,
+// and orphan-resistant prose wrapping.
+const RULE: &str = concat!(
+    r#"html,body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-kerning:normal;text-autospace:normal;text-rendering:optimizeLegibility;}"#,
+    "\n",
+    r#"[role="heading"]{text-wrap:balance;}"#,
+    "\n",
+    r#":is([data-testid="semantic-subtitle"],[data-testid="empty-state"],[data-testid="license-reader"]){text-wrap:pretty;}"#,
+    "\n",
+    r#"[data-testid="grid-panel"]:has(>[data-testid="nsh-kubai-layered-grid"]) [data-testid="catalog-cell"]{will-change:transform;}"#,
+    "\n",
+    r#"[data-testid="semantic-view"]:has(>[data-testid="nsh-style-switching"]) [data-testid="nsh-aa-svg"],[data-testid="demo-studio-window"]:has(>[data-testid="demo-animating"]) [data-testid="nsh-aa-svg"]{will-change:opacity;}"#,
+    "\n",
+    r#":is([data-testid="demo-sidebar-shell"],[data-testid="demo-tab-indicator"],[data-testid="demo-quick-tools"],[data-testid="inspector-dock-shell"],[data-testid="inspector-dock"]){will-change:transform,opacity;}"#,
+    "\n",
+    r#"[data-testid="nsh-aa-svg"]>img[src]:not([src=""]){image-rendering:auto;}"#,
+);
 const FAVICON_FILES: &[&str] = &[
     "favicon.ico",
     "favicon-16.png",

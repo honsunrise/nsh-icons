@@ -30,7 +30,7 @@ pub(crate) fn stage2_px_size(size_pt: f32) -> u32 {
 /// and `viewBox` are present while preserving authored intrinsic dimensions.
 pub fn svg_image_src(markup: &str) -> ImageSrc {
     let with_ns = svg_lite::ensure_svg_xmlns(markup);
-    let with_vb = svg_lite::ensure_view_box(&with_ns);
+    let with_vb = svg_lite::ensure_view_box_cow(&with_ns);
     ImageSrc::svg_markup(&with_vb)
 }
 

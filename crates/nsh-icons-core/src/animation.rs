@@ -315,7 +315,58 @@ impl DecodeTimeout {
 }
 
 #[cfg(feature = "nsh")]
-const MAX_FRAME_BANK_BUILDS_PER_TICK: u8 = 2;
+const MAX_FRAME_BANK_BUILDS_PER_TICK: u8 = 1;
+#[cfg(feature = "nsh")]
+const MAX_FRAME_BANK_BUILD_BUDGET: std::time::Duration = std::time::Duration::from_micros(4000);
+#[cfg(feature = "nsh")]
+const MAX_ACTIVE_FRAME_SWAPS_PER_TICK: u8 = 4;
+
+/// Fair O(1) cooperative budget limiting concurrent SVG frame swaps per VSync tick.
+/// When 1..=4 animations play simultaneously (hover, Inspector), every animation swaps
+/// every frame at full 60fps. When many icons play concurrently ("Play All"), players
+/// take fair round-robin turns on their exact wall-clock timeline so the browser stays
+/// locked at 60fps with zero dropped frames.
+#[cfg(feature = "nsh")]
+fn claim_frame_swap_slot(frame_ts: nsh_core::time::Instant, last_swapped_tick: &mut u64) -> bool {
+    use std::cell::Cell;
+    thread_local! {
+        static SWAP_FRAME: Cell<Option<nsh_core::time::Instant>> = const { Cell::new(None) };
+        static SWAP_TICK_SEQ: Cell<u64> = const { Cell::new(0) };
+        static SWAP_USED: Cell<u8> = const { Cell::new(0) };
+        static SWAP_CUR_WANTED: Cell<u32> = const { Cell::new(0) };
+        static SWAP_PREV_WANTED: Cell<u32> = const { Cell::new(0) };
+    }
+    SWAP_FRAME.with(|f| {
+        SWAP_TICK_SEQ.with(|seq| {
+            SWAP_USED.with(|used| {
+                SWAP_CUR_WANTED.with(|cur_w| {
+                    SWAP_PREV_WANTED.with(|prev_w| {
+                        if f.get() != Some(frame_ts) {
+                            prev_w.set(cur_w.get());
+                            cur_w.set(0);
+                            used.set(0);
+                            seq.set(seq.get().wrapping_add(1));
+                            f.set(Some(frame_ts));
+                        }
+                        cur_w.set(cur_w.get().saturating_add(1));
+                        let cur_seq = seq.get();
+                        let stride =
+                            (prev_w.get() as u64 / MAX_ACTIVE_FRAME_SWAPS_PER_TICK as u64).max(1);
+                        let due = *last_swapped_tick == 0
+                            || cur_seq.wrapping_sub(*last_swapped_tick) >= stride;
+                        if due && used.get() < MAX_ACTIVE_FRAME_SWAPS_PER_TICK {
+                            used.set(used.get() + 1);
+                            *last_swapped_tick = cur_seq;
+                            true
+                        } else {
+                            false
+                        }
+                    })
+                })
+            })
+        })
+    })
+}
 
 /// Cooperatively staggers heavy `FrameBank` builds across actual animation frames so sweeping
 /// quickly across many icons never stacks dozens of 61-frame SVG generations into one tick.
@@ -333,6 +384,7 @@ async fn prepare_frame_bank(
     use std::cell::Cell;
     thread_local! {
         static TICK_FRAME: Cell<Option<nsh_core::time::Instant>> = const { Cell::new(None) };
+        static TICK_START: Cell<Option<nsh_core::time::Instant>> = const { Cell::new(None) };
         static TICK_BUILDS: Cell<u8> = const { Cell::new(0) };
     }
     let mut frame_ts = next_frame().await;
@@ -344,18 +396,27 @@ async fn prepare_frame_bank(
             if gen_check.get() != gen_id {
                 return None;
             }
+            let now = nsh_core::time::now();
             let acquired = TICK_FRAME.with(|t| {
-                TICK_BUILDS.with(|c| {
-                    if t.get() != Some(frame_ts) {
-                        t.set(Some(frame_ts));
-                        c.set(1);
-                        true
-                    } else if c.get() < MAX_FRAME_BANK_BUILDS_PER_TICK {
-                        c.set(c.get() + 1);
-                        true
-                    } else {
-                        false
-                    }
+                TICK_START.with(|s| {
+                    TICK_BUILDS.with(|c| {
+                        if t.get() != Some(frame_ts) {
+                            t.set(Some(frame_ts));
+                            s.set(Some(now));
+                            c.set(1);
+                            true
+                        } else {
+                            let elapsed_ok = s.get().is_none_or(|start| {
+                                now.saturating_duration_since(start) < MAX_FRAME_BANK_BUILD_BUDGET
+                            });
+                            if c.get() < MAX_FRAME_BANK_BUILDS_PER_TICK && elapsed_ok {
+                                c.set(c.get() + 1);
+                                true
+                            } else {
+                                false
+                            }
+                        }
+                    })
                 })
             });
             if acquired {
@@ -669,6 +730,11 @@ impl<T: Clone + PartialEq> StaticBufferState<T> {
             // Park `front` on the in-flight slot so the next `LoadIntoBack`
             // writes to the idle opposite slot without colliding with a pending load.
             self.front = p_slot;
+        } else {
+            // No in-flight decode: flip `front` so the next `LoadIntoBack` (`1 - front`)
+            // reuses the already-mounted slot in place without mounting a second `<img>`
+            // node during VirtualList scrolling.
+            self.front = 1 - self.front;
         }
         self.shown = None;
         self.error_target = None;
@@ -4047,6 +4113,12 @@ fn scrub_frame_bank(
             }
             return;
         }
+        // While playback is active and the bank has not been built yet, let the
+        // async playback coroutine build it cooperatively via `prepare_frame_bank`
+        // instead of stalling the click/mount frame synchronously.
+        if playing.get_untracked() && !reduced && prepare_for_sync.borrow().is_none() {
+            return;
+        }
         ensure_frame_bank(&prepare_for_sync, &*sync_build);
         if frame_index.get_untracked() != Some(idx) {
             frame_index.set(Some(idx));
@@ -4077,7 +4149,6 @@ fn scrub_frame_bank(
 
         let trigger_changed = trigger != last_trigger.get();
         last_trigger.set(trigger);
-        ensure_frame_bank(&prepare, &*sync_build_play);
         let initial_opts = untracked(|| options.get());
         let (init_lo, init_hi) = initial_opts.frame_bounds(spec.frame_count);
         let mut start_pos = untracked(|| current_frame.get()).min(last_idx);
@@ -4097,15 +4168,30 @@ fn scrub_frame_bank(
         {
             direction.set(1.0);
         }
-        if frame_index.get_untracked() != Some(start_pos) {
+        let bank_ready_now = prepare.borrow().is_some();
+        if bank_ready_now && frame_index.get_untracked() != Some(start_pos) {
             frame_index.set(Some(start_pos));
         }
 
         let dir_cell = direction.clone();
         let rev_phase_cell = last_rev_phase.clone();
         let options_for_task = options.clone();
+        let prepare_task = prepare.clone();
+        let build_task = sync_build_play.clone();
         let handle = spawn(async move {
-            let mut prev_time = nsh_core::time::now();
+            let mut prev_time = if bank_ready_now {
+                nsh_core::time::now()
+            } else {
+                let Some(ts) =
+                    prepare_frame_bank(&gen_check, gen_id, &prepare_task, &*build_task).await
+                else {
+                    return;
+                };
+                if frame_index.get_untracked() != Some(start_pos) {
+                    let _ = frame_index.try_set(Some(start_pos));
+                }
+                ts
+            };
             let mut pos = start_pos as f32;
             let mut dir = dir_cell.get();
             let mut dwell_remaining = 0.0_f32;
@@ -4130,6 +4216,7 @@ fn scrub_frame_bank(
                 0.0
             };
 
+            let mut last_swapped_tick = 0_u64;
             loop {
                 let now = next_frame().await;
                 if gen_check.get() != gen_id {
@@ -4302,7 +4389,9 @@ fn scrub_frame_bank(
                     }
                 };
 
-                if untracked(|| current_frame.get()) != idx {
+                if untracked(|| current_frame.get()) != idx
+                    && claim_frame_swap_slot(now, &mut last_swapped_tick)
+                {
                     current_frame.set(idx);
                 }
             }
@@ -5538,6 +5627,23 @@ mod tests {
         );
         assert_eq!(alias_buf.shown, Some("SHARED"));
 
+        // Idle key change (no in-flight load): reuses the already-mounted slot in place
+        // so VirtualList scrolling does not mount a second `<img>` slot.
+        let mut idle_buf = StaticBufferState::<&str>::new();
+        match idle_buf.plan_update(Some(&"ITEM_A"), false, false) {
+            StaticBufferAction::LoadIntoBack { slot: 1, .. } => {}
+            other => panic!("expected initial LoadIntoBack(1), got {other:?}"),
+        }
+        assert_eq!(
+            idle_buf.on_load(1, "ITEM_A", Some(&"ITEM_A")),
+            StaticLoadOutcome::Commit { slot: 1 }
+        );
+        idle_buf.reset_for_key_change();
+        match idle_buf.plan_update(Some(&"ITEM_B"), false, false) {
+            StaticBufferAction::LoadIntoBack { slot: 1, .. } => {}
+            other => panic!("expected idle recycle to reuse slot 1, got {other:?}"),
+        }
+
         // Late on_error on an abandoned slot after key recycle must return `LateBackSlot`
         // so the caller clears `slot_src` + `slot_failed`, allowing a future recycle back
         // to that same URI ("A2") to issue a fresh `LoadIntoBack` instead of stalling.
@@ -5561,14 +5667,24 @@ mod tests {
         );
         err_buf.reset_for_key_change();
         match err_buf.plan_update(Some(&"A2"), false, false) {
-            StaticBufferAction::LoadIntoBack { slot: 0, .. } => {}
-            other => panic!("expected fresh LoadIntoBack(0) for A2 retry, got {other:?}"),
+            StaticBufferAction::LoadIntoBack { slot: 1, .. } => {}
+            other => panic!("expected fresh LoadIntoBack(1) for A2 retry, got {other:?}"),
         }
         assert_eq!(
-            err_buf.on_load(0, "A2", Some(&"A2")),
-            StaticLoadOutcome::Commit { slot: 0 }
+            err_buf.on_load(1, "A2", Some(&"A2")),
+            StaticLoadOutcome::Commit { slot: 1 }
         );
         assert_eq!(err_buf.shown, Some("A2"));
+        // Style update after retry uses slot 0 cleanly (not stalled by earlier `LateBackSlot`).
+        match err_buf.plan_update(Some(&"A2_SOFT"), false, false) {
+            StaticBufferAction::LoadIntoBack { slot: 0, .. } => {}
+            other => panic!("expected fresh LoadIntoBack(0) after cleared slot 0, got {other:?}"),
+        }
+        assert_eq!(
+            err_buf.on_load(0, "A2_SOFT", Some(&"A2_SOFT")),
+            StaticLoadOutcome::Commit { slot: 0 }
+        );
+        assert_eq!(err_buf.shown, Some("A2_SOFT"));
     }
 
     #[test]

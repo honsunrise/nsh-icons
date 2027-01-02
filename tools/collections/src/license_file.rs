@@ -85,12 +85,78 @@ pub fn resolve_license_file(license_file: &str, roots: &[&Path]) -> Option<Resol
     None
 }
 
+fn is_readme_path(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let lower = name.to_ascii_lowercase();
+    lower == "readme" || lower.starts_with("readme.")
+}
+
+fn is_dedicated_license_path(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let lower = name.to_ascii_lowercase();
+    [
+        "license",
+        "licence",
+        "copying",
+        "unlicense",
+        "cc0",
+        "legal",
+        "notice",
+        "disclaimer",
+    ]
+    .iter()
+    .any(|kw| lower.contains(kw))
+}
+
+fn extract_readme_license_lines(text: &str) -> String {
+    let heading_re = regex::Regex::new(r"^(#{1,6})\s+(.*)$").unwrap();
+    let lic_heading_re = regex::Regex::new(
+        r"(?i)\b(licen[cs]e|licensing|copyright|legal|attribution|disclaimer|terms)\b",
+    )
+    .unwrap();
+    let lic_line_re = regex::Regex::new(
+        r"(?i)\b(spdx|mit license|apache license|creative commons|cc[- ]by|isc license|bsd[- ]|ofl[- ]|gpl|lgpl|mpl[- ]|unlicense|cc0|public domain|licensed under)\b",
+    )
+    .unwrap();
+
+    let mut out = Vec::new();
+    let mut in_lic_section = false;
+    let mut section_level = 0usize;
+    for raw in text.replace("\r\n", "\n").lines() {
+        let line = raw.trim();
+        if let Some(caps) = heading_re.captures(line) {
+            let level = caps[1].len();
+            let title = &caps[2];
+            if lic_heading_re.is_match(title) {
+                in_lic_section = true;
+                section_level = level;
+                out.push(line.to_string());
+                continue;
+            }
+            if in_lic_section && level <= section_level {
+                in_lic_section = false;
+            }
+        }
+        if in_lic_section {
+            if !line.is_empty() {
+                out.push(line.to_string());
+            }
+        } else if lic_line_re.is_match(line) {
+            out.push(line.to_string());
+        }
+    }
+    out.join("\n")
+}
+
 /// Verifies that every upstream license evidence file matched by `recipe["licenseFiles"]`
 /// is unchanged between `old_snapshot` and `new_snapshot`.
 ///
 /// For `package.json`, only `"license"` and `"licenses"` fields are compared so routine
-/// version bumps do not block automated revision updates; any other matched license file
-/// must match verbatim (ignoring CRLF vs LF line endings).
+/// version bumps do not block automated revision updates. For `README*` files, only the
+/// license/legal headings, their body sections, and SPDX/license lines are compared so
+/// icon-count badge or sponsor edits do not block automated updates (README-only recipes
+/// still require non-empty extracted license evidence). All dedicated license files must
+/// match verbatim (ignoring CRLF vs LF line endings).
 pub fn verify_license_files_unchanged(
     old_snapshot: &serde_json::Value,
     new_snapshot: &serde_json::Value,
@@ -166,10 +232,10 @@ pub fn verify_license_files_unchanged(
 
         let is_package_json = path == "package.json" || path.ends_with("/package.json");
         if is_package_json {
-            let old_pkg: serde_json::Value = serde_json::from_slice(&old_bytes)
-                .map_err(|e| format!("parse old {path}: {e}"))?;
-            let new_pkg: serde_json::Value = serde_json::from_slice(&new_bytes)
-                .map_err(|e| format!("parse new {path}: {e}"))?;
+            let old_pkg: serde_json::Value =
+                serde_json::from_slice(&old_bytes).map_err(|e| format!("parse old {path}: {e}"))?;
+            let new_pkg: serde_json::Value =
+                serde_json::from_slice(&new_bytes).map_err(|e| format!("parse new {path}: {e}"))?;
             let old_lic = (old_pkg.get("license"), old_pkg.get("licenses"));
             let new_lic = (new_pkg.get("license"), new_pkg.get("licenses"));
             if old_lic == new_lic && (old_lic.0.is_some() || old_lic.1.is_some()) {
@@ -177,6 +243,18 @@ pub fn verify_license_files_unchanged(
             }
             return Err(format!(
                 "upstream license metadata in '{path}' changed; manual policy review required"
+            ));
+        }
+
+        if is_readme_path(path) {
+            let has_dedicated = old_matched.keys().any(|k| is_dedicated_license_path(k));
+            let old_lic = extract_readme_license_lines(&String::from_utf8_lossy(&old_bytes));
+            let new_lic = extract_readme_license_lines(&String::from_utf8_lossy(&new_bytes));
+            if old_lic == new_lic && (!old_lic.is_empty() || has_dedicated) {
+                continue;
+            }
+            return Err(format!(
+                "upstream license section in '{path}' changed; manual policy review required"
             ));
         }
 
@@ -318,11 +396,15 @@ fn verify_per_icon_license_metadata(
     let old_b64 = old_inputs
         .get(meta_path)
         .and_then(serde_json::Value::as_str)
-        .ok_or_else(|| format!("previous snapshot missing per-icon license metadata '{meta_path}'"))?;
+        .ok_or_else(|| {
+            format!("previous snapshot missing per-icon license metadata '{meta_path}'")
+        })?;
     let new_b64 = new_inputs
         .get(meta_path)
         .and_then(serde_json::Value::as_str)
-        .ok_or_else(|| format!("updated snapshot missing per-icon license metadata '{meta_path}'"))?;
+        .ok_or_else(|| {
+            format!("updated snapshot missing per-icon license metadata '{meta_path}'")
+        })?;
     if old_b64 == new_b64 {
         return Ok(());
     }
@@ -427,5 +509,51 @@ mod tests {
         .unwrap();
         let bad_add = json!({ "inputs": { "LICENSE.md": lic, "data/simple-icons.json": BASE64.encode(&added_nd) } });
         assert!(verify_license_files_unchanged(&old, &bad_add, &recipe).is_err());
+    }
+
+    #[test]
+    fn verify_license_files_compares_readme_license_section_only() {
+        let recipe = json!({ "licenseFiles": ["README.md"] });
+        let old = json!({
+            "inputs": {
+                "README.md": BASE64.encode(b"# Icons\n\n5,000 icons.\n\n## License\n\nMIT License.\n")
+            }
+        });
+        let count_only = json!({
+            "inputs": {
+                "README.md": BASE64.encode(b"# Icons\n\n5,250 icons.\n\n## License\n\nMIT License.\n")
+            }
+        });
+        assert!(verify_license_files_unchanged(&old, &count_only, &recipe).is_ok());
+
+        let lic_changed = json!({
+            "inputs": {
+                "README.md": BASE64.encode(b"# Icons\n\n5,250 icons.\n\n## License\n\nProprietary.\n")
+            }
+        });
+        assert!(verify_license_files_unchanged(&old, &lic_changed, &recipe).is_err());
+
+        // README-only recipe with no extracted license lines must not bypass review.
+        let empty_old =
+            json!({ "inputs": { "README.md": BASE64.encode(b"# Icons\n\n5,000 icons.\n") } });
+        let empty_new =
+            json!({ "inputs": { "README.md": BASE64.encode(b"# Icons\n\n5,100 icons.\n") } });
+        assert!(verify_license_files_unchanged(&empty_old, &empty_new, &recipe).is_err());
+
+        // README paired with a dedicated LICENSE file allows README updates when LICENSE is unchanged.
+        let paired_recipe = json!({ "licenseFiles": ["LICENSE", "README.md"] });
+        let paired_old = json!({
+            "inputs": {
+                "LICENSE": BASE64.encode(b"MIT License\n"),
+                "README.md": BASE64.encode(b"# Icons\n\n5,000 icons.\n")
+            }
+        });
+        let paired_new = json!({
+            "inputs": {
+                "LICENSE": BASE64.encode(b"MIT License\n"),
+                "README.md": BASE64.encode(b"# Icons\n\n5,250 icons.\n")
+            }
+        });
+        assert!(verify_license_files_unchanged(&paired_old, &paired_new, &paired_recipe).is_ok());
     }
 }

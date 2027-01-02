@@ -114,20 +114,21 @@ pub(crate) fn ensure_svg_xmlns(markup: &str) -> Cow<'_, str> {
 }
 
 /// Ensures the root `<svg>` tag declares a `viewBox` attribute when numeric `width`/`height`
-/// are present without one, so vector renderers scale cleanly to arbitrary display sizes.
-pub fn ensure_view_box(markup: &str) -> String {
+/// are present without one, borrowing `markup` unchanged when no rewrite is needed.
+#[cfg(feature = "nsh")]
+pub(crate) fn ensure_view_box_cow(markup: &str) -> Cow<'_, str> {
     let Some((tag_start, tag_end)) = find_svg_open_tag(markup) else {
-        return markup.to_owned();
+        return Cow::Borrowed(markup);
     };
     let tag = &markup[tag_start..tag_end];
     if find_attr_value(tag, "viewBox").is_some() {
-        return markup.to_owned();
+        return Cow::Borrowed(markup);
     }
     let Some(w) = find_attr_value(tag, "width").and_then(parse_positive_px) else {
-        return markup.to_owned();
+        return Cow::Borrowed(markup);
     };
     let Some(h) = find_attr_value(tag, "height").and_then(parse_positive_px) else {
-        return markup.to_owned();
+        return Cow::Borrowed(markup);
     };
     let insert_at = if tag.ends_with("/>") {
         tag_end - 2
@@ -138,7 +139,42 @@ pub fn ensure_view_box(markup: &str) -> String {
     out.push_str(&markup[..insert_at]);
     out.push_str(&format!(r#" viewBox="0 0 {w} {h}""#));
     out.push_str(&markup[insert_at..]);
-    out
+    Cow::Owned(out)
+}
+
+/// Ensures the root `<svg>` tag declares a `viewBox` attribute when numeric `width`/`height`
+/// are present without one, so vector renderers scale cleanly to arbitrary display sizes.
+pub fn ensure_view_box(markup: &str) -> String {
+    #[cfg(feature = "nsh")]
+    {
+        ensure_view_box_cow(markup).into_owned()
+    }
+    #[cfg(not(feature = "nsh"))]
+    {
+        let Some((tag_start, tag_end)) = find_svg_open_tag(markup) else {
+            return markup.to_owned();
+        };
+        let tag = &markup[tag_start..tag_end];
+        if find_attr_value(tag, "viewBox").is_some() {
+            return markup.to_owned();
+        }
+        let Some(w) = find_attr_value(tag, "width").and_then(parse_positive_px) else {
+            return markup.to_owned();
+        };
+        let Some(h) = find_attr_value(tag, "height").and_then(parse_positive_px) else {
+            return markup.to_owned();
+        };
+        let insert_at = if tag.ends_with("/>") {
+            tag_end - 2
+        } else {
+            tag_end - 1
+        };
+        let mut out = String::with_capacity(markup.len() + 32);
+        out.push_str(&markup[..insert_at]);
+        out.push_str(&format!(r#" viewBox="0 0 {w} {h}""#));
+        out.push_str(&markup[insert_at..]);
+        out
+    }
 }
 
 /// Replaces `currentColor` inside a `data:image/svg+xml,...` URI with percent-encoded `#rrggbb`.

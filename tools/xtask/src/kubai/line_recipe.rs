@@ -4,6 +4,8 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::thread;
 
 use rquickjs::loader::{ImportAttributes, Loader, Resolver};
@@ -47,7 +49,12 @@ impl Resolver for LineModuleResolver {
 
 struct InstrumentedLineLoader;
 
-fn replace_once(src: &str, file_label: &str, target: &str, replacement: &str) -> Result<String, String> {
+fn replace_once(
+    src: &str,
+    file_label: &str,
+    target: &str,
+    replacement: &str,
+) -> Result<String, String> {
     if !src.contains(target) {
         return Err(format!(
             "line_recipe instrumentation failed: target {target:?} not found in {file_label}"
@@ -212,6 +219,20 @@ function __orig_scalePath(d, k, dx = 0, dy = 0) {"#,
         return fit(rawL, g, { x, y, R });
       }"#,
         )
+    } else if norm.ends_with("/styles/line/ai.mjs") {
+        let s = replace_once(
+            raw,
+            "styles/line/ai.mjs (__aiFill)",
+            "    fx: [...motion, { t: 'keys', on: ['badge'], o: [x, y], ...TWINKLE }],",
+            r#"    __aiFill: { runAll: run === true, run: Array.isArray(run) ? run.map(String) : [], iconEnds: icon.ends ?? null },
+    fx: [...motion, { t: 'keys', on: ['badge'], o: [x, y], ...TWINKLE }],"#,
+        )?;
+        replace_once(
+            &s,
+            "styles/line/ai.mjs (__SKIP_AI_FILL)",
+            "      const L = [...base(g, ctx), spark];\n      if (ctx?.variant !== 'fill') return L;",
+            "      const L = [...base(g, ctx), spark];\n      if (ctx?.variant !== 'fill' || globalThis.__SKIP_AI_FILL) return L;",
+        )
     } else if norm.ends_with("/styles/line/spacing.mjs") {
         replace_once(
             raw,
@@ -238,8 +259,7 @@ impl Loader for InstrumentedLineLoader {
     }
 }
 
-fn eval_recipe_chunk(upstream: &Path, names: &[String], worker_id: usize) -> Result<Value, String> {
-    // Verify instrumentation preconditions upfront so any mismatch gives a clear error message.
+fn verify_instrumentation_preconditions(upstream: &Path) -> Result<(), String> {
     for rel in [
         "styles/line/smooth.mjs",
         "styles/line/set/devices.mjs",
@@ -248,25 +268,20 @@ fn eval_recipe_chunk(upstream: &Path, names: &[String], worker_id: usize) -> Res
         "styles/line/kit.mjs",
         "styles/line/tidy.mjs",
         "styles/line/variants.mjs",
+        "styles/line/ai.mjs",
         "styles/line/spacing.mjs",
     ] {
         let p = upstream.join(rel);
         let raw = fs::read_to_string(&p).map_err(|e| format!("read {}: {e}", p.display()))?;
         instrument_line_module(&p.to_string_lossy(), &raw)?;
     }
+    Ok(())
+}
 
-    let rt = Runtime::new().map_err(|e| format!("quickjs Runtime init failed: {e}"))?;
-    rt.set_max_stack_size(8 * 1024 * 1024);
-    rt.set_loader(
-        LineModuleResolver {
-            root: upstream.to_path_buf(),
-        },
-        InstrumentedLineLoader,
-    );
-    let ctx = Context::full(&rt).map_err(|e| format!("quickjs Context init failed: {e}"))?;
+fn build_recipe_harness(names: &[String], footer: &str) -> String {
     let names_json = serde_json::to_string(names).unwrap();
 
-    let harness = format!(
+    format!(
         r#"
 import {{ ALL, geo }} from "./styles/line/icons.mjs";
 import {{ fitsOf, openNotch }} from "./styles/line/kit.mjs";
@@ -394,8 +409,12 @@ function canDeferNotched(icon) {{
 function drawRawWithTrace(icon, deferVariantOp, s, variant, st, withTrace) {{
   return withStyle(st, () => {{
     if (deferVariantOp) {{
-      if (variant === 'fill') globalThis.__SKIP_NOTCHED = true;
-      else globalThis.__SKIP_OWN_TIDY = true;
+      if (variant === 'fill') {{
+        globalThis.__SKIP_NOTCHED = true;
+        globalThis.__SKIP_AI_FILL = true;
+      }} else {{
+        globalThis.__SKIP_OWN_TIDY = true;
+      }}
     }}
     if (withTrace) globalThis.__POLY_TRACE = new Map();
     try {{
@@ -407,6 +426,7 @@ function drawRawWithTrace(icon, deferVariantOp, s, variant, st, withTrace) {{
       globalThis.__POLY_TRACE = null;
       globalThis.__SKIP_OWN_TIDY = false;
       globalThis.__SKIP_NOTCHED = false;
+      globalThis.__SKIP_AI_FILL = false;
     }}
   }});
 }}
@@ -484,7 +504,13 @@ function detectStrokeRegimes(getDraw, baseSk) {{
       let lo = prevS, hi = curS;
       for (let it = 0; it < 16; it++) {{
         const mid = (lo + hi) / 2;
-        if (drawSigAt(getDraw, mid) === prevSig) lo = mid;
+        let midSig;
+        try {{
+          midSig = drawSigAt(getDraw, mid);
+        }} catch {{
+          midSig = curSig;
+        }}
+        if (midSig === prevSig) lo = mid;
         else hi = mid;
       }}
       splits.push(+lo.toFixed(4));
@@ -842,8 +868,8 @@ function encodePathExpr(evalWithTraceFn, knots, cap) {{
   return outPieces;
 }}
 
-function encodeDrawRecipe(icon, defer, baseSk, variant, cap) {{
-  const rawMemo = new Map();
+function encodeDrawRecipe(icon, defer, baseSk, variant, cap, initialRawMemo = null) {{
+  const rawMemo = initialRawMemo ?? new Map();
   const traceMemo = new Map();
   const getDraw = (s, c, sm, sp, needTrace = false) => {{
     const k = `${{s}},${{c}},${{sm}},${{sp}}`;
@@ -1004,11 +1030,20 @@ function encodeDrawRecipe(icon, defer, baseSk, variant, cap) {{
             for (const sp of [0, 0.5, 1]) {{
               const Ls = getDraw(s, c, sm, sp).layers;
               const seen = new Map();
+              const keys = Ls.map((l, idx) => layerSlotKey(l, idx, seen));
               for (let idx = 0; idx < Ls.length; idx++) {{
-                const skey = layerSlotKey(Ls[idx], idx, seen);
+                const skey = keys[idx];
                 if (!slotProto.has(skey)) {{
                   slotProto.set(skey, Ls[idx]);
-                  slotOrder.push(skey);
+                  let insertAt = slotOrder.length;
+                  for (let next = idx + 1; next < keys.length; next++) {{
+                    const pos = slotOrder.indexOf(keys[next]);
+                    if (pos >= 0) {{
+                      insertAt = pos;
+                      break;
+                    }}
+                  }}
+                  slotOrder.splice(insertAt, 0, skey);
                 }}
               }}
             }}
@@ -1055,9 +1090,18 @@ function encodeDrawRecipe(icon, defer, baseSk, variant, cap) {{
           lr.cutD = buildFallbackGrid((s, c, sm, sp) => lookupSlot(s, c, sm, sp, skey)?.cutD ?? '', knots);
         }}
         if (proto.cut != null) {{
+          const gcw = new Float64Array(2 * N_CK * nS);
+          let gi = 0;
+          for (const c of CORNER_KNOTS) {{
+            for (const sp of [1, 0]) {{
+              for (const s of knots) {{
+                gcw[gi++] = +(lookupSlot(s, c, 0.5, sp, skey)?.cut?.w ?? proto.cut.w);
+              }}
+            }}
+          }}
           lr.cut = {{
             d: buildFallbackGrid((s, c, sm, sp) => lookupSlot(s, c, sm, sp, skey)?.cut?.d ?? '', knots),
-            w: +proto.cut.w,
+            w: compressScalar(gcw, nS),
           }};
         }}
         if (Array.isArray(proto.at)) lr.at = [+proto.at[0], +proto.at[1]];
@@ -1116,6 +1160,7 @@ const fitProbeStyles = [
 ];
 
 for (const name of targetNames) {{
+ try {{
   const icon = ALL[name];
   if (!icon) throw new Error(`styles/line/icons.mjs missing icon: ${{name}}`);
 
@@ -1139,19 +1184,80 @@ for (const name of targetNames) {{
 
   const deferTidy = canDeferTidy(icon);
   const deferNotched = canDeferNotched(icon);
+  const deferAiFill = !!icon.__aiFill;
+  const deferFill = deferNotched || deferAiFill;
   // Every knot s has exact-thousandth half-stroke h = s / 2 (avoiding .0005 rounding ties in JS `n()`),
   // while bracketing clearOf(s)'s step at s = 2.0 and tags' fill kink at s = 3.25 / 1.5 = 2.1667.
-  const baseSk = fitW ? [1.5, 2.0, 2.002, 2.06, 2.166, 2.168, 2.5, 2.55, 3.25, 4.5] : [1.5, 2.0, 2.5];
+  // Icons with an internal scale (e.g. `ai()` with `place < 1`) divide `s / place.k`, which can
+  // collapse geometry to NaN above 2.5 at knots or intermediate 0.05 scan samples. Validate every
+  // 0.05 sample up to each extended knot > 2.5 (reusing results in `oRoundMemo`/`fRoundMemo`) and
+  // the knot itself across probe styles, stopping before the first unsafe knot.
+  const rawSk = fitW ? [1.5, 2.0, 2.002, 2.06, 2.166, 2.168, 2.5, 2.55, 3.0, 3.25, 4.5] : [1.5, 2.0, 2.5];
+  const knotCheckStyles = [...fitProbeStyles, getStyle(1, 1, 0, 'round')];
+  const oRoundMemo = new Map();
+  const fRoundMemo = new Map();
+  const baseSk = [];
+  let checkedUpTo = 2.5;
+  const isResClean = (res) => !JSON.stringify(res.layers).includes('NaN') && !JSON.stringify(res.areas).includes('NaN');
+  for (const s of rawSk) {{
+    if (s <= 2.5) {{
+      baseSk.push(s);
+      continue;
+    }}
+    let ok = true;
+    // Validate every 0.05 regime-scan sample in (checkedUpTo, s] under default style (1,1,1,round)
+    const stepSamples = [];
+    for (let t = +(checkedUpTo + 0.05).toFixed(4); t < s - 1e-6; t = +(t + 0.05).toFixed(4)) {{
+      stepSamples.push(t);
+    }}
+    stepSamples.push(s);
+    for (const t of stepSamples) {{
+      if (!ok) break;
+      for (const [variant, deferOp, memo] of [['outline', deferTidy, oRoundMemo], ['fill', deferFill, fRoundMemo]]) {{
+        try {{
+          const res = drawRawWithTrace(icon, deferOp, t, variant, null, false);
+          if (!isResClean(res)) {{
+            ok = false;
+            break;
+          }}
+          memo.set(`${{t}},1,1,1`, res);
+        }} catch {{
+          ok = false;
+          break;
+        }}
+      }}
+    }}
+    if (ok) {{
+      for (const st of knotCheckStyles) {{
+        if (!ok) break;
+        for (const variant of ['outline', 'fill']) {{
+          try {{
+            const res = drawRawWithTrace(icon, variant === 'fill' ? deferFill : deferTidy, s, variant, st, false);
+            if (!isResClean(res)) {{
+              ok = false;
+              break;
+            }}
+          }} catch {{
+            ok = false;
+            break;
+          }}
+        }}
+      }}
+    }}
+    if (!ok) break;
+    checkedUpTo = s;
+    baseSk.push(s);
+  }}
 
-  const oRound = encodeDrawRecipe(icon, deferTidy, baseSk, 'outline', 'round');
+  const oRound = encodeDrawRecipe(icon, deferTidy, baseSk, 'outline', 'round', oRoundMemo);
   const oFlatCand = drawDependsOnCap(icon, deferTidy, 'outline')
     ? encodeDrawRecipe(icon, deferTidy, baseSk, 'outline', 'flat')
     : null;
   const oFlat = oFlatCand && JSON.stringify(oFlatCand) !== JSON.stringify(oRound) ? oFlatCand : null;
 
-  const fRound = encodeDrawRecipe(icon, deferNotched, baseSk, 'fill', 'round');
-  const fFlatCand = drawDependsOnCap(icon, deferNotched, 'fill')
-    ? encodeDrawRecipe(icon, deferNotched, baseSk, 'fill', 'flat')
+  const fRound = encodeDrawRecipe(icon, deferFill, baseSk, 'fill', 'round', fRoundMemo);
+  const fFlatCand = drawDependsOnCap(icon, deferFill, 'fill')
+    ? encodeDrawRecipe(icon, deferFill, baseSk, 'fill', 'flat')
     : null;
   const fFlat = fFlatCand && JSON.stringify(fFlatCand) !== JSON.stringify(fRound) ? fFlatCand : null;
 
@@ -1177,15 +1283,46 @@ for (const name of targetNames) {{
     rec.icon_tidy = {{ hook: icon.tidy.hook ?? 2, scrap: icon.tidy.scrap ?? 3 }};
   }}
   if (deferNotched && icon.__notched) rec.notched = true;
+  if (deferAiFill && icon.__aiFill) {{
+    const af = {{}};
+    if (icon.__aiFill.runAll) af.run_all = true;
+    if (icon.__aiFill.run.length) af.run = icon.__aiFill.run;
+    if (icon.__aiFill.iconEnds != null) af.icon_ends = String(icon.__aiFill.iconEnds);
+    rec.ai_fill = af;
+  }}
   if (moves) rec.moves = moves;
   if (fitW) rec.fit_w = true;
   if (fitP) rec.fit_p = true;
 
   recipes[name] = rec;
+ }} catch (err) {{
+  err.message = `[${{name}}] ${{err.message}}`;
+  throw err;
+ }}
 }}
 
-globalThis.__lineRecipesResult = JSON.stringify(recipes);
+{footer}
 "#
+    )
+}
+
+fn eval_recipe_chunk_with_quickjs(
+    upstream: &Path,
+    names: &[String],
+    worker_id: usize,
+) -> Result<Value, String> {
+    let rt = Runtime::new().map_err(|e| format!("quickjs Runtime init failed: {e}"))?;
+    rt.set_max_stack_size(8 * 1024 * 1024);
+    rt.set_loader(
+        LineModuleResolver {
+            root: upstream.to_path_buf(),
+        },
+        InstrumentedLineLoader,
+    );
+    let ctx = Context::full(&rt).map_err(|e| format!("quickjs Context init failed: {e}"))?;
+    let harness = build_recipe_harness(
+        names,
+        "globalThis.__lineRecipesResult = JSON.stringify(recipes);",
     );
 
     let harness_path = upstream
@@ -1210,6 +1347,59 @@ globalThis.__lineRecipesResult = JSON.stringify(recipes);
     serde_json::from_str(&json_str).map_err(|e| e.to_string())
 }
 
+fn has_node() -> bool {
+    Command::new("node")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success())
+}
+
+fn copy_and_instrument_mjs_tree(src_dir: &Path, dst_dir: &Path) -> Result<(), String> {
+    fs::create_dir_all(dst_dir).map_err(|e| format!("mkdir {}: {e}", dst_dir.display()))?;
+    for entry in
+        fs::read_dir(src_dir).map_err(|e| format!("read_dir {}: {e}", src_dir.display()))?
+    {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let src = entry.path();
+        let dst = dst_dir.join(entry.file_name());
+        if src.is_dir() {
+            copy_and_instrument_mjs_tree(&src, &dst)?;
+        } else if src.extension().and_then(|s| s.to_str()) == Some("mjs") {
+            let raw =
+                fs::read_to_string(&src).map_err(|e| format!("read {}: {e}", src.display()))?;
+            let instrumented = instrument_line_module(&src.to_string_lossy(), &raw)?;
+            fs::write(&dst, instrumented).map_err(|e| format!("write {}: {e}", dst.display()))?;
+        }
+    }
+    Ok(())
+}
+
+fn eval_recipe_chunk_with_node(
+    stage_root: &Path,
+    names: &[String],
+    worker_id: usize,
+) -> Result<Value, String> {
+    let harness = build_recipe_harness(names, "process.stdout.write(JSON.stringify(recipes));");
+    let script_path = stage_root.join(format!("__nsh_xtask_line_recipe_{worker_id}.mjs"));
+    fs::write(&script_path, harness)
+        .map_err(|e| format!("write {}: {e}", script_path.display()))?;
+    let output = Command::new("node")
+        .arg(&script_path)
+        .current_dir(stage_root)
+        .output()
+        .map_err(|e| format!("spawn node for line_recipe failed: {e}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!(
+            "node line_recipe worker {worker_id} failed ({}): {}",
+            output.status,
+            stderr.trim()
+        ));
+    }
+    serde_json::from_slice(&output.stdout)
+        .map_err(|e| format!("parse node line_recipe worker {worker_id} JSON output: {e}"))
+}
+
 pub fn extract_line_recipes(
     upstream: &Path,
     line_names: &[String],
@@ -1217,28 +1407,66 @@ pub fn extract_line_recipes(
     if line_names.is_empty() {
         return Ok(HashMap::new());
     }
+    verify_instrumentation_preconditions(upstream)?;
+
     let workers = thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(4)
         .clamp(1, 8)
         .min(line_names.len());
-    let chunk_size = line_names.len().div_ceil(workers).max(1);
-    let chunks: Vec<&[String]> = line_names.chunks(chunk_size).collect();
+    // Round-robin distribution balances heavy icons (e.g. `*-ai` notched sets) evenly across workers.
+    let mut chunks: Vec<Vec<String>> = vec![Vec::new(); workers];
+    for (idx, name) in line_names.iter().enumerate() {
+        chunks[idx % workers].push(name.clone());
+    }
 
-    let results: Vec<Result<Value, String>> = thread::scope(|s| {
-        let handles: Vec<_> = chunks
-            .into_iter()
-            .enumerate()
-            .map(|(w, chunk)| s.spawn(move || eval_recipe_chunk(upstream, chunk, w)))
-            .collect();
-        handles
-            .into_iter()
-            .map(|h| {
-                h.join()
-                    .map_err(|_| "line_recipe worker thread panicked".to_string())?
-            })
-            .collect()
-    });
+    let results: Vec<Result<Value, String>> = if has_node() {
+        static STAGE_SEQ: AtomicU64 = AtomicU64::new(0);
+        let stage_id = STAGE_SEQ.fetch_add(1, Ordering::Relaxed);
+        let stage_root = std::env::temp_dir().join(format!(
+            "nsh-xtask-line-recipe-{}-{stage_id}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&stage_root);
+        copy_and_instrument_mjs_tree(
+            &upstream.join("styles/line"),
+            &stage_root.join("styles/line"),
+        )?;
+        let res = thread::scope(|s| {
+            let stage_ref = stage_root.as_path();
+            let handles: Vec<_> = chunks
+                .iter()
+                .enumerate()
+                .map(|(w, chunk)| s.spawn(move || eval_recipe_chunk_with_node(stage_ref, chunk, w)))
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| {
+                    h.join()
+                        .map_err(|_| "line_recipe node worker thread panicked".to_string())?
+                })
+                .collect()
+        });
+        let _ = fs::remove_dir_all(&stage_root);
+        res
+    } else {
+        thread::scope(|s| {
+            let handles: Vec<_> = chunks
+                .iter()
+                .enumerate()
+                .map(|(w, chunk)| {
+                    s.spawn(move || eval_recipe_chunk_with_quickjs(upstream, chunk, w))
+                })
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| {
+                    h.join()
+                        .map_err(|_| "line_recipe worker thread panicked".to_string())?
+                })
+                .collect()
+        })
+    };
 
     let mut out = HashMap::with_capacity(line_names.len());
     for res in results {
@@ -1277,8 +1505,7 @@ pub fn run_refresh(args: &[String]) -> Result<(), String> {
     let compressed = fs::read(crate_root.join("data/line.zlib"))
         .map_err(|e| format!("read data/line.zlib: {e}"))?;
     let decompressed = crate::util::zlib_inflate(&compressed)?;
-    let ndjson_str =
-        String::from_utf8(decompressed).map_err(|e| format!("line.zlib utf8: {e}"))?;
+    let ndjson_str = String::from_utf8(decompressed).map_err(|e| format!("line.zlib utf8: {e}"))?;
     let lines: Vec<&str> = ndjson_str.lines().collect();
     if lines.len() != names.len() {
         return Err(format!(

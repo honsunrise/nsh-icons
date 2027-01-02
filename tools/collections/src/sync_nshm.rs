@@ -1,4 +1,4 @@
-//! Syncs NSH 0.11 `nshm`, flattened `collections/licenses/<prefix>.txt`,
+//! Syncs NSH 0.12 `nshm`, flattened `collections/licenses/<prefix>.txt`,
 //! and simplified SPDX license upgrades across checked-in collection packages.
 
 use std::collections::HashMap;
@@ -40,7 +40,7 @@ fn nshm_module_source(package_name: &str) -> String {
 
 fn nshm_manifest_source(package_name: &str) -> String {
     let val = json!({
-        "nsh": ">=0.11",
+        "nsh": ">=0.12",
         "exports": {
             package_name: "tsx/index.ts",
         },
@@ -135,17 +135,18 @@ pub fn run_cli(_args: &[String], project_root: &Path) -> Result<(), String> {
     }
 
     let manifest_path = project_root.join("tools/collections/generated/manifest.json");
-    let mut manifest: Value = serde_json::from_str(
-        &fs::read_to_string(&manifest_path).map_err(|e| e.to_string())?,
-    )
-    .map_err(|e| e.to_string())?;
+    let mut manifest: Value =
+        serde_json::from_str(&fs::read_to_string(&manifest_path).map_err(|e| e.to_string())?)
+            .map_err(|e| e.to_string())?;
 
     let flat_re = Regex::new(r"^collections/licenses/([a-z0-9-]+)/LICENSE$").unwrap();
     let mut col_by_prefix: HashMap<String, Value> = HashMap::new();
     if let Some(cols) = manifest["collections"].as_array_mut() {
         for col in cols {
             if let Some(lf) = col.get("licenseFile").and_then(Value::as_str) {
-                let updated = flat_re.replace(lf, "collections/licenses/$1.txt").into_owned();
+                let updated = flat_re
+                    .replace(lf, "collections/licenses/$1.txt")
+                    .into_owned();
                 col["licenseFile"] = Value::String(updated);
             }
             if let Some(p) = col.get("prefix").and_then(Value::as_str) {
@@ -250,21 +251,21 @@ pub fn run_cli(_args: &[String], project_root: &Path) -> Result<(), String> {
                 cargo = nsh_opt_re
                     .replace(
                         &cargo,
-                        "nsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }",
+                        "nsh-core = { version = \"0.12.0\", features = [\"svg\"], optional = true }",
                     )
                     .into_owned();
                 if !cargo.contains(
-                    "nsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }",
+                    "nsh-core = { version = \"0.12.0\", features = [\"svg\"], optional = true }",
                 ) {
                     cargo = cargo.replace(
                         "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\n",
-                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\nnsh-core = { version = \"0.11.0\", features = [\"svg\"], optional = true }\n",
+                        "nsh-icons-core = { path = \"../nsh-icons-core\", version = \"0.2.0\", default-features = false }\nnsh-core = { version = \"0.12.0\", features = [\"svg\"], optional = true }\n",
                     );
                 }
                 cargo = nsh_dev_re
                     .replace(
                         &cargo,
-                        "nsh-core = { version = \"0.11.0\", features = [\"svg\"] }",
+                        "nsh-core = { version = \"0.12.0\", features = [\"svg\"] }",
                     )
                     .into_owned();
             }
@@ -305,7 +306,10 @@ pub fn run_cli(_args: &[String], project_root: &Path) -> Result<(), String> {
         );
     let nsh_line_re = Regex::new(r"(?m)^nsh = \[[^\]]*\]$").unwrap();
     umbrella_text = nsh_line_re
-        .replace(&umbrella_text, format!("nsh = [{}]", nsh_forwards.join(", ")))
+        .replace(
+            &umbrella_text,
+            format!("nsh = [{}]", nsh_forwards.join(", ")),
+        )
         .into_owned();
     fs::write(&umbrella_cargo, umbrella_text).map_err(|e| e.to_string())?;
 

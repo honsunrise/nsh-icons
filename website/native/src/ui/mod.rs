@@ -698,23 +698,50 @@ fn kubai_line_masthead_bar(state: SiteState, stacked: bool) -> AnyElement {
         .flex_wrap()
         .items_center()
         .gap(px(10.0))
-        .child(components::field_label_reactive(|| {
-            i18n::tr("inspector.line_style")
-        }))
-        .child(variant_tabs)
-        .child(view().w(px(1.0)).h(px(16.0)).bg(theme::line()))
-        .child(components::field_label_reactive(|| {
-            i18n::tr("inspector.style_engine")
-        }))
-        .child(preset_tabs)
-        .child(slider)
         .child(
-            text(move || model::format_line_shape_readout(state.line_shape.get()))
-                .font_family(theme::mono())
-                .tabular_nums()
-                .text_size(px(11.0))
-                .line_height(px(15.0))
-                .text_color(theme::quiet()),
+            view()
+                .min_w(px(0.0))
+                .max_w_full()
+                .flex_row()
+                .flex_wrap()
+                .items_center()
+                .gap(px(6.0))
+                .child(components::field_label_reactive(|| {
+                    i18n::tr("inspector.line_style")
+                }))
+                .child(variant_tabs),
+        )
+        .child(when(
+            move || !stacked && gallery_width() >= 820.0,
+            || view().w(px(1.0)).h(px(16.0)).bg(theme::line()),
+        ))
+        .child(
+            view()
+                .min_w(px(0.0))
+                .max_w_full()
+                .flex_row()
+                .flex_wrap()
+                .items_center()
+                .gap(px(8.0))
+                .child(components::field_label_reactive(|| {
+                    i18n::tr("inspector.style_engine")
+                }))
+                .child(preset_tabs)
+                .child(
+                    view()
+                        .flex_row()
+                        .items_center()
+                        .gap(px(8.0))
+                        .child(view().px(px(5.5)).child(slider))
+                        .child(
+                            text(move || model::format_line_shape_readout(state.line_shape.get()))
+                                .font_family(theme::mono())
+                                .tabular_nums()
+                                .text_size(px(11.0))
+                                .line_height(px(15.0))
+                                .text_color(theme::quiet()),
+                        ),
+                ),
         )
         .into_element()
 }

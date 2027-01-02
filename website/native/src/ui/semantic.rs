@@ -100,7 +100,7 @@ pub(super) enum FramePriority {
 struct GlyphWake {
     owner: Owner,
     wake: Signal<u64>,
-    queued_gen: Rc<Cell<u64>>,
+    queued: Rc<Cell<bool>>,
 }
 
 impl GlyphWake {
@@ -108,7 +108,7 @@ impl GlyphWake {
         Self {
             owner,
             wake: signal(0u64),
-            queued_gen: Rc::new(Cell::new(0u64)),
+            queued: Rc::new(Cell::new(false)),
         }
     }
 }
@@ -116,7 +116,7 @@ impl GlyphWake {
 struct PendingSemanticGlyph {
     owner: Owner,
     wake: Signal<u64>,
-    queued_gen: Rc<Cell<u64>>,
+    queued: Rc<Cell<bool>>,
     is_warm: bool,
     is_heavy: bool,
 }
@@ -127,7 +127,6 @@ pub(super) struct SemanticFrameBudget {
     state: SiteState,
     variant_switching: Signal<bool>,
     variant_switch_seq: Rc<Cell<u64>>,
-    generation: Rc<Cell<u64>>,
     wave: Rc<Cell<u64>>,
     style_wave: Rc<Cell<u64>>,
     yield_first_frame: Rc<Cell<bool>>,
@@ -151,7 +150,6 @@ impl SemanticFrameBudget {
             state,
             variant_switching: signal(false),
             variant_switch_seq: Rc::new(Cell::new(0u64)),
-            generation: Rc::new(Cell::new(1u64)),
             wave: Rc::new(Cell::new(u64::MAX)),
             style_wave: Rc::new(Cell::new(u64::MAX)),
             yield_first_frame: Rc::new(Cell::new(false)),
@@ -272,10 +270,6 @@ impl SemanticFrameBudget {
         let prev_promote = self.style_wave.get();
         self.wave.set(wave);
         self.style_wave.set(promote_wave);
-        let next_gen = self.generation.get().wrapping_add(1).max(1);
-        self.generation.set(next_gen);
-        self.high_queue.borrow_mut().clear();
-        self.low_queue.borrow_mut().clear();
         self.frame_start.set(None);
         self.cold_count.set(0);
         self.warm_count.set(0);
@@ -353,7 +347,6 @@ impl SemanticFrameBudget {
         self.cold_count.set(0);
         self.warm_count.set(0);
 
-        let cur_gen = self.generation.get();
         let warm_cap = self.warm_cap();
         let mut to_wake: Vec<Signal<u64>> = Vec::with_capacity(warm_cap);
         let mut planned_cold = 0usize;
@@ -362,7 +355,8 @@ impl SemanticFrameBudget {
         {
             let mut hq = self.high_queue.borrow_mut();
             while let Some(item) = hq.pop_front() {
-                if !item.owner.is_live() || item.queued_gen.get() != cur_gen {
+                if !item.owner.is_live() {
+                    item.queued.set(false);
                     continue;
                 }
                 let max_cold = if item.is_heavy {
@@ -381,7 +375,7 @@ impl SemanticFrameBudget {
                     high_remaining = true;
                     break;
                 }
-                item.queued_gen.set(0);
+                item.queued.set(false);
                 if item.is_warm {
                     planned_warm += 1;
                 } else {
@@ -394,7 +388,8 @@ impl SemanticFrameBudget {
         if !high_remaining {
             let mut lq = self.low_queue.borrow_mut();
             while let Some(item) = lq.pop_front() {
-                if !item.owner.is_live() || item.queued_gen.get() != cur_gen {
+                if !item.owner.is_live() {
+                    item.queued.set(false);
                     continue;
                 }
                 let max_cold = if item.is_heavy {
@@ -412,7 +407,7 @@ impl SemanticFrameBudget {
                     lq.push_front(item);
                     break;
                 }
-                item.queued_gen.set(0);
+                item.queued.set(false);
                 if item.is_warm {
                     planned_warm += 1;
                 } else {
@@ -460,13 +455,11 @@ impl SemanticFrameBudget {
             self.high_deferred.set(true);
         }
         let _ = glyph.wake.get();
-        let cur_gen = self.generation.get();
-        if glyph.queued_gen.get() != cur_gen {
-            glyph.queued_gen.set(cur_gen);
+        if !glyph.queued.replace(true) {
             let entry = PendingSemanticGlyph {
                 owner: glyph.owner,
                 wake: glyph.wake,
-                queued_gen: Rc::clone(&glyph.queued_gen),
+                queued: Rc::clone(&glyph.queued),
                 is_warm,
                 is_heavy,
             };
@@ -2092,7 +2085,7 @@ pub fn panel(state: SiteState, cache: Rc<RefCell<SemanticGlyphCache>>) -> AnyEle
                                         })
                                         .child(masthead(state))
                                         .child(set_switcher_bar(state))
-                                        .child(kubai_style_controls_bar(state))
+                                        .child(kubai_style_controls_bar(state, measured_width))
                                         .child(when(
                                             move || mount_stage.get() >= 1,
                                             move || {
@@ -2180,6 +2173,8 @@ fn masthead(state: SiteState) -> AnyElement {
                 .gap(px(12.0))
                 .child(
                     view()
+                        .min_w(px(0.0))
+                        .max_w_full()
                         .flex_row()
                         .flex_wrap()
                         .items_center()
@@ -2534,31 +2529,33 @@ fn compact_axis_slider(
                 .text_color(theme::secondary_ink()),
         )
         .child(
-            nsh_base::slider()
-                .test_id(test_id)
-                .w(px(92.0))
-                .min(0.0)
-                .max(100.0)
-                .step(1.0)
-                .value(move || {
-                    Some(SliderValue::Single(
-                        f64::from(value_pct()).clamp(0.0, 100.0),
-                    ))
-                })
-                .accessibility_label(move || SharedString::from(i18n::tr(label_key)))
-                .track_style(|s| s.h(px(18.0)).justify_center())
-                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
-                .range_style(|s| s.rounded_full().bg(theme::ink()))
-                .thumb_style(|s| {
-                    s.size(px(10.0))
-                        .rounded_full()
-                        .border_2()
-                        .border_color(theme::ink())
-                        .bg(theme::sheet())
-                })
-                .on_change(move |val: &SliderValue| {
-                    on_change(((val.start() / 100.0).clamp(0.0, 1.0)) as f32);
-                }),
+            view().px(px(5.0)).child(
+                nsh_base::slider()
+                    .test_id(test_id)
+                    .w(px(92.0))
+                    .min(0.0)
+                    .max(100.0)
+                    .step(1.0)
+                    .value(move || {
+                        Some(SliderValue::Single(
+                            f64::from(value_pct()).clamp(0.0, 100.0),
+                        ))
+                    })
+                    .accessibility_label(move || SharedString::from(i18n::tr(label_key)))
+                    .track_style(|s| s.h(px(18.0)).justify_center())
+                    .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                    .range_style(|s| s.rounded_full().bg(theme::ink()))
+                    .thumb_style(|s| {
+                        s.size(px(10.0))
+                            .rounded_full()
+                            .border_2()
+                            .border_color(theme::ink())
+                            .bg(theme::sheet())
+                    })
+                    .on_change(move |val: &SliderValue| {
+                        on_change(((val.start() / 100.0).clamp(0.0, 1.0)) as f32);
+                    }),
+            ),
         )
         .child(
             text(move || format!("{:.0}%", value_pct().round()))
@@ -2572,7 +2569,7 @@ fn compact_axis_slider(
         .into_element()
 }
 
-fn kubai_style_controls_bar(state: SiteState) -> AnyElement {
+fn kubai_style_controls_bar(state: SiteState, measured_width: Signal<f32>) -> AnyElement {
     dynamic(move || {
         let is_line = if state.semantic_animated_mode.get() {
             state.semantic_animated_set.get() == AnimatedIconSet::KubaiLine
@@ -2691,7 +2688,10 @@ fn kubai_style_controls_bar(state: SiteState) -> AnyElement {
                 .gap(px(10.0))
                 .child(
                     view()
+                        .min_w(px(0.0))
+                        .max_w_full()
                         .flex_row()
+                        .flex_wrap()
                         .items_center()
                         .gap(px(6.0))
                         .child(ui::field_label_reactive(|| {
@@ -2699,9 +2699,14 @@ fn kubai_style_controls_bar(state: SiteState) -> AnyElement {
                         }))
                         .child(variant_tabs),
                 )
-                .child(view().w(px(1.0)).h(px(16.0)).bg(theme::line()))
+                .child(when(
+                    move || measured_width.get() >= 820.0,
+                    || view().w(px(1.0)).h(px(16.0)).bg(theme::line()),
+                ))
                 .child(
                     view()
+                        .min_w(px(0.0))
+                        .max_w_full()
                         .flex_row()
                         .flex_wrap()
                         .items_center()
@@ -2710,17 +2715,25 @@ fn kubai_style_controls_bar(state: SiteState) -> AnyElement {
                             i18n::tr("inspector.style_engine")
                         }))
                         .child(preset_tabs)
-                        .child(shape_slider)
                         .child(
-                            text(move || model::format_line_shape_readout(state.line_shape.get()))
-                                .test_id("line-shape-readout")
-                                .font_family(theme::mono())
-                                .tabular_nums()
-                                .text_size(px(11.0))
-                                .line_height(px(15.0))
-                                .text_color(theme::quiet()),
-                        )
-                        .child(tune_btn),
+                            view()
+                                .flex_row()
+                                .items_center()
+                                .gap(px(8.0))
+                                .child(view().px(px(5.0)).child(shape_slider))
+                                .child(
+                                    text(move || {
+                                        model::format_line_shape_readout(state.line_shape.get())
+                                    })
+                                    .test_id("line-shape-readout")
+                                    .font_family(theme::mono())
+                                    .tabular_nums()
+                                    .text_size(px(11.0))
+                                    .line_height(px(15.0))
+                                    .text_color(theme::quiet()),
+                                )
+                                .child(tune_btn),
+                        ),
                 );
 
             let apart_drawer = when(
@@ -3128,14 +3141,6 @@ fn cross_set_comparison(
         )
         .child({
             let compare_owner = Owner::current();
-            let second_half_mounted = signal(false);
-            compare_owner.run(|| {
-                request_animation_frame(move |_| {
-                    if compare_owner.is_live() {
-                        let _ = second_half_mounted.try_set(true);
-                    }
-                });
-            });
             let animated_mounted = signal(state.semantic_animated_mode.get_untracked());
             effect(move || {
                 if state.semantic_animated_mode.get() && !animated_mounted.get_untracked() {
@@ -3211,17 +3216,10 @@ fn cross_set_comparison(
                                 .text_color(theme::quiet()),
                         )
                 };
-            let split = SemanticSet::ALL.len() / 2;
-            let mut static_first = view().w_full().flex_row().flex_wrap().gap(px(8.0));
-            for &set in &SemanticSet::ALL[..split] {
-                static_first =
-                    static_first.child(build_static_card(set, Rc::clone(&cache), budget.clone()));
-            }
-            let cache_second = Rc::clone(&cache);
-            let budget_second = budget.clone();
-            let static_row = view()
+            let mut static_row = view()
                 .w_full()
-                .flex_col()
+                .flex_row()
+                .flex_wrap()
                 .gap(px(8.0))
                 .style_with(move |s| {
                     if state.semantic_animated_mode.get() {
@@ -3229,22 +3227,11 @@ fn cross_set_comparison(
                     } else {
                         s
                     }
-                })
-                .child(static_first)
-                .child(when(
-                    move || second_half_mounted.get(),
-                    move || {
-                        let mut static_second = view().w_full().flex_row().flex_wrap().gap(px(8.0));
-                        for &set in &SemanticSet::ALL[split..] {
-                            static_second = static_second.child(build_static_card(
-                                set,
-                                Rc::clone(&cache_second),
-                                budget_second.clone(),
-                            ));
-                        }
-                        static_second
-                    },
-                ));
+                });
+            for &set in SemanticSet::ALL {
+                static_row =
+                    static_row.child(build_static_card(set, Rc::clone(&cache), budget.clone()));
+            }
 
             view().w_full().child(static_row).child(when(
                 move || animated_mounted.get(),

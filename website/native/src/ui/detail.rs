@@ -1172,35 +1172,36 @@ fn timeline_scrubber_bar(
                 })),
         )
         .child(
-            nsh_base::slider()
-                .test_id("preview-scrubber")
-                .flex_1()
-                .min_w(px(0.0))
-                .min(0.0)
-                .max(move || last_frame.get() as f64)
-                .step(1.0)
-                .value(move || {
-                    let max_idx = last_frame.get();
-                    Some(SliderValue::Single(
-                        state.current_frame.get().min(max_idx) as f64
-                    ))
-                })
-                .accessibility_label(move || {
-                    SharedString::from(i18n::tr("inspector.anim_progress_a11y"))
-                })
-                .track_style(|s| s.h(px(22.0)).justify_center())
-                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
-                .range_style(|s| s.rounded_full().bg(theme::ink()))
-                .thumb_style(|s| {
-                    s.size(px(12.0))
-                        .rounded_full()
-                        .border_2()
-                        .border_color(theme::ink())
-                        .bg(theme::sheet())
-                })
-                .on_change(move |val: &SliderValue| {
-                    state.scrub_to_frame(val.start().round().max(0.0) as usize);
-                }),
+            view().flex_1().min_w(px(0.0)).px(px(6.0)).child(
+                nsh_base::slider()
+                    .test_id("preview-scrubber")
+                    .w_full()
+                    .min(0.0)
+                    .max(move || last_frame.get() as f64)
+                    .step(1.0)
+                    .value(move || {
+                        let max_idx = last_frame.get();
+                        Some(SliderValue::Single(
+                            state.current_frame.get().min(max_idx) as f64
+                        ))
+                    })
+                    .accessibility_label(move || {
+                        SharedString::from(i18n::tr("inspector.anim_progress_a11y"))
+                    })
+                    .track_style(|s| s.h(px(22.0)).justify_center())
+                    .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                    .range_style(|s| s.rounded_full().bg(theme::ink()))
+                    .thumb_style(|s| {
+                        s.size(px(12.0))
+                            .rounded_full()
+                            .border_2()
+                            .border_color(theme::ink())
+                            .bg(theme::sheet())
+                    })
+                    .on_change(move |val: &SliderValue| {
+                        state.scrub_to_frame(val.start().round().max(0.0) as usize);
+                    }),
+            ),
         )
         .child(
             text(move || {
@@ -1685,28 +1686,30 @@ fn size_control(state: SiteState) -> AnyElement {
         )
         .child(tabs)
         .child(
-            nsh_base::slider()
-                .test_id("size-slider")
-                .w_full()
-                .min(model::SIZE_MIN as f64)
-                .max(model::SIZE_MAX as f64)
-                .step(0.0)
-                .value(move || Some(SliderValue::Single(state.size.get() as f64)))
-                .accessibility_label(move || SharedString::from(i18n::tr("inspector.size")))
-                .track_style(|s| s.h(px(20.0)).justify_center())
-                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
-                .range_style(|s| s.rounded_full().bg(theme::ink()))
-                .thumb_style(|s| {
-                    s.size(px(12.0))
-                        .rounded_full()
-                        .border_2()
-                        .border_color(theme::ink())
-                        .bg(theme::sheet())
-                })
-                .on_change(move |val: &SliderValue| {
-                    draft.set(None);
-                    state.set_size(val.start() as f32);
-                }),
+            view().w_full().px(px(6.0)).child(
+                nsh_base::slider()
+                    .test_id("size-slider")
+                    .w_full()
+                    .min(model::SIZE_MIN as f64)
+                    .max(model::SIZE_MAX as f64)
+                    .step(0.0)
+                    .value(move || Some(SliderValue::Single(state.size.get() as f64)))
+                    .accessibility_label(move || SharedString::from(i18n::tr("inspector.size")))
+                    .track_style(|s| s.h(px(20.0)).justify_center())
+                    .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                    .range_style(|s| s.rounded_full().bg(theme::ink()))
+                    .thumb_style(|s| {
+                        s.size(px(12.0))
+                            .rounded_full()
+                            .border_2()
+                            .border_color(theme::ink())
+                            .bg(theme::sheet())
+                    })
+                    .on_change(move |val: &SliderValue| {
+                        draft.set(None);
+                        state.set_size(val.start() as f32);
+                    }),
+            ),
         )
         .into_element()
 }
@@ -1756,30 +1759,32 @@ fn stroke_control(state: SiteState) -> AnyElement {
         )
         .child(tabs)
         .child(
-            nsh_base::slider()
-                .test_id("stroke-slider")
-                .w_full()
-                .min(model::STROKE_MIN as f64)
-                .max(model::STROKE_MAX as f64)
-                .step(0.0)
-                .value(move || Some(SliderValue::Single(state.stroke_width.get() as f64)))
-                .accessibility_label(move || {
-                    SharedString::from(i18n::tr("inspector.stroke_weight"))
-                })
-                .track_style(|s| s.h(px(20.0)).justify_center())
-                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
-                .range_style(|s| s.rounded_full().bg(theme::ink()))
-                .thumb_style(|s| {
-                    s.size(px(12.0))
-                        .rounded_full()
-                        .border_2()
-                        .border_color(theme::ink())
-                        .bg(theme::sheet())
-                })
-                .on_change(move |val: &SliderValue| {
-                    draft.set(None);
-                    state.set_stroke_width(val.start() as f32);
-                }),
+            view().w_full().px(px(6.0)).child(
+                nsh_base::slider()
+                    .test_id("stroke-slider")
+                    .w_full()
+                    .min(model::STROKE_MIN as f64)
+                    .max(model::STROKE_MAX as f64)
+                    .step(0.0)
+                    .value(move || Some(SliderValue::Single(state.stroke_width.get() as f64)))
+                    .accessibility_label(move || {
+                        SharedString::from(i18n::tr("inspector.stroke_weight"))
+                    })
+                    .track_style(|s| s.h(px(20.0)).justify_center())
+                    .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                    .range_style(|s| s.rounded_full().bg(theme::ink()))
+                    .thumb_style(|s| {
+                        s.size(px(12.0))
+                            .rounded_full()
+                            .border_2()
+                            .border_color(theme::ink())
+                            .bg(theme::sheet())
+                    })
+                    .on_change(move |val: &SliderValue| {
+                        draft.set(None);
+                        state.set_stroke_width(val.start() as f32);
+                    }),
+            ),
         )
         .into_element()
 }
@@ -2230,31 +2235,33 @@ fn line_axis_row(
                 ),
         )
         .child(
-            nsh_base::slider()
-                .test_id(test_id)
-                .w_full()
-                .min(0.0)
-                .max(100.0)
-                .step(1.0)
-                .value(move || {
-                    Some(SliderValue::Single(
-                        f64::from(value_pct()).clamp(0.0, 100.0),
-                    ))
-                })
-                .accessibility_label(move || SharedString::from(i18n::tr(label_key)))
-                .track_style(|s| s.h(px(18.0)).justify_center())
-                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
-                .range_style(|s| s.rounded_full().bg(theme::ink()))
-                .thumb_style(|s| {
-                    s.size(px(11.0))
-                        .rounded_full()
-                        .border_2()
-                        .border_color(theme::ink())
-                        .bg(theme::sheet())
-                })
-                .on_change(move |val: &SliderValue| {
-                    on_change(((val.start() / 100.0).clamp(0.0, 1.0)) as f32);
-                }),
+            view().w_full().px(px(5.5)).child(
+                nsh_base::slider()
+                    .test_id(test_id)
+                    .w_full()
+                    .min(0.0)
+                    .max(100.0)
+                    .step(1.0)
+                    .value(move || {
+                        Some(SliderValue::Single(
+                            f64::from(value_pct()).clamp(0.0, 100.0),
+                        ))
+                    })
+                    .accessibility_label(move || SharedString::from(i18n::tr(label_key)))
+                    .track_style(|s| s.h(px(18.0)).justify_center())
+                    .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                    .range_style(|s| s.rounded_full().bg(theme::ink()))
+                    .thumb_style(|s| {
+                        s.size(px(11.0))
+                            .rounded_full()
+                            .border_2()
+                            .border_color(theme::ink())
+                            .bg(theme::sheet())
+                    })
+                    .on_change(move |val: &SliderValue| {
+                        on_change(((val.start() / 100.0).clamp(0.0, 1.0)) as f32);
+                    }),
+            ),
         )
         .into_element()
 }
@@ -2343,33 +2350,35 @@ fn line_shape_control(state: SiteState) -> AnyElement {
         )
         .child(preset_tabs)
         .child(
-            nsh_base::slider()
-                .test_id("line-shape-slider")
-                .w_full()
-                .min(0.0)
-                .max(100.0)
-                .step(1.0)
-                .value(move || {
-                    Some(SliderValue::Single(line_shape_slider_value(
-                        state.line_shape.get(),
-                    )))
-                })
-                .accessibility_label(move || {
-                    SharedString::from(i18n::tr("inspector.shape_slider_a11y"))
-                })
-                .track_style(|s| s.h(px(20.0)).justify_center())
-                .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
-                .range_style(|s| s.rounded_full().bg(theme::ink()))
-                .thumb_style(|s| {
-                    s.size(px(12.0))
-                        .rounded_full()
-                        .border_2()
-                        .border_color(theme::ink())
-                        .bg(theme::sheet())
-                })
-                .on_change(move |val: &SliderValue| {
-                    state.set_line_shape(LineShape::from_slider(val.start().round() as f32));
-                }),
+            view().w_full().px(px(6.0)).child(
+                nsh_base::slider()
+                    .test_id("line-shape-slider")
+                    .w_full()
+                    .min(0.0)
+                    .max(100.0)
+                    .step(1.0)
+                    .value(move || {
+                        Some(SliderValue::Single(line_shape_slider_value(
+                            state.line_shape.get(),
+                        )))
+                    })
+                    .accessibility_label(move || {
+                        SharedString::from(i18n::tr("inspector.shape_slider_a11y"))
+                    })
+                    .track_style(|s| s.h(px(20.0)).justify_center())
+                    .indicator_style(|s| s.h(px(3.0)).rounded_full().bg(theme::line_strong()))
+                    .range_style(|s| s.rounded_full().bg(theme::ink()))
+                    .thumb_style(|s| {
+                        s.size(px(12.0))
+                            .rounded_full()
+                            .border_2()
+                            .border_color(theme::ink())
+                            .bg(theme::sheet())
+                    })
+                    .on_change(move |val: &SliderValue| {
+                        state.set_line_shape(LineShape::from_slider(val.start().round() as f32));
+                    }),
+            ),
         )
         .child(when(
             move || state.line_shape_apart.get(),
@@ -2586,55 +2595,58 @@ fn motion_control(
                             ),
                     )
                     .child(
-                        nsh_base::slider()
-                            .test_id("frame-range-slider")
-                            .w_full()
-                            .min(0.0)
-                            .max(move || last_frame.get() as f64)
-                            .step(1.0)
-                            .value(move || {
-                                let count = frame_count.get();
-                                let (lo, hi) = state.playback_options().frame_bounds(count);
-                                Some(SliderValue::Range(lo as f64, hi as f64))
-                            })
-                            .start_accessibility_label(move || {
-                                SharedString::from(i18n::tr("inspector.start_frame_a11y"))
-                            })
-                            .accessibility_label(move || {
-                                SharedString::from(i18n::tr("inspector.end_frame_a11y"))
-                            })
-                            .track_style(|s| s.h(px(22.0)).justify_center())
-                            .indicator_style(|s| {
-                                s.h(px(3.0)).rounded_full().bg(theme::line_strong())
-                            })
-                            .range_style(|s| s.rounded_full().bg(theme::ink()))
-                            .thumb_style(|s| {
-                                s.size(px(12.0))
-                                    .rounded_full()
-                                    .border_2()
-                                    .border_color(theme::ink())
-                                    .bg(theme::sheet())
-                            })
-                            .on_change(move |val: &SliderValue| {
-                                let max_idx = last_frame.get().max(1);
-                                let (prev_lo, prev_hi) =
-                                    state.playback_options().frame_bounds(max_idx + 1);
-                                let new_lo = (val.start().round().max(0.0) as usize).min(max_idx);
-                                let new_hi =
-                                    (val.end().round().max(0.0) as usize).clamp(new_lo, max_idx);
-                                let preview_target = if new_lo != prev_lo {
-                                    Some(new_lo)
-                                } else if new_hi != prev_hi {
-                                    Some(new_hi)
-                                } else {
-                                    None
-                                };
-                                state.set_frame_range(
-                                    new_lo as f32 / max_idx as f32,
-                                    new_hi as f32 / max_idx as f32,
-                                    preview_target,
-                                );
-                            }),
+                        view().w_full().px(px(6.0)).child(
+                            nsh_base::slider()
+                                .test_id("frame-range-slider")
+                                .w_full()
+                                .min(0.0)
+                                .max(move || last_frame.get() as f64)
+                                .step(1.0)
+                                .value(move || {
+                                    let count = frame_count.get();
+                                    let (lo, hi) = state.playback_options().frame_bounds(count);
+                                    Some(SliderValue::Range(lo as f64, hi as f64))
+                                })
+                                .start_accessibility_label(move || {
+                                    SharedString::from(i18n::tr("inspector.start_frame_a11y"))
+                                })
+                                .accessibility_label(move || {
+                                    SharedString::from(i18n::tr("inspector.end_frame_a11y"))
+                                })
+                                .track_style(|s| s.h(px(22.0)).justify_center())
+                                .indicator_style(|s| {
+                                    s.h(px(3.0)).rounded_full().bg(theme::line_strong())
+                                })
+                                .range_style(|s| s.rounded_full().bg(theme::ink()))
+                                .thumb_style(|s| {
+                                    s.size(px(12.0))
+                                        .rounded_full()
+                                        .border_2()
+                                        .border_color(theme::ink())
+                                        .bg(theme::sheet())
+                                })
+                                .on_change(move |val: &SliderValue| {
+                                    let max_idx = last_frame.get().max(1);
+                                    let (prev_lo, prev_hi) =
+                                        state.playback_options().frame_bounds(max_idx + 1);
+                                    let new_lo =
+                                        (val.start().round().max(0.0) as usize).min(max_idx);
+                                    let new_hi = (val.end().round().max(0.0) as usize)
+                                        .clamp(new_lo, max_idx);
+                                    let preview_target = if new_lo != prev_lo {
+                                        Some(new_lo)
+                                    } else if new_hi != prev_hi {
+                                        Some(new_hi)
+                                    } else {
+                                        None
+                                    };
+                                    state.set_frame_range(
+                                        new_lo as f32 / max_idx as f32,
+                                        new_hi as f32 / max_idx as f32,
+                                        preview_target,
+                                    );
+                                }),
+                        ),
                     );
 
                 view()

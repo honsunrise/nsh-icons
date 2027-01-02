@@ -497,7 +497,7 @@ fn search_set_list(
                 ),
             ),
         };
-        let row_id = format!("set-row-{}", library.key());
+        let row_id = format!("search-set-row-{}", library.key());
         navigation = navigation.child(
             ui::set_row(library.name(), detail, badge, move || {
                 !state.semantic_open.get()

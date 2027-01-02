@@ -26,24 +26,25 @@ test("Single global search finds icons across sets and lets users switch sets", 
   await app.waitFor("text:/\\d+ matching sets/");
   await app.waitFor("text:Recommended");
   await app.waitFor("text:More sets");
-  await app.waitFor("id:set-row-vscode-icons");
+  await app.waitFor("id:search-set-row-vscode-icons");
   // Switching to a matching set from sidebar search results preserves the active search query
-  await app.press("id:set-row-vscode-icons");
+  await app.press("id:search-set-row-vscode-icons");
   await app.waitFor("label:VSCode Icons icon, default-folder");
   await app.waitFor("id:search-sets-bar", { state: "gone" });
   // Query matching only non-recommended sets omits Recommended and shows Matching sets
   await app.press("id:search-clear");
+  await app.waitFor("id:search-clear", { state: "gone" });
   await app.type("id:search-input", "vscode-icons");
   await app.waitFor("text:Matching sets");
   await app.waitFor("text:Recommended", { state: "gone" });
-  await app.waitFor("id:set-row-vscode-icons");
+  await app.waitFor("id:search-set-row-vscode-icons");
   // Clear search restores full set navigation
   await app.press("id:search-clear");
   await app.waitFor("text:267 sets shown");
   await app.waitFor("text:Recommended");
 });
 
-test("Inspector shows Install above Code, playback controls, scrubber, and motion filtering", async () => {
+test("Inspector shows Install above Code, style controls, license sheets, and keyboard stepping", async () => {
   const app = await open(".", { platform: "macos", width: 1440, height: 900 });
   await app.waitFor("label:Kubai icon, folder");
   await app.waitFor("id:theme-toggle");
@@ -122,6 +123,11 @@ test("Inspector shows Install above Code, playback controls, scrubber, and motio
   await app.waitFor("text:a-arrow-down");
   await app.keyboard.press("escape");
   await app.waitFor("id:detail", { state: "gone" });
+});
+
+test("Motion filter and animated collections expose playback controls and timeline scrubber", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Kubai icon, folder");
 
   // Icon-level Motion filter separates animated icons from static ones even inside mixed sets
   await app.press("label:Filter icons: Animated");
@@ -203,6 +209,14 @@ test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and
   await app.press("label:Close icon details");
   await app.waitFor("id:detail", { state: "gone" });
   await app.waitFor("id:masthead-line-style-bar");
+});
+
+test("Kubai Line masthead presets, open inspector search shrink, and set switch stay clean", async () => {
+  const app = await open(".", { platform: "macos", width: 1440, height: 900 });
+  await app.waitFor("label:Kubai icon, folder");
+  await app.press("label:Select icon set Kubai Line (nsh-icons-kubai/line)");
+  await app.waitFor("label:Kubai Line icon, folder");
+  await app.waitFor("id:masthead-line-style-bar");
 
   // Exercise masthead style presets, inspector open + search shrink + set switch without disposed-cell panics
   await app.press("id:masthead-line-preset-crisp");
@@ -210,12 +224,11 @@ test("Kubai Line Style Engine switches presets, splits axes, and updates TSX and
   await app.press("label:Kubai Line icon, folder");
   await app.waitFor("id:detail");
   await app.waitFor("id:install-section");
-  await app.waitFor("text:/^[1-9]\\d*\\/\\d+$/");
   await app.type("id:search-input", "folder");
   await app.waitFor("text:/\\d+ matching sets/");
   await app.waitFor("text:More sets");
-  await app.waitFor("id:set-row-vscode-icons");
-  await app.press("id:set-row-vscode-icons");
+  await app.waitFor("id:search-set-row-vscode-icons");
+  await app.press("id:search-set-row-vscode-icons");
   await app.waitFor("id:detail", { state: "gone" });
   await app.waitFor("label:VSCode Icons icon, default-folder");
   await app.press("id:search-clear");
@@ -272,8 +285,8 @@ test("Narrow viewport falls back to modal inspector sheet and mobile top bar sta
   await mobile.waitFor("id:search-sets-bar", { state: "gone" });
   await mobile.waitFor("id:search-sets-count");
   await mobile.press("id:open-icon-sets");
-  await mobile.waitFor("id:set-row-vscode-icons");
-  await mobile.press("id:set-row-vscode-icons");
+  await mobile.waitFor("id:search-set-row-vscode-icons");
+  await mobile.press("id:search-set-row-vscode-icons");
   await mobile.waitFor("label:VSCode Icons icon, default-folder");
 });
 

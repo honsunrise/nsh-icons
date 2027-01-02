@@ -227,10 +227,10 @@ test("Kubai Line masthead presets, open inspector search shrink, and set switch 
   await app.type("id:search-input", "folder");
   await app.waitFor("text:/\\d+ matching sets/");
   await app.waitFor("text:More sets");
-  await app.waitFor("id:search-set-row-vscode-icons");
-  await app.press("id:search-set-row-vscode-icons");
+  await app.waitFor("id:search-set-row-lucide");
+  await app.press("id:search-set-row-lucide");
   await app.waitFor("id:detail", { state: "gone" });
-  await app.waitFor("label:VSCode Icons icon, default-folder");
+  await app.waitFor("label:Lucide icon, folder");
   await app.press("id:search-clear");
   await app.waitFor("text:Recommended");
 });
